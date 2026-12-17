@@ -1,11 +1,12 @@
 import { labPlatform } from "./lab-platform.mjs";
 import { samples } from "../../src/data/lab-scenes.js";
+import { kitPage } from "./kit.mjs";
 import { home } from "./home.mjs";
 /**
  * Plantillas de página. Cada función devuelve { path, html }.
  * `path` es el archivo de salida relativo a la raíz del proyecto.
  */
-import { skills, course, notebooks, books, gadgets, getProduct, getSkill, isAffiliate } from "../../src/data/catalog.js";
+import { skills, course, notebooks, kit, books, gadgets, productUrl, getProduct, getSkill, isAffiliate } from "../../src/data/catalog.js";
 import { esc, icon, layout, bookCover, courseBox, productCard, skillCard, skillChip, notebookBox } from "./ui.mjs";
 
 const affiliateNote = () =>
@@ -169,7 +170,7 @@ function skillPage(s, idx) {
 /* TIENDA                                                              */
 /* ================================================================== */
 function shop() {
-  const items = [notebooks, ...books, ...gadgets];
+  const items = [kit, notebooks, ...books, ...gadgets];
   const typeFilters = [
     ["all", "Todo"],
     ["course", "Cursos"],
@@ -322,7 +323,7 @@ function lab() {
       </section>
       <section class="quick-lab section-pad" id="quick-lab" aria-label="Tu primera prueba">
         <div class="quick-grid">
-          <div class="quick-intro"><p class="eyebrow">TU PRIMERA VICTORIA · UNOS 3 MINUTOS</p><h2>Una idea.<br /><em>Un pequeño cambio.</em></h2><img src="/assets/peter-reading-cutout.webp" alt="Peter lee contigo" width="850" height="1062" /><p>Peter te acompaña: lee una escena, cierra el texto y decide qué merece una prueba en tu vida.</p><p class="fine">Escenas originales de LectorLab. No son extractos de libros ni pruebas de capacidad.</p><p><a class="btn" href="/laboratorio/mesa/">Entrar a mi laboratorio ↗</a></p><p class="fine">¿Ya conoces el método? Trabaja directamente con tus propios libros.</p></div>
+          <div class="quick-intro"><p class="eyebrow">TU PRIMERA VICTORIA · UNOS 3 MINUTOS</p><h2>Una idea.<br /><em>Un pequeño cambio.</em></h2><img src="/assets/peter-reading-cutout.webp" alt="Peter lee contigo" width="850" height="1062" /><p>Peter te acompaña: lee una escena, cierra el texto y decide qué merece una prueba en tu vida.</p><p class="fine">Escenas originales de LectorLab. No son extractos de libros ni pruebas de capacidad.</p><p><a class="btn" href="/laboratorio/mesa/">Entrar a mi laboratorio ↗</a></p><p class="fine">¿Ya conoces el método? Trabaja directamente con tus propios libros.</p><a class="text-link" href="${productUrl(kit)}">Leer una muestra de Después de leer</a></div>
           <div class="quick-card"><noscript><p>Activa JavaScript para usar la prueba guiada. También puedes leer la escena y responder en papel: ¿qué recuerdas?, ¿qué matizarías?, ¿qué probarás y cuándo?</p></noscript><p id="quick-progress" class="eyebrow" tabindex="-1"></p>
             <div data-step="0"><label for="quick-route">¿Qué te gustaría practicar?</label><select id="quick-route"><option value="comunicar">Comunicarme mejor</option><option value="habitos">Volver a leer</option><option value="foco">Cuidar mi atención</option></select><h3 id="quick-title">${esc(samples.comunicar.title)}</h3><p id="quick-text">${esc(samples.comunicar.text)}</p></div>
             <div data-step="1" hidden><h3>¿Qué te has llevado?</h3><p id="quick-question"></p><label for="quick-recall">Recuerda sin mirar. Una frase basta.</label><textarea id="quick-recall" rows="3" maxlength="6000"></textarea><details id="quick-feedback"><summary>Ahora contrasta con la escena</summary><p id="quick-answer"></p><p class="fine">Es una respuesta orientativa. Puedes volver atrás para releer la escena completa.</p></details><label for="quick-contrast">¿Qué corregirías o matizarías?</label><textarea id="quick-contrast" rows="3" maxlength="6000"></textarea></div>
@@ -361,7 +362,7 @@ function lab() {
             <div class="peter-guide"><img src="/assets/peter-reading-cutout.webp" alt="Peter presenta el cuaderno" width="850" height="1062" loading="lazy" /><p>Una pregunta cada vez.<br /><strong>Yo te acompaño.</strong></p></div>
             <p class="eyebrow">TU CUADERNO · MUESTRA DE 7 DÍAS</p>
             <h3>De la idea<br />a la acción.</h3>
-            <label for="topic">Elige tu punto de partida</label><select id="topic"><option value="money">Dinero con criterio</option><option value="relations">Relaciones y deseo</option><option value="attention">Atención y hábitos</option></select>
+            <label for="topic">Elige tu punto de partida</label><select id="topic"><option value="money">Dinero con criterio</option><option value="after">Después de leer · LectorLab</option><option value="relations">Relaciones y deseo</option><option value="attention">Atención y hábitos</option></select>
             <div class="day-list" role="group" aria-label="Días de la muestra"></div>
             <div class="progress-track" role="progressbar" aria-label="Días completados" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0"><span id="progress-fill"></span></div>
             <p class="fine" id="progress-label">0 de 7 días marcados</p>
@@ -384,7 +385,7 @@ function lab() {
       <form method="dialog">
         <p class="eyebrow">TU CUADERNO</p>
         <h3>¿Borrar todas las notas?</h3>
-        <p>Se eliminarán las respuestas y el progreso de las tres rutas de este navegador. Descarga una copia si quieres conservarlas.</p>
+        <p>Se eliminarán las respuestas y el progreso de todas las rutas de este navegador. Descarga una copia si quieres conservarlas.</p>
         <div class="dialog-actions"><button class="outline-button" value="cancel">Conservar</button><button class="btn" value="erase">Borrar cuaderno</button></div>
       </form>
     </dialog>`;
@@ -419,7 +420,7 @@ function affiliates() {
               : "En esta versión los enlaces no generan comisión. Si en el futuro lo hacen, lo indicaremos en cada ficha y en esta página."
           }</p>
           <p>Elegimos las recomendaciones por lo que enseñan, no por la comisión. No publicamos reseñas inventadas ni precios que no podamos mantener actualizados.</p>
-          <p>Nuestros productos propios son el pack de cuadernos y herramientas (contenido preparado) y el curso de lectura estratégica (producción audiovisual). La venta aún no está abierta. Los libros destacados muestran las portadas de sus ediciones enlazadas. El resto de portadas tipográficas son interpretaciones gráficas de LectorLab.</p>
+          <p>Nuestros productos propios son el kit Después de leer (en preparación), el pack de cuadernos y herramientas (contenido preparado) y el curso de lectura estratégica (producción audiovisual). La venta aún no está abierta. Los libros destacados muestran las portadas de sus ediciones enlazadas. El resto de portadas tipográficas son interpretaciones gráficas de LectorLab.</p>
           <a class="text-link" href="/tienda/">Volver a la tienda ↗</a>
         </div>
       </section>`;
@@ -458,7 +459,7 @@ function notFound() {
 }
 
 export function allPages() {
-  return [home(), notebooksPage(), skillsHub(), ...skills.map(skillPage), shop(), coursePage(), lab(), labPlatform(), affiliates(), notFound()];
+  return [home(), kitPage(), notebooksPage(), skillsHub(), ...skills.map(skillPage), shop(), coursePage(), lab(), labPlatform(), affiliates(), notFound()];
 }
 
 function notebooksPage() {

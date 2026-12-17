@@ -127,3 +127,44 @@
 @media (max-width: 360px) { .chapter-stage { height: 340px; } .peter-note { left: -3%; } }
 @media (prefers-reduced-motion: reduce) { .story-companions { position: static; } }
 html[data-motion="off"] .story-companions { position: static; }
+
+/* Un puente desde la historia de Peter, antes de los cuadernos y el curso. */
+.book-invite {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  align-items: center;
+  gap: 5%;
+  background: var(--lime);
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 38px 6%;
+  margin-bottom: 28px;
+}
+.book-invite-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.book-invite-art::before {
+  content: "✳";
+  position: absolute;
+  color: var(--red);
+  font-size: clamp(270px, 30vw, 430px);
+  line-height: 1;
+  transform: rotate(12deg);
+}
+.book-invite-art img {
+  width: 185px;
+  box-shadow: -2px 3px var(--paper), -4px 5px var(--ink), 3px 20px 24px #12121238;
+  transform: rotate(-9deg);
+}
+html[data-motion="on"] .book-invite-art img { transition: transform .4s; }
+html[data-motion="on"] .book-invite-art:hover img { transform: rotate(-3deg) translateY(-5px); }
+.book-invite h3 { font-weight: 500; font-size: clamp(40px, 4.6vw, 76px); margin: 0 0 16px; }
+.book-invite h3 em { font: italic 1.1em var(--serif); letter-spacing: -.03em; }
+.book-invite p:not(.eyebrow) { max-width: 46ch; }
+@media (max-width: 800px) {
+  .book-invite { grid-template-columns: 100%; gap: 30px; padding: 34px 24px 24px; }
+  .book-invite-art img { width: 135px; }
+  .book-invite .btn { font-size: 13px; padding: 14px; gap: 8px; }
+}

@@ -217,7 +217,18 @@ export const course = {
     "Leer más rápido suele tener un coste en comprensión. Este curso no promete cifras de palabras por minuto: enseña a ajustar la velocidad a tu objetivo.",
 };
 
-/** Libros recomendados (afiliado). Portadas: interpretación gráfica, no la editorial. */
+/** Libro propio. La edición de venta y sus descargas se mantienen fuera del sitio público. */
+export const kit = {
+  id: "despues-de-leer", slug: "despues-de-leer", type: "kit",
+  title: "Después de leer", author: "LectorLab",
+  price: "9,90 €", bundlePrice: "58,90 €", status: "Precio previsto", checkoutUrl: "",
+  image: "/assets/despues-de-leer/portada.webp",
+  short: "Un libro ilustrado y un cuaderno para poner una idea en práctica en siete días.",
+  skills: ["leer-mejor", "comunicar", "hablar-en-publico", "foco-y-habitos"],
+  week: "/laboratorio/?ruta=despues-de-leer#laboratorio",
+  video: { src: "", captions: "", poster: "/assets/despues-de-leer/peter.webp" },
+};
+
 export const notebooks = {
   id: "cuadernos-lectorlab", type: "notebook", slug: "cuadernos-lectorlab",
   title: "Lee y hazlo tuyo", subtitle: "El pack de cuadernos LectorLab",
@@ -277,18 +288,19 @@ export function amazonUrl(query) {
 }
 
 export function productUrl(item) {
-  if (["course", "notebook"].includes(item.type)) return `/tienda/${item.slug}/`;
+  if (["course", "notebook", "kit"].includes(item.type)) return `/tienda/${item.slug}/`;
   if (item.buyUrl) return item.buyUrl;
   if (item.type === "book") return amazonUrl(`${item.title} ${item.author.split(" y ")[0]}`);
   return amazonUrl(item.query);
 }
 
-const byId = new Map([...books, ...gadgets, course, notebooks].map((p) => [p.id, p]));
+const byId = new Map([...books, ...gadgets, course, notebooks, kit].map((p) => [p.id, p]));
 export const getProduct = (id) => byId.get(id);
 export const getSkill = (slug) => skills.find((s) => s.slug === slug);
 
 /** Habilidades a las que pertenece un producto (derivado de las listas de cada habilidad). */
 export function skillsOf(id) {
+  if (id === kit.id) return kit.skills;
   if (id === course.id) return course.skills;
   if (id === notebooks.id) return notebooks.skills;
   return skills.filter((s) => s.books.includes(id) || s.gadgets.includes(id)).map((s) => s.slug);

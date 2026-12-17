@@ -4,6 +4,7 @@
  */
 import {
   SITE,
+  kit,
   skills,
   course,
   notebooks,
@@ -44,6 +45,7 @@ export const icon = (name, cls = "icon") =>
 const NAV = [
   ["/habilidades/", "Habilidades", "skills"],
   ["/tienda/", "Tienda", "shop"],
+  [productUrl(kit), kit.title, "kit"],
   ["/tienda/curso-lectura-rapida/", "Curso", "course"],
   ["/laboratorio/", "Prueba gratis", "lab"],
 ];
@@ -76,6 +78,7 @@ function footer() {
       </div>
       <nav class="footer-col" aria-label="Habilidades"><p class="eyebrow">HABILIDADES</p><ul>${skillLinks}</ul></nav>
       <nav class="footer-col" aria-label="Tienda"><p class="eyebrow">TIENDA</p><ul>
+        <li><a href="${productUrl(kit)}">${kit.title} · Kit de lectura</a></li>
         <li><a href="/tienda/curso-lectura-rapida/">Curso de lectura estratégica</a></li><li><a href="/tienda/cuadernos-lectorlab/">Cuadernos LectorLab</a></li>
         <li><a href="/tienda/?tipo=book">Libros</a></li>
         <li><a href="/tienda/?tipo=gadget">Gadgets de lectura</a></li>
@@ -122,7 +125,7 @@ export function layout({ title, description, path, body, entry, active = "", pag
     <meta property="og:site_name" content="LectorLab" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
-    <meta property="og:image" content="${SITE.url}/assets/peter-reading-cutout.webp" />
+    <meta property="og:image" content="${SITE.url}${page === "kit" ? kit.video.poster : "/assets/peter-reading-cutout.webp"}" />
     <link rel="icon" href="/assets/mark.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/SpaceGrotesk.ttf" as="font" type="font/ttf" crossorigin />
     ${extraHead}
@@ -184,20 +187,21 @@ function affiliateFlag(item) {
 export function productCard(item, { heading = "h3" } = {}) {
   const itemSkills = skillsOf(item.id);
   const skillNames = itemSkills.map((s) => getSkill(s)?.name).filter(Boolean);
-  const typeLabel = { book: "LIBRO", gadget: "GADGET", course: "CURSO", notebook: "CUADERNOS" }[item.type];
+  const typeLabel = { kit: "KIT DIGITAL", book: "LIBRO", gadget: "GADGET", course: "CURSO", notebook: "CUADERNOS" }[item.type];
   const href = productUrl(item);
-  const external = !["course", "notebook"].includes(item.type);
+  const external = !href.startsWith("/");
+  const internalLabels = { course: "Ver el curso", notebook: "Ver los cuadernos", kit: "Leer la muestra" };
   const media =
-    item.type === "book"
+    ["book", "kit"].includes(item.type)
       ? bookCover(item)
       : item.type === "gadget"
         ? `<img src="${item.image}" alt="" width="800" height="800" loading="lazy" decoding="async" />`
         : item.type === "notebook" ? notebookBox() : courseBox();
   const cta =
     !external
-      ? `<a class="btn btn-small" href="${href}">Ver ${item.type === "course" ? "el curso" : "los cuadernos"} <span aria-hidden="true">↗</span></a>`
+      ? `<a class="btn btn-small" href="${href}">${internalLabels[item.type]} <span aria-hidden="true">↗</span></a>`
       : `<a class="btn btn-small" href="${esc(href)}" target="_blank" rel="${isAffiliate() && !item.buyUrl ? "sponsored " : ""}noopener noreferrer">${item.buyUrl ? "Ver en " + esc(item.retailer) : "Buscar en Amazon"} <span aria-hidden="true">↗</span><span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>`;
-  return `<article class="product-card product-card--${item.type}" data-type="${item.type}" data-skills="${itemSkills.join(" ")}" data-tilt>
+  return `<article class="product-card product-card--${item.type}" data-type="${item.type === "kit" ? "book" : item.type}" data-skills="${itemSkills.join(" ")}" data-tilt>
       <div class="product-media">${media}</div>
       ${item.type === "gadget" ? '<p class="media-caption">Imagen ilustrativa · comprueba el modelo en tienda</p>' : ""}
       <div class="product-body">

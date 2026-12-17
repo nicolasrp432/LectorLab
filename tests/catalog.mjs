@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { skills, books, gadgets, course, notebooks, getProduct, getSkill, skillsOf, amazonUrl, productUrl } from "../src/data/catalog.js";
+import { skills, books, gadgets, course, notebooks, kit, getProduct, getSkill, skillsOf, amazonUrl, productUrl } from "../src/data/catalog.js";
 
 // Test skills integrity
 assert.ok(skills.length >= 7, "Skills array should have at least 7 skills");
@@ -58,3 +58,8 @@ assert.equal(getProduct(notebooks.id), notebooks);
 assert.equal(productUrl(notebooks), "/tienda/cuadernos-lectorlab/");
 assert.deepEqual(skillsOf(notebooks.id), ["leer-mejor", "foco-y-habitos"]);
 assert.ok(skillsOf("el-poder-de-tu-alter-ego").includes("foco-y-habitos"));
+
+assert.equal(getProduct(kit.id), kit);
+assert.equal(productUrl(kit), "/tienda/despues-de-leer/");
+assert.equal(kit.checkoutUrl, "");
+assert.ok(skillsOf(kit.id).every(slug => getSkill(slug)));

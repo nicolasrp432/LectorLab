@@ -1,5 +1,17 @@
 "use strict";
 const routes = {
+  after: {
+    name: "Después de leer", title: "Después de leer", author: "LECTORLAB",
+    days: [
+      ["Sitúa la escena", "¿En qué momento de esta semana te gustaría actuar de otra manera? Elige un libro y escribe una pregunta."],
+      ["Lee con intención", "Apunta una idea que responda a tu pregunta y la página donde la encontraste. ¿Qué matiz no quieres perder?"],
+      ["Cierra el libro", "Sin abrir tus notas, explica la idea. Después contrasta lo escrito con el original. ¿Qué corregirías?"],
+      ["Hazla concreta", "Inventa un ejemplo que funcione y otro donde aplicar la misma regla sea un error."],
+      ["Ensaya", "¿Qué señal te indicará que llegó el momento? Escribe «Cuando …, haré …». Pruébalo en voz alta."],
+      ["Sal a probar", "Haz la prueba. Describe lo ocurrido con palabras que podría confirmar alguien que estaba allí."],
+      ["Decide qué queda", "Recuerda la idea sin mirar. ¿Qué repetirás, cambiarás o dejarás? ¿Cuándo lo probarás de nuevo?"],
+    ],
+  },
   money: {
     name: "Dinero con criterio",
     label: "RUTA 01 · DINERO CON CRITERIO",
@@ -46,7 +58,7 @@ const routes = {
     color: "#d7ff3f",
   },
 };
-const days = [
+const defaultDays = [
   [
     "Empieza con una pregunta.",
     "Escribe una pregunta concreta sobre {topic} que quieras explorar. Elige algo bajo tu control.",
@@ -90,7 +102,7 @@ function validState(v) {
   return (
     v &&
     typeof v === "object" &&
-    routes[v.route] &&
+    Object.hasOwn(routes, v.route) &&
     Number.isInteger(v.day) &&
     v.day >= 0 &&
     v.day < 7 &&
@@ -154,7 +166,15 @@ function selectRoute(id) {
   document.querySelector(".editorial-book").style.background = r.color;
 }
 function renderDay() {
+  if (globalThis.location && state.route !== "after") {
+    const url = new URL(location.href);
+    if (url.searchParams.get("ruta") === "despues-de-leer") {
+      url.searchParams.delete("ruta");
+      history.replaceState(history.state, "", url);
+    }
+  }
   const r = routes[state.route];
+  const days = r.days ?? defaultDays;
   $("topic").value = state.route;
   $("day-number").textContent =
     "DÍA " + String(state.day + 1).padStart(2, "0") + " / 07";
@@ -322,7 +342,7 @@ $("export").addEventListener("click", () => {
       " · " +
       r.author +
       "\n\n";
-    days.forEach((d, i) => {
+    (r.days ?? defaultDays).forEach((d, i) => {
       text +=
         "DÍA " +
         (i + 1) +
@@ -379,4 +399,10 @@ document
     ),
   );
 selectRoute("money");
+// La entrada desde el libro abre su semana sin sobrescribir las demás notas.
+if (globalThis.location && new URLSearchParams(location.search).get("ruta") === "despues-de-leer") {
+  if (state.route !== "after") state.day = 0;
+  state.route = "after";
+  document.querySelector(".legacy-lab").open = true;
+}
 renderDay();

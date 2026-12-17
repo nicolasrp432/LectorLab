@@ -1,4 +1,4 @@
-import { course, notebooks, getProduct } from '../../src/data/catalog.js';
+import { course, notebooks, getProduct, kit, productUrl } from '../../src/data/catalog.js';
 import { storyBanner, peterJourney, rocketJourney } from './story.mjs';
 import { layout, esc, productCard, sectionIntro, ownProduct } from './ui.mjs';
 
@@ -38,7 +38,18 @@ export function home() {
     <div class="path-grid">${routes.map(([n,name,slug,title,desc])=>`<a class="path-card" href="/habilidades/${slug}/"><div class="path-top"><span>${n}</span><span>${name}</span><span aria-hidden="true">↗</span></div><h3>${title}</h3><p>${desc}</p></a>`).join('')}</div>
   </section>
   <section class="own-section section-pad" id="productos">
-    ${sectionIntro('04 / UN POCO DE AYUDA PARA EL CAMINO', 'El siguiente capítulo<br><em>lo escribes tú.</em>', 'Elige un cuaderno para acompañar tu lectura o conoce el curso que estamos preparando. Mientras tanto, puedes probar el laboratorio gratis.')}
+    ${sectionIntro('04 / UN POCO DE AYUDA PARA EL CAMINO', 'El siguiente capítulo<br><em>lo escribes tú.</em>', 'Empieza con el libro de LectorLab, elige un cuaderno para tus propias lecturas o descubre la formación que estamos preparando.')}
+    <article class="book-invite">
+      <a class="book-invite-art" href="${productUrl(kit)}" aria-label="Descubre Después de leer">
+        <img src="${kit.image}" alt="" loading="lazy" width="660" height="990">
+      </a>
+      <div>
+        <p class="eyebrow">EL LIBRO DE LECTORLAB · KIT DIGITAL</p>
+        <h3>Después <em>de leer</em></h3>
+        <p>Peter empezó con una conversación. ¿Y tú? Elige una idea que quieras recordar y pruébala esta semana con doce historias, mapas visuales y un cuaderno de siete días.</p>
+        <a class="btn" href="${productUrl(kit)}">Descubrir el kit y leer la muestra <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
     <div class="own-grid">${ownProduct(notebooks)}${ownProduct(course)}</div>
   </section>
   <section class="curated-section section-pad" id="estanteria">

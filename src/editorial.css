@@ -277,3 +277,9 @@ html[data-motion="off"] .path-card { transform: none !important; }
 @media (max-width: 360px) {
   .notebook-display .notebook-stack { transform: scale(.78); }
 }
+
+.product-card--kit .product-media { background: var(--lime); }
+@media (min-width: 801px) and (max-width: 1020px) {
+  .desktop-nav { gap: 16px; }
+  .site-header > .btn { display: none; }
+}

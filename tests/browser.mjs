@@ -60,7 +60,7 @@ try {
   console.log(JSON.stringify({layoutIssues}));
   await page.setViewportSize({width:1440,height:1000});
   await page.emulateMedia({reducedMotion:'reduce'});
-  for(const path of ['/','/tienda/','/tienda/curso-lectura-rapida/','/tienda/cuadernos-lectorlab/','/laboratorio/','/laboratorio/mesa/','/habilidades/comunicar/']) {
+  for(const path of ['/','/tienda/','/tienda/despues-de-leer/','/tienda/curso-lectura-rapida/','/tienda/cuadernos-lectorlab/','/laboratorio/','/laboratorio/mesa/','/habilidades/comunicar/']) {
     await page.goto(base+path,{waitUntil:'networkidle'});
     const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
     for(const v of result.violations) accessibility.push({path,id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))});
@@ -72,7 +72,7 @@ try {
   await page.locator('#filter-skill').selectOption('hablar-en-publico');
   assert.ok(await page.locator('#filter-empty').isVisible());
   await page.locator('#filter-reset').click();
-  assert.equal(await page.locator('#filter-count').innerText(),'26 productos');
+  assert.equal(await page.locator('#filter-count').innerText(),'27 productos');
   await page.locator('[data-filter-type="course"]').click();
   assert.equal(await page.locator('#product-grid .product-card:visible').count(),0);
   assert.ok(await page.locator('.shop-featured').isVisible());
@@ -80,6 +80,43 @@ try {
   await page.reload({waitUntil:'networkidle'});
   assert.equal(await page.locator('[data-filter-type="course"]').getAttribute('aria-pressed'),'true');
   console.log('PASS: product filters, empty state, reset, course visibility and URL reload.');
+  await page.goto(base+'/tienda/?tipo=book',{waitUntil:'networkidle'});
+  await page.locator('.product-card--kit .btn').click();
+  await page.waitForURL(base+'/tienda/despues-de-leer/');
+  assert.ok(await page.locator('#ddl-demo').isHidden());
+  await page.locator('#ddl-play').click();
+  assert.ok(await page.locator('#ddl-dialog [data-view="intro"]').isVisible());
+  await page.keyboard.press('Escape');
+  await page.locator('#ddl-read').click();
+  assert.ok(await page.locator('#capitulo').evaluate(el=>el.open));
+  await page.locator('[data-step="0"] [data-next="1"]').click();
+  const phrase='Cada tarde <b>literal</b>…';
+  await page.locator('#ddl-answer').fill(phrase);
+  await page.locator('[data-step="1"] .btn').click();
+  assert.equal(await page.locator('#ddl-response').textContent(),phrase);
+  const cardDownload=page.waitForEvent('download');
+  await page.locator('#ddl-export').click();
+  const card=JSON.parse(await readFile(await (await cardDownload).path(),'utf8'));
+  assert.equal(card.ideas[0].recall,phrase);
+  await page.goto(base+'/tienda/despues-de-leer/?demo=1#kit',{waitUntil:'networkidle'});
+  for(const plan of ['extra','base']){
+    if (plan==='base') await page.keyboard.press('Escape');
+    await page.locator('#ddl-demo').click();
+    await page.locator('[data-panel="offer"]').click();
+    await page.locator('[data-panel="'+plan+'"]').click();
+    const view=page.locator('[data-view="'+plan+'"]');
+    assert.ok((await view.innerText()).includes(plan==='base'?'9,90':'58,90'));
+  }
+  await page.locator('[data-view="base"] .btn').click();
+  await page.waitForURL(base+'/laboratorio/?ruta=despues-de-leer#laboratorio',{waitUntil:'networkidle'});
+  assert.ok(await page.locator('.legacy-lab[open] #topic').isVisible());
+  assert.equal(await page.locator('#topic').inputValue(),'after');
+  await page.locator('#note').fill('Solo para el kit');
+  await page.locator('#topic').selectOption('money');
+  assert.equal(await page.locator('#note').inputValue(),'');
+  await page.locator('#topic').selectOption('after');
+  assert.equal(await page.locator('#note').inputValue(),'Solo para el kit');
+  console.log('PASS: book filter, presentation, sample, interactive recall, export, both demo choices and notebook.');
   await page.goto(base+'/laboratorio/',{waitUntil:'networkidle'});
   await page.locator('.legacy-lab > summary').click();
   await page.locator('#note').fill('Una pregunta para probar el flujo real.');
