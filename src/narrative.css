@@ -160,6 +160,7 @@ html[data-motion="off"] .story-companions { position: static; }
 }
 html[data-motion="on"] .book-invite-art img { transition: transform .4s; }
 html[data-motion="on"] .book-invite-art:hover img { transform: rotate(-3deg) translateY(-5px); }
+.book-invite-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
 .book-invite h3 { font-weight: 500; font-size: clamp(40px, 4.6vw, 76px); margin: 0 0 16px; }
 .book-invite h3 em { font: italic 1.1em var(--serif); letter-spacing: -.03em; }
 .book-invite p:not(.eyebrow) { max-width: 46ch; }

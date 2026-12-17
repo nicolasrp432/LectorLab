@@ -134,6 +134,51 @@ html[data-motion="on"] #ddl-play:hover img { transform: scale(1.035); }
 .ddl-grid summary::after, .ddl-reader summary::after { content: "+"; margin-left: auto; font-size: 26px; }
 .ddl-grid details[open] summary::after, .ddl-reader[open] summary::after { content: "−"; }
 .ddl-grid details p:not(.eyebrow) { font-size: 16px; margin: 10px 0; max-width: 55ch; }
+.ddl-contents details { padding-block: 9px; }
+.ddl-contents summary { gap: 12px; }
+.ddl-contents summary small { color: var(--lime); font-size: 12px; font-weight: 500; }
+.ddl-order { padding-left: 1.2em; line-height: 1.7; }
+.ddl-sample { background: var(--paper-2); }
+.ddl-sample-links {
+  display: flex;
+  gap: 12px 24px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+.ddl-end .ddl-sample-links { justify-content: center; }
+.ddl-preview { width: min(100%, 400px); margin: auto; }
+.ddl-preview > a { display: block; position: relative; z-index: 0; }
+.ddl-preview > a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--red);
+  transform: rotate(4deg);
+  z-index: -1;
+}
+.ddl-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  box-shadow: -2px 3px var(--paper), -4px 5px var(--ink), 3px 20px 24px #12121222;
+}
+.ddl-controls { display: flex; margin-top: 36px; align-items: center; justify-content: center; gap: 20px; }
+.ddl-controls button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-size: 24px;
+  color: var(--ink);
+  border: 1px solid currentColor;
+  background: var(--paper);
+  line-height: 1;
+}
+.ddl-controls button:disabled { opacity: .4; cursor: default; }
+.ddl-controls button:enabled:hover { background: var(--lime); }
+.ddl-controls span { text-align: center; min-width: 6ch; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ddl-reader p a { font: inherit; margin: 0; text-decoration: underline; }
 .ddl-faq { align-items: start; border-top: 1px solid var(--line); }
 .ddl-reader { background: var(--paper-2); padding-block: 22px; }
 .ddl-reader summary { font-size: 14px; }
@@ -182,6 +227,11 @@ body:has(#ddl-dialog[open]) { overflow: hidden; }
   .ddl-actions .btn { padding: 12px; }
   .ddl-actions .btn span { display: none; }
   .ddl-caption small { font-size: 11px; }
+  .ddl-preview { width: 94%; }
+  .ddl-contents summary { font-size: 16px; }
+  .ddl-contents summary small { font-size: 11px; }
+  .ddl-sample-links { gap: 6px 16px; }
+  .ddl-reader .btn { font-size: 13px; padding: 12px; margin-right: 0; }
   .ddl-reader summary { gap: 8px; font-size: 12px; }
 }
 @media (scripting: none) {

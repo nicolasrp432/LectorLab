@@ -42,6 +42,47 @@ if (video.querySelector("source")) {
   play.addEventListener("click", () => showPanel("intro"));
 }
 
+// Sin JavaScript la portada sigue siendo un enlace al PDF completo de muestra.
+const viewer = document.querySelector(".ddl-preview");
+const pages = JSON.parse(viewer.dataset.pages);
+const preview = viewer.querySelector("#ddl-page");
+const prev = viewer.querySelector("#ddl-prev");
+const next = viewer.querySelector("#ddl-next");
+const counter = viewer.querySelector("#ddl-count");
+let currentPage = 0;
+function turnPage(index) {
+  currentPage = Math.max(0, Math.min(index, pages.length - 1));
+  preview.src = `/assets/despues-de-leer/muestra-${currentPage + 1}.webp`;
+  preview.alt = pages[currentPage];
+  counter.textContent = `${currentPage + 1} / ${pages.length}`;
+  prev.disabled = currentPage === 0;
+  next.disabled = currentPage === pages.length - 1;
+}
+prev.addEventListener("click", () => turnPage(currentPage - 1));
+next.addEventListener("click", () => turnPage(currentPage + 1));
+viewer.addEventListener("keydown", event => {
+  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+    event.preventDefault();
+    turnPage(currentPage + (event.key === "ArrowRight" ? 1 : -1));
+  }
+});
+let start = null;
+preview.addEventListener("touchstart", event => {
+  start = event.touches.length === 1 ? event.touches[0] : null;
+}, { passive: true });
+preview.addEventListener("touchend", event => {
+  if (!start) return;
+  const dx = event.changedTouches[0].clientX - start.clientX;
+  const dy = event.changedTouches[0].clientY - start.clientY;
+  if (Math.abs(dx) > 46 && Math.abs(dx) > 2 * Math.abs(dy)) {
+    if (event.cancelable) event.preventDefault();
+    turnPage(currentPage + (dx < 0 ? 1 : -1));
+  }
+  start = null;
+}, { passive: false });
+prev.disabled = true;
+viewer.querySelector(".ddl-controls").hidden = false;
+
 const chapter = document.querySelector("#capitulo");
 document.querySelector("#ddl-read").addEventListener("click", () => { chapter.open = true; });
 function openChapter() {

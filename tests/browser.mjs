@@ -4,6 +4,7 @@ import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, extname, join } from 'node:path';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
+import { kit } from '../src/data/catalog.js';
 import { allPages } from '../scripts/site/pages.mjs';
 
 const root = resolve('dist');
@@ -87,6 +88,26 @@ try {
   await page.locator('#ddl-play').click();
   assert.ok(await page.locator('#ddl-dialog [data-view="intro"]').isVisible());
   await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.ddl-contents details').count(),kit.contents.length);
+  assert.ok((await page.locator('#kit').innerText()).includes(kit.price));
+  await page.locator('.ddl-actions a[href="#adelanto"]').click();
+  assert.ok(await page.locator('#ddl-prev').isDisabled());
+  for (let i=0;i<kit.samplePages.length;i++){
+    if(i) await page.locator('#ddl-next').click();
+    assert.equal(await page.locator('#ddl-page').getAttribute('alt'),kit.samplePages[i]);
+    await page.locator('#ddl-page').evaluate(img=>img.decode());
+    assert.equal(await page.locator('#ddl-count').textContent(),(i+1)+' / 10');
+  }
+  assert.ok(await page.locator('#ddl-next').isDisabled());
+  await page.locator('#ddl-prev').click();
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await page.locator('#ddl-count').textContent(),'8 / 10');
+  const sampleDownload=page.waitForEvent('download');
+  await page.locator('#adelanto a[download]').click();
+  const pdf=await readFile(await (await sampleDownload).path());
+  assert.deepEqual(pdf,await readFile('public'+kit.sample));
+  assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,kit.samplePages.length);
+  console.log('PASS: all sample pages, boundaries, keyboard and PDF download.');
   await page.locator('#ddl-read').click();
   assert.ok(await page.locator('#capitulo').evaluate(el=>el.open));
   await page.locator('[data-step="0"] [data-next="1"]').click();
@@ -102,6 +123,7 @@ try {
   for(const plan of ['extra','base']){
     if (plan==='base') await page.keyboard.press('Escape');
     await page.locator('#ddl-demo').click();
+    assert.deepEqual(await page.locator('.ddl-order li').allTextContents(),kit.contents.map(item=>item.title));
     await page.locator('[data-panel="offer"]').click();
     await page.locator('[data-panel="'+plan+'"]').click();
     const view=page.locator('[data-view="'+plan+'"]');
@@ -223,6 +245,9 @@ try {
   assert.equal(await staticPage.locator('[data-story-step]').count(),3);
   assert.equal(await staticPage.locator('#rocket').evaluate(el=>getComputedStyle(el).opacity),'1');
   assert.equal(await staticPage.locator('.curated-grid a[href^="https:"]').count(),3);
+  await staticPage.goto(base+'/tienda/despues-de-leer/');
+  assert.ok(await staticPage.locator('#adelanto a[download]').isVisible());
+  assert.ok(await staticPage.locator('.ddl-controls').isHidden());
   await noJs.close();
   console.log('PASS: Motion hover/pause, mobile menu and no-JavaScript content.');
   await writeFile('tmp/qa/accessibility.json',JSON.stringify({accessibility,layoutIssues},null,2));

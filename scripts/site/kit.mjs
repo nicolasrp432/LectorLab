@@ -1,7 +1,43 @@
 import { course, kit, notebooks, productUrl } from "../../src/data/catalog.js";
 import { esc, layout } from "./ui.mjs";
 
-const sample = "/downloads/despues-de-leer-muestra.pdf";
+const { sample, contents, samplePages } = kit;
+const sampleLabel = `Descargar muestra · PDF de ${samplePages.length} páginas`;
+
+function packContents() {
+  return contents.map(({ title, format, detail }, index) => `
+    <details${index === 0 ? " open" : ""}>
+      <summary><span>${esc(title)}</span><small>${esc(format)}</small></summary>
+      <p>${esc(detail)}</p>
+      ${index === 0 ? '<a href="#adelanto" class="text-link">Hojear la muestra gratuita</a>' : ""}
+    </details>`).join("");
+}
+
+function sampleViewer() {
+  return `<section id="adelanto" class="ddl-grid ddl-sample section-pad" aria-labelledby="sample-heading">
+    <div>
+      <p class="eyebrow">MUESTRA GRATUITA · ${samplePages.length} PÁGINAS</p>
+      <h2 id="sample-heading">Abre el <em>primer capítulo.</em></h2>
+      <p>Inés tiene cinco minutos antes de una reunión y una nota que ya no entiende. ¿Qué pregunta le ayudaría a descubrir el problema antes de que suba el telón?</p>
+      <p>Lee su historia, descubre qué hizo visible Florence Nightingale con un gráfico y prueba el método con un caso de trabajo.</p>
+      <div class="ddl-sample-links">
+        <a href="${sample}" class="btn" download>Descargar muestra gratis <span aria-hidden="true">↓</span></a>
+        <a class="text-link" href="#capitulo" id="ddl-read">Leer en texto</a>
+      </div>
+    </div>
+    <div class="ddl-preview" data-pages="${esc(JSON.stringify(samplePages))}" role="group" aria-label="Páginas de la muestra">
+      <a href="${sample}" target="_blank" rel="noopener" aria-label="Abrir la muestra en PDF en otra pestaña">
+        <img id="ddl-page" src="/assets/despues-de-leer/muestra-1.webp" width="840" height="1260" alt="${esc(samplePages[0])}" loading="lazy">
+      </a>
+      <div class="ddl-controls" hidden>
+        <button type="button" aria-label="Página anterior" id="ddl-prev">←</button>
+        <span aria-live="polite" aria-atomic="true" id="ddl-count">1 / ${samplePages.length}</span>
+        <button type="button" aria-label="Página siguiente" id="ddl-next">→</button>
+      </div>
+    </div>
+  </section>`;
+}
+
 const reading = `
   <p>Piensa en el último libro que te gustó. ¿Te acuerdas del título? ¿Y qué hiciste distinto el martes siguiente?</p>
   <p>Imagina que mañana presentas tu proyecto. Llevas semanas preparándolo, pero cuando te preguntan para qué sirve, te pierdes en los detalles.</p>
@@ -9,7 +45,7 @@ const reading = `
   <p>Encuentras un consejo. Empieza por una persona y algo que le cuesta hacer. Cierras el libro y lo intentas sin mirar.</p>
   <blockquote>«Cada viernes, Ana pierde dos horas cuadrando turnos. Hice un calendario para que vea los huecos de un vistazo».</blockquote>
   <p>Cuéntaselo esta tarde a alguien y pregúntale qué problema cree que resuelves. Si te habla de los turnos de Ana, la frase ha llegado. Si solo recuerda el calendario, ya sabes qué ajustar.</p>
-  <p>En <em>Después de leer</em> practicarás con doce escenas. El cuaderno y el laboratorio te ayudarán a probar una idea tuya durante siete días.</p>`;
+  <p>En las 112 páginas de <em>Después de leer</em> encontrarás doce retos como este. Por ${kit.price}, el pack incluye el cuaderno de siete días, 36 tarjetas interactivas, lecturas para la app y archivos para Mi laboratorio y Anki.</p>`;
 
 function player() {
   const { poster, src, captions } = kit.video;
@@ -58,7 +94,7 @@ function exercise() {
         <button class="btn" id="ddl-export">Guardar mi prueba</button>
         <button class="text-link" data-next="1">Editar mi frase</button>
         <p class="ddl-small">Puedes importar tu archivo JSON en <a href="/laboratorio/mesa/">Mi laboratorio</a>. La página no guarda ni envía tu respuesta.</p>
-        <a class="text-link" href="#kit">Ver el kit de lectura</a>
+        <a class="text-link" href="#kit">Ver el pack · ${kit.price}</a>
       </div>
     </div>
   </section>`;
@@ -72,24 +108,25 @@ function dialogs() {
       ${reading}
       <a class="btn btn-lime" href="#muestra">Probar el ejercicio</a>
     </div>
-    <div data-view="cart" data-title="Tu kit digital" hidden>
+    <div data-view="cart" data-title="Tu pack digital" hidden>
       <p>Simulación de compra. No se piden datos ni se realiza ningún cargo.</p>
-      <p>Después de leer · Libro digital, cuaderno imprimible y siete días de práctica.</p>
+      <p><strong>Después de leer · Edición ampliada</strong></p>
+      <ul class="ddl-order">${contents.map(item => `<li>${esc(item.title)}</li>`).join("")}</ul>
       <button class="btn btn-lime" data-panel="offer">Simular compra · ${kit.price}</button>
     </div>
-    <div data-view="offer" data-title="Tu kit ya está disponible" hidden>
+    <div data-view="offer" data-title="Tu pack en la simulación" hidden>
       <p>Compra simulada. Puedes acceder a la muestra y al laboratorio sin añadir nada más.</p>
-      <a href="${sample}" class="text-link" download>Descargar la muestra</a>
+      <a href="${sample}" class="text-link" download>${sampleLabel}</a>
       <h3>¿Te gustaría practicar con guía?</h3>
-      <p>Amplía tu kit con la formación audiovisual <a href="${productUrl(course)}">${esc(course.title)}</a> y el libro en papel. Ambos están en preparación.</p>
+      <p>Amplía tu pack con la formación audiovisual <a href="${productUrl(course)}">${esc(course.title)}</a> y el libro en papel. Ambos están en preparación.</p>
       <button class="btn btn-lime" data-panel="extra">Simular ampliación · +${course.price}</button>
-      <button class="text-link" data-panel="base">Seguir solo con mi kit</button>
+      <button class="text-link" data-panel="base">Seguir solo con mi pack</button>
     </div>
     ${["base", "extra"].map((id) => `<div data-view="${id}" data-title="Tu biblioteca" hidden>
-      <p>${id === "base" ? "Kit digital" : "Kit, formación y edición física"} · Total simulado de ${id === "base" ? kit.price : kit.bundlePrice}.</p>
+      <p>${id === "base" ? "Pack digital" : "Pack, formación y edición física"} · Total simulado de ${id === "base" ? kit.price : kit.bundlePrice}.</p>
       <p>No hay cobros, envíos ni inscripciones. En la demostración puedes usar el laboratorio y la muestra gratuita.</p>
       <a href="${kit.week}" class="btn">Empezar mi semana</a>
-      <a href="${sample}" class="text-link" download>Descargar la muestra</a>
+      <a href="${sample}" class="text-link" download>${sampleLabel}</a>
     </div>`).join("")}
   </dialog>`;
 }
@@ -99,15 +136,15 @@ export function kitPage() {
   const body = `<section class="ddl-hero section-pad">
     <div class="ddl-intro">
       <nav class="crumbs" aria-label="Migas"><a href="/">Inicio</a><span>/</span><a href="/tienda/">Tienda</a><span>/</span><span aria-current="page">Después de leer</span></nav>
-      <p class="eyebrow">KIT DE LECTURA ACTIVA</p>
+      <p class="eyebrow">DESPUÉS DE LEER · EDICIÓN AMPLIADA</p>
       <h1>Que se note<br><em>lo que lees.</em></h1>
-      <p>Elige una idea de un libro, recuérdala sin mirar y ponla a prueba en tu próxima conversación, decisión o proyecto.</p>
+      <p>Elige una idea, recuérdala sin mirar y pruébala en tu próxima reunión o conversación. Empieza con un libro ilustrado de 112 páginas y 36 tarjetas de práctica.</p>
     </div>
     ${player()}
     <div class="ddl-actions">
-      <a class="btn btn-lime" href="#muestra">Probar el método gratis <span aria-hidden="true">↓</span></a>
-      <a class="text-link" href="#kit">Ver el kit · ${kit.price}</a>
-      <p class="ddl-small">Libro digital + cuaderno de siete días · Precio previsto</p>
+      <a class="btn btn-lime" href="#adelanto">Leer la muestra gratis <span aria-hidden="true">↓</span></a>
+      <a class="text-link" href="#kit">Ver el pack · ${kit.price}</a>
+      <p class="ddl-small">${samplePages.length} páginas sin registro · <a href="${sample}" download>Descargar PDF</a></p>
     </div>
   </section>
   <section class="ddl-grid ddl-dark section-pad" id="kit">
@@ -116,27 +153,19 @@ export function kitPage() {
       <img src="${kit.image}" alt="" width="660" height="990" loading="lazy">
     </div>
     <div>
-      <p class="eyebrow">DENTRO DEL KIT</p><h2>Después <em>de leer</em></h2>
-      <p>Un libro para tener a mano cuando cierras otro y piensas «¿y ahora qué hago con esto?».</p>
-      <details open><summary>El libro ilustrado</summary>
-        <p>56 páginas, doce capítulos y cuatro mapas visuales. Aprende a cambiar de ritmo, a detectar lo que creías entender y a explicar una idea bajo presión.</p>
-        <a class="text-link" href="#capitulo" id="ddl-read">Leer el primer capítulo</a>
-      </details>
-      <details><summary>El cuaderno de siete días</summary>
-        <p>Una pregunta al día y espacio para responder en papel. Termina la semana con una prueba hecha y una decisión sobre qué repetir.</p>
-      </details>
-      <details><summary>El laboratorio gratuito</summary>
-        <p>Haz el recorrido en pantalla. Elige si quieres guardar tus notas en el navegador o exportarlas.</p>
-        <a class="text-link" href="${kit.week}">Abrir la semana de Después de leer</a>
-      </details>
-      <p class="ddl-price">${kit.price} <small>Pago único previsto · Venta aún no abierta</small></p>
+      <p class="eyebrow">PACK DIGITAL · PAGO ÚNICO DE ${kit.price}</p>
+      <h2>Después <em>de leer</em></h2>
+      <p>Un libro para entender el método, un cuaderno para probarlo esta semana y recursos para seguir practicando a tu ritmo.</p>
+      <div class="ddl-contents">${packContents()}</div>
+      <p class="ddl-price">${kit.price} <small>Pack completo · Sin suscripción<br>Venta aún no abierta</small></p>
       <button class="btn btn-lime" id="ddl-demo" data-panel="cart" hidden>Probar compra simulada</button>
     </div>
   </section>
+  ${sampleViewer()}
   <details class="ddl-reader section-pad" id="capitulo">
     <summary>Capítulo 1 <em>El margen de las ocho</em></summary>
     <article>${firstChapter}
-      <a href="${sample}" class="btn" download>Descargar muestra · PDF</a>
+      <a href="${sample}" class="btn" download>${sampleLabel}</a>
       <a class="text-link" href="${kit.week}">Empezar mi semana</a>
     </article>
   </details>
@@ -144,17 +173,22 @@ export function kitPage() {
   <section class="ddl-grid ddl-faq section-pad" id="preguntas">
     <div><p class="eyebrow">PREGUNTAS FRECUENTES</p><h2>Antes de <em>empezar</em></h2></div>
     <div>
-      <details><summary>¿Necesito estar leyendo un libro?</summary><p>Usa las historias del kit o elige ese libro que tienes a medias.</p></details>
+      <details><summary>¿Necesito estar leyendo un libro?</summary><p>Puedes trabajar con los ejemplos del propio libro o elegir ese libro que tienes a medias.</p></details>
       <details><summary>¿Cuánto tiempo me llevará?</summary><p>Reserva unos diez minutos al día para el cuaderno. La lectura va a tu ritmo. Algunas pruebas se hacen fuera de ese tiempo, por ejemplo, en una reunión.</p></details>
-      <details><summary>¿Es el mismo pack de cuadernos de la tienda?</summary><p>Este kit empieza por un libro original de LectorLab y propone una semana de práctica. <a href="${productUrl(notebooks)}">${notebooks.title}</a> incluye dos cuadernos independientes para trabajar con tus propios libros.</p></details>
-      <details><summary>¿Qué puedo usar hoy?</summary><p>El primer capítulo, el ejercicio y el laboratorio son gratuitos. La venta del kit digital, la formación y el libro impreso todavía no está abierta.</p></details>
+      <details><summary>¿Necesito la app para practicar?</summary><p>El libro, el cuaderno y las tarjetas funcionan sin cuenta. Las tarjetas se abren en el navegador incluso sin conexión. Si usas la app, puedes importar manualmente los capítulos en TXT. En la web, el archivo JSON se importa en <a href="/laboratorio/mesa/">Mi laboratorio</a>.</p></details>
+      <details><summary>¿Qué incluye el precio de ${kit.price}?</summary><p>Todo el pack digital en un solo pago. La formación audiovisual y el libro físico serán una ampliación opcional. Puedes <a href="#muestra">probar un ejercicio gratis</a> antes de decidir.</p></details>
+      <details><summary>¿Es el mismo pack de cuadernos de la tienda?</summary><p>Este pack empieza por un libro original de LectorLab y propone una semana de práctica. <a href="${productUrl(notebooks)}">${notebooks.title}</a> incluye dos cuadernos independientes para trabajar con tus propios libros.</p></details>
+      <details><summary>¿Qué puedo usar hoy?</summary><p>El primer capítulo, el ejercicio y el laboratorio son gratuitos. La venta del pack digital, la formación y el libro impreso todavía no está abierta.</p></details>
     </div>
   </section>
   <section class="ddl-end section-pad"><h2>Una idea. <em>Esta semana.</em></h2>
-    <a class="btn" href="${kit.week}">Empezar mis siete días gratis <span aria-hidden="true">↗</span></a>
+    <div class="ddl-sample-links">
+      <a class="btn" href="#kit">Ver el pack · ${kit.price} <span aria-hidden="true">↑</span></a>
+      <a class="text-link" href="${kit.week}">Empezar siete días gratis en el laboratorio</a>
+    </div>
   </section>`;
   return { path: url.slice(1) + "index.html", html: layout({
-    title: "Después de leer · Kit de lectura activa — LectorLab", description: kit.short,
+    title: `Después de leer · 112 páginas y pack digital por ${kit.price} — LectorLab`, description: kit.short,
     path: url, active: "kit", page: "kit", entry: "/src/kit.js", body, after: dialogs(),
   }) };
 }
@@ -178,4 +212,23 @@ const firstChapter = `
   <p><strong>Escena.</strong> Hoy a las ocho, antes de repartir el trabajo.</p>
   <p><strong>Pregunta.</strong> ¿Cómo averiguo qué puede retrasar el montaje?</p>
   <p>Escribe una pregunta que caduque esta semana. Si la misma frase valdría para cualquier persona en cualquier año, añade un lugar, una decisión o un interlocutor.</p>
-  <p>¿Qué dato podría obligarte a cambiar de pregunta?</p>`;
+  <p>¿Qué dato podría obligarte a cambiar de pregunta?</p>
+  <h2>Lo que el rojo dejaba fuera</h2>
+  <p><strong>Florence Nightingale · 1858</strong></p>
+  <p>En una historia de guerra, las heridas suelen ocupar el primer plano. En una célebre lámina de Florence Nightingale cabían en una zona roja que, en algunos meses, resultaba minúscula junto a la azul.</p>
+  <p>La enfermera presentó dos diagramas. Uno recorría los meses de abril de 1854 a marzo de 1855. El otro empezaba en abril de 1855. Cada sector correspondía a un mes. El área azul representaba la mortalidad por enfermedades consideradas prevenibles. El negro agrupaba otras causas.</p>
+  <p>Prueba a imaginar la misma página con una sola cifra en el centro. Sabrías cuánto se había perdido y seguirías sin saber dónde buscar una oportunidad de evitar la siguiente pérdida.</p>
+  <h2>El valor de una pregunta</h2>
+  <p>La pregunta que mejor aprovecha una hora de lectura suele poder arruinarte un plan. Si ninguna respuesta cambiaría tu decisión, quizá estés buscando permiso para hacer lo que ya te apetecía.</p>
+  <p>Imagina que diriges el taller de Inés. Si el atasco está en la puerta, desmontarás el decorado. Si falta personal, llamarás a otra persona. Esa pequeña bifurcación da a tu lectura un trabajo concreto. Busca qué observación permite elegir entre las dos explicaciones.</p>
+  <p>Hay preguntas que se vuelven importantes justo cuando desaparecen las categorías. ¿Y si nadie ha comprobado el tamaño de la puerta porque todos creían que era responsabilidad de otro? Deja una casilla para una causa que aún no sabes nombrar. En el gráfico de Nightingale, distinguir las causas resultaba informativo. Atribuir el cambio entre años a una única intervención exigiría más pruebas.</p>
+  <h2>Dirección de equipos · Las llaves de la sala</h2>
+  <p>Una academia quiere comprar otro proyector porque las clases empiezan tarde. De diez retrasos, seis coinciden con la espera de una llave, tres con el ordenador y uno sigue sin explicación. Probar una segunda llave durante una semana cuesta menos que comprar el aparato. Falta ver si los retrasos bajan.</p>
+  <p>¿Qué dato cambiaría la decisión que tengo delante?</p>
+  <p>Escribe dos causas posibles y una acción distinta para cada una. Busca en tu lectura una pregunta que permita separarlas.</p>
+  <p>Momento sugerido · Antes de aprobar la siguiente compra o cambio de proceso.</p>
+  <h2>Caso para resolver</h2>
+  <p>Un curso tiene muchas bajas. Alguien propone grabar clases más cortas. ¿Qué averiguarías antes de encargar la grabación?</p>
+  <h2>Solución orientativa</h2>
+  <p>Distinguiría las bajas anteriores a la primera clase de las que llegan a mitad de una sesión. Si casi nadie consigue abrir el curso, probaría primero el acceso. La duración sigue siendo una hipótesis para el segundo grupo.</p>
+  <p>Fuentes de la historia de Nightingale · <a href="https://www.ncbi.nlm.nih.gov/nlmcatalog/101598842">National Library of Medicine</a> y <a href="https://commons.wikimedia.org/wiki/File:Nightingale-mortality.jpg">lámina original</a>.</p>`;

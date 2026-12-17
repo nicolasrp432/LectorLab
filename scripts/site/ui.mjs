@@ -78,7 +78,7 @@ function footer() {
       </div>
       <nav class="footer-col" aria-label="Habilidades"><p class="eyebrow">HABILIDADES</p><ul>${skillLinks}</ul></nav>
       <nav class="footer-col" aria-label="Tienda"><p class="eyebrow">TIENDA</p><ul>
-        <li><a href="${productUrl(kit)}">${kit.title} · Kit de lectura</a></li>
+        <li><a href="${productUrl(kit)}">${kit.title} · Pack de lectura</a></li>
         <li><a href="/tienda/curso-lectura-rapida/">Curso de lectura estratégica</a></li><li><a href="/tienda/cuadernos-lectorlab/">Cuadernos LectorLab</a></li>
         <li><a href="/tienda/?tipo=book">Libros</a></li>
         <li><a href="/tienda/?tipo=gadget">Gadgets de lectura</a></li>
@@ -187,10 +187,10 @@ function affiliateFlag(item) {
 export function productCard(item, { heading = "h3" } = {}) {
   const itemSkills = skillsOf(item.id);
   const skillNames = itemSkills.map((s) => getSkill(s)?.name).filter(Boolean);
-  const typeLabel = { kit: "KIT DIGITAL", book: "LIBRO", gadget: "GADGET", course: "CURSO", notebook: "CUADERNOS" }[item.type];
+  const typeLabel = { kit: "EDICIÓN AMPLIADA", book: "LIBRO", gadget: "GADGET", course: "CURSO", notebook: "CUADERNOS" }[item.type];
   const href = productUrl(item);
   const external = !href.startsWith("/");
-  const internalLabels = { course: "Ver el curso", notebook: "Ver los cuadernos", kit: "Leer la muestra" };
+  const internalLabels = { course: "Ver el curso", notebook: "Ver los cuadernos", kit: "Ver el pack y la muestra" };
   const media =
     ["book", "kit"].includes(item.type)
       ? bookCover(item)

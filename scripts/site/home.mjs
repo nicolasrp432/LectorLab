@@ -44,10 +44,13 @@ export function home() {
         <img src="${kit.image}" alt="" loading="lazy" width="660" height="990">
       </a>
       <div>
-        <p class="eyebrow">EL LIBRO DE LECTORLAB · KIT DIGITAL</p>
+        <p class="eyebrow">EL LIBRO DE LECTORLAB · EDICIÓN AMPLIADA</p>
         <h3>Después <em>de leer</em></h3>
-        <p>Peter empezó con una conversación. ¿Y tú? Elige una idea que quieras recordar y pruébala esta semana con doce historias, mapas visuales y un cuaderno de siete días.</p>
-        <a class="btn" href="${productUrl(kit)}">Descubrir el kit y leer la muestra <span aria-hidden="true">↗</span></a>
+        <p>Peter empezó con una conversación. ¿Qué te gustaría hacer mejor esta semana? Elige un reto entre 112 páginas ilustradas y pruébalo con el cuaderno de siete días y las 36 tarjetas.</p>
+        <div class="book-invite-links">
+          <a class="btn" href="${productUrl(kit)}">Ver el pack · ${kit.price} <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="${kit.sample}" download>Descargar muestra gratuita · ${kit.samplePages.length} páginas</a>
+        </div>
       </div>
     </article>
     <div class="own-grid">${ownProduct(notebooks)}${ownProduct(course)}</div>

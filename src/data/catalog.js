@@ -221,9 +221,42 @@ export const course = {
 export const kit = {
   id: "despues-de-leer", slug: "despues-de-leer", type: "kit",
   title: "Después de leer", author: "LectorLab",
-  price: "9,90 €", bundlePrice: "58,90 €", status: "Precio previsto", checkoutUrl: "",
+  price: "9,90 €", bundlePrice: "58,90 €", status: "Pago único", checkoutUrl: "",
   image: "/assets/despues-de-leer/portada.webp",
-  short: "Un libro ilustrado y un cuaderno para poner una idea en práctica en siete días.",
+  short: "112 páginas ilustradas, un cuaderno de siete días y 36 tarjetas para practicar. Incluye lecturas para la app y archivos para Mi laboratorio y Anki.",
+  sample: "/downloads/despues-de-leer-muestra.pdf",
+  samplePages: [
+    "Portada de la muestra gratuita", "Una página, una prueba", "El margen de las ocho",
+    "Una pregunta con fecha", "Del tema a la escena", "Lo que el rojo dejaba fuera",
+    "El valor de una pregunta", "Las llaves de la sala", "Antes de volver a grabar",
+    "¿Dónde vas a probar tu próxima idea?",
+  ],
+  contents: [
+    {
+      title: "Libro ilustrado de 112 páginas", format: "PDF",
+      detail: "Doce capítulos combinan escenas de ficción, historias documentadas y modelos mentales. Practica con 12 retos profesionales, contrasta tus respuestas y resuelve un caso final. Incluye cuatro mapas visuales y fuentes enlazadas.",
+    },
+    {
+      title: "Cuaderno de siete días", format: "PDF rellenable",
+      detail: "Elige un problema, ensaya una respuesta y anota qué ocurrió. Puedes rellenar el cuaderno en pantalla o imprimirlo. Una semana después, vuelve a la última hoja y comprueba qué recuerdas.",
+    },
+    {
+      title: "36 tarjetas interactivas", format: "HTML",
+      detail: "Por cada capítulo, recuerda una idea, resuelve otro caso y prepara una prueba propia. Practica sin conexión en el navegador, marca lo que quieras repetir y guarda tu sesión en un archivo.",
+    },
+    {
+      title: "12 lecturas para la app", format: "TXT",
+      detail: "Carga el capítulo que te interese en la biblioteca de LectorLab o pega su texto. Las lecturas están adaptadas para practicar en el lector, sin las imágenes del PDF.",
+    },
+    {
+      title: "12 propuestas para Mi laboratorio", format: "JSON",
+      detail: "Lleva las doce propuestas al tablero de ideas de la web. Cada una incluye una pregunta, una acción y un momento para probarla. Exporta antes tus notas actuales, ya que la importación sustituye el tablero.",
+    },
+    {
+      title: "Las 36 tarjetas para Anki", format: "TSV",
+      detail: "Si ya repasas con Anki, importa las mismas 36 tarjetas con su pregunta y respuesta. Así podrás repasarlas junto a tus otros mazos.",
+    },
+  ],
   skills: ["leer-mejor", "comunicar", "hablar-en-publico", "foco-y-habitos"],
   week: "/laboratorio/?ruta=despues-de-leer#laboratorio",
   video: { src: "", captions: "", poster: "/assets/despues-de-leer/peter.webp" },

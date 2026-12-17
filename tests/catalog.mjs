@@ -63,3 +63,8 @@ assert.equal(getProduct(kit.id), kit);
 assert.equal(productUrl(kit), "/tienda/despues-de-leer/");
 assert.equal(kit.checkoutUrl, "");
 assert.ok(skillsOf(kit.id).every(slug => getSkill(slug)));
+
+assert.equal(kit.price, "9,90 €");
+assert.equal(kit.samplePages.length, 10);
+assert.equal(kit.contents.length, 6);
+assert.equal(kit.contents[0].title, "Libro ilustrado de 112 páginas");

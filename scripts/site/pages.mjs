@@ -189,7 +189,7 @@ function shop() {
             <p class="eyebrow">LA TIENDA DE LECTORLAB</p>
             <h1 class="page-title">La tienda del lector<br /><em>que aprende haciendo.</em></h1>
           </div>
-          <p class="page-lead">Cuadernos para acompañar tu lectura, un curso en desarrollo, libros por habilidad y accesorios para crear tu rincón lector.</p>
+          <p class="page-lead">Descubre <a href="${productUrl(kit)}"><u>Después de leer</u></a>, nuestro pack de ${kit.price}, o explora los libros, cuadernos, cursos y accesorios de lectura.</p>
         </div>
       </section>
 
@@ -420,7 +420,7 @@ function affiliates() {
               : "En esta versión los enlaces no generan comisión. Si en el futuro lo hacen, lo indicaremos en cada ficha y en esta página."
           }</p>
           <p>Elegimos las recomendaciones por lo que enseñan, no por la comisión. No publicamos reseñas inventadas ni precios que no podamos mantener actualizados.</p>
-          <p>Nuestros productos propios son el kit Después de leer (en preparación), el pack de cuadernos y herramientas (contenido preparado) y el curso de lectura estratégica (producción audiovisual). La venta aún no está abierta. Los libros destacados muestran las portadas de sus ediciones enlazadas. El resto de portadas tipográficas son interpretaciones gráficas de LectorLab.</p>
+          <p>Nuestros productos propios son el pack Después de leer (edición ampliada de 112 páginas), el pack de cuadernos y herramientas (contenido preparado) y el curso de lectura estratégica (producción audiovisual). La venta aún no está abierta. Los libros destacados muestran las portadas de sus ediciones enlazadas. El resto de portadas tipográficas son interpretaciones gráficas de LectorLab.</p>
           <a class="text-link" href="/tienda/">Volver a la tienda ↗</a>
         </div>
       </section>`;
