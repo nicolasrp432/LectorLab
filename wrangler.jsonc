@@ -2,13 +2,13 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "lectorlab",
   "compatibility_date": "2026-10-19",
-  "observability": {
-    "enabled": true
-  },
-  // Sitio estático multipágina: Wrangler sube el resultado de `npm run build`
-  // (dist/) como assets, sin Worker script ni plugin de Vite.
+  "main": "worker/index.js",
+  "observability": { "enabled": true },
+  "kv_namespaces": [{ "binding": "PACKS" }],
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/pack/*"],
     "not_found_handling": "404-page"
   }
 }

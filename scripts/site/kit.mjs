@@ -159,7 +159,13 @@ export function kitPage() {
       <h2>Después <em>de leer</em></h2>
       <p>Un libro para entender el método, un cuaderno para probarlo esta semana y recursos para seguir practicando a tu ritmo.</p>
       <div class="ddl-contents">${packContents()}</div>
-      <p class="ddl-price">${kit.price} <small>Pack completo · Sin suscripción<br>Venta aún no abierta</small></p>
+      <p class="ddl-price">${kit.price} <small>Pack completo · Sin suscripción</small></p>
+      <div id="ddl-pay">
+        <p id="ddl-status" role="status">Venta aún no abierta</p>
+        <button type="button" class="btn btn-lime" id="ddl-buy" hidden>Comprar por ${kit.price} ↗</button>
+        <a class="btn btn-lime" id="ddl-download" download hidden>Descargar mi pack ↓</a>
+        <button type="button" class="btn btn-lime" id="ddl-retry" hidden>Comprobar de nuevo</button>
+      </div>
       <button class="btn btn-lime" id="ddl-demo" data-panel="cart" hidden>Probar compra simulada</button>
     </div>
   </section>
@@ -180,7 +186,7 @@ export function kitPage() {
       <details><summary>¿Necesito la app para practicar?</summary><p>El libro, el cuaderno y las tarjetas funcionan sin cuenta. Las tarjetas se abren en el navegador incluso sin conexión. En el <a href="${kit.lab}">laboratorio de lectura</a> puedes practicar gratis el primer caso y abrir cualquiera de los 12 TXT del pack. En la web, el archivo JSON se importa en <a href="/laboratorio/mesa/">Mi laboratorio</a>.</p></details>
       <details><summary>¿Qué incluye el precio de ${kit.price}?</summary><p>Todo el pack digital en un solo pago. La formación audiovisual y el libro físico serán una ampliación opcional. Puedes <a href="#muestra">probar un ejercicio gratis</a> antes de decidir.</p></details>
       <details><summary>¿Es el mismo pack de cuadernos de la tienda?</summary><p>Este pack empieza por un libro original de LectorLab y propone una semana de práctica. <a href="${productUrl(notebooks)}">${notebooks.title}</a> incluye dos cuadernos independientes para trabajar con tus propios libros.</p></details>
-      <details><summary>¿Qué puedo usar hoy?</summary><p>El primer capítulo, el ejercicio y el laboratorio son gratuitos. La venta del pack digital, la formación y el libro impreso todavía no está abierta.</p></details>
+      <details><summary>¿Qué puedo usar hoy?</summary><p>El primer capítulo, el ejercicio y el laboratorio son gratuitos. Consulta la disponibilidad del <a href="#kit">pack digital</a> en esta página. La formación y el libro impreso aún no están a la venta.</p></details>
     </div>
   </section>
   <section class="ddl-end section-pad"><h2>Una idea. <em>Esta semana.</em></h2>

@@ -237,3 +237,8 @@ body:has(#ddl-dialog[open]) { overflow: hidden; }
 @media (scripting: none) {
   #ddl-play, .ddl-sheet button { display: none; }
 }
+
+#ddl-pay [hidden] { display: none !important; }
+#ddl-pay #ddl-status { font-size: 15px; line-height: 1.5; margin: 0 0 16px; max-width: 46ch; color: inherit; }
+#ddl-pay .btn { max-width: 100%; white-space: normal; text-align: center; }
+#ddl-pay .btn:disabled { cursor: progress; opacity: .8; }

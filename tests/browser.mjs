@@ -4,6 +4,7 @@ import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, extname, join } from 'node:path';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
+import worker from '../worker/index.js';
 import { kit } from '../src/data/catalog.js';
 import { allPages } from '../scripts/site/pages.mjs';
 
@@ -11,6 +12,12 @@ const root = resolve('dist');
 const mime = {'.html':'text/html', '.css':'text/css', '.js':'application/javascript', '.webp':'image/webp', '.svg':'image/svg+xml', '.ttf':'font/ttf', '.pdf':'application/pdf'};
 const server=createServer(async(req,res)=>{
   try {
+    if(req.url.startsWith('/api/pack/')){
+      const result=await worker.fetch(new Request('https://lectorlab.nicolasrp432.workers.dev'+req.url),{});
+      res.writeHead(result.status,Object.fromEntries(result.headers));
+      res.end(await result.text());
+      return;
+    }
     let path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
     if(!path.startsWith(root+'/') && path!==root) throw Error('invalid path');
     if((await stat(path)).isDirectory()) path=join(path,'index.html');
@@ -119,6 +126,43 @@ try {
   await page.locator('#ddl-export').click();
   const card=JSON.parse(await readFile(await (await cardDownload).path(),'utf8'));
   assert.equal(card.ideas[0].recall,phrase);
+  // Simulate only the remote API here. Worker tests cover server validation separately.
+  const offer=base+'/tienda/despues-de-leer/';
+  let checkoutState={mode:'test',state:'none'};
+  let attempts=0;
+  await page.route('**/api/pack/**',route=>{
+    if(route.request().url().endsWith('/iniciar')){
+      attempts++;
+      assert.equal(route.request().postDataJSON().mode,'test');
+      return route.fulfill({json:{url:'https://checkout.stripe.com/c/pay/mock'}});
+    }
+    return route.fulfill({json:checkoutState});
+  });
+  await page.route('https://checkout.stripe.com/**',r=>r.fulfill({body:'Checkout de prueba'}));
+  await page.goto(offer,{waitUntil:'networkidle'});
+  assert.ok(await page.locator('#ddl-buy').isHidden());
+  await page.goto(offer+'?prueba=stripe#kit');
+  await page.locator('#ddl-buy').click();
+  await page.waitForURL('https://checkout.stripe.com/**');
+  assert.equal(attempts,1);
+  checkoutState={mode:'live',state:'open'};
+  await page.setViewportSize({width:320,height:800});
+  await page.goto(offer+'?pago=cancelado#kit',{waitUntil:'networkidle'});
+  assert.match(await page.locator('#ddl-buy').innerText(),/Retomar/i);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  checkoutState={mode:'live',state:'none'};
+  await page.goto(offer+'?pago=volver#kit',{waitUntil:'networkidle'});
+  assert.ok(await page.locator('#ddl-download').isHidden());
+  assert.ok(await page.locator('#ddl-buy').isHidden());
+  checkoutState={mode:'live',state:'paid',paidMode:'live'};
+  await page.locator('#ddl-retry').click();
+  await page.locator('#ddl-download').waitFor();
+  assert.equal(await page.locator('#ddl-download').getAttribute('href'),'/api/pack/descargar');
+  assert.ok(await page.locator('#ddl-buy').isHidden());
+  await page.unroute('**/api/pack/**');
+  await page.setViewportSize({width:1440,height:1000});
+  console.log('PASS: Stripe test, cancel, unverified return, confirmed download.');
+
   await page.goto(base+'/tienda/despues-de-leer/?demo=1#kit',{waitUntil:'networkidle'});
   for(const plan of ['extra','base']){
     if (plan==='base') await page.keyboard.press('Escape');

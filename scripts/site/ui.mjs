@@ -210,7 +210,7 @@ export function productCard(item, { heading = "h3" } = {}) {
         <${heading} class="product-title">${esc(item.title)}</${heading}>
         ${item.author ? `<p class="product-author">${esc(item.author)}</p>` : ""}
         <p class="product-note">${esc(item.note || item.short || "")}</p>
-        ${item.price ? `<p class="card-price">${esc(item.price)} <small>${esc(item.status)} · venta no abierta</small></p>` : ""}
+        ${item.price ? `<p class="card-price">${esc(item.price)} <small>${esc(item.status)}${item.type === "kit" ? " · digital" : " · venta no abierta"}</small></p>` : ""}
         <div class="product-foot">${cta}${external ? affiliateFlag(item) : ""}</div>
       </div>
     </article>`;

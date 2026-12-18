@@ -16,3 +16,8 @@ __pycache__/
 /tienda/
 /laboratorio/
 /afiliados/
+
+# Private checkout configuration and delivery files
+.dev.vars*
+.wrangler/
+*.zip

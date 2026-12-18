@@ -421,7 +421,7 @@ function affiliates() {
               : "En esta versión los enlaces no generan comisión. Si en el futuro lo hacen, lo indicaremos en cada ficha y en esta página."
           }</p>
           <p>Elegimos las recomendaciones por lo que enseñan, no por la comisión. No publicamos reseñas inventadas ni precios que no podamos mantener actualizados.</p>
-          <p>Nuestros productos propios son el pack Después de leer (edición de laboratorio de 128 páginas), el pack de cuadernos y herramientas (contenido preparado) y el curso de lectura estratégica (producción audiovisual). La venta aún no está abierta. Los libros destacados muestran las portadas de sus ediciones enlazadas. El resto de portadas tipográficas son interpretaciones gráficas de LectorLab.</p>
+          <p>Nuestros productos propios son el pack Después de leer (edición de laboratorio de 128 páginas), el pack de cuadernos y herramientas (contenido preparado) y el curso de lectura estratégica (producción audiovisual). Cada ficha indica si el producto está disponible. Los libros destacados muestran las portadas de sus ediciones enlazadas. El resto de portadas tipográficas son interpretaciones gráficas de LectorLab.</p>
           <a class="text-link" href="/tienda/">Volver a la tienda ↗</a>
         </div>
       </section>`;

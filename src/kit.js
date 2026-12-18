@@ -1,5 +1,6 @@
 import "./common.js";
 import "./kit.css";
+import "./checkout.js";
 import { backup, downloadFile, emptyIdea } from "./learning-core.js";
 
 const dialog = document.querySelector("#ddl-dialog");
