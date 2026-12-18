@@ -10,6 +10,7 @@ function setupCheckout() {
   const retry = area.querySelector('#ddl-retry');
   const returned = query.get('pago');
   const testing = query.get('prueba') === 'stripe';
+  const sandboxLink = 'https://buy.stripe.com/test_3cI6oHfOZedefbQbqB8bS00';
   let mode;
   let verifying = false;
   function show(message, action) {
@@ -45,6 +46,9 @@ function setupCheckout() {
         show(mode === 'test' ? 'Entorno de prueba. Usa una tarjeta de prueba de Stripe. Sin cobro ni entrega del libro.' :
           (returned === 'cancelado' ? 'Has vuelto sin terminar la compra. ' : '') +
           'IVA incluido. Paga con tarjeta en Stripe y descarga el ZIP al volver a este navegador. Mantén activas las cookies.', buy);
+      } else if (testing && mode === 'closed' && result.state === 'none' && !returned) {
+        buy.textContent = 'Probar Stripe · 9,90 €';
+        show('Solo pruebas. Usa una tarjeta de prueba. Verás el resultado en Stripe, sin cargo real ni descarga del libro.', buy);
       } else show('Venta aún no abierta');
     } catch {
       show('Ahora mismo no podemos comprobar el pago. Si ya pagaste, evita repetir la compra.', retry);
@@ -56,6 +60,10 @@ function setupCheckout() {
   }
   buy.addEventListener('click', async () => {
     if (buy.disabled || buy.hidden) return;
+    if (testing && mode === 'closed') {
+      location.assign(sandboxLink);
+      return;
+    }
     buy.disabled = true;
     status.textContent = 'Abriendo Stripe…';
     try {

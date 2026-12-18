@@ -128,6 +128,10 @@ try {
   assert.equal(card.ideas[0].recall,phrase);
   // Simulate only the remote API here. Worker tests cover server validation separately.
   const offer=base+'/tienda/despues-de-leer/';
+  await page.route('https://buy.stripe.com/test_**',r=>r.fulfill({body:'Pruebas de Stripe'}));
+  await page.goto(offer+'?prueba=stripe#kit');
+  await page.locator('#ddl-buy').click();
+  await page.waitForURL('https://buy.stripe.com/test_**');
   let checkoutState={mode:'test',state:'none'};
   let attempts=0;
   await page.route('**/api/pack/**',route=>{
