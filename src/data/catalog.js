@@ -14,7 +14,7 @@ export const AMAZON_TAG = "";
 
 export const SITE = {
   name: "LectorLab",
-  url: "https://lectorlab.com", // TODO: dominio definitivo
+  url: "https://lectorlab.nicolasrp432.workers.dev",
   claim: "Lee. Aprende. Hazlo posible.",
   promise:
     "Te ayudamos a elegir qué leer, a leer mejor y a convertir lo leído en una habilidad.",
@@ -223,18 +223,20 @@ export const kit = {
   title: "Después de leer", author: "LectorLab",
   price: "9,90 €", bundlePrice: "58,90 €", status: "Pago único", checkoutUrl: "",
   image: "/assets/despues-de-leer/portada.webp",
-  short: "112 páginas ilustradas, un cuaderno de siete días y 36 tarjetas para practicar. Incluye lecturas para la app y archivos para Mi laboratorio y Anki.",
+  short: "128 páginas ilustradas, un cuaderno de siete días y 36 tarjetas para practicar. Incluye lecturas para la app y archivos para Mi laboratorio y Anki.",
   sample: "/downloads/despues-de-leer-muestra.pdf",
+  lab: "/laboratorio/despues-de-leer/",
   samplePages: [
     "Portada de la muestra gratuita", "Una página, una prueba", "El margen de las ocho",
     "Una pregunta con fecha", "Del tema a la escena", "Lo que el rojo dejaba fuera",
-    "El valor de una pregunta", "Las llaves de la sala", "Antes de volver a grabar",
-    "¿Dónde vas a probar tu próxima idea?",
+    "El valor de una pregunta", "Las llaves de la sala", "La pregunta que llegó tarde",
+    "Antes de volver a grabar", "La puerta de atrás",
+    "Ahora te toca abrir la puerta.",
   ],
   contents: [
     {
-      title: "Libro ilustrado de 112 páginas", format: "PDF",
-      detail: "Doce capítulos combinan escenas de ficción, historias documentadas y modelos mentales. Practica con 12 retos profesionales, contrasta tus respuestas y resuelve un caso final. Incluye cuatro mapas visuales y fuentes enlazadas.",
+      title: "Libro ilustrado de 128 páginas", format: "PDF",
+      detail: "Doce capítulos combinan escenas de ficción, historias documentadas y modelos mentales. Encontrarás 12 retos profesionales, 12 casos para practicar en el laboratorio, cuatro escenas en el teatro de Inés y un proyecto final. Incluye cuatro mapas visuales y fuentes enlazadas.",
     },
     {
       title: "Cuaderno de siete días", format: "PDF rellenable",
@@ -245,8 +247,8 @@ export const kit = {
       detail: "Por cada capítulo, recuerda una idea, resuelve otro caso y prepara una prueba propia. Practica sin conexión en el navegador, marca lo que quieras repetir y guarda tu sesión en un archivo.",
     },
     {
-      title: "12 lecturas para la app", format: "TXT",
-      detail: "Carga el capítulo que te interese en la biblioteca de LectorLab o pega su texto. Las lecturas están adaptadas para practicar en el lector, sin las imágenes del PDF.",
+      title: "12 lecturas para la web y la app", format: "TXT",
+      detail: "Abre el TXT de tu capítulo en el laboratorio web para practicar su caso o llévalo a la biblioteca de LectorLab. Las lecturas están adaptadas para practicar en el lector, sin las imágenes del PDF.",
     },
     {
       title: "12 propuestas para Mi laboratorio", format: "JSON",

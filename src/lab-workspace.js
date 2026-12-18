@@ -35,3 +35,25 @@ $('book-filter').addEventListener('change',e=>{for(const card of document.queryS
 for(const b of document.querySelectorAll('[data-prompt]'))b.addEventListener('click',()=>{add({title:b.dataset.title,source:b.dataset.source,question:b.dataset.prompt});$('editor-title').scrollIntoView({behavior:'smooth',block:'start'});});
 try{const raw=store.read();if(raw){ideas=parseBackup(raw).ideas;active=ideas[0]?.id||null;remember=true;$('remember').checked=true;status('Copia recuperada. Tus notas no se envían a LectorLab.');}}catch{status('La copia guardada no se puede abrir. No la hemos sobrescrito. Importa una copia JSON válida o exporta tus datos desde la versión anterior.');}
 render();
+
+// El lector entrega una sola ficha en esta pestaña. Nunca importa un tablero entero.
+if(new URLSearchParams(location.search).get("desde")==="libro"){
+  const key="lectorlab-reading-v1";
+  try{
+    const raw=sessionStorage.getItem(key);
+    if(raw){
+      const incoming=parseBackup(raw).ideas;
+      if(incoming.length!==1)throw Error();
+      const seed=incoming[0];
+      if(ideas.some(x=>x.id===seed.id))seed.id=emptyIdea().id;
+      if(ideas.length>=100 || backup([...ideas,seed]).length>1000000){
+        status("No queda espacio para la ficha. Vuelve atrás y descarga tus notas.");
+      }else{
+        add(seed);
+        sessionStorage.removeItem(key);
+        history.replaceState(null,"",location.pathname);
+        if(!remember)status("Prueba añadida a esta sesión. Para conservarla, activa el guardado o descarga una copia.");
+      }
+    }
+  }catch{status("No se pudo abrir la ficha. Vuelve a la lectura y descarga tus notas.");}
+}

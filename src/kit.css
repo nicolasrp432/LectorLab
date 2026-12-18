@@ -184,7 +184,7 @@ html[data-motion="on"] #ddl-play:hover img { transform: scale(1.035); }
 .ddl-reader summary { font-size: 14px; }
 .ddl-reader summary em { font: italic clamp(21px, 2.4vw, 36px) var(--serif); }
 .ddl-reader article { width: min(100%, 630px); margin: 32px auto 60px; font: 1.18rem/1.76 Georgia, serif; }
-.ddl-reader article img { width: 165px; margin: auto; mix-blend-mode: multiply; }
+.ddl-reader article img { width: min(230px, 75%); height: auto; max-height: 210px; object-fit: contain; margin: auto; }
 .ddl-reader article h2 { font: 400 clamp(36px, 4vw, 56px)/1.1 var(--serif); letter-spacing: -.02em; margin: 32px 0 18px; }
 .ddl-reader a { font-family: var(--sans); margin: 0 14px 12px 0; }
 .ddl-rule { font: italic 1.7rem/1.1 var(--serif); color: var(--ddl-coral); margin: 34px 0 0; }

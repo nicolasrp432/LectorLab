@@ -61,7 +61,7 @@ try {
   console.log(JSON.stringify({layoutIssues}));
   await page.setViewportSize({width:1440,height:1000});
   await page.emulateMedia({reducedMotion:'reduce'});
-  for(const path of ['/','/tienda/','/tienda/despues-de-leer/','/tienda/curso-lectura-rapida/','/tienda/cuadernos-lectorlab/','/laboratorio/','/laboratorio/mesa/','/habilidades/comunicar/']) {
+  for(const path of ['/','/tienda/','/tienda/despues-de-leer/','/tienda/curso-lectura-rapida/','/tienda/cuadernos-lectorlab/','/laboratorio/',kit.lab,'/laboratorio/mesa/','/habilidades/comunicar/']) {
     await page.goto(base+path,{waitUntil:'networkidle'});
     const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
     for(const v of result.violations) accessibility.push({path,id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))});
@@ -96,12 +96,12 @@ try {
     if(i) await page.locator('#ddl-next').click();
     assert.equal(await page.locator('#ddl-page').getAttribute('alt'),kit.samplePages[i]);
     await page.locator('#ddl-page').evaluate(img=>img.decode());
-    assert.equal(await page.locator('#ddl-count').textContent(),(i+1)+' / 10');
+    assert.equal(await page.locator('#ddl-count').textContent(),(i+1)+' / '+kit.samplePages.length);
   }
   assert.ok(await page.locator('#ddl-next').isDisabled());
   await page.locator('#ddl-prev').click();
   await page.keyboard.press('ArrowLeft');
-  assert.equal(await page.locator('#ddl-count').textContent(),'8 / 10');
+  assert.equal(await page.locator('#ddl-count').textContent(),'10 / 12');
   const sampleDownload=page.waitForEvent('download');
   await page.locator('#adelanto a[download]').click();
   const pdf=await readFile(await (await sampleDownload).path());
@@ -179,6 +179,30 @@ try {
   assert.equal(await page.locator('#board .idea-card').count(),1);
   await page.screenshot({path:'tmp/qa/platform-desktop.png',fullPage:true});
   console.log('PASS: public platform creation, stage validation, review, persistence, backup and rejected import.');
+  await page.goto(base+kit.lab,{waitUntil:"networkidle"});
+  await page.locator("#rl-file").setInputFiles({name:"no.txt",mimeType:"text/plain",buffer:Buffer.from("Sin formato")});
+  await page.locator("#rl-status").filter({hasText:"Elige un TXT de Para-la-app"}).waitFor();
+  await page.locator("#rl-next").click();
+  assert.ok(await page.locator("#rl-scene").isHidden());
+  await page.fill("#rl-recall","Raúl ya había avisado <b>dos veces</b>.");
+  await page.locator("#rl-next").click();
+  const options=page.locator("#rl-choice button");
+  await options.first().click();
+  assert.ok(await page.locator("#rl-next").isDisabled());
+  await options.nth(1).click();
+  assert.equal(await page.locator("#rl-written").textContent(),"Raúl ya había avisado <b>dos veces</b>.");
+  await page.fill("#rl-contrast","Hay que averiguar qué pasó con los avisos.");
+  await page.locator("#rl-next").click();
+  await page.fill("#rl-action","Confirmar quién recibirá el aviso.");
+  await page.fill("#rl-cue","Antes de la reunión.");
+  await page.locator("#rl-next").click();
+  await page.locator("#rl-board").click();
+  await page.waitForURL(base+"/laboratorio/mesa/");
+  assert.equal(await page.locator("#board .idea-card").count(),2);
+  assert.equal(await page.inputValue("#action"),"Confirmar quién recibirá el aviso.");
+  await page.reload({waitUntil:"networkidle"});
+  assert.equal(await page.locator("#board .idea-card").count(),2);
+  console.log("PASS: free reading, recall, contrast, safe transfer and preservation of the existing board.");
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.goto(base+'/tienda/curso-lectura-rapida/',{waitUntil:'networkidle'});
   await page.waitForFunction(()=>document.querySelector('#course-scene canvas'));

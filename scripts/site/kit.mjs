@@ -22,6 +22,7 @@ function sampleViewer() {
       <p>Lee su historia, descubre qué hizo visible Florence Nightingale con un gráfico y prueba el método con un caso de trabajo.</p>
       <div class="ddl-sample-links">
         <a href="${sample}" class="btn" download>Descargar muestra gratis <span aria-hidden="true">↓</span></a>
+        <a class="text-link" href="${kit.lab}">Practicar con Inés ↗</a>
         <a class="text-link" href="#capitulo" id="ddl-read">Leer en texto</a>
       </div>
     </div>
@@ -45,7 +46,7 @@ const reading = `
   <p>Encuentras un consejo. Empieza por una persona y algo que le cuesta hacer. Cierras el libro y lo intentas sin mirar.</p>
   <blockquote>«Cada viernes, Ana pierde dos horas cuadrando turnos. Hice un calendario para que vea los huecos de un vistazo».</blockquote>
   <p>Cuéntaselo esta tarde a alguien y pregúntale qué problema cree que resuelves. Si te habla de los turnos de Ana, la frase ha llegado. Si solo recuerda el calendario, ya sabes qué ajustar.</p>
-  <p>En las 112 páginas de <em>Después de leer</em> encontrarás doce retos como este. Por ${kit.price}, el pack incluye el cuaderno de siete días, 36 tarjetas interactivas, lecturas para la app y archivos para Mi laboratorio y Anki.</p>`;
+  <p>En las 128 páginas de <em>Después de leer</em> encontrarás doce retos como este. Por ${kit.price}, el pack incluye el cuaderno de siete días, 36 tarjetas interactivas, lecturas para la app y archivos para Mi laboratorio y Anki.</p>`;
 
 function player() {
   const { poster, src, captions } = kit.video;
@@ -125,6 +126,7 @@ function dialogs() {
     ${["base", "extra"].map((id) => `<div data-view="${id}" data-title="Tu biblioteca" hidden>
       <p>${id === "base" ? "Pack digital" : "Pack, formación y edición física"} · Total simulado de ${id === "base" ? kit.price : kit.bundlePrice}.</p>
       <p>No hay cobros, envíos ni inscripciones. En la demostración puedes usar el laboratorio y la muestra gratuita.</p>
+      <a href="${kit.lab}" class="text-link">Probar el caso de Inés ↗</a>
       <a href="${kit.week}" class="btn">Empezar mi semana</a>
       <a href="${sample}" class="text-link" download>${sampleLabel}</a>
     </div>`).join("")}
@@ -136,9 +138,9 @@ export function kitPage() {
   const body = `<section class="ddl-hero section-pad">
     <div class="ddl-intro">
       <nav class="crumbs" aria-label="Migas"><a href="/">Inicio</a><span>/</span><a href="/tienda/">Tienda</a><span>/</span><span aria-current="page">Después de leer</span></nav>
-      <p class="eyebrow">DESPUÉS DE LEER · EDICIÓN AMPLIADA</p>
+      <p class="eyebrow">DESPUÉS DE LEER · EDICIÓN DE LABORATORIO</p>
       <h1>Que se note<br><em>lo que lees.</em></h1>
-      <p>Elige una idea, recuérdala sin mirar y pruébala en tu próxima reunión o conversación. Empieza con un libro ilustrado de 112 páginas y 36 tarjetas de práctica.</p>
+      <p>Elige una idea, recuérdala sin mirar y pruébala en tu próxima reunión o conversación. Empieza con un libro ilustrado de 128 páginas y 36 tarjetas de práctica.</p>
     </div>
     ${player()}
     <div class="ddl-actions">
@@ -175,7 +177,7 @@ export function kitPage() {
     <div>
       <details><summary>¿Necesito estar leyendo un libro?</summary><p>Puedes trabajar con los ejemplos del propio libro o elegir ese libro que tienes a medias.</p></details>
       <details><summary>¿Cuánto tiempo me llevará?</summary><p>Reserva unos diez minutos al día para el cuaderno. La lectura va a tu ritmo. Algunas pruebas se hacen fuera de ese tiempo, por ejemplo, en una reunión.</p></details>
-      <details><summary>¿Necesito la app para practicar?</summary><p>El libro, el cuaderno y las tarjetas funcionan sin cuenta. Las tarjetas se abren en el navegador incluso sin conexión. Si usas la app, puedes importar manualmente los capítulos en TXT. En la web, el archivo JSON se importa en <a href="/laboratorio/mesa/">Mi laboratorio</a>.</p></details>
+      <details><summary>¿Necesito la app para practicar?</summary><p>El libro, el cuaderno y las tarjetas funcionan sin cuenta. Las tarjetas se abren en el navegador incluso sin conexión. En el <a href="${kit.lab}">laboratorio de lectura</a> puedes practicar gratis el primer caso y abrir cualquiera de los 12 TXT del pack. En la web, el archivo JSON se importa en <a href="/laboratorio/mesa/">Mi laboratorio</a>.</p></details>
       <details><summary>¿Qué incluye el precio de ${kit.price}?</summary><p>Todo el pack digital en un solo pago. La formación audiovisual y el libro físico serán una ampliación opcional. Puedes <a href="#muestra">probar un ejercicio gratis</a> antes de decidir.</p></details>
       <details><summary>¿Es el mismo pack de cuadernos de la tienda?</summary><p>Este pack empieza por un libro original de LectorLab y propone una semana de práctica. <a href="${productUrl(notebooks)}">${notebooks.title}</a> incluye dos cuadernos independientes para trabajar con tus propios libros.</p></details>
       <details><summary>¿Qué puedo usar hoy?</summary><p>El primer capítulo, el ejercicio y el laboratorio son gratuitos. La venta del pack digital, la formación y el libro impreso todavía no está abierta.</p></details>
@@ -188,7 +190,7 @@ export function kitPage() {
     </div>
   </section>`;
   return { path: url.slice(1) + "index.html", html: layout({
-    title: `Después de leer · 112 páginas y pack digital por ${kit.price} — LectorLab`, description: kit.short,
+    title: `Después de leer · 128 páginas y pack digital por ${kit.price} — LectorLab`, description: kit.short,
     path: url, active: "kit", page: "kit", entry: "/src/kit.js", body, after: dialogs(),
   }) };
 }
@@ -214,6 +216,7 @@ const firstChapter = `
   <p>Escribe una pregunta que caduque esta semana. Si la misma frase valdría para cualquier persona en cualquier año, añade un lugar, una decisión o un interlocutor.</p>
   <p>¿Qué dato podría obligarte a cambiar de pregunta?</p>
   <h2>Lo que el rojo dejaba fuera</h2>
+  <img src="/assets/despues-de-leer/florence.webp" alt="Ilustración de Florence Nightingale junto a su diagrama" loading="lazy">
   <p><strong>Florence Nightingale · 1858</strong></p>
   <p>En una historia de guerra, las heridas suelen ocupar el primer plano. En una célebre lámina de Florence Nightingale cabían en una zona roja que, en algunos meses, resultaba minúscula junto a la azul.</p>
   <p>La enfermera presentó dos diagramas. Uno recorría los meses de abril de 1854 a marzo de 1855. El otro empezaba en abril de 1855. Cada sector correspondía a un mes. El área azul representaba la mortalidad por enfermedades consideradas prevenibles. El negro agrupaba otras causas.</p>
@@ -231,4 +234,12 @@ const firstChapter = `
   <p>Un curso tiene muchas bajas. Alguien propone grabar clases más cortas. ¿Qué averiguarías antes de encargar la grabación?</p>
   <h2>Solución orientativa</h2>
   <p>Distinguiría las bajas anteriores a la primera clase de las que llegan a mitad de una sesión. Si casi nadie consigue abrir el curso, probaría primero el acceso. La duración sigue siendo una hipótesis para el segundo grupo.</p>
+  <h2>La pregunta que llegó tarde</h2>
+  <p>El lunes siguiente, Inés pregunta si hay algún problema con el escenario. Nadie levanta la mano. Mientras recogen, Raúl se acerca. «Tiene que venir alguien con una furgoneta». A Inés le entran ganas de preguntarle por qué no lo ha dicho antes. Se contiene. Recuerda que él ya había avisado dos veces por correo.</p>
+  <p>¿Qué preguntarías para descubrir qué ha fallado sin convertir la reunión en un juicio?</p>
+  <a class="text-link" href="${kit.lab}">Resolver en el laboratorio ↗</a>
+  <details><summary>Comparar con una respuesta</summary><p>«Raúl, ¿en qué momento necesitabas una respuesta y qué hicimos con tu aviso?». Si el mensaje llegó a tiempo, pedirle que avise antes gastará otro lunes. Quizá bastaba con decidir quién debía confirmar la entrega.</p><p>En tu próxima reunión apunta un aviso, una persona que responderá y una hora. Al terminar comprueba si ambos habéis anotado lo mismo.</p></details>
+  <h2>La puerta de atrás</h2>
+  <p>Raúl llega a las seis con la furgoneta. La puerta de carga sigue cerrada. Desde la calle puede oír al pianista ensayando una y otra vez los mismos cuatro compases. Llama a Inés. Ella contesta al primer tono. «Pero si te dije que sí».</p><p>Habían resuelto el transporte. Ninguno de los dos había pensado en la puerta. En el libro de Inés hay un párrafo sobre escuchar mejor. Tiene tres líneas subrayadas. A las seis y cinco le interesa una sola cosa. ¿Qué tendría que haber preguntado el lunes para descubrir que a esa hora el conserje ya se habría ido?</p><p>Raúl se ríe cuando se lo cuenta. «Si me hubieras pedido que te explicara cómo iba a meter el piano, nos habríamos dado cuenta al llegar al primer escalón».</p>
+  <h3>Haz avanzar la escena</h3><p>«Tenemos transporte» da por terminada una tarea. «Llegas, aparcas, ¿y luego?» permite que aparezca la siguiente. Sigue el recorrido hasta encontrar algo que aún nadie pueda hacer.</p><p>Piensa en un plan ya aprobado. Cuéntalo desde la acera, con las manos ocupadas. ¿En qué momento necesitas ayuda?</p>
   <p>Fuentes de la historia de Nightingale · <a href="https://www.ncbi.nlm.nih.gov/nlmcatalog/101598842">National Library of Medicine</a> y <a href="https://commons.wikimedia.org/wiki/File:Nightingale-mortality.jpg">lámina original</a>.</p>`;

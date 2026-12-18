@@ -44,9 +44,9 @@ export function home() {
         <img src="${kit.image}" alt="" loading="lazy" width="660" height="990">
       </a>
       <div>
-        <p class="eyebrow">EL LIBRO DE LECTORLAB · EDICIÓN AMPLIADA</p>
+        <p class="eyebrow">EL LIBRO DE LECTORLAB · EDICIÓN DE LABORATORIO</p>
         <h3>Después <em>de leer</em></h3>
-        <p>Peter empezó con una conversación. ¿Qué te gustaría hacer mejor esta semana? Elige un reto entre 112 páginas ilustradas y pruébalo con el cuaderno de siete días y las 36 tarjetas.</p>
+        <p>Peter empezó con una conversación. ¿Qué te gustaría hacer mejor esta semana? Elige un reto entre 128 páginas ilustradas y pruébalo con el cuaderno de siete días y las 36 tarjetas.</p>
         <div class="book-invite-links">
           <a class="btn" href="${productUrl(kit)}">Ver el pack · ${kit.price} <span aria-hidden="true">↗</span></a>
           <a class="text-link" href="${kit.sample}" download>Descargar muestra gratuita · ${kit.samplePages.length} páginas</a>
@@ -62,7 +62,7 @@ export function home() {
     <a class="gadget-link" href="/tienda/?tipo=gadget"><span>HAZ SITIO A LA LECTURA</span><strong>Una luz. Un libro. Tu momento.</strong><span>Explora accesorios ↗</span></a>
   </section>
   <section class="lab-invitation section-pad">
-    <div><p class="eyebrow">TU PRIMER PASO · GRATIS Y SIN REGISTRO</p><h2>Una idea que lees.<br><em>Algo que haces.</em></h2><p>Prueba el método con una escena breve o entra en tu mesa de trabajo para aplicar ideas de tus propios libros.</p><a class="btn btn-lime" href="/laboratorio/">Entrar al laboratorio gratis <span aria-hidden="true">↗</span></a><p class="invitation-note">Un proyecto de Nicolás Rodríguez. Tus notas se quedan en tu navegador.</p></div><div class="invitation-index" aria-hidden="true">Lee.<br>Piensa.<br><em>Prueba.</em></div>
+    <div><p class="eyebrow">TU PRIMER PASO · GRATIS Y SIN REGISTRO</p><h2>Una idea que lees.<br><em>Algo que haces.</em></h2><p>Prueba el primer caso de Después de leer. Descubre qué recuerdas y decide qué harás en la próxima reunión.</p><a class="btn btn-lime" href="${kit.lab}">Entrar al laboratorio gratis <span aria-hidden="true">↗</span></a><p class="invitation-note">Un proyecto de Nicolás Rodríguez. Tus notas se quedan en tu navegador.</p></div><div class="invitation-index" aria-hidden="true">Lee.<br>Piensa.<br><em>Prueba.</em></div>
   </section>
   <section class="home-faq section-pad"><p class="eyebrow">ANTES DE PASAR PÁGINA</p><h2>Las cosas claras.</h2><div class="faq-list">
     <details><summary>¿Ya puedo comprar el curso o los cuadernos?<span aria-hidden="true">+</span></summary><p>Todavía no. El pack tiene contenido preparado y cuesta ${esc(notebooks.price)} en un solo pago. Falta habilitar y comprobar el cobro y la entrega. El curso audiovisual está en producción, con ${esc(course.price)} previstos. El laboratorio ya está disponible gratis.</p></details>

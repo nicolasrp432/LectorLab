@@ -1,3 +1,4 @@
+import { readingLab } from "./reading-lab.mjs";
 import { labPlatform } from "./lab-platform.mjs";
 import { samples } from "../../src/data/lab-scenes.js";
 import { kitPage } from "./kit.mjs";
@@ -318,7 +319,7 @@ function lab() {
             <p class="eyebrow">GRATIS · SIN REGISTRO</p>
             <h1 class="page-title">El laboratorio.<br /><em>De la idea a la acción.</em></h1>
           </div>
-          <p class="page-lead">Prueba el método con una escena breve. Recuerda una idea, contrástala y elige cómo usarla. Sin libro, cuenta ni descarga obligatoria.</p>
+          <div><p class="page-lead">¿Qué le preguntarías a Raúl antes de culparle del retraso? Lee el caso de Inés y llévate una pregunta para tu próxima reunión.</p><a class="btn btn-lime" href="${kit.lab}">Probar Después de leer ↗</a></div>
         </div>
       </section>
       <section class="quick-lab section-pad" id="quick-lab" aria-label="Tu primera prueba">
@@ -420,7 +421,7 @@ function affiliates() {
               : "En esta versión los enlaces no generan comisión. Si en el futuro lo hacen, lo indicaremos en cada ficha y en esta página."
           }</p>
           <p>Elegimos las recomendaciones por lo que enseñan, no por la comisión. No publicamos reseñas inventadas ni precios que no podamos mantener actualizados.</p>
-          <p>Nuestros productos propios son el pack Después de leer (edición ampliada de 112 páginas), el pack de cuadernos y herramientas (contenido preparado) y el curso de lectura estratégica (producción audiovisual). La venta aún no está abierta. Los libros destacados muestran las portadas de sus ediciones enlazadas. El resto de portadas tipográficas son interpretaciones gráficas de LectorLab.</p>
+          <p>Nuestros productos propios son el pack Después de leer (edición de laboratorio de 128 páginas), el pack de cuadernos y herramientas (contenido preparado) y el curso de lectura estratégica (producción audiovisual). La venta aún no está abierta. Los libros destacados muestran las portadas de sus ediciones enlazadas. El resto de portadas tipográficas son interpretaciones gráficas de LectorLab.</p>
           <a class="text-link" href="/tienda/">Volver a la tienda ↗</a>
         </div>
       </section>`;
@@ -459,7 +460,7 @@ function notFound() {
 }
 
 export function allPages() {
-  return [home(), kitPage(), notebooksPage(), skillsHub(), ...skills.map(skillPage), shop(), coursePage(), lab(), labPlatform(), affiliates(), notFound()];
+  return [home(), kitPage(), notebooksPage(), skillsHub(), ...skills.map(skillPage), shop(), coursePage(), lab(), readingLab(), labPlatform(), affiliates(), notFound()];
 }
 
 function notebooksPage() {

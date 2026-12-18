@@ -1,0 +1,59 @@
+.rl {max-width:1340px; margin:auto; padding:32px var(--gutter) 8vw;}
+.rl [hidden] {display:none!important}
+.rl .crumbs {margin:0 0 34px}
+.rl-spread {display:grid; grid-template-columns: 2fr 3fr; align-items:start; gap:5%}
+.rl-cover {padding-top:2rem}
+.rl-cover h1 {font:400 clamp(92px,9vw,136px)/.85 var(--serif); letter-spacing:-.04em; margin:24px 0}
+.rl-cover em {color:#b92c20}
+.rl-cover img {width:clamp(160px,17vw,235px); height:auto; display:block; margin:36px 0; transform:rotate(-9deg)}
+.rl-cover p:not(.eyebrow) {font-size:clamp(20px,2vw,26px); line-height:1.22; letter-spacing:-.035em; margin-bottom:18px}
+.rl-sheet {min-width:0; overflow-wrap:anywhere; background:#fffef9; padding:clamp(26px,3.8vw,60px); border:1px solid var(--ink); border-radius:var(--radius); box-shadow:5px 5px 0 var(--ink)}
+.rl-track {list-style:none; display:grid; grid-template-columns:repeat(4,1fr); gap:5px; padding:0; margin:0 0 38px; font-size:13px; font-weight:600; color:var(--muted)}
+.rl-track li {border-top:5px solid var(--line); padding-top:7px}
+.rl-track li[aria-current] {border-color:var(--red);color:var(--ink)}
+.rl-track .done {border-color:var(--ink)}
+.rl-kicker,.rl h3,.rl dt {font:700 12px/1.35 var(--sans); text-transform:uppercase; letter-spacing:.075em; color:#aa291d; margin:1.2rem 0 .4rem}
+.rl h2 {font:400 clamp(42px,4.2vw,62px)/1.01 var(--serif); letter-spacing:-.026em; margin:0 0 24px; text-wrap:balance; outline:none}
+.rl p {margin-block:12px}
+.rl .rl-scene {font:400 clamp(18px,1.4vw,21px)/1.58 Georgia,serif}
+.rl .rl-prompt {font-weight:600; border-left:3px solid var(--red); padding-left:1rem; margin-block:24px}
+.rl label {display:block; font-weight:600; margin:18px 0 7px}
+.rl textarea,.rl input {display:block; width:100%; min-width:0; max-width:100%; padding:12px; background:var(--paper); color:var(--ink); border:1px solid #67675d; border-radius:6px; resize:vertical; font-size:16px}
+.rl summary,.rl button {cursor:pointer; font-weight:600}
+.rl summary {margin-top:16px}
+.rl button:not(.btn) {border:0; color:var(--ink); padding:7px 0; background:none; text-decoration:underline; text-underline-offset:4px; font-size:14px}
+.rl .rl-options button {display:block; width:100%; border:1px solid #797b71; border-radius:6px; padding:12px; margin-bottom:7px; text-align:left; text-decoration:none; font-size:16px}
+.rl .rl-options button[aria-pressed=true] {background:var(--ink);color:var(--paper)}
+.rl-writing,.rl dd {margin:0;white-space:pre-wrap}
+.rl #rl-feedback:not(:empty) {padding:12px; background:var(--paper)}
+.rl-nav,.rl-tools {display:flex;flex-wrap:wrap; align-items:center; gap:12px 20px; margin-top:26px}
+.rl-nav {justify-content:space-between}
+.rl-nav .btn {margin-left:auto}
+.rl button:disabled {opacity:.55; cursor:default; pointer-events:none}
+.rl-file {border-top:1px solid var(--line); margin-top:26px; padding-top:16px}
+.rl .rl-note {color:var(--muted); font-size:14px; margin:3px 0 12px}
+.rl #rl-status:not(:empty) {color:#a7241a}
+.rl [data-panel] {animation:turn-in .32s ease-out}
+@keyframes turn-in {from {transform:translateY(6px);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.rl [data-panel]{animation:none}}
+@media(max-width:860px){
+  .rl {max-width:720px;padding-top:20px;padding-bottom:60px}
+  .rl-spread {display:block}
+  .rl .crumbs {margin-bottom:20px}
+  .rl-cover {position:relative; padding:0 0 20px}
+  .rl-cover h1 {font-size:clamp(50px,10vw,76px);margin:8px 0}
+  .rl-cover img {position:absolute;right:3%;top:5%;width:min(23vw,110px);margin:0}
+  .rl-cover p:not(.eyebrow),.rl-cover br {display:none}
+  .rl-cover h1 em:before {content:" "}
+  .rl .rl-track {font-size:clamp(11px,3vw,13px);margin-bottom:22px}
+}
+@media(max-width:550px){
+  .rl {padding-inline:16px}
+  .rl-cover h1 {font-size:11.4vw}
+  .rl-cover .eyebrow {font-size:10px}
+  .rl-sheet {padding:22px 16px;box-shadow:3px 3px 0 var(--ink)}
+  .rl h2 {font-size:40px}
+  .rl .rl-scene {font-size:17px}
+  .rl-nav .btn,.rl-tools .btn {width:100%;justify-content:center}
+  .rl-track {gap:3px;grid-template-columns: .7fr 1fr 1.1fr .8fr}
+}

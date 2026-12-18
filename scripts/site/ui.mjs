@@ -85,6 +85,7 @@ function footer() {
       </ul></nav>
       <nav class="footer-col" aria-label="LectorLab"><p class="eyebrow">LECTORLAB</p><ul>
         <li><a href="/laboratorio/">Laboratorio gratis</a></li>
+        <li><a href="${kit.lab}">Practicar con el libro</a></li>
         <li><a href="/#peter">Peter</a></li>
         <li><a href="/afiliados/">Enlaces y afiliados</a></li>
       </ul></nav>
@@ -187,7 +188,7 @@ function affiliateFlag(item) {
 export function productCard(item, { heading = "h3" } = {}) {
   const itemSkills = skillsOf(item.id);
   const skillNames = itemSkills.map((s) => getSkill(s)?.name).filter(Boolean);
-  const typeLabel = { kit: "EDICIÓN AMPLIADA", book: "LIBRO", gadget: "GADGET", course: "CURSO", notebook: "CUADERNOS" }[item.type];
+  const typeLabel = { kit: "EDICIÓN DE LABORATORIO", book: "LIBRO", gadget: "GADGET", course: "CURSO", notebook: "CUADERNOS" }[item.type];
   const href = productUrl(item);
   const external = !href.startsWith("/");
   const internalLabels = { course: "Ver el curso", notebook: "Ver los cuadernos", kit: "Ver el pack y la muestra" };
