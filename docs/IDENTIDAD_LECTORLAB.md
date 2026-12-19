@@ -1,0 +1,58 @@
+# LectorLab · Identidad 2.0
+
+Referencia de diseño y redacción para la web y las piezas nuevas. Revisión del 19 de diciembre de 2026. La edición impresa, la cubierta y el archivo de campañas conservan sus originales.
+
+## Una frase para cada función
+
+- **Portada** · Que se note lo que lees.
+- **Método** · Una pregunta. Una idea. Una pequeña prueba.
+- **Firma** · Lee. Aprende. Hazlo posible.
+- **Nombre de la aplicación** · LectorApp, de LectorLab. Mantén LectorLab como marca principal.
+- **Libro** · Después de leer. Cómo llevar una idea de la página a tu vida.
+
+Empieza con una escena y una decisión que el lector pueda tomar. Un amigo cuenta que ha tenido un día horrible. Antes de proponer una solución, Peter pregunta «¿Quieres que te escuche?». Escribe en segunda persona, con frases que se puedan decir en voz alta. Evita prometer resultados, testimonios ficticios y urgencia artificial.
+
+## Tipografía
+
+Las fuentes se sirven localmente. Los archivos en public/fonts incluyen las licencias. Para piezas digitales nuevas, la referencia es src/type.css y, para el titular principal, src/coast.css.
+
+| Uso | Familia | Ajuste |
+| --- | --- | --- |
+| Primera línea | Bricolage Grotesque | Peso 650, opsz 88, wdth 91, espaciado −0,014 em |
+| Segunda línea | Fraunces Italic | Peso 460, opsz 108, SOFT 48, WONK 1, espaciado −0,028 em |
+| Secciones | Bricolage Grotesque | Peso 500–600, opsz 74, wdth 95, espaciado −0,018 em |
+| Firma, navegación, botones y cuerpo | Space Grotesk | 700 en firma, 550–650 en botones, 400 en lectura |
+| Relato en pantalla | Fraunces Regular | 18–23 px, interlineado 1,52 |
+| Páginas del libro | Original editorial | Respetar la cubierta y sus tipos, incluida Lora en el interior |
+
+Usa la cursiva para una frase breve que cambie la entonación. Deja los títulos informativos en una sola familia. Evita la compresión manual del texto. Revisa las letras de «Que se note», los signos de apertura y los acentos. En vídeo, combina Bricolage y Fraunces en portadas o Bricolage y Space Grotesk en subtítulos. Las composiciones anteriores con Instrument Serif pertenecen al archivo histórico.
+
+## Color y formas
+
+| Color | Papel en la composición |
+| --- | --- |
+| Papel #F5F3EA · tinta #121212 | Fondo y lectura |
+| Verde #102920 · bosque #123E34 | Titular y sección LectorApp |
+| Óxido #B92C20 · coral #F04432 | Cursiva destacada y acento gráfico respectivamente |
+| Lima #D7FF3F | Acción principal con texto oscuro |
+| Bosque #0E1A16 · cobre #E98A5B | Apertura de la serie clásica en redes |
+
+Firma con ocho brazos vectoriales. Conservar «lectorlab» a 700 y el aire alrededor del símbolo. El marcapáginas apunta al método. El faro enlaza la cubierta del libro con la costa del mundo El despertar. Cada recurso tiene una función. Usa un solo acento por bloque de lectura.
+
+## Peter y sus compañeros
+
+Peter hace la pregunta humana. Parte de public/assets/peter-reading-cutout.webp y peter-friend-cutout.webp. Conserva proporciones, ojos, hocico, pelaje, patas, libro y expresión. Sin lengua, ropa nueva, inversión horizontal ni rasgos añadidos. El jersey y el cuaderno pertenecen al zorro. Evita deformar una imagen plana al animar.
+
+Los guías geométricos de LectorApp se dibujan en scripts/site/lectorapp.mjs a partir de AppLectorJournal, components/quests/Guide.tsx. La costa procede de assets/quests/coast.jpg en esa aplicación. Los tres pueden aparecer al presentar el equipo. Durante la práctica interviene uno por turno.
+
+- Focus, verde #A3C632, llama la atención sobre un detalle.
+- Memo, rosa #E99B92, pide recordar sin mirar y devuelve la pista.
+- Swift, naranja #F08D48, invita a ajustar el ritmo conservando la comprensión.
+
+Los paisajes se pueden desplazar en profundidad. Respetar reducción de movimiento, pausa y navegación por teclado. El contenido debe ser legible sin animaciones.
+
+## Recorrido y revisión
+
+La portada ofrece una práctica gratuita de La caja del faro y acceso al libro. El ejercicio de muestra se ejecuta en memoria. Abrir la aplicación lleva a su portada. El laboratorio del libro tiene su propio recorrido y no sincroniza este ejercicio. Usa «Leer la muestra gratis» en la campaña editorial. Presenta el pack digital de 9,90 € por separado de la edición física y de cualquier suscripción.
+
+Al modificar tipografía, ejecutar npm run check, npm test, npm run build y npm run test:browser con Chromium. Comprobar la carga real de las familias, la cabecera en móvil, el texto del libro, la navegación sin JavaScript y la ausencia de desplazamiento lateral. Revisar la composición con títulos largos en castellano.

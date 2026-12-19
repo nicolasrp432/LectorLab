@@ -1,13 +1,13 @@
 /** Narrative components: meaningful in HTML, progressively animated with GSAP. */
 export function storyBanner() {
-  return `<div class="story-banner-wrap" aria-hidden="true"><div class="marquee story-banner"><div class="marquee-track">${Array.from({length: 4}, () => '<span>UNA PÁGINA.</span><i>✳</i><span>OTRA POSIBILIDAD.</span><i>↗</i>').join('')}</div></div></div>`;
+  return `<div class="story-banner-wrap" aria-hidden="true"><div class="marquee story-banner"><div class="marquee-track">${Array.from({length: 4}, () => '<span>UNA PREGUNTA.</span><i>✳︎</i><span>UNA IDEA.</span><i>✳︎</i><span>UNA PEQUEÑA PRUEBA.</span><i>↗</i>').join('')}</div></div></div>`;
 }
 
 export function peterJourney() {
   const steps = [
-    ['01', 'Una pregunta', '«Quiero explicarme<br>sin enredarme.»', 'Peter termina un libro lleno de subrayados. Le gustó. Pero mañana tiene una conversación importante y no sabe por dónde empezar.', 'Reconocer lo que quieres aprender.'],
-    ['02', 'Una idea', 'Escuchar también<br>es <em>comunicar.</em>', 'Vuelve a una sola idea: antes de responder, intenta entender. La explica con sus palabras y elige una pregunta para su amigo.', 'Entender algo que puedas usar.'],
-    ['03', 'Una pequeña prueba', '«¿Te entendí bien?»', 'En la siguiente conversación, Peter pregunta antes de dar su opinión. Escucha la respuesta. No ha aprendido todo: ya tiene algo que practicar.', 'Llevar la lectura a tu vida.'],
+    ['01', 'Una pregunta', '«¿Por qué siempre<br>le doy consejos?»', 'Su amigo le cuenta que ha tenido un día horrible. Peter ya está pensando en cómo arreglarlo y se pierde la mitad de la historia.', 'Reconocer lo que quieres aprender.'],
+    ['02', 'Una idea', 'Antes de responder,<br><em>pregunta.</em>', 'Peter vuelve al libro que acaba de terminar. Entre tantas líneas subrayadas, encuentra una que le sirve ahora. Averigua qué necesita la otra persona.', 'Entender algo que puedas usar.'],
+    ['03', 'Una pequeña prueba', '«¿Quieres que te escuche?»', 'Su amigo asiente. Peter cierra el libro y deja que termine de hablar. Esta vez descubre qué le preocupaba de verdad.', 'Llevar la lectura a tu vida.'],
   ];
   return `<section class="reading-story section-pad" id="historia" aria-labelledby="story-title">
     <div class="story-intro"><p class="eyebrow">01 / MÁS ALLÁ DEL SUBRAYADO</p><h2 id="story-title">Cierras el libro.<br><em>¿Y ahora qué?</em></h2><p>Las ideas nos entusiasman.<br>El reto es encontrar qué hacer con ellas.</p></div>
@@ -21,7 +21,7 @@ export function peterJourney() {
 
 export function rocketJourney() {
   return `<section class="rocket-section section-pad" id="cohete" aria-labelledby="rocket-title">
-    <div class="rocket-copy"><p class="eyebrow">02 / DALE ESPACIO A LO POSIBLE</p><h2 id="rocket-title">Una conversación.<br>Un proyecto.<br><em>Hasta la Luna.</em></h2><p>Detrás de un despegue hay conocimiento, pruebas y errores. Detrás de lo que quieres aprender, también.</p><p>No necesitas saberlo todo para empezar.<br>Necesitas una dirección y un primer paso.</p><a class="text-link text-link--light" href="#habilidades">Encuentra tu dirección <span aria-hidden="true">↓</span></a></div>
+    <div class="rocket-copy"><p class="eyebrow">06 / LA HISTORIA DE LECTORLAB</p><h2 id="rocket-title">Una conversación.<br>Un proyecto.<br><em>Hasta la Luna.</em></h2><p>Detrás de un despegue hay conocimiento, pruebas y errores. Detrás de lo que quieres aprender, también.</p><p>No necesitas saberlo todo para empezar.<br>Necesitas una dirección y un primer paso.</p><a class="text-link text-link--light" href="#inicio">Volver al principio <span aria-hidden="true">↑</span></a></div>
     <div class="rocket-stage" aria-hidden="true">
       <span class="flight-label">DE LA CURIOSIDAD A LA PRÁCTICA</span>
       <svg class="rocket-svg" viewBox="0 0 600 600">

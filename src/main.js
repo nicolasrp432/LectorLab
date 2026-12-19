@@ -1,6 +1,8 @@
 /** Home: a scroll-led story. All chapters remain readable without animation. */
 import { motion } from './common.js';
 import './narrative.css';
+import './coast.css';
+import './first-practice.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
@@ -42,9 +44,8 @@ function buildMotion(stopped) {
       { strokeDashoffset: 0, ease: 'none', scrollTrigger: { ...flight } });
     const mm = gsap.matchMedia();
     mm.add('(min-width: 801px)', () => {
-      gsap.to('[data-hero-depth]', { y: 32, rotate: -1, ease: 'none', scrollTrigger: { trigger: '.chapter-hero', start: 'top top', end: 'bottom top', scrub: .7 } });
-      gsap.to('[data-hero-note]', { y: -18, rotate: -3, ease: 'none', scrollTrigger: { trigger: '.chapter-hero', start: 'top top', end: 'bottom top', scrub: .7 } });
-      gsap.to('.possibility-orbit', { rotate: 25, ease: 'none', scrollTrigger: { trigger: '.chapter-hero', start: 'top top', end: 'bottom top', scrub: .7 } });
+      gsap.to('[data-hero-depth]', { y: 10, ease: 'none', scrollTrigger: { trigger: '.chapter-hero', start: 'top top', end: 'bottom top', scrub: .7 } });
+      gsap.to('[data-hero-note]', { y: -12, ease: 'none', scrollTrigger: { trigger: '.chapter-hero', start: 'top top', end: 'bottom top', scrub: .7 } });
     });
     return () => mm.revert();
   });

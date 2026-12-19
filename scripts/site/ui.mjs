@@ -42,12 +42,13 @@ export const icon = (name, cls = "icon") =>
 /* ------------------------------------------------------------------ */
 /* Layout                                                              */
 /* ------------------------------------------------------------------ */
+const star = '<svg class="brand-star" viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><path d="M16 1v30M1 16h30M5.4 5.4l21.2 21.2M26.6 5.4 5.4 26.6" stroke="currentColor" stroke-width="4.3"/></svg>';
 const NAV = [
+  ["/#historia", "Método", "story"],
+  ["/#lectorapp", "LectorApp", "app"],
+  [productUrl(kit), "El libro", "kit"],
   ["/habilidades/", "Habilidades", "skills"],
   ["/tienda/", "Tienda", "shop"],
-  [productUrl(kit), kit.title, "kit"],
-  ["/tienda/curso-lectura-rapida/", "Curso", "course"],
-  ["/laboratorio/", "Prueba gratis", "lab"],
 ];
 
 function header(active) {
@@ -56,9 +57,9 @@ function header(active) {
       `<a href="${href}"${key === active ? ' aria-current="page"' : ""}>${label}</a>`,
   ).join("");
   return `<header class="site-header">
-      <a class="brand" href="/" aria-label="LectorLab, inicio">lectorlab<span class="brand-star" aria-hidden="true">✳</span></a>
+      <a class="brand" href="/" aria-label="LectorLab, inicio">lectorlab${star}</a>
       <nav class="desktop-nav" aria-label="Principal">${links}</nav>
-      <a class="btn btn-small" href="/tienda/" id="header-cta">Explorar productos <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-small" href="/#reto" id="header-cta">Probar gratis <span aria-hidden="true">↗</span></a>
       <details class="mobile-nav">
         <summary>Menú +</summary>
         <nav aria-label="Móvil"><a href="/">Inicio</a>${links}</nav>
@@ -72,7 +73,7 @@ function footer() {
     .join("");
   return `<footer class="site-footer-v2 section-pad">
       <div class="footer-brand">
-        <a class="brand" href="/">lectorlab<span class="brand-star" aria-hidden="true">✳</span></a>
+        <a class="brand" href="/">lectorlab${star}</a>
         <p class="footer-claim">${esc(SITE.claim)}</p>
         <p class="fine">La lectura construye habilidades. Te ayudamos a elegir qué leer, a leer mejor y a ponerlo en práctica.</p>
       </div>
@@ -84,6 +85,7 @@ function footer() {
         <li><a href="/tienda/?tipo=gadget">Gadgets de lectura</a></li>
       </ul></nav>
       <nav class="footer-col" aria-label="LectorLab"><p class="eyebrow">LECTORLAB</p><ul>
+        <li><a href="/#lectorapp">LectorApp</a></li>
         <li><a href="/laboratorio/">Laboratorio gratis</a></li>
         <li><a href="${kit.lab}">Practicar con el libro</a></li>
         <li><a href="/#peter">Peter</a></li>
@@ -129,6 +131,7 @@ export function layout({ title, description, path, body, entry, active = "", pag
     <meta property="og:image" content="${SITE.url}${page === "kit" ? kit.video.poster : "/assets/peter-reading-cutout.webp"}" />
     <link rel="icon" href="/assets/mark.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/SpaceGrotesk.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
     ${extraHead}
     <script type="module" src="${entry}"></script>
   </head>

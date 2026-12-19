@@ -9,7 +9,7 @@ import { kit } from '../src/data/catalog.js';
 import { allPages } from '../scripts/site/pages.mjs';
 
 const root = resolve('dist');
-const mime = {'.html':'text/html', '.css':'text/css', '.js':'application/javascript', '.webp':'image/webp', '.svg':'image/svg+xml', '.ttf':'font/ttf', '.pdf':'application/pdf'};
+const mime = {'.html':'text/html', '.css':'text/css', '.js':'application/javascript', '.webp':'image/webp', '.svg':'image/svg+xml', '.woff2':'font/woff2', '.ttf':'font/ttf', '.pdf':'application/pdf'};
 const server=createServer(async(req,res)=>{
   try {
     if(req.url.startsWith('/api/pack/')){
@@ -74,6 +74,21 @@ try {
     for(const v of result.violations) accessibility.push({path,id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))});
   }
   await writeFile('tmp/qa/accessibility.json',JSON.stringify(accessibility,null,2));
+  await page.goto(base+'/',{waitUntil:'networkidle'});
+  await page.evaluate(()=>document.fonts.ready);
+  const fonts=await page.evaluate(()=>[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family.replaceAll('"','')+' '+f.style));
+  for (const face of ['Bricolage Grotesque normal','Fraunces italic','Space normal']) assert.ok(fonts.includes(face),face);
+  assert.equal(await page.locator('#lectorapp .ll-app-copy a').getAttribute('href'),'https://app-lector-journal.vercel.app/');
+  await page.locator('#hero-cta').click();
+  for (const [label,feedback] of [['La caja','Era el cordón.'],['El cordón','¡Sí, el cordón!']]) {
+    await page.locator('#ll-start button').click();
+    assert.ok(await page.locator('#ll-scene').isHidden());
+    await page.getByRole('button',{name:label,exact:true}).click();
+    assert.equal(await page.locator('#ll-case').textContent(),feedback);
+    await page.locator('.ll-again').click();
+    assert.ok(await page.locator('#ll-scene').isVisible());
+  }
+  console.log('PASS: local typefaces, LectorApp link, recall, feedback and retry.');
   await page.goto(base+'/tienda/?tipo=notebook',{waitUntil:'networkidle'});
   assert.equal(await page.locator('#product-grid .product-card:visible').count(),1);
   assert.equal(await page.locator('#filter-count').innerText(),'1 producto');

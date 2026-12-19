@@ -223,7 +223,7 @@ export const kit = {
   title: "Después de leer", author: "LectorLab",
   price: "9,90 €", bundlePrice: "58,90 €", status: "Pago único", checkoutUrl: "",
   image: "/assets/despues-de-leer/portada.webp",
-  short: "128 páginas ilustradas, un cuaderno de siete días y 36 tarjetas para practicar. Incluye lecturas para la app y archivos para Mi laboratorio y Anki.",
+  short: "128 páginas ilustradas, un cuaderno de siete días y 36 tarjetas para practicar. Incluye lecturas para LectorApp y archivos para Mi laboratorio y Anki.",
   sample: "/downloads/despues-de-leer-muestra.pdf",
   lab: "/laboratorio/despues-de-leer/",
   samplePages: [
@@ -247,8 +247,8 @@ export const kit = {
       detail: "Por cada capítulo, recuerda una idea, resuelve otro caso y prepara una prueba propia. Practica sin conexión en el navegador, marca lo que quieras repetir y guarda tu sesión en un archivo.",
     },
     {
-      title: "12 lecturas para la web y la app", format: "TXT",
-      detail: "Abre el TXT de tu capítulo en el laboratorio web para practicar su caso o llévalo a la biblioteca de LectorLab. Las lecturas están adaptadas para practicar en el lector, sin las imágenes del PDF.",
+      title: "12 lecturas para la web y LectorApp", format: "TXT",
+      detail: "Abre el TXT de tu capítulo en el laboratorio web para practicar su caso o llévalo a la biblioteca de LectorApp. Las lecturas están adaptadas para practicar en el lector, sin las imágenes del PDF.",
     },
     {
       title: "12 propuestas para Mi laboratorio", format: "JSON",
