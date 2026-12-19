@@ -1,3 +1,5 @@
+import { harbour, appOpening } from './harbour.mjs';
+
 /** Siluetas de AppLectorJournal, components/quests/Guide.tsx. */
 const guides = {
   focus: ['#a3c632',55,'M18 94V42a32 32 0 0 1 64 0v52Q82 104 50 104T18 94'],
@@ -39,8 +41,8 @@ export function firstPractice() {
     <article aria-labelledby="ll-caption" class="ll-case" data-phase="read">
       <header class="ll-case-top">
         <div>
-          <div class="ll-step"><span>Memoria</span> <span class="ll-count">1 de 3</span><i aria-hidden="true"></i></div>
-          <h3 id="ll-caption">La caja <em>del faro</em></h3>
+          <div class="ll-step"><span class="ll-skill">Memoria</span> <span class="ll-count">1 de 3</span><i aria-hidden="true"></i></div>
+          <h3 id="ll-caption"><span>La caja <em>del faro</em></span><span hidden>El reloj <em>del puerto</em></span></h3>
         </div>
         <div class="ll-seat" aria-hidden="true">
           <div class="voy-memo">${guide('memo')}
@@ -65,14 +67,17 @@ export function firstPractice() {
         <div id="ll-result" hidden>
           <p class="ll-reason"></p>
           <blockquote>«Una caja atada con un <strong>cordón azul</strong>»</blockquote>
+          ${harbour()}
           <div class="ll-actions">
-            <a class="btn" href="https://app-lector-journal.vercel.app/">Explorar los mundos <span aria-hidden="true">↗</span></a>
+            <a class="btn ll-continue" href="https://app-lector-journal.vercel.app/ruta" hidden>Seguir en LectorApp <span aria-hidden="true">↗</span></a>
             <button class="ll-again" type="button">Volver a leer</button>
           </div>
         </div>
       </div>
       <footer class="ll-note"><span>Con Memo · LectorApp</span> <span>Sin registro</span></footer>
+      <p class="ll-destination" hidden>Adelanto del paso 10. Si eres nuevo, empiezas en el paso 1.</p>
     </article>
     <button class="ll-replay" hidden type="button"><span aria-hidden="true">↶</span> Repetir el viaje</button>
-  </div>`;
+  </div>
+  ${appOpening()}`;
 }

@@ -43,7 +43,8 @@ function camera(root) {
     // on layout changes, even when the actor is still out over the coast.
     const dest = seat.getBoundingClientRect();
     seatX = dest.left - dock.getBoundingClientRect().left + dest.width * .5;
-    seatY = dest.top - dock.getBoundingClientRect().top + dest.height * .82;
+    // Exclude the paper's temporary entrance transform from the resting position.
+    seatY = dest.top - card.getBoundingClientRect().top + card.offsetTop + dest.height * .82;
     memoScale = dest.width / Math.max(50, Math.min(100, innerWidth * .07));
     portrait = matchMedia('(max-aspect-ratio: 1/1)').matches;
     const compact = h < 480;
@@ -311,7 +312,7 @@ export function setupVoyage(motion) {
     for(const type of ['pointerdown','wheel','touchstart','keydown']) window.addEventListener(type, interrupt, {passive:true});
   }
   dock.querySelector('.ll-case').addEventListener('click',event => {
-    if (active && landing < .999 && event.target.closest('button')) {
+    if (active && landing < .98 && event.target.closest('button:not(.ll-view)')) {
       dock.scrollIntoView({block:'start', behavior:'smooth'});
     }
   });

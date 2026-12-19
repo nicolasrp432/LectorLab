@@ -85,6 +85,19 @@ try {
     assert.ok(await page.locator('#ll-scene').isHidden());
     await page.getByRole('button',{name:label,exact:true}).click();
     assert.equal(await page.locator('#ll-case').textContent(),feedback);
+    const correct = label === 'El cordón';
+    assert.equal(await page.locator('.ll-harbour').isVisible(),correct);
+    assert.equal(await page.locator('.ll-continue').isVisible(),correct);
+    if (correct) {
+      assert.equal(await page.locator('.ll-harbour').evaluate(el=>el.getAnimations({subtree:true}).length),0);
+      assert.equal(await page.locator('.ll-continue').getAttribute('href'),'https://app-lector-journal.vercel.app/ruta');
+      await page.locator('.ll-view').press('Enter');
+      assert.equal(await page.locator('.port-glimpse').evaluate(el=>getComputedStyle(el).opacity),'0');
+      await page.locator('.ll-view').press('Space');
+      assert.equal(await page.locator('.port-glimpse').evaluate(el=>getComputedStyle(el).opacity),'1');
+      const report = await new AxeBuilder({page}).include('#reto').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+      for (const v of report.violations) accessibility.push({path:'/#reto',id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)});
+    }
     await page.locator('.ll-again').click();
     assert.ok(await page.locator('#ll-scene').isVisible());
   }
@@ -387,6 +400,19 @@ try {
     await page.locator('#ll-answers [data-correct]').click();
     await voyage.locator('.ll-smile').waitFor({state:'visible', timeout:1800});
     assert.equal(await page.locator('.ll-count').textContent(),'3 de 3');
+    const chart = voyage.locator('.ll-harbour');
+    assert.ok(await chart.isVisible());
+    assert.match(await voyage.locator('#ll-caption').innerText(),/El reloj/);
+    const moving = await chart.locator('.port-cord').evaluate(e=>e.getAnimations().length>0);
+    assert.equal(moving,width===1440,'only the first discovery draws the blue cord');
+    if (moving) await chart.evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
+    await page.waitForTimeout(470);
+    const go = await voyage.locator('.ll-continue').boundingBox();
+    assert.ok(go.x>=0 && go.x+go.width<=width+1 && go.y+go.height<=height+1,'CTA visible '+width);
+    await chart.locator('.ll-view').click();
+    assert.match(await chart.locator('[role=status]').innerText(),/desaparece/);
+    await chart.locator('.ll-view').click();
+    assert.match(await chart.locator('[role=status]').innerText(),/museo/);
     await page.locator('.ll-again').click();
     assert.ok(await page.locator('#ll-scene').isVisible());
     await seek(1);
@@ -413,6 +439,8 @@ try {
   await page.getByRole('button',{name:'La caja',exact:true}).click();
   assert.ok(await voyage.locator('.ll-smile').isHidden());
   assert.equal(await voyage.locator('.ll-case').getAttribute('data-phase'),'hint');
+  assert.ok(await voyage.locator('.ll-harbour').isHidden());
+  assert.ok(await voyage.locator('.ll-continue').isHidden());
   await voyage.locator('.ll-again').click();
   await page.emulateMedia({reducedMotion:'reduce'});
   await player.waitFor({state:'hidden',timeout:3000});

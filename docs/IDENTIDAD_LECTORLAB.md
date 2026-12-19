@@ -79,3 +79,14 @@ La lectura se presenta sobre el paisaje de Bermeo, antes del bloque de presentac
 - **Accesibilidad.** Con el movimiento desactivado, Memo ya está junto al título. Sin JavaScript se puede comprobar la respuesta desplegando la pregunta. Conserva el orden de tabulación y el foco en el encabezado de cada paso.
 
 La plantilla de la práctica y la silueta se mantienen en `scripts/site/lectorapp.mjs`. Los estados y las reacciones están en `src/first-practice.js` y `src/first-practice.css`. Verifica el vuelo y la llegada al redimensionar, el acceso directo, el regreso al mapa y los tres pasos a 320 × 568, 390 × 844, 844 × 390, 768 × 1024 y 1440 × 900.
+
+## Del cordón azul al reloj del puerto · Recompensa de la muestra
+
+El primer acierto revela una pista de «El reloj del puerto», el capítulo que sigue a «La caja del faro» en la costa de Bermeo. El cordón azul que el lector acaba de recordar une el faro con los barcos. Memo celebra la respuesta. El reloj aparece entre los dos mástiles cuando el cordón llega al muelle.
+
+- **Invitación.** «Ir al muelle» cambia el punto de vista y el reloj desaparece. «Volver al museo» recupera la vista anterior. El lector puede comparar las dos escenas sin límite. La descripción de cada escena cambia con la imagen y deja abierta la pregunta.
+- **Primer acierto.** La línea y el candado se animan una vez por carga de la página. Otro acierto vuelve a mostrar la pista completa. Al fallar, aparece la frase que contenía la respuesta y se ofrece volver a leer. Con movimiento reducido se muestra el mapa terminado.
+- **Continuidad.** «Seguir en LectorApp» enlaza a `https://app-lector-journal.vercel.app/ruta`. Conserva la apertura normal del navegador y la preferencia de movimiento. La pantalla de transición usa el libro y el papel de `components/quests/Opening.tsx` de la app. El enlace general «Abrir LectorApp» mantiene su destino original.
+- **Alcance.** La web descubre un adelanto del paso 10. En la app, los visitantes nuevos empiezan por «Punto de partida». El avance de cada cuenta lo gestiona LectorApp. La web no entrega XP, envía respuestas ni adelanta pasos.
+
+La ilustración y el símbolo de apertura están en `scripts/site/harbour.mjs`. Si cambia el orden de los retos en la aplicación, comprueba los títulos en `lib/coastChallenges.ts` y la numeración visible en `/ruta` antes de actualizar la nota del adelanto.
