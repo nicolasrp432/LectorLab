@@ -1,7 +1,8 @@
 import './first-practice.css';
 import { motion } from './common.js';
+import { setupWelcome } from './welcome.js';
 
-// A self-contained sample. No answers or progress are stored.
+// Only the souvenir is local. The sample never writes to the app.
 const card = document.querySelector('.ll-case');
 const title = document.getElementById('ll-case');
 const scene = document.getElementById('ll-scene');
@@ -12,7 +13,8 @@ const introduction = title.textContent;
 const memo = card.querySelector('.ll-guide');
 const sparks = card.querySelector('.ll-sparks');
 const anims = new Set();
-const appLink = result.querySelector('.ll-continue');
+const reward = result.querySelector('.ll-continue');
+const { collect, appLink, closeWelcome } = setupWelcome(reward, motion);
 const opening = document.querySelector('.ll-opening');
 document.body.append(opening);
 const harbour = result.querySelector('.ll-harbour');
@@ -77,7 +79,7 @@ function show(phase, text) {
   note.hidden = !won;
   harbour.hidden = !won;
   result.querySelector('blockquote').hidden = won;
-  appLink.hidden = !won;
+  reward.hidden = !won;
   if (won) lookFrom(false);
   card.querySelector('.ll-count').textContent = (next === start ? 1 : next === answers ? 2 : 3) + ' de 3';
   scene.hidden = next !== start;
@@ -97,6 +99,7 @@ function show(phase, text) {
   [...next.children].filter(el=>!el.hidden).forEach((el,i) => animate(el, enter, 310, 65+i*48));
   if (won) {
     revealPort();
+    collect();
     animate(memo, ['scale(1)','scale(1.13,.83)','translateY(-28%) rotate(-9deg)','scale(1.07,.91)','scale(1)'].map(transform=>({transform})), 710);
     animate(sparks,[{opacity:0,transform:'scale(.42)'},{opacity:1,transform:'scale(1.25)'},{transform:'scale(1)'}],630,125);
   } else {
@@ -122,9 +125,11 @@ function clearOpening() {
   opening.getAnimations?.({subtree:true}).forEach(a=>a.cancel());
 }
 appLink.addEventListener('click', event => {
-  if (motion.stopped || event.defaultPrevented || event.button || event.metaKey ||
-      event.ctrlKey || event.shiftKey || event.altKey || !opening.animate) return;
+  if (event.defaultPrevented || event.button || event.metaKey ||
+      event.ctrlKey || event.shiftKey || event.altKey) return;
   const {left,top,width,height} = appLink.getBoundingClientRect();
+  closeWelcome();
+  if (motion.stopped || !opening.animate) return;
   const origin = `${left+width/2}px ${top+height/2}px`;
   opening.hidden = false;
   const page = opening.animate([

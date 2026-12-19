@@ -78,21 +78,33 @@ try {
   await page.evaluate(()=>document.fonts.ready);
   const fonts=await page.evaluate(()=>[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family.replaceAll('"','')+' '+f.style));
   for (const face of ['Bricolage Grotesque normal','Fraunces italic','Space normal']) assert.ok(fonts.includes(face),face);
-  assert.equal(await page.locator('#lectorapp .ll-app-copy a').getAttribute('href'),'https://app-lector-journal.vercel.app/');
+  assert.equal(await page.locator('#lectorapp .ll-app-copy a').getAttribute('href'),'https://app-lector-journal.vercel.app/?utm_source=lectorlab&utm_medium=referral&utm_content=presentacion');
   await page.locator('#hero-cta').click();
   for (const [label,feedback] of [['La caja','Era el cordón.'],['El cordón','¡Sí, el cordón!']]) {
-    await page.locator('#ll-start button').click();
+    await page.locator('#ll-start button:first-child').click();
     assert.ok(await page.locator('#ll-scene').isHidden());
     await page.getByRole('button',{name:label,exact:true}).click();
     assert.equal(await page.locator('#ll-case').textContent(),feedback);
     const correct = label === 'El cordón';
     assert.equal(await page.locator('.ll-harbour').isVisible(),correct);
     assert.equal(await page.locator('.ll-continue').isVisible(),correct);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('lectorlab.sello.faro.v1')), correct ? '1' : null);
     if (correct) {
       assert.equal(await page.locator('.ll-harbour').evaluate(el=>el.getAnimations({subtree:true}).length),0);
-      assert.equal(await page.locator('.ll-continue').getAttribute('href'),'https://app-lector-journal.vercel.app/ruta');
+      assert.equal(await page.locator('.ll-continue').getAttribute('href'),'https://app-lector-journal.vercel.app/ruta?utm_source=lectorlab&utm_medium=referral&utm_campaign=del_libro_al_faro&utm_content=memo');
       await page.locator('.ll-view').press('Enter');
       assert.equal(await page.locator('.port-glimpse').evaluate(el=>getComputedStyle(el).opacity),'0');
+      await page.locator('.ll-continue').press('Enter');
+      const welcome = page.locator('#ll-welcome');
+      assert.ok(await welcome.isVisible());
+      assert.match(await welcome.locator('#ll-message').innerText(),/muelle/);
+      assert.equal(await welcome.locator('.ll-enter').getAttribute('href'),await page.locator('.ll-continue').getAttribute('href'));
+      assert.equal(await welcome.evaluate(el=>el.getAnimations({subtree:true}).length),0);
+      const review = await new AxeBuilder({page}).include('#ll-welcome').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+      for (const v of review.violations) accessibility.push({path:'/#ll-welcome',id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)});
+      await page.keyboard.press('Escape');
+      await welcome.waitFor({state:'hidden'});
+      assert.ok(await page.locator('.ll-continue').evaluate(el=>el===document.activeElement));
       await page.locator('.ll-view').press('Space');
       assert.equal(await page.locator('.port-glimpse').evaluate(el=>getComputedStyle(el).opacity),'1');
       const report = await new AxeBuilder({page}).include('#reto').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
@@ -101,7 +113,34 @@ try {
     await page.locator('.ll-again').click();
     assert.ok(await page.locator('#ll-scene').isVisible());
   }
-  console.log('PASS: local typefaces, LectorApp link, recall, feedback and retry.');
+  await page.reload({waitUntil:'networkidle'});
+  await page.locator('#ll-start .ll-saved').click();
+  assert.match(await page.locator('#ll-greeting').textContent(),/De vuelta al faro/);
+  const receiptDownload = page.waitForEvent('download');
+  await page.locator('.ll-download').click();
+  assert.equal((await receiptDownload).suggestedFilename(),'LectorLab-Faro-de-Bermeo.png');
+  await page.locator('.ll-close').click();
+  console.log('PASS: local typefaces, LectorApp link, recall, feedback, retry, welcome and saved seal.');
+
+  // Observe the actual outgoing navigation without contacting the app.
+  const guest = await browser.newPage({viewport:{width:375,height:667},hasTouch:true,isMobile:true});
+  await guest.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage disabled');}}));
+  await guest.route('https://app-lector-journal.vercel.app/**',route=>route.fulfill({contentType:'text/html',body:'OK'}));
+  await guest.goto(base+'/#reto',{waitUntil:'networkidle'});
+  await guest.locator('#ll-start button:first-child').tap();
+  await guest.locator('#ll-answers [data-correct]').tap();
+  await guest.locator('.ll-continue').tap();
+  assert.match(await guest.locator('.ll-save-status').innerText(),/Descárgalo/);
+  const outgoing = guest.waitForRequest('https://app-lector-journal.vercel.app/**');
+  await guest.locator('.ll-enter').tap();
+  const request = await outgoing;
+  assert.equal(request.url(),'https://app-lector-journal.vercel.app/ruta?utm_source=lectorlab&utm_medium=referral&utm_campaign=del_libro_al_faro&utm_content=memo');
+  assert.equal(request.headers().referer,undefined);
+  await guest.waitForURL(request.url(),{waitUntil:'load'});
+  await guest.goBack({waitUntil:'networkidle'});
+  assert.ok(await guest.locator('.ll-opening').isHidden());
+  await guest.close();
+  console.log('PASS: mobile welcome without local storage, outbound navigation and return.');
   await page.goto(base+'/tienda/?tipo=notebook',{waitUntil:'networkidle'});
   assert.equal(await page.locator('#product-grid .product-card:visible').count(),1);
   assert.equal(await page.locator('#filter-count').innerText(),'1 producto');
@@ -391,9 +430,9 @@ try {
     await page.waitForTimeout(180);
     assert.ok(await aboard());
     assert.equal(await voyage.locator('.ll-memo').count(),1);
-    const button = await page.locator('#ll-start button').boundingBox();
+    const button = await page.locator('#ll-start button:first-child').boundingBox();
     assert.ok(button.y>70 && button.y+button.height<=height,'first action visible '+width);
-    await page.locator('#ll-start button').click();
+    await page.locator('#ll-start button:first-child').click();
     await page.waitForTimeout(570);
     assert.equal(await page.locator('.ll-count').textContent(),'2 de 3');
     assert.ok(await page.locator('#ll-scene').isHidden());
@@ -435,7 +474,7 @@ try {
   await player.click();
   await page.waitForFunction(()=>document.activeElement.id==='ll-case',null,{timeout:12000});
   assert.ok(await aboard());
-  await page.locator('#ll-start button').click();
+  await page.locator('#ll-start button:first-child').click();
   await page.getByRole('button',{name:'La caja',exact:true}).click();
   assert.ok(await voyage.locator('.ll-smile').isHidden());
   assert.equal(await voyage.locator('.ll-case').getAttribute('data-phase'),'hint');
@@ -447,7 +486,7 @@ try {
   assert.ok(await page.locator('.voy-front img').isVisible());
   await page.locator('.voy-hud a').click();
   await page.waitForURL(base+'/#reto');
-  assert.ok(await page.locator('#ll-start button').isVisible());
+  assert.ok(await page.locator('#ll-start button:first-child').isVisible());
   console.log('PASS: book, coast, Memo landing, recall, feedback, reverse scroll, replay, pause, skip and reduced motion.');
   const noJs=await browser.newContext({javaScriptEnabled:false});
   const staticPage=await noJs.newPage();await staticPage.goto(base+'/');

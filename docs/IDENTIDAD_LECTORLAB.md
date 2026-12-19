@@ -53,7 +53,7 @@ Los paisajes se pueden desplazar en profundidad. Respetar reducción de movimien
 
 ## Recorrido y revisión
 
-La portada ofrece una práctica gratuita de La caja del faro y acceso al libro. El ejercicio de muestra se ejecuta en memoria. Abrir la aplicación lleva a su portada. El laboratorio del libro tiene su propio recorrido y no sincroniza este ejercicio. Usa «Leer la muestra gratis» en la campaña editorial. Presenta el pack digital de 9,90 € por separado de la edición física y de cualquier suscripción.
+La portada ofrece una práctica gratuita de La caja del faro y acceso al libro. El ejercicio de muestra se ejecuta en memoria. Solo se conserva el sello en el navegador. El acceso general a la aplicación lleva a su portada. El laboratorio del libro tiene su propio recorrido y no sincroniza este ejercicio. Usa «Leer la muestra gratis» en la campaña editorial. Presenta el pack digital de 9,90 € por separado de la edición física y de cualquier suscripción.
 
 Al modificar tipografía, ejecutar npm run check, npm test, npm run build y npm run test:browser con Chromium. Comprobar la carga real de las familias, la cabecera en móvil, el texto del libro, la navegación sin JavaScript y la ausencia de desplazamiento lateral. Revisar la composición con títulos largos en castellano.
 
@@ -86,7 +86,22 @@ El primer acierto revela una pista de «El reloj del puerto», el capítulo que 
 
 - **Invitación.** «Ir al muelle» cambia el punto de vista y el reloj desaparece. «Volver al museo» recupera la vista anterior. El lector puede comparar las dos escenas sin límite. La descripción de cada escena cambia con la imagen y deja abierta la pregunta.
 - **Primer acierto.** La línea y el candado se animan una vez por carga de la página. Otro acierto vuelve a mostrar la pista completa. Al fallar, aparece la frase que contenía la respuesta y se ofrece volver a leer. Con movimiento reducido se muestra el mapa terminado.
-- **Continuidad.** «Seguir en LectorApp» enlaza a `https://app-lector-journal.vercel.app/ruta`. Conserva la apertura normal del navegador y la preferencia de movimiento. La pantalla de transición usa el libro y el papel de `components/quests/Opening.tsx` de la app. El enlace general «Abrir LectorApp» mantiene su destino original.
+- **Continuidad.** «Mi sello y mi ruta» abre la bienvenida de Memo. «Abrir mi ruta en LectorApp» enlaza a `https://app-lector-journal.vercel.app/ruta`. Conserva la apertura normal del navegador y la preferencia de movimiento. La pantalla de transición usa el libro y el papel de `components/quests/Opening.tsx` de la app. El enlace general «Abrir LectorApp» mantiene su destino original.
 - **Alcance.** La web descubre un adelanto del paso 10. En la app, los visitantes nuevos empiezan por «Punto de partida». El avance de cada cuenta lo gestiona LectorApp. La web no entrega XP, envía respuestas ni adelanta pasos.
 
 La ilustración y el símbolo de apertura están en `scripts/site/harbour.mjs`. Si cambia el orden de los retos en la aplicación, comprueba los títulos en `lib/coastChallenges.ts` y la numeración visible en `/ruta` antes de actualizar la nota del adelanto.
+
+## El sello del faro · De LectorLab a LectorApp
+
+Memo entrega el primer sello de Bermeo en LectorLab. Si el lector mira desde el muelle, Memo le recuerda que el reloj desaparece. Si sigue en el museo, recupera el detalle del cordón. Al volver, «Ver mi sello del faro» abre el recuerdo desde la portada o la lectura sin repetir la prueba.
+
+- **Conservación.** Al acertar se escribe únicamente el valor `1` en la clave local `lectorlab.sello.faro.v1`. Pertenece al navegador y al origen de la web. Al borrar los datos del sitio se pierde. Cuando el guardado falla, el sello sigue disponible en la página abierta. Se puede descargar como PNG o, si falla la exportación, como SVG.
+- **Entrada desde la presentación.** La portada de LectorApp recibe `utm_source=lectorlab`, `utm_medium=referral` y `utm_content=presentacion`.
+- **Entrada desde Memo.** La ruta pública `/ruta` recibe `utm_source=lectorlab`, `utm_medium=referral`, `utm_campaign=del_libro_al_faro` y `utm_content=memo`. Se abre al pulsar el enlace, sin esperas. Cada enlace funciona por sí solo. La web no adjunta identificadores, datos del perfil, respuestas ni claves de sesión.
+- **Límite entre productos.** Estas etiquetas identifican el acceso. Cualquiera puede copiar el enlace. No acreditan un acierto. La bienvenida actual vive en la web. No se asignan premios de cuenta, XP ni progreso en LectorApp.
+
+### Para el equipo de LectorApp
+
+Si se incorpora una recepción en la app, usar el conjunto de etiquetas de Memo para mostrar un saludo contextual una sola vez. Respetar el paso actual de cada cuenta y el inicio normal para visitantes nuevos. Con parámetros parciales o desconocidos, mantener la ruta normal. Para vincular el premio a una cuenta hará falta validar el canje por separado y evitar duplicados. No deducir altas ni retención a partir de clics de salida.
+
+Las plantillas y el dibujo del sello están en `scripts/site/lighthouse.mjs`. La recuperación y la descarga se resuelven en `src/welcome.js`. Al revisar, probar teclado, movimiento reducido, almacenamiento bloqueado y regreso desde la aplicación.

@@ -17,7 +17,7 @@ export function home() {
         <p class="hero-prelude"><span></span> El método LectorLab</p>
         <h1 id="hero-title"><span>Que se note</span> <em>lo que lees.</em></h1>
         <p class="chapter-lead">Una página puede cambiar tu próxima conversación. Aprende a recordar y aplicar lo que lees con el libro <i>Después de leer</i> y LectorApp.</p>
-        <div class="hero-actions"><a class="btn btn-lime" href="#reto" id="hero-cta">Probar un reto gratis <span aria-hidden="true">↘</span></a><a class="text-link" href="${productUrl(kit)}">Ver el libro <span aria-hidden="true">↗</span></a></div>
+        <div class="hero-actions"><a class="btn btn-lime" href="#reto" id="hero-cta">Probar un reto gratis <span aria-hidden="true">↘</span></a><a class="text-link" href="${productUrl(kit)}">Ver el libro <span aria-hidden="true">↗</span></a><button type="button" class="ll-saved" hidden>Ver mi sello del faro</button></div>
       </div>
       <figure class="chapter-stage">
         <div class="ll-shore" aria-hidden="true"></div>

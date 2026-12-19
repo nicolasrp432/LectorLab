@@ -1,3 +1,4 @@
+import { appRoute, appHome, welcome } from './lighthouse.mjs';
 import { harbour, appOpening } from './harbour.mjs';
 
 /** Siluetas de AppLectorJournal, components/quests/Guide.tsx. */
@@ -23,7 +24,7 @@ export function lectorApp() {
         <p class="eyebrow">02 / LectorApp · de LectorLab</p>
         <h2 id="ll-app-title">LectorApp<br><em>en la práctica.</em></h2>
         <p>En la costa de Bermeo, Memo te propone recordar un detalle. En LectorApp te esperan más historias para practicar con los tres guías.</p>
-        <a class="btn btn-lime" href="https://app-lector-journal.vercel.app/">Abrir LectorApp <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-lime" href="${appHome}?utm_source=lectorlab&amp;utm_medium=referral&amp;utm_content=presentacion" referrerpolicy="no-referrer">Abrir LectorApp <span aria-hidden="true">↗</span></a>
       </div>
       <div class="ll-crew">
         <ul>
@@ -57,7 +58,7 @@ export function firstPractice() {
       <div class="ll-page">
         <h4 id="ll-case" tabindex="-1">Lee con calma. Luego te haré una pregunta.</h4>
         <p id="ll-scene">Leire abrió una caja atada con un cordón azul. Dentro encontró una fotografía de la bahía al anochecer. Al pie, alguien había escrito a lápiz «Mis hijas, de camino a casa».</p>
-        <div id="ll-start" hidden><button class="btn" type="button">Ocultar y recordar <span aria-hidden="true">→</span></button></div>
+        <div id="ll-start" hidden><button class="btn" type="button">Ocultar y recordar <span aria-hidden="true">→</span></button><button type="button" class="ll-saved" hidden>Ver mi sello del faro</button></div>
         <noscript><details><summary>¿Qué era azul?</summary><p>El cordón que ataba la caja. Intenta contar la historia sin mirar.</p></details></noscript>
         <div id="ll-answers" hidden>
           <button type="button">La caja</button>
@@ -69,7 +70,7 @@ export function firstPractice() {
           <blockquote>«Una caja atada con un <strong>cordón azul</strong>»</blockquote>
           ${harbour()}
           <div class="ll-actions">
-            <a class="btn ll-continue" href="https://app-lector-journal.vercel.app/ruta" hidden>Seguir en LectorApp <span aria-hidden="true">↗</span></a>
+            <a class="btn ll-continue" href="${appRoute}" referrerpolicy="no-referrer" hidden>Mi sello y mi ruta <span aria-hidden="true">→</span></a>
             <button class="ll-again" type="button">Volver a leer</button>
           </div>
         </div>
@@ -79,5 +80,6 @@ export function firstPractice() {
     </article>
     <button class="ll-replay" hidden type="button"><span aria-hidden="true">↶</span> Repetir el viaje</button>
   </div>
+  ${welcome(guide('memo'))}
   ${appOpening()}`;
 }
