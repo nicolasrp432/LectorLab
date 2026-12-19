@@ -29,11 +29,22 @@ function camera(root) {
   const haze = get('haze'), halo = get('halo');
   const memo = get('memo'), origin = get('origin'), meter = get('meter i');
   const captions = Array.from(title.children).filter(el => el !== compass);
+  const flight = get('flight'), hud = get('hud');
+  const dock = root.querySelector('.ll-dock'), seat = root.querySelector('.ll-seat');
+  const card = root.querySelector('.ll-case');
+  const wake = get('wake'), trail = [...wake.children];
+  let seatX, seatY, memoScale;
   let w, h, portrait, pw, ph, startScale, points, ratio, lift;
 
   function measure() {
     w = frame.clientWidth;
     h = frame.clientHeight;
+    // The slot and its paper have no transformed ancestors. Measure only
+    // on layout changes, even when the actor is still out over the coast.
+    const dest = seat.getBoundingClientRect();
+    seatX = dest.left - dock.getBoundingClientRect().left + dest.width * .5;
+    seatY = dest.top - dock.getBoundingClientRect().top + dest.height * .82;
+    memoScale = dest.width / Math.max(50, Math.min(100, innerWidth * .07));
     portrait = matchMedia('(max-aspect-ratio: 1/1)').matches;
     const compact = h < 480;
     // Leave room beneath the turning edge, including in landscape phones.
@@ -67,7 +78,17 @@ function camera(root) {
     points = Array.from({length: 181}, (_, i) => line.getPointAtLength(length*i/180));
   }
 
-  function paint(p) {
+  function approach(time, left, top) {
+    const t = ease(time, .035, .73);
+    const arc = Math.sin(Math.PI * t);
+    return {
+      x: mix(left, seatX, t) - arc * Math.min(w * .155, 125),
+      y: mix(top, seatY + (1-time)*h, t) - arc * Math.min(h*.18, 115),
+      arc, size: mix(1, memoScale, t) + arc*.17,
+    };
+  }
+
+  function paint(p, landing) {
     const open = ease(p, 0, .28);
     const flatten = ease(p, .13, .484);
     const zoom = ease(p, .505, .785);
@@ -114,22 +135,55 @@ function camera(root) {
       light.style.transform = `rotate(${mix(-37,18, ease(p,.54,1))}deg)`;
     }
     const enter = ease(p, .595, .805);
-    opacity(title, ease(p, .515, .61));
+    const leave = ease(landing, 0, .45);
+    opacity(title, ease(p, .515, .61) * (1-leave));
     for (const child of captions) child.style.opacity = enter;
-    title.style.transform = `translate(-50%,${-20-30*enter}%) scale(${.82+enter*.18})`;
+    title.style.transform = `translate(-50%,${-20-30*enter-42*leave}%) scale(${.82+enter*.18})`;
     compass.style.transform = `rotate(${-90+travel*110}deg)`;
-    opacity(chart, ease(p,.686,.737));
+    opacity(chart, ease(p,.686,.737) * (1-ease(landing,0,.62)));
     reveal.style.strokeDashoffset = 1 - travel;
     const n = Math.min(179, Math.floor(travel*180));
     const s = 180*travel - n;
     const left = mix(points[n].x,points[n+1].x,s);
     const top = mix(points[n].y,points[n+1].y,s);
     const hop = Math.sin(travel*8*Math.PI);
-    memo.style.transform = `translate3d(${left}px,${top - hop*hop*7}px,0) translate(-50%,-82%) rotate(${hop * 7}deg)`;
+    // One Memo. The last part of the arc follows the physical sheet, so
+    // reversing the wheel or touching the screen also reverses the landing.
+    const docked = landing >= .87;
+    const tracing = landing > .09 && landing < .81;
+    wake.hidden = !tracing;
+    if (tracing) {
+      // The end of the printed route separates into a short dotted wake.
+      const strength = ease(landing,.09,.3) * (1-ease(landing,.58,.81));
+      trail.forEach((dot,i) => {
+        const pos = approach(landing - (i+1)*.025, left, top);
+        dot.style.transform = place(pos.x, pos.y - Math.min(34,h*.045), strength*(1-i*.09));
+      });
+    }
+    const host = docked ? seat : flight;
+    if (memo.parentNode !== host) host.append(memo);
+    if (docked) memo.removeAttribute('style');
+    else {
+      const {x,y,arc,size} = approach(landing, left, top - hop*hop*7);
+      const spring = Math.sin(ease(landing,.72,.865)*Math.PI*2);
+      memo.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-82%) rotate(${hop*7-arc*13+spring*4}deg) scale(${size*(1+spring*.09)},${size*(1-spring*.12)})`;
+      opacity(memo, ease(p,.686,.737));
+    }
+    opacity(hud, 1-ease(landing,0,.18));
+    hud.style.transform = `translateY(${-landing*h}px)`;
+    card.style.opacity = ease(landing,.01,.37);
+    panorama.style.setProperty('--sea', ease(landing, .12, .95));
+
     meter.style.transform = `scaleX(${p})`;
     root.classList.toggle('voy-landed', p > .649);
   }
-  return { measure, paint };
+  function reset() {
+    wake.hidden = true;
+    seat.append(memo);
+    memo.removeAttribute('style');
+    card.style.removeProperty('opacity');
+  }
+  return { measure, paint, reset };
 }
 
 export function setupVoyage(motion) {
@@ -139,16 +193,19 @@ export function setupVoyage(motion) {
   const label = play.querySelector('span');
   const frame = root.querySelector('.voy-frame');
   const lens = camera(root);
-  let progress = 0, trigger, observer, ride, resizeFrame, scrub;
+  const gap = root.querySelector('.voy-gap');
+  const dock = root.querySelector('.ll-dock');
+  const replayButton = dock.querySelector('.ll-replay');
+  let progress = 0, landing = 0, crossing, trigger, observer, ride, resizeFrame, scrub;
   let active = false;
   function refreshLabel() {
-    const next = ride ? 'Pausar' : progress > .985 ? 'Repetir' : progress > .01 ? 'Continuar' : 'Abrir el libro';
+    const next = ride ? 'Pausar' : progress > .985 ? 'Seguir a Memo' : progress > .01 ? 'Continuar' : 'Abrir el libro';
     if (label.textContent !== next) label.textContent = next;
     play.classList.toggle('is-playing', Boolean(ride));
   }
   function render(value) {
     progress = value;
-    lens.paint(value);
+    lens.paint(landing > 0 ? 1 : value, landing);
     refreshLabel();
   }
   function cancel() {
@@ -159,22 +216,35 @@ export function setupVoyage(motion) {
   function jump(y) {
     window.scrollTo({top:y, behavior:'instant'});
   }
+  function finish() {
+    cancel();
+    dock.querySelector('#ll-case').focus({preventScroll:true});
+  }
   // Manual playback is optional. Native gestures always take priority.
-  function run() {
+  function run(event) {
     if (!active) return;
     if (ride) return cancel();
-    const replay = progress > .985;
+    const replay = event.currentTarget === replayButton;
     const start = replay ? 0 : progress;
+    const resumeFlight = !replay && landing > 0;
+    if (resumeFlight) {
+      ride = gsap.to({y:scrollY},{y:crossing.end,duration:Math.max(.35, (1-landing)*1.55),
+        ease:'sine.inOut',onUpdate(){ jump(this.targets()[0].y); },onComplete:finish});
+      refreshLabel();
+      return;
+    }
     const cursor = { value: start };
     const previous = scrollY;
     const target = trigger.start + start * (trigger.end - trigger.start);
-    ride = gsap.timeline({onComplete:cancel});
+    ride = gsap.timeline({onComplete:finish});
     if (replay || Math.abs(previous-target) > 3) {
       ride.to({y:previous},{y:target,duration:replay ? .82 : .48,ease:'power2.inOut',
         onUpdate(){ jump(this.targets()[0].y); }});
     }
     ride.to(cursor,{value:1,duration:Math.max(.5, (1-start)*5.6),ease:'sine.inOut',
       onUpdate(){ jump(mix(trigger.start,trigger.end,cursor.value)); }});
+    ride.to(cursor,{value:2,duration:1.55,ease:'sine.inOut',
+      onUpdate(){ jump(mix(crossing.start, crossing.end, cursor.value-1)); }}, '+=.36');
     refreshLabel();
   }
   const interrupt = event => {
@@ -189,14 +259,18 @@ export function setupVoyage(motion) {
     active = false;
     observer?.disconnect();
     cancelAnimationFrame(resizeFrame);
+    crossing?.kill();
     trigger?.kill();
     scrub?.kill();
     for (const type of ['pointerdown','wheel','touchstart','keydown']) window.removeEventListener(type,interrupt);
+    lens.reset();
     root.classList.remove('is-live','voy-landed');
-    root.querySelectorAll('[style]').forEach(el => {
+    frame.querySelectorAll('[style]').forEach(el => {
       if (el.classList.contains('voy-strip')) el.style.removeProperty('transform');
       else el.removeAttribute('style');
     });
+    replayButton.hidden = true;
+    landing = 0;
     play.hidden = true;
     progress = 0;
   }
@@ -205,6 +279,7 @@ export function setupVoyage(motion) {
     if (stopped) { ScrollTrigger.refresh(); return; }
     active = true;
     root.classList.add('is-live');
+    replayButton.hidden = false;
     play.hidden = false;
     refreshLabel();
     lens.measure();
@@ -214,17 +289,33 @@ export function setupVoyage(motion) {
       id: "lectorapp-viaje",
       trigger:root, animation:scrub, scrub:.28,
       start:()=>`top ${parseFloat(getComputedStyle(frame).top)}px`,
-      end:()=>'+='+(root.offsetHeight-frame.offsetHeight),
+      end:()=>'+='+gap.offsetHeight,
       onRefresh:self=>{ lens.measure(); render(self.progress); },
     });
-    render(trigger.progress);
+    function move(self) {
+      landing = self.progress;
+      render(trigger.progress);
+    }
+    crossing = ScrollTrigger.create({
+      trigger:root, start:()=>trigger.end, end:()=>trigger.end + frame.offsetHeight,
+      onUpdate:move, onRefresh:move,
+    });
+    move(crossing);
     observer = new ResizeObserver(()=>{
       cancelAnimationFrame(resizeFrame);
-      resizeFrame = requestAnimationFrame(()=>{ if(active) trigger.refresh(); });
+      resizeFrame = requestAnimationFrame(()=>{ if(active) {trigger.refresh(); crossing.refresh();} });
     });
     observer.observe(frame);
+    observer.observe(dock);
+    observer.observe(dock.querySelector('.ll-case'));
     for(const type of ['pointerdown','wheel','touchstart','keydown']) window.addEventListener(type, interrupt, {passive:true});
   }
+  dock.querySelector('.ll-case').addEventListener('click',event => {
+    if (active && landing < .999 && event.target.closest('button')) {
+      dock.scrollIntoView({block:'start', behavior:'smooth'});
+    }
+  });
+  replayButton.addEventListener('click',run);
   play.addEventListener('click',run);
   motion.onChange(init);
   init(motion.stopped);

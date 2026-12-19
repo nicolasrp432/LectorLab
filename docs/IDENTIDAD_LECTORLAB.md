@@ -68,3 +68,14 @@ En el menú, LectorApp lleva a `/#viaje`. La secuencia sigue la conversación en
 El desplazamiento natural controla la escena en ambos sentidos. La reproducción voluntaria se puede pausar, repetir e interrumpir. Al desactivar el movimiento o JavaScript se ofrece una composición estática con acceso al reto. El vídeo de presentación es independiente y la web no lo descarga para reproducir la transición.
 
 Las plantillas están en `scripts/site/voyage.mjs`, la composición en `src/voyage.css` y la cámara en `src/voyage.js`. Al cambiar el alto de la cabecera, revisar la variable `--nav-h`, el anclaje y los botones en orientación horizontal.
+
+## Del faro al primer recuerdo · La caja del faro
+
+La lectura se presenta sobre el paisaje de Bermeo, antes del bloque de presentación de LectorApp. Mantén el acceso directo a `#reto` y la posibilidad de avanzar con el dedo o la rueda. «Abrir el libro» reproduce el viaje completo. Al llegar al faro manualmente, «Seguir a Memo» completa el último tramo. «Repetir el viaje» conserva el estado de la práctica. «Volver a leer» reinicia la pregunta.
+
+- **Movimiento.** Hay un solo Memo en el viaje. La estela prolonga la línea punteada del mapa y se desvanece al aterrizar. La trayectoria se calcula desde la posición del faro hasta el hueco reservado en la hoja. Al retroceder, Memo vuelve a seguir el mapa. En horizontal con poca altura se posa a la izquierda del texto.
+- **Lectura.** Mantén la escena visible hasta que la persona elija «Ocultar y recordar». El texto desaparece antes de mostrar las opciones. El color del cordón no se ilustra durante la pregunta.
+- **Respuesta.** Memo mira las opciones y celebra el acierto con un salto breve. Ante un error se inclina y muestra la frase original. La respuesta se explica con texto y se puede repetir sin cuenta. La práctica no sincroniza datos con la app.
+- **Accesibilidad.** Con el movimiento desactivado, Memo ya está junto al título. Sin JavaScript se puede comprobar la respuesta desplegando la pregunta. Conserva el orden de tabulación y el foco en el encabezado de cada paso.
+
+La plantilla de la práctica y la silueta se mantienen en `scripts/site/lectorapp.mjs`. Los estados y las reacciones están en `src/first-practice.js` y `src/first-practice.css`. Verifica el vuelo y la llegada al redimensionar, el acceso directo, el regreso al mapa y los tres pasos a 320 × 568, 390 × 844, 844 × 390, 768 × 1024 y 1440 × 900.

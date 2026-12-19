@@ -1,5 +1,5 @@
 import { kit } from '../../src/data/catalog.js';
-import { guide } from './lectorapp.mjs';
+import { firstPractice } from './lectorapp.mjs';
 
 function rose() {
   const spokes = Array.from({length: 8}, (_,i) =>
@@ -30,7 +30,6 @@ function track() {
       <g mask="url(#voy-draw)"><path class="voy-halo"/><path class="voy-line" stroke-dasharray="3 8"/></g>
     </svg>
     <div class="voy-origin"></div>
-    <div class="voy-memo">${guide('memo')}</div>
   </div>`;
 }
 
@@ -53,6 +52,9 @@ function paper() {
 
 export function voyage() {
   return `<section class="voyage" id="viaje" aria-label="De Después de leer a LectorApp">
+    <div class="voy-flight" aria-hidden="true">
+      <div class="voy-wake">${'<i></i>'.repeat(9)}</div>
+    </div>
     <div class="voy-frame">
       ${contours()}
       <div class="voy-intro">
@@ -95,5 +97,7 @@ export function voyage() {
         <a href="#reto">Ir al reto <span aria-hidden="true">↓</span></a>
       </div>
     </div>
+    <div class="voy-gap" aria-hidden="true"></div>
+    ${firstPractice()}
   </section>`;
 }

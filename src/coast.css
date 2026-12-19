@@ -101,30 +101,11 @@
 .ll-app-copy > h2 { font-size: clamp(48px,5.5vw,81px); margin-block: 20px; letter-spacing: -.018em; }
 .ll-app-copy > h2 em { font-size: .9em; }
 .ll-app-copy p { max-width: 45ch; }
-.ll-app-copy ul { list-style: none; padding: 0; margin: 23px 0 32px; }
-.ll-app-copy li { display: flex; gap: 14px; align-items: center; margin-block: 8px; }
-.ll-app-copy .ll-guide { width: 42px; }
-.ll-app-copy .btn:focus-visible { outline-color: var(--lime); }
-.ll-case {
-  position: relative;
-  padding: clamp(28px,3.8vw,68px);
-  color: var(--ink);
-  background: #fcf9ef;
-  box-shadow: 4px 4px 0 #bac8ad, 8px 8px 0 #e6ecdb;
-  border-radius: 3px;
-}
-.ll-case-top { display: flex; gap: 8px; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 12px; }
-.ll-case-top .ll-guide { width: 56px; }
-.ll-case-top .eyebrow { font-size: 11px; color: var(--forest); margin: 0; }
-.ll-case h3 { font-size: clamp(32px,3vw,50px); font-weight: 575; margin: 0 0 20px; letter-spacing: -.01em; }
-.ll-case h3:focus { outline: none; }
-.ll-case p { font: 400 clamp(18px,1.46vw,23px)/1.52 var(--serif); }
-.ll-case small { display: block; font-size: 12px; color: var(--muted); margin-top: 24px; }
-.ll-case button { cursor: pointer; }
-#ll-answers button,.ll-again { background: transparent; padding: 12px 0; min-height: 44px; text-align: left; font: 600 16px var(--sans); color: var(--forest); }
-#ll-answers button { display: block; border: 1px solid #87988d; border-radius: 5px; margin: 10px 0; width: 100%; padding-inline: 16px; }
-#ll-answers button:hover { background: #e7eed1; }
-.ll-again { display: block; margin-top: 8px; border: none; text-decoration: underline; text-underline-offset: 4px; }
+.ll-crew ul { list-style:none; margin:0; padding:0; }
+.ll-crew li { display:flex; gap:20px; align-items:center; padding:18px 0; border-top:1px solid #ffffff50; }
+.ll-crew li:last-child { border-bottom:1px solid #ffffff50; }
+.ll-crew .ll-guide { width:56px; }
+.ll-app-copy .btn:focus-visible { outline-color:var(--lime); }
 @media (max-width: 800px) {
   .chapter-grid,.ll-spread { grid-template-columns: minmax(0,1fr); gap: 36px; }
   .chapter-grid { max-width: 565px; margin-top: 36px; }
@@ -135,12 +116,9 @@
   .chapter-copy .hero-actions { gap: 12px 14px; }
   .chapter-copy .btn,.chapter-copy .text-link { font-size: 14px; }
   .chapter-copy .btn { padding-inline: 12px; gap: 8px; }
-  .ll-case { margin-right: 8px; }
   .ll-app-copy > h2 { font-size: clamp(42px,10.6vw,65px); }
   .ll-spread { max-width: 565px; }
 }
 @media (max-width: 375px) {
   .chapter-copy .hero-actions { align-items: flex-start; flex-direction: column; }
-  .ll-case { padding: 20px; }
-  .ll-case .btn { font-size: 14px; padding: 12px; gap: 9px; }
 }
