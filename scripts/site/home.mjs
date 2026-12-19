@@ -1,5 +1,6 @@
 import { voyage } from './voyage.mjs';
-import { guide, lectorApp } from './lectorapp.mjs';
+import { coverScene } from './hero.mjs';
+import { lectorApp } from './lectorapp.mjs';
 import { course, notebooks, getProduct, kit, productUrl } from '../../src/data/catalog.js';
 import { storyBanner, peterJourney, rocketJourney } from './story.mjs';
 import { layout, esc, productCard, sectionIntro, ownProduct } from './ui.mjs';
@@ -11,22 +12,7 @@ export function home() {
     ['03', 'Vender', 'vender', 'Explica el valor de lo que haces.', 'Persuasión, preguntas e influencia ética.'],
   ];
   const body = `
-  <section class="chapter-hero section-pad" id="inicio" aria-labelledby="hero-title">
-    <div class="chapter-grid">
-      <div class="chapter-copy">
-        <p class="hero-prelude"><span></span> El método LectorLab</p>
-        <h1 id="hero-title"><span>Que se note</span> <em>lo que lees.</em></h1>
-        <p class="chapter-lead">Una página puede cambiar tu próxima conversación. Aprende a recordar y aplicar lo que lees con el libro <i>Después de leer</i> y LectorApp.</p>
-        <div class="hero-actions"><a class="btn btn-lime" href="#reto" id="hero-cta">Probar un reto gratis <span aria-hidden="true">↘</span></a><a class="text-link" href="${productUrl(kit)}">Ver el libro <span aria-hidden="true">↗</span></a><button type="button" class="ll-saved" hidden>Ver mi sello del faro</button></div>
-      </div>
-      <figure class="chapter-stage">
-        <div class="ll-shore" aria-hidden="true"></div>
-        <div class="peter-cutout" data-hero-depth><img src="/assets/peter-reading-cutout.webp" width="850" height="1062" fetchpriority="high" alt="Peter levanta la mirada de su libro junto al faro y a Memo"/></div>
-        <div class="ll-friend" data-hero-note>${guide('memo')}</div>
-        <figcaption>Peter y Memo <i>en la costa de Bermeo</i></figcaption>
-      </figure>
-    </div>
-  </section>
+  ${coverScene()}
   ${storyBanner()}
   ${peterJourney()}
   ${voyage()}
@@ -69,5 +55,5 @@ export function home() {
     <details><summary>¿Los libros están incluidos?<span aria-hidden="true">+</span></summary><p>No. Los libros recomendados se consiguen por separado, en una librería o biblioteca. Los enlaces de esta versión llevan a tiendas externas y no generan comisión.</p></details>
     <details><summary>¿Necesito leer rápido para empezar?<span aria-hidden="true">+</span></summary><p>No. Queremos ayudarte a elegir qué leer, entenderlo y probar una idea. Ajusta el ritmo al texto y a tu objetivo; no prometemos una velocidad ni que un libro por sí solo cree una habilidad.</p></details>
   </div></section>`;
-  return {path:'index.html',html:layout({title:'LectorLab — Que se note lo que lees.',description:'Practica con Peter y Memo. Descubre el libro Después de leer y entrena tu atención, tu memoria y tu ritmo de lectura con LectorApp.',path:'/',body,entry:'/src/main.js',page:'home'})};
+  return {path:'index.html',html:layout({title:'LectorLab — Que se note lo que lees.',description:'Practica con Peter y Memo. Descubre el libro Después de leer y entrena tu atención, tu memoria y tu ritmo de lectura con LectorApp.',path:'/',body,extraHead:'<link rel="preload" as="image" href="/assets/bermeo-ocaso.webp" fetchpriority="high">',entry:'/src/main.js',page:'home'})};
 }

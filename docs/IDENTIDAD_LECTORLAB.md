@@ -1,6 +1,6 @@
 # LectorLab · Identidad 2.0
 
-Referencia de diseño y redacción para la web y las piezas nuevas. Revisión del 19 de diciembre de 2026. La edición impresa, la cubierta y el archivo de campañas conservan sus originales.
+Referencia de diseño y redacción para la web y las piezas nuevas. Revisión del 20 de diciembre de 2026. La edición impresa, la cubierta y el archivo de campañas conservan sus originales.
 
 ## Una frase para cada función
 
@@ -18,8 +18,8 @@ Las fuentes se sirven localmente. Los archivos en public/fonts incluyen las lice
 
 | Uso | Familia | Ajuste |
 | --- | --- | --- |
-| Primera línea | Bricolage Grotesque | Peso 650, opsz 88, wdth 91, espaciado −0,014 em |
-| Segunda línea | Fraunces Italic | Peso 460, opsz 108, SOFT 48, WONK 1, espaciado −0,028 em |
+| Primera línea | Bricolage Grotesque | Peso 610, opsz 88, wdth 90, espaciado −0,025 em |
+| Segunda línea | Fraunces Italic | Peso 445, opsz 108, SOFT 48, WONK 1, espaciado −0,036 em |
 | Secciones | Bricolage Grotesque | Peso 500–600, opsz 74, wdth 95, espaciado −0,018 em |
 | Firma, navegación, botones y cuerpo | Space Grotesk | 700 en firma, 550–650 en botones, 400 en lectura |
 | Relato en pantalla | Fraunces Regular | 18–23 px, interlineado 1,52 |
@@ -56,6 +56,17 @@ Los paisajes se pueden desplazar en profundidad. Respetar reducción de movimien
 La portada ofrece una práctica gratuita de La caja del faro y acceso al libro. El ejercicio de muestra se ejecuta en memoria. Solo se conservan los sellos del pasaporte en el navegador. El acceso general a la aplicación lleva a su portada. El laboratorio del libro tiene su propio recorrido y no sincroniza este ejercicio. Usa «Leer la muestra gratis» en la campaña editorial. Presenta el pack digital de 9,90 € por separado de la edición física y de cualquier suscripción.
 
 Al modificar tipografía, ejecutar npm run check, npm test, npm run build y npm run test:browser con Chromium. Comprobar la carga real de las familias, la cabecera en móvil, el texto del libro, la navegación sin JavaScript y la ausencia de desplazamiento lateral. Revisar la composición con títulos largos en castellano.
+
+## Portada · El muelle al atardecer
+
+La cubierta de *Después de leer* inspira el gran sol, la costa verde y el haz del faro. La escena se compone en el navegador. El archivo `public/assets/bermeo-ocaso.webp` es un fondo ilustrado. Peter conserva su silueta original y la edición del libro comparte la imagen de la tienda.
+
+En escritorio el título ocupa la zona de sombra a la izquierda. En móvil vertical el muelle se sitúa sobre el título. En horizontal el texto y la ilustración vuelven a compartir fila. Mantén visibles el rostro de Peter, la cubierta y el faro. La primera línea usa marfil #FFF8E8 y la segunda, ámbar #FFCC87. Reserva el lima para entrar al reto.
+
+- **Movimiento.** GSAP acerca la escena y acompaña la mirada con gaviotas, reflejos y luz. Evita cualquier fundido inicial desde negro. El control de pausa comparte la preferencia del pie de página. La secuencia ambiental se detiene al salir de vista, cambiar de pestaña o abrir el libro.
+- **Lectura.** La cubierta y «Hojear el libro» abren la muestra pública. La cubierta gira sobre el lomo. Diez franjas articuladas simulan la curvatura de cada hoja. La página 1 es la cubierta. Las páginas 2 a 12 proceden de la muestra. En pantalla estrecha se presenta una página y en escritorio, dos. Las flechas, el gesto horizontal y la ampliación permiten leer sin salir de la portada.
+- **Continuidad.** «Probar un reto gratis» mantiene el acceso a `#reto`. La última página de la muestra conduce a `#viaje`. La ficha del libro y el primer capítulo en texto siguen disponibles. Sin JavaScript la cubierta enlaza con la muestra en la ficha.
+- **Mantenimiento.** El marcado está en `scripts/site/hero.mjs`, la escena en `src/coast.css` y `src/cover.js`, y el lector en `src/reader.css` y `src/reader.js`. Al cambiar la muestra conserva el orden de `kit.samplePages` y revisa el pliegue a mitad de giro.
 
 ## Del libro al faro · Secuencia de la portada
 

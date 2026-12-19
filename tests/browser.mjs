@@ -79,6 +79,58 @@ try {
   const fonts=await page.evaluate(()=>[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family.replaceAll('"','')+' '+f.style));
   for (const face of ['Bricolage Grotesque normal','Fraunces italic','Space normal']) assert.ok(fonts.includes(face),face);
   assert.equal(await page.locator('#lectorapp .ll-app-copy a').getAttribute('href'),'https://app-lector-journal.vercel.app/?utm_source=lectorlab&utm_medium=referral&utm_content=presentacion');
+  // The hero opens the real sample without leaving the home page.
+  const reader = page.locator('#dusk-reader');
+  await page.locator('.dusk-book').click();
+  assert.ok(await reader.isVisible());
+  assert.equal(await reader.locator('.dusk-count').innerText(),'2–3 de 12');
+  assert.equal(await reader.locator('.dusk-leaf').isHidden(),true);
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await reader.locator('.dusk-left img').getAttribute('alt'),kit.samplePages[3]);
+  await page.keyboard.press('ArrowLeft');
+  await reader.locator('.dusk-zoom').click();
+  assert.equal(await reader.locator('.dusk-count').innerText(),'2 de 12');
+  await reader.locator('.dusk-zoom').click();
+  const bookReview=await new AxeBuilder({page}).include('#dusk-reader').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+  for(const v of bookReview.violations) accessibility.push({path:'/#dusk-reader',id:v.id,nodes:v.nodes.map(n=>n.target)});
+  await page.keyboard.press('Escape');
+  await reader.waitFor({state:'hidden'});
+  assert.ok(await page.locator('.dusk-book').evaluate(el=>el===document.activeElement));
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('.dusk-sample').click();
+  for(let n=2;n<=12;n++){
+    const image=reader.locator('.dusk-right img');
+    await image.evaluate(el=>el.decode());
+    assert.equal(await image.getAttribute('alt'),kit.samplePages[n-1]);
+    if(n<12)await reader.locator('.dusk-forward').click();
+  }
+  assert.ok(await reader.locator('.dusk-forward').isDisabled());
+  assert.ok(await reader.locator('.dusk-sail').isVisible());
+  await reader.locator('.dusk-close').click();
+  await page.setViewportSize({width:1440,height:1000});
+  console.log('PASS: dusk cover, reduced motion, double spread, zoom, focus and all mobile sample pages.');
+  // Verify the bending sheet itself, not just the final page number.
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('.dusk-book').click();
+  await reader.locator('.dusk-leaf').waitFor({state:'hidden',timeout:4500});
+  const sheet = await reader.locator('.dusk-right').boundingBox();
+  await page.mouse.move(sheet.x+.88*sheet.width,sheet.y+sheet.height/2);
+  await page.mouse.down();
+  await page.mouse.move(sheet.x+.22*sheet.width,sheet.y+sheet.height/2,{steps:5});
+  await page.mouse.up();
+  assert.equal(await reader.locator('.dusk-leaf b').count(),20,'both sides of all ten sections');
+  await reader.locator('.dusk-leaf').waitFor({state:'hidden',timeout:3000});
+  assert.equal(await reader.locator('.dusk-count').innerText(),'3 de 12');
+  await page.setViewportSize({width:844,height:390});
+  await reader.locator('.dusk-left').waitFor({state:'visible'});
+  assert.equal(await reader.locator('.dusk-count').innerText(),'2–3 de 12');
+  await page.keyboard.press('Escape');
+  await reader.waitFor({state:'hidden',timeout:3000});
+  assert.equal(await page.locator('.dusk-book').evaluate(el=>getComputedStyle(el).opacity),'1');
+  await page.setViewportSize({width:1440,height:1000});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  console.log('PASS: swipe, ten hinged strips, orientation change and return to the pier.');
   await page.locator('#hero-cta').click();
   for (const [label,feedback] of [['La caja','Era el cordón.'],['El cordón','¡Sí, el cordón!']]) {
     await page.locator('#ll-start button:first-child').click();
@@ -376,6 +428,11 @@ try {
   await page.goto(base+'/',{waitUntil:'networkidle'});
   await page.waitForTimeout(1500);
   await page.screenshot({path:'tmp/qa/desktop-hero.png'});
+  const peter=page.locator('.dusk-peter img');
+  const startX=(await peter.boundingBox()).x;
+  await page.locator('.dusk-book').hover();
+  await page.waitForTimeout(900);
+  assert.ok(Math.abs((await peter.boundingBox()).x-startX)<10,'Peter stays on the pier while the pointer moves');
   const flightState = () => page.evaluate(() => ({
     transform: document.querySelector('#rocket').getAttribute('transform'),
     trail: parseFloat(getComputedStyle(document.querySelector('#rocket-path')).strokeDashoffset),

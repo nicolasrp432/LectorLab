@@ -1,7 +1,7 @@
 /** Home: a scroll-led story. All chapters remain readable without animation. */
 import { motion } from './common.js';
 import './narrative.css';
-import './coast.css';
+import { setupCover } from './cover.js';
 import './first-practice.js';
 import { setupAtlas } from './atlas.js';
 import { setupVoyage } from './voyage.js';
@@ -13,6 +13,7 @@ import { animate, hover } from 'motion';
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 setupVoyage(motion);
 setupAtlas(motion);
+setupCover(motion);
 let context;
 let removeHover = () => {};
 const feedback = new Map();
@@ -26,9 +27,6 @@ function buildMotion(stopped) {
   document.querySelectorAll('.path-card').forEach(el => el.style.removeProperty('transform'));
   if (stopped) return;
   context = gsap.context(() => {
-    gsap.from('.chapter-copy h1 > *', { y: 25, opacity: 0, duration: .85, stagger: .09, ease: 'power3.out', clearProps: 'all' });
-    gsap.from('.chapter-lead, .chapter-copy .hero-actions', { y: 14, duration: .6, delay: .3, stagger: .1, clearProps: 'all' });
-    gsap.from('.peter-cutout', { y: 25, duration: 1, ease: 'power3.out', clearProps: 'all' });
     gsap.to('.marquee-track', { xPercent: -22, ease: 'none', scrollTrigger: { trigger: '.marquee', start: 'top bottom', end: 'bottom top', scrub: .7 } });
     const dots = [...document.querySelectorAll('.story-dots span')];
     gsap.utils.toArray('[data-story-step]').forEach((step, index) => {
@@ -46,12 +44,6 @@ function buildMotion(stopped) {
       { motionPath: { path, align: path, alignOrigin: [.5, .5], autoRotate: 90, start: 0, end: 1 }, ease: 'none', scrollTrigger: flight });
     gsap.fromTo(path, { strokeDasharray: pathLength, strokeDashoffset: pathLength },
       { strokeDashoffset: 0, ease: 'none', scrollTrigger: { ...flight } });
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 801px)', () => {
-      gsap.to('[data-hero-depth]', { y: 10, ease: 'none', scrollTrigger: { trigger: '.chapter-hero', start: 'top top', end: 'bottom top', scrub: .7 } });
-      gsap.to('[data-hero-note]', { y: -12, ease: 'none', scrollTrigger: { trigger: '.chapter-hero', start: 'top top', end: 'bottom top', scrub: .7 } });
-    });
-    return () => mm.revert();
   });
   const run = (el, y) => {
     if (motion.stopped) return;
