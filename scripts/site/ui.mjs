@@ -45,7 +45,7 @@ export const icon = (name, cls = "icon") =>
 const star = '<svg class="brand-star" viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><path d="M16 1v30M1 16h30M5.4 5.4l21.2 21.2M26.6 5.4 5.4 26.6" stroke="currentColor" stroke-width="4.3"/></svg>';
 const NAV = [
   ["/#historia", "Método", "story"],
-  ["/#lectorapp", "LectorApp", "app"],
+  ["/#viaje", "LectorApp", "app"],
   [productUrl(kit), "El libro", "kit"],
   ["/habilidades/", "Habilidades", "skills"],
   ["/tienda/", "Tienda", "shop"],

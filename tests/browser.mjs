@@ -326,8 +326,68 @@ try {
   await page.locator('.mobile-nav a[href="/tienda/"]').click();
   await page.waitForURL(base+'/tienda/');
   assert.equal(await page.locator('.mobile-nav').getAttribute('open'),null);
+  // Restore the explicit motion preference paused before the full-page capture.
+  await page.locator("#motion-toggle").click();
+  // Book to coast. Exercise the same scene in both orientations, with
+  // native scrolling, interrupted playback and the static alternative.
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto(base+'/#viaje',{waitUntil:'networkidle'});
+  const voyage = page.locator('#viaje');
+  const player = page.locator('.voy-play');
+  await player.waitFor({state:'hidden',timeout:3000});
+  assert.ok(await page.locator('.voy-front img').isVisible());
+  assert.ok(await page.locator('.voy-hud a').isVisible());
+  const seek = p => voyage.evaluate((el,p)=>{
+    const frame=el.querySelector('.voy-frame');
+    const start=scrollY+el.getBoundingClientRect().top-parseFloat(getComputedStyle(frame).top);
+    scrollTo({top:start+(el.offsetHeight-frame.offsetHeight)*p,behavior:'instant'});
+  },p);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  for(const [width,height] of [[1440,900],[390,844],[320,568],[844,390],[768,1024]]) {
+    await page.setViewportSize({width,height});
+    await page.waitForTimeout(360);
+    await seek(0);
+    await page.waitForTimeout(450);
+    assert.ok(await player.isVisible());
+    const rects = await voyage.evaluate(el=>['.voy-intro','.voy-front','.voy-hud'].map(sel=>{
+      const {top,bottom,left,right}=el.querySelector(sel).getBoundingClientRect();
+      return {top,bottom,left,right};
+    }));
+    const [text,cover,controls]=rects;
+    assert.ok(text.bottom<cover.top || text.right<cover.left, 'headline and cover '+width+' '+JSON.stringify(rects));
+    assert.ok(cover.bottom<controls.top+5 && controls.bottom<=height+1,'book and controls '+width+' '+JSON.stringify(rects));
+    await seek(.28);
+    await page.waitForTimeout(450);
+    assert.notEqual(await page.locator('.voy-cover').evaluate(el=>getComputedStyle(el).transform),'none');
+    assert.ok(await page.locator('.voy-title').isHidden());
+    await seek(1);
+    await page.getByRole('button',{name:'Repetir',exact:true}).waitFor({timeout:3000});
+    assert.ok(await page.locator('.voy-title').isVisible());
+    assert.ok(await page.locator('.voy-volume').isHidden());
+    assert.ok(await voyage.evaluate(el=>el.offsetWidth<=innerWidth+1));
+  }
+  await player.click();
+  await page.getByRole('button',{name:'Pausar',exact:true}).waitFor();
+  await page.waitForTimeout(1350);
+  await player.click();
+  await page.getByRole('button',{name:'Continuar',exact:true}).waitFor({timeout:2000});
+  await player.click();
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Continuar',exact:true}).waitFor({timeout:2000});
+  await player.click();
+  await page.getByRole('button',{name:'Repetir',exact:true}).waitFor({timeout:8500});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await player.waitFor({state:'hidden',timeout:3000});
+  assert.ok(await page.locator('.voy-front img').isVisible());
+  await page.locator('.voy-hud a').click();
+  await page.waitForURL(base+'/#reto');
+  assert.ok(await page.locator('#ll-start button').isVisible());
+  console.log('PASS: book opening, landscape, responsive layout, reverse scroll, playback, pause, skip and reduced motion.');
   const noJs=await browser.newContext({javaScriptEnabled:false});
   const staticPage=await noJs.newPage();await staticPage.goto(base+'/');
+  assert.ok(await staticPage.locator('.voy-front img').isVisible());
+  assert.ok(await staticPage.locator('.voy-play').isHidden());
   assert.ok(await staticPage.locator('#hero-cta').isVisible());
   assert.equal(await staticPage.locator('[data-story-step]').count(),3);
   assert.equal(await staticPage.locator('#rocket').evaluate(el=>getComputedStyle(el).opacity),'1');

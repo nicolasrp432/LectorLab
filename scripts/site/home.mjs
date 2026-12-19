@@ -1,3 +1,4 @@
+import { voyage } from './voyage.mjs';
 import { guide, lectorApp } from './lectorapp.mjs';
 import { course, notebooks, getProduct, kit, productUrl } from '../../src/data/catalog.js';
 import { storyBanner, peterJourney, rocketJourney } from './story.mjs';
@@ -28,6 +29,7 @@ export function home() {
   </section>
   ${storyBanner()}
   ${peterJourney()}
+  ${voyage()}
   ${lectorApp()}
   <section class="own-section section-pad" id="productos">
     ${sectionIntro('03 / LA EDICIÓN DE LABORATORIO', 'Una página para<br><em>esta semana.</em>', 'Empieza por lo que tienes mañana. Una presentación, una conversación difícil o una decisión que llevas días aplazando.')}

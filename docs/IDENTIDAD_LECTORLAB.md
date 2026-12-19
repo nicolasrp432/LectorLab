@@ -56,3 +56,15 @@ Los paisajes se pueden desplazar en profundidad. Respetar reducción de movimien
 La portada ofrece una práctica gratuita de La caja del faro y acceso al libro. El ejercicio de muestra se ejecuta en memoria. Abrir la aplicación lleva a su portada. El laboratorio del libro tiene su propio recorrido y no sincroniza este ejercicio. Usa «Leer la muestra gratis» en la campaña editorial. Presenta el pack digital de 9,90 € por separado de la edición física y de cualquier suscripción.
 
 Al modificar tipografía, ejecutar npm run check, npm test, npm run build y npm run test:browser con Chromium. Comprobar la carga real de las familias, la cabecera en móvil, el texto del libro, la navegación sin JavaScript y la ausencia de desplazamiento lateral. Revisar la composición con títulos largos en castellano.
+
+## Del libro al faro · Secuencia de la portada
+
+En el menú, LectorApp lleva a `/#viaje`. La secuencia sigue la conversación entre Peter y el zorro. El botón «Probar un reto gratis» mantiene el acceso directo a `/#reto`. La presentación de la aplicación conserva `/#lectorapp` para los enlaces existentes.
+
+1. **Abre el libro.** La cubierta de Después de leer conserva su diseño original. La tapa gira sobre el lomo y la primera hoja se curva. Las páginas proceden de la muestra pública.
+2. **Sigue la luz.** El grabado del primer mundo ocupa las dos páginas. Al acercarse la cámara, la línea del pliegue desaparece y la costa llena el encuadre. Mantén el faro completo y el texto sobre papel claro.
+3. **El despertar.** Memo sigue la ruta hasta el faro de Bermeo. La ruta vertical deja espacio al título en el centro. «Ir al reto» abre la práctica de la web. El botón «Abrir LectorApp» sigue llevando a la aplicación.
+
+El desplazamiento natural controla la escena en ambos sentidos. La reproducción voluntaria se puede pausar, repetir e interrumpir. Al desactivar el movimiento o JavaScript se ofrece una composición estática con acceso al reto. El vídeo de presentación es independiente y la web no lo descarga para reproducir la transición.
+
+Las plantillas están en `scripts/site/voyage.mjs`, la composición en `src/voyage.css` y la cámara en `src/voyage.js`. Al cambiar el alto de la cabecera, revisar la variable `--nav-h`, el anclaje y los botones en orientación horizontal.

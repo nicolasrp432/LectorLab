@@ -3,12 +3,14 @@ import { motion } from './common.js';
 import './narrative.css';
 import './coast.css';
 import './first-practice.js';
+import { setupVoyage } from './voyage.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { animate, hover } from 'motion';
 
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
+setupVoyage(motion);
 let context;
 let removeHover = () => {};
 const feedback = new Map();
