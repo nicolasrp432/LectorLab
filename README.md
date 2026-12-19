@@ -1,5 +1,7 @@
 # LectorLab
 
+La [identidad 2.0](docs/IDENTIDAD_LECTORLAB.md) es la referencia vigente de tipografía, color, personajes y voz. La portada conecta el método, el reto gratuito de LectorApp y el libro Después de leer.
+
 Web y tienda de LectorLab: **la lectura construye habilidades de éxito**. El conocimiento de los libros se convierte en habilidades al practicar: comunicar, vender, pensar y crear.
 
 ## Enfoque editorial
@@ -12,7 +14,7 @@ Web y tienda de LectorLab: **la lectura construye habilidades de éxito**. El co
 - **Laboratorio gratuito** (`/laboratorio/`): cuaderno de ejercicios interactivo de 7 días con persistencia local opcional y exportación de notas.
 - **Personaje**: Peter como compañero de aprendizaje honesto y curioso.
 
-Dirección visual vigente y prompts de las ilustraciones: [EXPERIENCIA_PETER.md](docs/EXPERIENCIA_PETER.md).
+Referencias originales de Peter y prompts de las ilustraciones: [EXPERIENCIA_PETER.md](docs/EXPERIENCIA_PETER.md).
 
 Decisiones anteriores, referencias y límites comerciales: [STOREFRONT_2026-10-24.md](docs/STOREFRONT_2026-10-24.md).
 

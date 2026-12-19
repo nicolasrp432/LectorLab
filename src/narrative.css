@@ -1,24 +1,6 @@
 /* The story uses the original web palette: paper, ink, lime and coral. */
-.chapter-hero { background: radial-gradient(ellipse at 85% 48%, #e5e8d766, transparent 48%), var(--paper); }
-.chapter-grid { grid-template-columns: 1.18fr 1fr; gap: 2vw; margin-block: 30px 20px; }
 .chapter-copy { position: relative; z-index: 2; }
-.chapter-copy h1 { font-size: clamp(64px, 6.8vw, 106px); font-weight: 600; letter-spacing: -.075em; }
-.chapter-copy h1 em { color: var(--ink); font-weight: 400; position: relative; width: fit-content; }
-.chapter-copy h1 em::after { content: ''; position: absolute; left: 0; right: -5%; bottom: 7%; height: 20%; background: var(--lime); z-index: -1; transform: rotate(-3deg); }
-.chapter-lead { max-width: 420px; font-size: 15px; }
-.chapter-copy .btn { border: 1px solid var(--ink); border-radius: 5px; box-shadow: 3px 3px 0 var(--ink); }
-.chapter-stage { height: clamp(500px, 43vw, 640px); isolation: isolate; }
-.peter-cutout { position: absolute; inset: 0 -3% 0 -4%; z-index: 2; }
 .peter-cutout img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 20px 14px #12121215); }
-.possibility-orbit { position: absolute; width: 88%; aspect-ratio: 1; left: 0; top: 18%; border: 1px solid #aaa99a; border-radius: 50%; transform: rotate(-18deg); }
-.possibility-orbit::before { content: ''; position: absolute; inset: 12%; border-radius: 50%; background: var(--lime); opacity: .8; }
-.possibility-orbit span { position: absolute; top: 1%; right: 4%; color: var(--red); font-size: 75px; line-height: 1; }
-.peter-note { z-index: 3; top: 16%; left: -8%; padding: 15px 19px; background: var(--paper); border: 1px solid var(--ink); box-shadow: 4px 4px 0 #121212; }
-.peter-note em { font-size: 25px; }
-.note-star { color: var(--ink); background: var(--lime); width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid; border-radius: 50%; font-size: 22px; }
-.peter-signature { position: absolute; z-index: 4; right: -1%; bottom: 4%; transform: rotate(-7deg); font: italic 22px var(--serif); }
-.curiosity-line { position: absolute; z-index: 3; width: 28%; height: auto; left: -8%; bottom: 12%; fill: none; stroke: var(--red); stroke-width: 2; stroke-linecap: round; }
-.chapter-bottom { padding-block: 20px; }
 .story-banner-wrap { overflow: clip; padding-block: 16px; }
 .story-banner { padding-block: 22px; transform: rotate(-1.1deg) scale(1.01); }
 .story-banner .marquee-track { font-size: clamp(27px, 3.1vw, 48px); gap: 35px; }
@@ -71,22 +53,10 @@
 .lab-invitation h2 em { color: var(--lime); }
 @media (min-width: 1600px) { .story-layout { gap: 110px; } }
 @media (max-width: 1100px) {
-  .chapter-copy h1 { font-size: 6.7vw; }
-  .peter-note { left: -5%; top: 8%; }
-  .peter-note em { font-size: 21px; }
   .story-layout, .story-intro { column-gap: 5vw; }
   .story-step { gap: 12px; padding-block: 32px; }
 }
 @media (max-width: 800px) {
-  .chapter-grid { grid-template-columns: 1fr; margin-top: 30px; gap: 0; }
-  .chapter-copy h1 { font-size: clamp(54px, 10.7vw, 82px); }
-  .chapter-lead { max-width: 480px; }
-  .chapter-stage { width: min(100%, 490px); height: 510px; margin-top: 20px; }
-  .peter-cutout { inset: 0; }
-  .possibility-orbit { width: 86%; left: 5%; }
-  .peter-note { left: 1%; top: 10%; }
-  .peter-signature { right: 0; }
-  .curiosity-line { left: -1%; width: 24%; }
   .story-intro { grid-template-columns: 1fr; gap: 18px; }
   .story-intro > p:last-child { margin: 0; font-size: 14px; }
   .story-layout { gap: 35px; grid-template-columns: 1fr; margin-top: 20px; }
@@ -105,16 +75,6 @@
   .rocket-stage { max-width: 460px; }
 }
 @media (max-width: 520px) {
-  .chapter-copy h1 { font-size: clamp(43px, 11.3vw, 58px); }
-  .chapter-lead { font-size: 14px; line-height: 1.7; }
-  .chapter-copy .hero-actions { gap: 16px; }
-  .chapter-stage { height: 385px; margin-top: 25px; }
-  .peter-note { padding: 10px 12px; left: 0; top: 9%; }
-  .peter-note em { font-size: 20px; }
-  .peter-note p { font-size: 10px; }
-  .peter-signature { font-size: 18px; bottom: 2%; }
-  .possibility-orbit span { font-size: 52px; }
-  .chapter-bottom { font-size: 7px; }
   .story-banner { padding-block: 15px; }
   .story-banner .marquee-track { gap: 20px; font-size: 28px; }
   .story-banner .marquee-track i { font-size: 30px; }
@@ -124,7 +84,6 @@
   .story-resolution strong { font-size: 29px; }
   .flight-note { font-size: 20px; }
 }
-@media (max-width: 360px) { .chapter-stage { height: 340px; } .peter-note { left: -3%; } }
 @media (prefers-reduced-motion: reduce) { .story-companions { position: static; } }
 html[data-motion="off"] .story-companions { position: static; }
 
@@ -146,7 +105,7 @@ html[data-motion="off"] .story-companions { position: static; }
   place-items: center;
 }
 .book-invite-art::before {
-  content: "✳";
+  content: "✳︎";
   position: absolute;
   color: var(--red);
   font-size: clamp(270px, 30vw, 430px);

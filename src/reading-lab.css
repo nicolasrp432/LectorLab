@@ -3,7 +3,7 @@
 .rl .crumbs {margin:0 0 34px}
 .rl-spread {display:grid; grid-template-columns: 2fr 3fr; align-items:start; gap:5%}
 .rl-cover {padding-top:2rem}
-.rl-cover h1 {font:400 clamp(92px,9vw,136px)/.85 var(--serif); letter-spacing:-.04em; margin:24px 0}
+.rl-cover h1 {font:400 clamp(58px,7vw,105px)/.98 var(--display); letter-spacing:-.04em; margin:24px 0}
 .rl-cover em {color:#b92c20}
 .rl-cover img {width:clamp(160px,17vw,235px); height:auto; display:block; margin:36px 0; transform:rotate(-9deg)}
 .rl-cover p:not(.eyebrow) {font-size:clamp(20px,2vw,26px); line-height:1.22; letter-spacing:-.035em; margin-bottom:18px}
@@ -15,7 +15,7 @@
 .rl-kicker,.rl h3,.rl dt {font:700 12px/1.35 var(--sans); text-transform:uppercase; letter-spacing:.075em; color:#aa291d; margin:1.2rem 0 .4rem}
 .rl h2 {font:400 clamp(42px,4.2vw,62px)/1.01 var(--serif); letter-spacing:-.026em; margin:0 0 24px; text-wrap:balance; outline:none}
 .rl p {margin-block:12px}
-.rl .rl-scene {font:400 clamp(18px,1.4vw,21px)/1.58 Georgia,serif}
+.rl .rl-scene {font:400 clamp(18px,1.4vw,21px)/1.58 var(--serif)}
 .rl .rl-prompt {font-weight:600; border-left:3px solid var(--red); padding-left:1rem; margin-block:24px}
 .rl label {display:block; font-weight:600; margin:18px 0 7px}
 .rl textarea,.rl input {display:block; width:100%; min-width:0; max-width:100%; padding:12px; background:var(--paper); color:var(--ink); border:1px solid #67675d; border-radius:6px; resize:vertical; font-size:16px}
@@ -42,6 +42,7 @@
   .rl .crumbs {margin-bottom:20px}
   .rl-cover {position:relative; padding:0 0 20px}
   .rl-cover h1 {font-size:clamp(50px,10vw,76px);margin:8px 0}
+  .rl-cover h1 {max-width:70%}
   .rl-cover img {position:absolute;right:3%;top:5%;width:min(23vw,110px);margin:0}
   .rl-cover p:not(.eyebrow),.rl-cover br {display:none}
   .rl-cover h1 em:before {content:" "}
@@ -49,7 +50,7 @@
 }
 @media(max-width:550px){
   .rl {padding-inline:16px}
-  .rl-cover h1 {font-size:11.4vw}
+  .rl-cover h1 {font-size:10vw}
   .rl-cover .eyebrow {font-size:10px}
   .rl-sheet {padding:22px 16px;box-shadow:3px 3px 0 var(--ink)}
   .rl h2 {font-size:40px}

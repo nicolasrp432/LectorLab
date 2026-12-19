@@ -1,0 +1,104 @@
+/* La costa de Bermeo, compartida con El despertar en LectorApp. */
+.chapter-hero { overflow: clip; }
+.chapter-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1.14fr) minmax(0,1fr);
+  align-items: center;
+  gap: 3vw;
+  max-width: 1490px;
+  margin: clamp(32px,3vw,60px) auto clamp(35px,4vw,70px);
+}
+.hero-prelude {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--forest);
+  margin: 0 0 27px;
+}
+.hero-prelude span {
+  width: 15px;
+  height: 23px;
+  background: var(--forest);
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 74%,0 100%);
+}
+.chapter-copy h1 {
+  font-size: clamp(62px,7.85vw,132px);
+  letter-spacing: -.014em;
+  word-spacing: .035em;
+  font-weight: 650;
+  font-variation-settings: "opsz" 88, "wdth" 91;
+  line-height: .96;
+  margin: 0 0 32px;
+  color: #102920;
+}
+.chapter-copy h1 > * { display: block; }
+.chapter-copy h1 em {
+  color: var(--rust);
+  font-size: .966em;
+  font-weight: 460;
+  letter-spacing: -.028em;
+  line-height: 1.12;
+  font-variation-settings: "opsz" 108, "SOFT" 48, "WONK" 1;
+}
+.chapter-lead {
+  font-size: clamp(17px,1.36vw,22px);
+  max-width: 43ch;
+  line-height: 1.54;
+  color: #35423c;
+  margin-bottom: 30px;
+}
+.chapter-copy .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 26px; }
+.chapter-copy .btn,.ll-app .btn {
+  min-height: 52px;
+  padding: 14px 21px;
+  font-size: 15px;
+  line-height: 1.35;
+  border-radius: 6px;
+  gap: 19px;
+  box-shadow: none;
+  border: 1px solid var(--forest);
+}
+.chapter-copy .text-link { font-size: 15px; }
+.chapter-stage {
+  position: relative;
+  margin: 0 0 25px;
+  isolation: isolate;
+  aspect-ratio: .99;
+}
+.ll-shore {
+  position: absolute;
+  inset: 0;
+  background: url('/assets/costa-lectorapp.webp') center 8% / cover;
+  border-radius: 50% 50% 3px 3px / 23% 23% 3px 3px;
+  box-shadow: inset 0 0 0 1px #123e341c;
+}
+.chapter-stage .peter-cutout { position: absolute; inset: 6% 20% 2% 2%; }
+.ll-friend { position: absolute; width: 18%; bottom: 3%; right: 12%; z-index: 3; }
+.ll-guide { display: block; flex-shrink: 0; width: 100%; }
+.chapter-stage figcaption {
+  position: absolute;
+  top: calc(100% + 9px);
+  width: 100%;
+  color: var(--forest);
+  font-size: 13px;
+  text-align: center;
+}
+.chapter-stage i { font-family: var(--serif); }
+@media (max-width: 800px) {
+  .chapter-grid { grid-template-columns: minmax(0,1fr); gap: 36px; }
+  .chapter-grid { max-width: 565px; margin-top: 36px; }
+  .chapter-copy h1 { font-size: min(15.6vw,94px); margin-bottom: 18px; }
+  .chapter-stage { width: 100%; aspect-ratio: 1.18; }
+  .hero-prelude { margin-bottom: 20px; font-size: 11px; }
+  .chapter-lead { margin-bottom: 22px; }
+  .chapter-copy .hero-actions { gap: 12px 14px; }
+  .chapter-copy .btn,.chapter-copy .text-link { font-size: 14px; }
+  .chapter-copy .btn { padding-inline: 12px; gap: 8px; }
+}
+@media (max-width: 375px) {
+  .chapter-copy .hero-actions { align-items: flex-start; flex-direction: column; }
+}

@@ -1,0 +1,75 @@
+/* A perforated field ticket between the web exercise and LectorApp. */
+html:has(#ll-welcome[open]) {overflow:hidden}
+.ll-saved,.ll-download {display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;font:620 14px/1.3 var(--sans);color:var(--forest);padding-inline:0;text-decoration:underline;text-underline-offset:4px}
+.ll-saved::before {content:'';width:14px;height:14px;border:2px solid currentColor;border-radius:50%;
+  box-shadow:inset 0 0 0 2px var(--ivory,#fffcef);background:#d27933}
+#ll-start .ll-saved {margin:0 0 0 17px}
+#ll-welcome {
+  color:var(--forest);margin:auto;padding:0;border:none;border-radius:9px;
+  max-width:860px;width:calc(100% - 32px);max-height:calc(100svh - 32px);
+  background:#fffcf2;box-shadow:0 26px 90px #061d1a59;overscroll-behavior:contain;
+}
+#ll-welcome::backdrop {background:#052920ad;backdrop-filter:blur(6px)}
+.ll-ticket {display:grid;grid-template-columns:39% 61%}
+.ll-art {position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+  gap:20px;overflow:hidden;padding:38px 0;color:#ffefb9;text-align:center;
+  background:repeating-radial-gradient(ellipse at 2% 92%,transparent 0 13px,#fff0b418 14px,transparent 15px),
+  linear-gradient(155deg,#185649,#0b342d)}
+.ll-art::after {content:'';position:absolute;inset:0 -8px 0 auto;width:16px;
+  background:radial-gradient(circle,#fffcf2 5px,transparent 5.7px) center / 16px 21px}
+.ll-art span,.ll-sender {font:620 11px/1.4 var(--sans);letter-spacing:.13em;text-transform:uppercase}
+.ll-seal {display:block;width:81%;height:auto;max-width:290px;transform:rotate(-7deg);filter:drop-shadow(0 10px 12px #03171145)}
+.ll-letter {padding:40px clamp(28px,4vw,48px) 36px}
+.ll-close {position:absolute;right:10px;top:10px;width:44px;height:44px;display:grid;place-items:center;
+  color:var(--forest);background:#fffcef;border-radius:50%;border:1px solid #163b2b30}
+.ll-close:hover {background:#edf1dd}
+.ll-sender {display:flex;align-items:center;gap:10px;letter-spacing:.07em;padding-right:24px}
+.ll-sender .ll-memo {width:52px}
+#ll-greeting {font:590 clamp(44px,4.7vw,68px)/1 var(--display);letter-spacing:-.035em;margin:19px 0}
+#ll-greeting:focus {outline:0;box-shadow:none}
+#ll-greeting em {color:var(--rust);white-space:nowrap}
+#ll-message {font:430 clamp(18px,1.52vw,22px)/1.44 var(--serif);margin-bottom:25px;text-wrap:pretty}
+.ll-enter.btn {background:var(--forest);border-color:var(--forest);width:100%;border-radius:5px;font-size:15px;gap:8px;min-height:50px;padding:12px 18px}
+.ll-enter.btn:hover {background:#20584b;color:white}
+.ll-download {margin:6px 0 10px}
+.ll-save-status {padding-top:14px;border-top:1px solid #17443536;font:620 13px/1.45 var(--sans)}
+.ll-letter small {display:block;margin-top:3px;color:#496255;font:500 12px/1.45 var(--sans)}
+@media(max-width:670px) and (orientation:portrait){
+  #ll-welcome {max-width:460px;width:calc(100% - 24px);max-height:calc(100svh - 24px)}
+  .ll-ticket {display:block}
+  .ll-art {height:clamp(142px,28svh,240px);padding:11px 0 14px;justify-content:center}
+  .ll-art::after {inset:auto 0 -8px;width:auto;height:16px;background-size:20px 16px}
+  .ll-art span {position:absolute;writing-mode:vertical-rl;left:15px;transform:rotate(180deg);font-size:10px}
+  .ll-art span:last-child {display:none}
+  .ll-seal {height:100%;width:auto}
+  .ll-letter {padding:13px 22px 22px}
+  .ll-sender {font-size:10px;padding:0;gap:8px}
+  .ll-sender .ll-memo {width:37px}
+  #ll-greeting {font-size:clamp(32px,9vw,42px);margin:10px 0 13px}
+  #ll-message {font-size:17px;line-height:1.38;margin-bottom:16px}
+  .ll-enter.btn {font-size:14px;padding:11px 13px}
+  .ll-download {margin-block:2px 6px}
+  .ll-save-status {padding-top:10px;font-size:12px}
+}
+@media(max-width:600px){
+  #ll-start .ll-saved {margin:6px 0 0}
+}
+@media(max-height:550px) and (orientation:landscape){
+  .ll-art {padding:18px 0}
+  .ll-seal {max-width:190px}
+  .ll-letter {padding:14px 20px}
+  .ll-sender .ll-memo {width:34px}
+  .ll-close {right:4px;top:3px}
+  .ll-sender {font-size:10px}
+  #ll-greeting {font-size:33px;margin:6px 0}
+  #ll-message {font-size:16px;line-height:1.3;margin-bottom:10px}
+  .ll-download {margin:0}
+  .ll-save-status {padding-top:7px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  html[data-motion="on"] #ll-welcome[open] .ll-sender .ll-guide {animation:ll-hello .68s .25s both;transform-origin:center 85%}
+  html[data-motion="on"] #ll-welcome[open] {animation:ll-in .36s cubic-bezier(.2,.8,.25,1) both}
+}
+@keyframes ll-in {from {opacity:0;transform:translateY(15px) scale(.974)}}
+@keyframes ll-hello {0%,100% {transform:none}40% {transform:translateY(-13%) rotate(-12deg)}68% {transform:rotate(6deg)}}
