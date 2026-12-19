@@ -4,11 +4,8 @@ export const appRoute = appHome + 'ruta?utm_source=lectorlab&amp;utm_medium=refe
 
 // A self-contained, printable seal. All shapes use the same coordinates on the
 // printed version and the web. Both text paths are part of the drawing.
-function seal() {
-  const ticks = Array.from({length:96},(_,i)=>
-    `<path transform="rotate(${i*3.75} 200 200)" d="M200 14v${i%4?5:10}"/>`
-  ).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="ll-seal" viewBox="0 0 400 400" width="1200" height="1200" role="img" aria-label="Sello del faro de Bermeo, LectorLab">
+export function seal(prefix = 'seal', index = 1, label = 'El faro de Bermeo', ink = '#123e34', art) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="ll-seal" viewBox="0 0 400 400" width="1200" height="1200" role="img" aria-label="Sello de LectorLab, ${label}">
     <defs>
       <path id="seal-north" d="M43 200a157 157 0 1 1 314 0"/>
       <path id="seal-south" d="M26 200a174 174 0 0 0 348 0"/>
@@ -18,18 +15,21 @@ function seal() {
       </pattern>
       <g id="seal-star" fill="#f3b657"><path d="M0-15Q2-2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15"/></g>
     </defs>
-    <circle cx="200" cy="200" r="196" fill="#f8eaca" stroke="#15463d" stroke-width="5"/>
-    <circle cx="200" cy="200" r="189" fill="#123e34"/>
-    <g stroke="#ffe8b7" stroke-width="2">${ticks}</g>
+    <circle cx="200" cy="200" r="196" fill="#f8eaca" stroke="${ink}" stroke-width="5"/>
+    <circle cx="200" cy="200" r="189" fill="${ink}"/>
+    <g stroke="#ffe8b7" fill="none">
+      <circle cx="200" cy="200" r="183.5" pathLength="960" stroke-width="5" stroke-dasharray="1.7 8.3"/>
+      <circle cx="200" cy="200" r="181" pathLength="960" stroke-width="10" stroke-dasharray="1.7 38.3"/>
+    </g>
     <circle cx="200" cy="200" r="146" stroke="#ffe1a0" stroke-width="2" fill="none"/>
     <g fill="#fff3d3" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="4">
-      <text><textPath href="#seal-north" startOffset="50%">EL FARO DE BERMEO</textPath></text>
-      <text><textPath href="#seal-south" startOffset="50%">LECTORLAB · 01</textPath></text>
+      <text><textPath href="#seal-north" startOffset="50%">${label.toUpperCase()}</textPath></text>
+      <text><textPath href="#seal-south" startOffset="50%">LECTORLAB · 0${index}</textPath></text>
     </g>
     <use href="#seal-star" x="37" y="200"/><use href="#seal-star" x="363" y="200"/>
     <g clip-path="url(#seal-disc)">
       <rect x="55" y="55" width="290" height="290" fill="#ffeac1"/>
-      <circle cx="227" cy="187" r="94" fill="#ee7b43"/>
+      ${art ?? `<circle cx="227" cy="187" r="94" fill="#ee7b43"/>
       <g fill="none" stroke="#ffedc5" stroke-width="3">
         <path d="M62 145h123m-96 6h78m75-11h86m-61-8h88M60 179h82m-55 7h95m76 17h92m-95 6h74"/>
       </g>
@@ -54,8 +54,9 @@ function seal() {
       <path stroke="#123e34" stroke-width="5" d="M247 205v6m9-6v6m10-6v6"/>
       <path fill="none" stroke="#133d35" stroke-width="4" stroke-linecap="round" d="M93 161q13-2 22 10 5-15 18-17m8-47q9 0 13 8 4-9 13-9m94 44q11-1 16 8 4-10 13-11"/>
       <path stroke="#f6c971" stroke-width="4" fill="none" d="M135 320q94-20 89-58t81-42"/>
+    `}
     </g>
-  </svg>`;
+  </svg>`.replaceAll("seal-", prefix + "-");
 }
 
 export function welcome(memo) {
@@ -75,6 +76,7 @@ export function welcome(memo) {
         <p id="ll-message"></p>
         <a class="btn ll-enter" href="${appRoute}" referrerpolicy="no-referrer">Abrir mi ruta en LectorApp <span aria-hidden="true">↗</span></a>
         <button type="button" class="ll-download"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 1v11m-5-5 5 5 5-5M2 12v5h16v-5"/></svg>Descargar mi sello</button>
+        <a class="ll-atlas-link" href="#lectorapp">Explorar los cinco mundos ↓</a>
         <div class="ll-save-status" role="status"></div>
         <small>El sello es de LectorLab. Tus pasos y XP en la app se mantienen.</small>
       </div>

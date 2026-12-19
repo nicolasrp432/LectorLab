@@ -1,8 +1,12 @@
-import { appRoute, appHome, welcome } from './lighthouse.mjs';
+import { atlas } from './atlas.mjs';
+import { appRoute, welcome } from './lighthouse.mjs';
 import { harbour, appOpening } from './harbour.mjs';
 
 /** Siluetas de AppLectorJournal, components/quests/Guide.tsx. */
 const guides = {
+  calm: ['#72add6',39,'M4 95V58a46 46 0 0 1 92 0v37Q96 102 89 102H73Q66 102 66 95V78a16 16 0 0 0-32 0v17Q34 102 27 102H11Q4 102 4 95Z'],
+  loci: ['#b798d3',65,'M69 8Q62 24 77 44C102 79 80 104 49 104C11 104 1 66 27 42Q37 31 69 8'],
+  boss: ['#e87761',52,'M50 6L90 30V80L50 105L10 80V30Z'],
   focus: ['#a3c632',55,'M18 94V42a32 32 0 0 1 64 0v52Q82 104 50 104T18 94'],
   memo: ['#e99b92',65,'M24 55C22 14 76 9 77 54C105 56 106 100 80 101H22C-5 100-5 59 24 55'],
   swift: ['#f08d48',61,'M37 20Q50-1 63 20L93 82Q99 102 81 102H19Q1 102 7 82Z'],
@@ -18,23 +22,7 @@ export function guide(name) {
 }
 
 export function lectorApp() {
-  return `<section class="ll-app section-pad" id="lectorapp" aria-labelledby="ll-app-title">
-    <div class="ll-spread">
-      <div class="ll-app-copy">
-        <p class="eyebrow">02 / LectorApp · de LectorLab</p>
-        <h2 id="ll-app-title">LectorApp<br><em>en la práctica.</em></h2>
-        <p>En la costa de Bermeo, Memo te propone recordar un detalle. En LectorApp te esperan más historias para practicar con los tres guías.</p>
-        <a class="btn btn-lime" href="${appHome}?utm_source=lectorlab&amp;utm_medium=referral&amp;utm_content=presentacion" referrerpolicy="no-referrer">Abrir LectorApp <span aria-hidden="true">↗</span></a>
-      </div>
-      <div class="ll-crew">
-        <ul>
-          <li>${guide('focus')} <span><b>Focus</b> te ayuda a distinguir los detalles.</span></li>
-          <li>${guide('memo')} <span><b>Memo</b> te pide que recuerdes sin mirar.</span></li>
-          <li>${guide('swift')} <span><b>Swift</b> te ayuda a encontrar tu ritmo de lectura.</span></li>
-        </ul>
-      </div>
-    </div>
-  </section>`;
+  return atlas(guide);
 }
 
 export function firstPractice() {

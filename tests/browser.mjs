@@ -122,6 +122,48 @@ try {
   await page.locator('.ll-close').click();
   console.log('PASS: local typefaces, LectorApp link, recall, feedback, retry, welcome and saved seal.');
 
+  // Web passport. The existing reward is the first of five local stamps.
+  await page.locator('#ll-start .ll-saved').click();
+  await page.locator('.ll-atlas-link').click();
+  await page.waitForURL(base+'/#lectorapp');
+  const atlas=page.locator('#lectorapp');
+  const drawer=atlas.locator('#at-window');
+  const progress=atlas.locator('.at-book span');
+  assert.equal(await progress.textContent(),'1/5');
+  assert.equal(await atlas.getAttribute('data-index'),'1');
+  await atlas.locator('[data-to="1"]').press('ArrowRight');
+  assert.equal(await atlas.getAttribute('data-index'),'2');
+  await atlas.locator('[data-to="2"]').press('ArrowLeft');
+  for(const [i,name] of ['Billete de cobre','Hoja de jade','Llave de tinta','Estrella polar'].entries()){
+    assert.equal(await atlas.getAttribute('data-index'),String(i+1));
+    await atlas.locator('.at-play').click();
+    const read=drawer.getByRole('button',{name:/Ocultar y recordar/});
+    for(const correct of [false,true]){
+      if(await read.isVisible())await read.click();
+      if([0,2].includes(i))assert.ok(await drawer.locator('.at-text').isHidden());
+      await drawer.locator(correct?'[data-right]':'.at-options button:not([data-right])').first().click();
+      if(!correct){
+        assert.ok((await drawer.locator('.at-help').textContent()).length>0);
+        assert.equal(await progress.textContent(),(i+1)+'/5');
+      }
+    }
+    assert.equal(await drawer.locator('h3').innerText(),name);
+    assert.equal(await progress.textContent(),(i+2)+'/5');
+    const retrieving=page.waitForEvent('download');
+    await drawer.locator('.at-save').click();
+    assert.equal((await retrieving).suggestedFilename(),'LectorLab-'+name.replaceAll(' ','-')+'.png');
+    if(i<3)await drawer.locator('.at-onward').click();
+  }
+  assert.ok(await drawer.getByText('¡Pasaporte completo!').isVisible());
+  assert.equal(await drawer.locator('a').getAttribute('href'),'https://app-lector-journal.vercel.app/ruta?utm_source=lectorlab&utm_medium=referral&utm_campaign=del_libro_al_faro&utm_content=atlas');
+  await page.reload({waitUntil:'networkidle'});
+  await atlas.locator('.at-book').click();
+  assert.equal(await drawer.locator('.is-earned').count(),5);
+  const reviewBook=await new AxeBuilder({page}).include('#at-window').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+  for(const v of reviewBook.violations) accessibility.push({path:'/#lectorapp',id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)});
+  await page.keyboard.press('Escape');
+  console.log('PASS: atlas handoff, keyboard navigation, retries, downloads and five stored stamps.');
+
   // Observe the actual outgoing navigation without contacting the app.
   const guest = await browser.newPage({viewport:{width:375,height:667},hasTouch:true,isMobile:true});
   await guest.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage disabled');}}));

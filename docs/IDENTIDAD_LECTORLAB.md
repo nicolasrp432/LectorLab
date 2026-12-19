@@ -43,7 +43,7 @@ Firma con ocho brazos vectoriales. Conservar «lectorlab» a 700 y el aire alred
 
 Peter hace la pregunta humana. Parte de public/assets/peter-reading-cutout.webp y peter-friend-cutout.webp. Conserva proporciones, ojos, hocico, pelaje, patas, libro y expresión. Sin lengua, ropa nueva, inversión horizontal ni rasgos añadidos. El jersey y el cuaderno pertenecen al zorro. Evita deformar una imagen plana al animar.
 
-Los guías geométricos de LectorApp se dibujan en scripts/site/lectorapp.mjs a partir de AppLectorJournal, components/quests/Guide.tsx. La costa procede de assets/quests/coast.jpg en esa aplicación. Los tres pueden aparecer al presentar el equipo. Durante la práctica interviene uno por turno.
+Los guías geométricos de LectorApp se dibujan en scripts/site/lectorapp.mjs a partir de AppLectorJournal, components/quests/Guide.tsx. La costa procede de assets/quests/coast.jpg en esa aplicación. El atlas presenta a los guías de uno en uno. Durante la práctica interviene uno por turno.
 
 - Focus, verde #A3C632, llama la atención sobre un detalle.
 - Memo, rosa #E99B92, pide recordar sin mirar y devuelve la pista.
@@ -53,7 +53,7 @@ Los paisajes se pueden desplazar en profundidad. Respetar reducción de movimien
 
 ## Recorrido y revisión
 
-La portada ofrece una práctica gratuita de La caja del faro y acceso al libro. El ejercicio de muestra se ejecuta en memoria. Solo se conserva el sello en el navegador. El acceso general a la aplicación lleva a su portada. El laboratorio del libro tiene su propio recorrido y no sincroniza este ejercicio. Usa «Leer la muestra gratis» en la campaña editorial. Presenta el pack digital de 9,90 € por separado de la edición física y de cualquier suscripción.
+La portada ofrece una práctica gratuita de La caja del faro y acceso al libro. El ejercicio de muestra se ejecuta en memoria. Solo se conservan los sellos del pasaporte en el navegador. El acceso general a la aplicación lleva a su portada. El laboratorio del libro tiene su propio recorrido y no sincroniza este ejercicio. Usa «Leer la muestra gratis» en la campaña editorial. Presenta el pack digital de 9,90 € por separado de la edición física y de cualquier suscripción.
 
 Al modificar tipografía, ejecutar npm run check, npm test, npm run build y npm run test:browser con Chromium. Comprobar la carga real de las familias, la cabecera en móvil, el texto del libro, la navegación sin JavaScript y la ausencia de desplazamiento lateral. Revisar la composición con títulos largos en castellano.
 
@@ -105,3 +105,23 @@ Memo entrega el primer sello de Bermeo en LectorLab. Si el lector mira desde el 
 Si se incorpora una recepción en la app, usar el conjunto de etiquetas de Memo para mostrar un saludo contextual una sola vez. Respetar el paso actual de cada cuenta y el inicio normal para visitantes nuevos. Con parámetros parciales o desconocidos, mantener la ruta normal. Para vincular el premio a una cuenta hará falta validar el canje por separado y evitar duplicados. No deducir altas ni retención a partir de clics de salida.
 
 Las plantillas y el dibujo del sello están en `scripts/site/lighthouse.mjs`. La recuperación y la descarga se resuelven en `src/welcome.js`. Al revisar, probar teclado, movimiento reducido, almacenamiento bloqueado y regreso desde la aplicación.
+
+## Atlas de los cinco mundos · Pasaporte de LectorLab
+
+En `/#lectorapp`, Peter presenta cinco destinos con una pregunta por postal. Tras obtener el sello del faro, «Explorar los cinco mundos» abre el primer destino pendiente. La persona puede explorar en cualquier orden. Las tarjetas admiten desplazamiento horizontal con el dedo, botones de dirección, selección por sello, flechas de teclado, Inicio y Fin.
+
+| Postal | Historia | Habilidad | Anfitrión de la postal | Sello local |
+| --- | --- | --- | --- | --- |
+| El despertar | La caja del faro | Memoria | Memo | El faro de Bermeo |
+| El ritmo | El tren de las voces | Fluidez y comprensión | Swift | Billete de cobre |
+| La concentración | La señal del bosque | Atención selectiva | Calm | Hoja de jade |
+| Las conexiones | La biblioteca del puente | Asociación y memoria | Loci | Llave de tinta |
+| El dominio | La noche del relevo | Lectura crítica | Boss | Estrella polar |
+
+Los cinco paisajes corresponden a las entradas 1, 2, 3, 4 y 6 de `components/quests/worldKit.ts` en LectorApp. El valle tiene su propio acceso en la aplicación. La numeración del atlas es editorial. Loci es el invitado de la cuarta postal para explicar la asociación espacial. Dentro de la app ese capítulo lo guía Memo.
+
+- **Movimiento.** La baraja usa GSAP con profundidad según el puntero, cambio de postal, mirada del guía, trazado de la ruta y estampado del sello. ScrollTrigger presenta el atlas una vez. Mantén el desplazamiento vertical nativo, el control de pausa y la alternativa estática.
+- **Colección.** Cada acierto añade una sola marca local, incluso tras varios intentos. El pasaporte reutiliza la clave del faro y añade las variantes cobre, jade, tinta y polar. Si el almacenamiento está bloqueado, permite descargar el sello durante la visita. La descarga es una ilustración de 1200 × 1200 px, con SVG como alternativa.
+- **Salida hacia LectorApp.** La portada mantiene el enlace de presentación. Tras reunir los cinco sellos, la invitación final abre la ruta pública con las etiquetas del faro y `utm_content=atlas`. La cuenta, los pasos, los logros y los XP de la aplicación permanecen independientes.
+
+El contenido y las ilustraciones de las postales se editan en `scripts/site/atlas.mjs`. Los sellos comparten el marco de `scripts/site/lighthouse.mjs`. Los gestos, los retos y el pasaporte están en `src/atlas.js` y la composición en `src/atlas.css`. Los cuatro fondos adicionales de `public/assets/atlas` se sirven en WebP desde la web. El primero reutiliza la costa de la portada.

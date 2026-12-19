@@ -2,20 +2,20 @@ import './welcome.css';
 
 // The public route does not redeem a reward. Only a souvenir is kept on the
 // LectorLab origin. Never copy a name, answer, account ID or URL into storage.
-const key = 'lectorlab.sello.faro.v1';
+export const lighthouseKey = 'lectorlab.sello.faro.v1';
 function retained() {
-  try { return localStorage.getItem(key) === '1'; }
+  try { return localStorage.getItem(lighthouseKey) === '1'; }
   catch { return false; }
 }
 
-function downloadSeal(seal) {
+export function downloadSeal(seal, file = 'LectorLab-Faro-de-Bermeo') {
   // Keep the downloadable artwork independent of web fonts and page styles.
   const svg = new XMLSerializer().serializeToString(seal);
   const vector = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   const image = new Image();
   const link = document.createElement('a');
   link.href = vector;
-  link.download = 'LectorLab-Faro-de-Bermeo.svg';
+  link.download = file + '.svg';
   const save = () => {
     document.body.append(link);
     link.click();
@@ -28,7 +28,7 @@ function downloadSeal(seal) {
       canvas.width = canvas.height = 1200;
       canvas.getContext('2d').drawImage(image, 0, 0, 1200, 1200);
       link.href = canvas.toDataURL('image/png');
-      link.download = 'LectorLab-Faro-de-Bermeo.png';
+      link.download = file + '.png';
     } catch { /* The SVG remains available if canvas export is disabled. */ }
     save();
   };
@@ -58,8 +58,9 @@ export function setupWelcome(reward, motion) {
   function collect() {
     showStamp = !earned;
     earned = true;
-    try { localStorage.setItem(key, '1'); } catch { /* Allow offline download. */ }
+    try { localStorage.setItem(lighthouseKey, '1'); } catch { /* Allow offline download. */ }
     update();
+    window.dispatchEvent(new Event('lectorlab:faro'));
   }
   function open() {
     if (!earned || panel.open || !supported) return;
@@ -98,6 +99,7 @@ export function setupWelcome(reward, motion) {
       button.setAttribute('aria-haspopup','dialog');
       button.addEventListener('click',open);
     });
+    panel.querySelector('.ll-atlas-link').addEventListener('click',()=>panel.close());
     panel.querySelector('.ll-close').addEventListener('click',()=>panel.close());
     panel.querySelector('.ll-download').addEventListener('click',()=>downloadSeal(seal));
     panel.addEventListener('close',()=>seal.getAnimations?.().forEach(a=>a.cancel()));
@@ -109,7 +111,7 @@ export function setupWelcome(reward, motion) {
       update();
     }
     window.addEventListener('pageshow',sync);
-    window.addEventListener('storage',e=>{ if (e.key===key || !e.key) sync(); });
+    window.addEventListener('storage',e=>{ if (e.key===lighthouseKey || !e.key) sync(); });
   }
   update();
   return { collect, appLink, closeWelcome: () => panel.close() };

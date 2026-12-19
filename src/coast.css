@@ -88,26 +88,8 @@
   text-align: center;
 }
 .chapter-stage i { font-family: var(--serif); }
-.ll-app { color: var(--paper); background: var(--forest); padding-block: clamp(55px,7vw,125px); }
-.ll-spread {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
-  gap: 8%;
-  align-items: center;
-  margin: auto;
-  max-width: 1350px;
-}
-.ll-app-copy > .eyebrow { color: var(--lime); }
-.ll-app-copy > h2 { font-size: clamp(48px,5.5vw,81px); margin-block: 20px; letter-spacing: -.018em; }
-.ll-app-copy > h2 em { font-size: .9em; }
-.ll-app-copy p { max-width: 45ch; }
-.ll-crew ul { list-style:none; margin:0; padding:0; }
-.ll-crew li { display:flex; gap:20px; align-items:center; padding:18px 0; border-top:1px solid #ffffff50; }
-.ll-crew li:last-child { border-bottom:1px solid #ffffff50; }
-.ll-crew .ll-guide { width:56px; }
-.ll-app-copy .btn:focus-visible { outline-color:var(--lime); }
 @media (max-width: 800px) {
-  .chapter-grid,.ll-spread { grid-template-columns: minmax(0,1fr); gap: 36px; }
+  .chapter-grid { grid-template-columns: minmax(0,1fr); gap: 36px; }
   .chapter-grid { max-width: 565px; margin-top: 36px; }
   .chapter-copy h1 { font-size: min(15.6vw,94px); margin-bottom: 18px; }
   .chapter-stage { width: 100%; aspect-ratio: 1.18; }
@@ -116,8 +98,6 @@
   .chapter-copy .hero-actions { gap: 12px 14px; }
   .chapter-copy .btn,.chapter-copy .text-link { font-size: 14px; }
   .chapter-copy .btn { padding-inline: 12px; gap: 8px; }
-  .ll-app-copy > h2 { font-size: clamp(42px,10.6vw,65px); }
-  .ll-spread { max-width: 565px; }
 }
 @media (max-width: 375px) {
   .chapter-copy .hero-actions { align-items: flex-start; flex-direction: column; }
