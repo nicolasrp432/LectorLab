@@ -10,7 +10,7 @@ Referencia de diseño y redacción para la web y las piezas nuevas. Revisión de
 - **Nombre de la aplicación** · LectorApp, de LectorLab. Mantén LectorLab como marca principal.
 - **Libro** · Después de leer. Cómo llevar una idea de la página a tu vida.
 
-Empieza con una escena y una decisión que el lector pueda tomar. Un amigo cuenta que ha tenido un día horrible. Antes de proponer una solución, Peter pregunta «¿Quieres que te escuche?». Escribe en segunda persona, con frases que se puedan decir en voz alta. Evita prometer resultados, testimonios ficticios y urgencia artificial.
+Empieza con una escena y una decisión que el lector pueda tomar. Un amigo cuenta que se quedó en blanco al hablar en clase. Antes de proponer una solución, Peter pregunta «¿Quieres que te escuche?». Escribe en segunda persona, con frases que se puedan decir en voz alta. Evita prometer resultados, testimonios ficticios y urgencia artificial.
 
 ## Tipografía
 
@@ -67,6 +67,12 @@ En escritorio el título ocupa la zona de sombra a la izquierda. En móvil verti
 - **Lectura.** La cubierta y «Hojear el libro» abren la muestra pública. La cubierta gira sobre el lomo. Diez franjas articuladas simulan la curvatura de cada hoja. La página 1 es la cubierta. Las páginas 2 a 12 proceden de la muestra. En pantalla estrecha se presenta una página y en escritorio, dos. Las flechas, el gesto horizontal y la ampliación permiten leer sin salir de la portada.
 - **Continuidad.** «Probar un reto gratis» mantiene el acceso a `#reto`. La última página de la muestra conduce a `#viaje`. La ficha del libro y el primer capítulo en texto siguen disponibles. Sin JavaScript la cubierta enlaza con la muestra en la ficha.
 - **Mantenimiento.** El marcado está en `scripts/site/hero.mjs`, la escena en `src/coast.css` y `src/cover.js`, y el lector en `src/reader.css` y `src/reader.js`. Al cambiar la muestra conserva el orden de `kit.samplePages` y revisa el pliegue a mitad de giro.
+
+## El método en el muelle
+
+En la portada, al tocar a Peter, saluda e invita a leer. En `/#historia` cae la noche en Bermeo. Una pregunta, una idea subrayada y una conversación sustituyen la explicación del método. Cada plano contiene una frase del personaje y una decisión del visitante. Si ofrece un consejo puede volver a elegir. Cuando escucha, Peter cierra el libro y el zorro suelta el cuaderno. La escena no puntúa ni guarda respuestas.
+
+El fondo `bermeo-noche.webp` y las cuatro poses `muelle-0.webp` a `muelle-3.webp` acompañan la ilustración original del libro abierto. Mantén las proporciones, el apoyo de las patas y la mirada entre ambos. La luz pasa del libro al amigo. La escena admite desplazamiento, botones y teclado. Al pausar el movimiento, los botones conservan toda la interacción. El texto y el enlace al libro se conservan sin JavaScript. El marcado vive en `scripts/site/story.mjs`, los planos y sus transiciones en `src/method.css` y `src/method.js`.
 
 ## Del libro al faro · Secuencia de la portada
 

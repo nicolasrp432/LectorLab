@@ -2,6 +2,7 @@
 import { motion } from './common.js';
 import './narrative.css';
 import { setupCover } from './cover.js';
+import { setupMethod } from './method.js';
 import './first-practice.js';
 import { setupAtlas } from './atlas.js';
 import { setupVoyage } from './voyage.js';
@@ -14,6 +15,7 @@ gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 setupVoyage(motion);
 setupAtlas(motion);
 setupCover(motion);
+setupMethod(motion);
 let context;
 let removeHover = () => {};
 const feedback = new Map();
@@ -23,19 +25,10 @@ function buildMotion(stopped) {
   feedback.clear();
   context?.revert();
   context = null;
-  document.querySelectorAll('.story-dots span').forEach(el => el.classList.remove('is-current'));
   document.querySelectorAll('.path-card').forEach(el => el.style.removeProperty('transform'));
   if (stopped) return;
   context = gsap.context(() => {
-    gsap.to('.marquee-track', { xPercent: -22, ease: 'none', scrollTrigger: { trigger: '.marquee', start: 'top bottom', end: 'bottom top', scrub: .7 } });
-    const dots = [...document.querySelectorAll('.story-dots span')];
-    gsap.utils.toArray('[data-story-step]').forEach((step, index) => {
-      gsap.to(step, { '--step-progress': 1, ease: 'none', scrollTrigger: {
-        trigger: step, start: 'top 75%', end: 'bottom 50%', scrub: .4,
-        onToggle: self => { if (self.isActive) dots.forEach((dot, i) => dot.classList.toggle('is-current', i === index)); },
-      } });
-    });
-    const path = document.getElementById('rocket-path');
+    const path = document.getElementById("rocket-path");
     const pathLength = path.getTotalLength();
     const flight = { trigger: '.rocket-stage', start: 'top 75%', end: 'bottom 40%', scrub: .65, invalidateOnRefresh: true };
     gsap.set('#rocket', { opacity: 1 });

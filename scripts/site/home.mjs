@@ -2,7 +2,7 @@ import { voyage } from './voyage.mjs';
 import { coverScene } from './hero.mjs';
 import { lectorApp } from './lectorapp.mjs';
 import { course, notebooks, getProduct, kit, productUrl } from '../../src/data/catalog.js';
-import { storyBanner, peterJourney, rocketJourney } from './story.mjs';
+import { peterJourney, rocketJourney } from './story.mjs';
 import { layout, esc, productCard, sectionIntro, ownProduct } from './ui.mjs';
 
 export function home() {
@@ -13,7 +13,6 @@ export function home() {
   ];
   const body = `
   ${coverScene()}
-  ${storyBanner()}
   ${peterJourney()}
   ${voyage()}
   ${lectorApp()}

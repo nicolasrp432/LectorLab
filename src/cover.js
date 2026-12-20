@@ -20,7 +20,26 @@ export function setupCover(motion) {
   nav();
   addEventListener('scroll',nav,{passive:true});
   addEventListener('pageshow',nav);
-  let ctx, activity;
+  const hello = get('.dusk-hello');
+  const reply = get('.dusk-hi');
+  hello.hidden = false;
+  let ctx, activity, greeting;
+  function greet(open) {
+    greeting?.revert();
+    hello.setAttribute('aria-expanded',String(open));
+    reply.hidden = !open;
+    if (!open || motion.stopped) return;
+    greeting = gsap.context(()=>{
+      gsap.timeline()
+        .to('.dusk-peter',{rotation:-4,y:-5,repeat:1,yoyo:true,duration:.32,ease:'sine.inOut'})
+        .from(reply,{y:9,scale:.72,opacity:0,duration:.42,ease:'back.out(1.7)'},.12)
+        .fromTo('.dusk-open svg',{rotation:-12},{rotation:12,repeat:3,yoyo:true,duration:.18},.35)
+        .to('.dusk-open svg',{rotation:0,duration:.2});
+    },root);
+  }
+  hello.onclick = ()=>greet(reply.hidden);
+  hello.onblur = ()=>greet(false);
+  hello.onkeydown = e=>{ if(e.key==='Escape') greet(false); };
   let inView = true;
   const sync = () => activity?.paused(!inView || document.hidden || dialog.open);
   new IntersectionObserver(([entry])=>{ inView=entry.isIntersecting; sync(); }).observe(scene);
@@ -30,6 +49,7 @@ export function setupCover(motion) {
   function motionMode(stopped) {
     toggle.setAttribute('aria-pressed',String(stopped));
     toggle.setAttribute('aria-label',(stopped?'Activar':'Pausar')+' animaciones de la web');
+    greet(false);
     ctx?.revert();
     activity=null;
     if(stopped) return;
@@ -44,7 +64,8 @@ export function setupCover(motion) {
         .from(volume,{rotationY:-42,rotationZ:4,duration:1.32},0)
         .fromTo('.dusk-jacket i',{xPercent:-125,x:0},{xPercent:135,duration:1.28,ease:'power2.inOut'},.45);
       activity=gsap.timeline({repeat:-1});
-      activity.fromTo('.dusk-ray',{rotation:9,opacity:.08},{rotation:-12,opacity:.68,yoyo:true,repeat:3,duration:4,ease:'sine.inOut'},0)
+      activity.to('.dusk-peter img',{rotation:.8,transformOrigin:'58% 96%',y:-3,ease:'sine.inOut',yoyo:true,duration:2,repeat:7},0)
+        .fromTo('.dusk-ray',{rotation:9,opacity:.08},{rotation:-12,opacity:.68,yoyo:true,repeat:3,duration:4,ease:'sine.inOut'},0)
         .fromTo('.dusk-lamp',{scale:.85,opacity:.75},{scale:1.22,opacity:1,repeat:7,yoyo:true,duration:2,ease:'sine.inOut'},0)
         .to('.dusk-gulls',{xPercent:37,yPercent:-19,duration:8,ease:'sine.inOut',yoyo:true,repeat:1},0)
         .to('.dusk-gulls path',{scaleY:.35,transformOrigin:'50% 100%',duration:.5,yoyo:true,repeat:29,stagger:.045,ease:'sine.inOut'},0)

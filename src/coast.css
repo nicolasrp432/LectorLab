@@ -172,3 +172,6 @@ body[data-page="home"] .site-header:not(.is-past) .btn:hover {background:#fff8e6
 @media(scripting:none) {
   body[data-page="home"] .site-header:not(.is-past) {background:#0b241e}
 }
+.dusk-hello{position:absolute;inset:5% 15% 11% 32%;pointer-events:auto;background:none;border:0;border-radius:44%;z-index:1;cursor:pointer}
+.dusk-hi{bottom:99%;left:55%;translate:-50%;width:max-content;transform-origin:60% 100%;z-index:2;white-space:nowrap;pointer-events:none}
+@media(max-width:800px){.dusk-peter .dusk-hi{font-size:14px;padding:9px 13px}}

@@ -433,6 +433,10 @@ try {
   await page.locator('.dusk-book').hover();
   await page.waitForTimeout(900);
   assert.ok(Math.abs((await peter.boundingBox()).x-startX)<10,'Peter stays on the pier while the pointer moves');
+  await page.locator('.dusk-hello').click();
+  assert.ok(await page.locator('.dusk-hi').isVisible());
+  await page.keyboard.press('Escape');
+  assert.ok(await page.locator('.dusk-hi').isHidden());
   const flightState = () => page.evaluate(() => ({
     transform: document.querySelector('#rocket').getAttribute('transform'),
     trail: parseFloat(getComputedStyle(document.querySelector('#rocket-path')).strokeDashoffset),
@@ -454,13 +458,21 @@ try {
   await page.locator('#cohete').screenshot({path:'tmp/qa/rocket-story.png'});
   await page.locator('#motion-toggle').click();
   assert.equal(await page.locator('#rocket').evaluate(el=>getComputedStyle(el).opacity),'1','Static rocket remains visible');
-  assert.equal(await page.locator('.marquee-track').evaluate(el=>getComputedStyle(el).transform),'none','Banner animation is cleaned up');
+  assert.equal(await page.locator('.night-frame').evaluate(el=>getComputedStyle(el).position),'relative');
   await page.locator('#motion-toggle').click();
-  await page.locator('[data-story-step]').nth(1).scrollIntoViewIfNeeded();
+  await page.evaluate(()=>{
+    const section = document.querySelector('#historia');
+    const frame = section.firstElementChild;
+    scrollTo({top:scrollY+section.getBoundingClientRect().top-parseFloat(getComputedStyle(frame).top)+(section.offsetHeight-frame.offsetHeight)/2,behavior:'instant'});
+  });
+  await page.waitForSelector('.night-frame[data-scene="1"]');
   await page.waitForTimeout(900);
-  assert.ok(await page.locator('[data-story-step]').nth(1).evaluate(el=>parseFloat(getComputedStyle(el).getPropertyValue('--step-progress')) > 0),'Chapter progress reacts to scroll');
-  await page.locator('#historia').screenshot({path:'tmp/qa/peter-story.png'});
-  console.log('PASS: rocket trajectory, chapter progress, banner pause/resume and static fallback.');
+  await page.locator('.night-frame').screenshot({path:'tmp/qa/peter-story.png'});
+  for(const n of [2,3,2,4,0]){
+    await page.locator('.night-lines [data-scene="'+n+'"]:visible').click();
+    await page.waitForSelector('.night-frame[data-scene="'+n+'"]');
+  }
+  console.log('PASS: rocket, Peter greeting, scroll, choices, replay and static fallback.');
   await page.locator('.path-card').first().hover();
   await page.waitForTimeout(350);
   assert.notEqual(await page.locator('.path-card').first().evaluate(el=>getComputedStyle(el).transform),'none');
