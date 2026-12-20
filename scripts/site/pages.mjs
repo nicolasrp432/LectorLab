@@ -1,4 +1,5 @@
-import { library } from './library.mjs';
+import { cabinet } from "./cabinet.mjs";
+import { library, jacket } from './library.mjs';
 import { readingLab } from "./reading-lab.mjs";
 import { labPlatform } from "./lab-platform.mjs";
 import { samples } from "../../src/data/lab-scenes.js";
@@ -13,8 +14,8 @@ import { esc, icon, layout, bookCover, courseBox, productCard, skillCard, skillC
 
 const affiliateNote = () =>
   isAffiliate()
-    ? "Algunos enlaces son de afiliado: si compras, LectorLab puede recibir una comisión sin coste extra para ti. Las portadas tipográficas sin imagen son interpretaciones de LectorLab."
-    : "Los enlaces llevan a tiendas externas. Las portadas tipográficas sin imagen son interpretaciones de LectorLab.";
+    ? "Algunos enlaces son de afiliado: si compras, LectorLab puede recibir una comisión sin coste extra para ti. Las cubiertas ilustradas por LectorLab pueden diferir de la edición en venta."
+    : "Los enlaces llevan a tiendas externas. Las cubiertas ilustradas por LectorLab pueden diferir de la edición en venta.";
 const priceLabel = () => course.price || "Precio por anunciar";
 const courseCta = (id = "course-cta") =>
   course.checkoutUrl
@@ -156,56 +157,50 @@ function shop() {
     ["course", "Cursos"],
     ["notebook", "Cuadernos"],
     ["book", "Libros"],
-    ["gadget", "Gadgets"],
+    ["gadget", "Accesorios"],
   ]
     .map(([v, l], i) => `<button type="button" class="filter-btn" data-filter-type="${v}" aria-pressed="${i === 0}">${l}</button>`)
     .join("");
   const skillOptions = skills.map((s) => `<option value="${s.slug}">${esc(s.name)}</option>`).join("");
   const body = `
-      <section class="page-hero shop-hero section-pad">
-        <nav class="crumbs" aria-label="Migas"><a href="/">Inicio</a><span>/</span><span aria-current="page">Tienda</span></nav>
-        <div class="page-hero-grid">
-          <div>
-            <p class="eyebrow">LA TIENDA DE LECTORLAB</p>
-            <h1 class="page-title">La tienda del lector<br /><em>que aprende haciendo.</em></h1>
-          </div>
-          <p class="page-lead">Descubre <a href="${productUrl(kit)}"><u>Después de leer</u></a>, nuestro pack de ${kit.price}, o explora los libros, cuadernos, cursos y accesorios de lectura.</p>
+      ${cabinet()}
+      <section class="shop-catalog section-pad" id="catalogo" aria-labelledby="catalog-title">
+        <div class="cab-intro"><div><p class="eyebrow">LA SELECCIÓN DE PETER</p><h2 id="catalog-title">El catálogo</h2></div>
+          <p>En los libros y accesorios externos, el vendedor se encarga del cobro y la entrega. Comprueba el modelo, el precio y los gastos de envío en su web.</p></div>
+        <div class="filter-bar" role="search" aria-label="Filtrar productos">
+          <div class="filter-group" role="group" aria-label="Tipo de producto">${typeFilters}</div>
+          <label class="filter-select"><span>Habilidad</span>
+            <select id="filter-skill"><option value="all">Todas</option>${skillOptions}</select>
+          </label>
+          <label class="cab-search"><span class="visually-hidden">Buscar por título, autor o tienda</span><input id="cab-query" type="search" placeholder="Título, autor o tienda" maxlength="80"></label>
+          <p class="filter-count" id="filter-count" role="status" aria-live="polite">${items.length + 1} productos</p>
         </div>
-      </section>
-
-      <section class="shop-featured section-pad" aria-labelledby="featured-title">
+      <section class="shop-featured" aria-labelledby="featured-title">
         <article class="featured-course" data-type="course" data-skills="leer-mejor">
           <div class="featured-media">${courseBox()}</div>
           <div class="featured-copy">
             <p class="eyebrow">${esc(course.kicker)} · PRODUCTO PROPIO</p>
             <h2 id="featured-title">${esc(course.title)}</h2>
             <p>${esc(course.short)}</p>
-            <div class="price"><strong>${esc(priceLabel())}</strong><p>${course.checkoutUrl ? "Pago único." : "Precio previsto. Producción audiovisual; venta no abierta."}</p></div>
+            <div class="price"><strong>${esc(priceLabel())}</strong><p>${course.checkoutUrl ? "Pago único." : "Precio previsto. Venta aún no abierta."}</p></div>
             <a class="btn" href="/tienda/curso-lectura-rapida/">Ver el curso <span aria-hidden="true">↗</span></a>
           </div>
         </article>
       </section>
 
-      <section class="shop-catalog section-pad" aria-labelledby="catalog-title">
-        <h2 id="catalog-title" class="visually-hidden">Catálogo</h2>
-        <div class="filter-bar" role="search" aria-label="Filtrar productos">
-          <div class="filter-group" role="group" aria-label="Tipo de producto">${typeFilters}</div>
-          <label class="filter-select"><span>Habilidad</span>
-            <select id="filter-skill"><option value="all">Todas</option>${skillOptions}</select>
-          </label>
-          <p class="filter-count" id="filter-count" role="status" aria-live="polite">${items.length + 1} productos</p>
-        </div>
-        <div class="product-grid" id="product-grid">${items.map((p) => productCard(p)).join("")}</div>
+        <div class="product-grid" id="product-grid">${items.map(p=>productCard(p, {
+          artwork: p.type==='book' && !p.image ? jacket(p) : null,
+        })).join("")}</div>
         <p class="filter-empty" id="filter-empty" hidden>No hay productos con esos filtros todavía. <button type="button" class="text-link" id="filter-reset">Ver todo</button></p>
         <p class="fine shop-disclaimer">${esc(affiliateNote())} <a href="/afiliados/">Más información</a>.</p>
       </section>`;
   return {
     path: "tienda/index.html",
     html: layout({
-      title: "Tienda — Curso de lectura estratégica, libros y gadgets | LectorLab",
-      description: "Curso de lectura estratégica, libros recomendados por habilidad y gadgets de lectura. Elige qué quieres aprender y empieza.",
+      title: "El gabinete de Peter — Tienda | LectorLab",
+      description: "Descubre Después de leer, los cuadernos de LectorLab, el curso y una selección de libros y accesorios de lectura.",
       path: "/tienda/",
-      entry: "/src/site.js",
+      entry: "/src/cabinet.js",
       active: "shop",
       page: "shop",
       body,
@@ -394,7 +389,7 @@ function affiliates() {
         <p class="eyebrow">TRANSPARENCIA</p>
         <h1 class="page-title">Cómo ganamos dinero<br /><em>(y cómo no).</em></h1>
         <div class="prose">
-          <p>LectorLab recomienda libros y gadgets que enlazan a tiendas externas como Amazon. ${
+          <p>LectorLab recomienda libros y accesorios con enlaces a librerías, editoriales y tiendas externas. El vendedor que figura en la tienda de destino gestiona el pedido, el cobro, la entrega y las devoluciones. ${
             isAffiliate()
               ? "Participamos en el Programa de Afiliados de Amazon EU: si compras desde nuestros enlaces, podemos recibir una comisión sin coste adicional para ti."
               : "En esta versión los enlaces no generan comisión. Si en el futuro lo hacen, lo indicaremos en cada ficha y en esta página."

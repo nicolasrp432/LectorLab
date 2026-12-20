@@ -169,3 +169,11 @@ Cada libro tiene dos retos alternativos. El lector elige cuál hacer y confirma 
 Los 18 motivos combinan el borde dentado del papel de un sello de correos con las tintas de las cubiertas. Al completar el reto, el sello viaja desde la mesa de Peter hasta el álbum y recibe el matasellos. Con movimiento reducido aparece directamente.
 
 Los textos y las ilustraciones se mantienen en `src/data/club.js` y `src/club-seals.js`. Los identificadores coinciden con el catálogo de la biblioteca. Las preguntas, los retos pendientes y los sellos se conservan por libro en el navegador, bajo `lectorlab.club.v1.`. Si el almacenamiento está bloqueado, el progreso dura lo que dure esa página. Los sellos del club son independientes de las recompensas de LectorApp.
+
+## Tienda · El gabinete de Peter
+
+En `/tienda/`, la mañana entra por el ventanal del faro. Peter presenta cuatro objetos sobre el mostrador de nogal. Usa la escena vertical hasta 700 px y la panorámica en pantallas mayores. Conserva la cubierta original de Después de leer. El brillo y las motas de luz se detienen al salir de la escena, abrir una ficha o pausar el movimiento.
+
+Los puntos de luz y los rótulos del mostrador abren las mismas fichas. El catálogo está siempre disponible y comparte las cubiertas con la biblioteca. Permite buscar por título, autor y tienda. Las ilustraciones son orientativas.
+
+Para los productos de LectorLab, muestra la disponibilidad en la ficha de venta y conserva la comprobación de Stripe para el pack. Los productos externos llevan a la ficha concreta del vendedor, responsable de la compra y el envío. Indica el comercio, la edición y si es de segunda mano. Revisa los enlaces en `src/data/catalog.js` cuando cambien las existencias. Evita prometer precios, plazos o comisiones sin confirmar.
