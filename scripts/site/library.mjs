@@ -3,7 +3,7 @@ import { esc, icon } from './ui.mjs';
 
 // Each entry pairs a print in grabados.webp with its jacket and a reading prompt.
 // The last three books use the catalog's own covers.
-const editions = {
+export const editions = {
   'como-leer-un-libro': [0, '#f3e7c2', 'Cómo leer<br>un libro', 'Lee el principio y el final de un capítulo. Apunta una pregunta que quieras resolver al leer las páginas intermedias.',
     'Si empiezas con ganas y a mitad de camino pierdes el hilo, Adler y Van Doren te enseñan a encontrar la estructura del libro desde el índice.'],
   'aprender-a-aprender': [1, '#124677', 'Aprender<br>a aprender', 'Explica en voz alta una idea de ayer sin mirar tus notas. Comprueba después si te faltó algún paso.',

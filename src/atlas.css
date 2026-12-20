@@ -236,3 +236,4 @@ html:has(#at-window[open]) {overflow:hidden}
   .at-quote {gap:8px}
   .at-quote p {font-size:14px}
 }
+.at-body .at-save-pass{display:block;margin:4px auto 16px;font-weight:650;font-size:15px}

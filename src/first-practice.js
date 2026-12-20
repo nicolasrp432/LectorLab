@@ -1,4 +1,5 @@
 import './first-practice.css';
+import { markVisited } from './passport-keys.js';
 import { motion } from './common.js';
 import { setupWelcome } from './welcome.js';
 
@@ -107,7 +108,10 @@ function show(phase, text) {
   }
 }
 start.hidden = false;
-start.querySelector('button').onclick = () => show('ask', '¿Qué era azul?');
+start.querySelector('button').onclick = () => {
+  markVisited('faro');
+  show('ask', '¿Qué era azul?');
+};
 for (const button of answers.children) {
   button.onclick = () => {
     const correct = button.hasAttribute('data-correct');

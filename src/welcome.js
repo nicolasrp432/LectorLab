@@ -1,8 +1,9 @@
+import { worldKeys } from './passport-keys.js';
 import './welcome.css';
 
 // The public route does not redeem a reward. Only a souvenir is kept on the
 // LectorLab origin. Never copy a name, answer, account ID or URL into storage.
-export const lighthouseKey = 'lectorlab.sello.faro.v1';
+export const lighthouseKey = worldKeys[0];
 function retained() {
   try { return localStorage.getItem(lighthouseKey) === '1'; }
   catch { return false; }

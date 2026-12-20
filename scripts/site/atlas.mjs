@@ -2,7 +2,7 @@ import { seal, appHome } from './lighthouse.mjs';
 
 // This is the order of the five themes in LectorApp's worldKit. The valley
 // has its own entry point in CoastHome. Indices here are editorial only.
-const worlds = [
+export const worlds = [
   { title:'El despertar', skill:'Memoria', place:'La caja del faro', guide:'Memo', stamp:'El faro de Bermeo',
     img:'costa-lectorapp', alt:'La bahía de Bermeo, con su faro y un velero entre los pinos.',
     quote:'Leire acaba de abrir una caja. Si cierras los ojos, ¿qué detalle de la historia se queda contigo?',
@@ -66,7 +66,7 @@ const symbols = [
   <g fill="#ffe5ae"><circle cx="97" cy="142" r="4"/><circle cx="267" cy="278" r="4"/><circle cx="152" cy="109" r="3"/><circle cx="294" cy="140" r="4"/></g>`
 ];
 
-function badge(w,i) {
+export function badge(w,i) {
   return seal('atlas'+i, i+1, w.stamp, w.color, symbols[i] || undefined);
 }
 const arrow = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>';

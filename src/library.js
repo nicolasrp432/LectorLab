@@ -1,3 +1,4 @@
+import { libraryKey as saveKey, rememberGoal } from './passport-keys.js';
 import { motion } from './common.js';
 import './library.css';
 import { setupClub } from './club.js';
@@ -15,7 +16,6 @@ const tip = find('.lib-tip');
 const detail = find('.lib-detail');
 const shelf = find('.lib-saved');
 const pause = find('.lib-motion');
-const saveKey = 'lectorlab.library.v1';
 let saved = new Set(), temporary = false;
 try {
   saved = new Set(JSON.parse(localStorage.getItem(saveKey) || '[]').filter(id=>byId.has(id)));
@@ -119,7 +119,7 @@ function choose(slug){
 }
 find('.lib-goal').onclick = ()=>open(choices);
 for (const button of choices.querySelectorAll('[data-goal]')){
-  button.onclick = ()=>{ choices.close(); choose(button.dataset.goal); };
+  button.onclick = ()=>{ choices.close(); choose(button.dataset.goal); rememberGoal(goal?.dataset.goal); };
 }
 find('.lib-more').onclick = ()=>{
   const options = matches(goal);
@@ -222,7 +222,17 @@ detail.onkeydown = e=>{
 };
 const clubCard = setupClub({room, byId, open, detail, motion});
 bookmarks();
-choose(new URLSearchParams(location.search).get('objetivo'));
+const params = new URLSearchParams(location.search);
+choose(params.get('objetivo'));
+const linkedBook = byId.get(params.get('libro'));
+if (linkedBook && !find('dialog[open]')) read(linkedBook);
+detail.addEventListener('close', ()=>{
+  if (linkedBook && location.protocol.startsWith('http')) {
+    const url = new URL(location.href);
+    url.searchParams.delete('libro');
+    history.replaceState(history.state,'',url);
+  }
+});
 if(!motion.stopped){
   gsap.from('.lib-volume',{y:6,opacity:.6,stagger:.027,duration:.65,ease:'power2.out',clearProps:'transform,opacity'});
 }
