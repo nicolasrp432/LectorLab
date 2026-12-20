@@ -1,3 +1,4 @@
+import { passport } from "./passport.mjs";
 import { cabinet } from "./cabinet.mjs";
 import { library, jacket } from './library.mjs';
 import { readingLab } from "./reading-lab.mjs";
@@ -434,7 +435,7 @@ function notFound() {
 }
 
 export function allPages() {
-  return [home(), kitPage(), notebooksPage(), skillsHub(), ...skills.map(skillPage), shop(), coursePage(), lab(), readingLab(), labPlatform(), affiliates(), notFound()];
+  return [home(), passport(), kitPage(), notebooksPage(), skillsHub(), ...skills.map(skillPage), shop(), coursePage(), lab(), readingLab(), labPlatform(), affiliates(), notFound()];
 }
 
 function notebooksPage() {

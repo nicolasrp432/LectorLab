@@ -69,7 +69,7 @@ try {
   console.log(JSON.stringify({layoutIssues}));
   await page.setViewportSize({width:1440,height:1000});
   await page.emulateMedia({reducedMotion:'reduce'});
-  for(const path of ['/','/tienda/','/tienda/despues-de-leer/','/tienda/curso-lectura-rapida/','/tienda/cuadernos-lectorlab/','/laboratorio/',kit.lab,'/laboratorio/mesa/','/habilidades/','/habilidades/comunicar/']) {
+  for(const path of ['/','/pasaporte/','/tienda/','/tienda/despues-de-leer/','/tienda/curso-lectura-rapida/','/tienda/cuadernos-lectorlab/','/laboratorio/',kit.lab,'/laboratorio/mesa/','/habilidades/','/habilidades/comunicar/']) {
     await page.goto(base+path,{waitUntil:'networkidle'});
     const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
     for(const v of result.violations) accessibility.push({path,id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))});
@@ -272,7 +272,7 @@ try {
     if(i<3)await drawer.locator('.at-onward').click();
   }
   assert.ok(await drawer.getByText('¡Pasaporte completo!').isVisible());
-  assert.equal(await drawer.locator('a').getAttribute('href'),'https://app-lector-journal.vercel.app/ruta?utm_source=lectorlab&utm_medium=referral&utm_campaign=del_libro_al_faro&utm_content=atlas');
+  assert.equal(await drawer.locator('a.btn').getAttribute('href'),'https://app-lector-journal.vercel.app/ruta?utm_source=lectorlab&utm_medium=referral&utm_campaign=del_libro_al_faro&utm_content=atlas');
   await page.reload({waitUntil:'networkidle'});
   await atlas.locator('.at-book').click();
   assert.equal(await drawer.locator('.is-earned').count(),5);
@@ -280,6 +280,64 @@ try {
   for(const v of reviewBook.violations) accessibility.push({path:'/#lectorapp',id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)});
   await page.keyboard.press('Escape');
   console.log('PASS: atlas handoff, keyboard navigation, retries, downloads and five stored stamps.');
+
+  // Follow real hand-offs with an independent, initially empty passReader profile.
+  const passReader = await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  passReader.on('pageerror',e=>errors.push(e.message));
+  passReader.setDefaultTimeout(7500);
+  const pp = selector=>passReader.locator(selector);
+  const passport = async (suffix='')=>passReader.goto(base+'/pasaporte/'+suffix,{waitUntil:'networkidle'});
+  await passport();
+  assert.equal(await pp('[data-jump=sellos] strong').textContent(),'00');
+  await pp('#pp-goal').selectOption('hablar-en-publico');
+  await pp('.pp-cover').click();
+  await pp('.lib-save').click();
+  await passport('?pagina=libros');
+  assert.equal(await pp('.pp-grid a').count(),1);
+  assert.match(await pp('.pp-grid a').innerText(),/Charlas TED/);
+  await pp('[data-page-key=viaje]').click();
+  assert.equal(await pp('#pp-goal').inputValue(),'hablar-en-publico');
+  await pp('.pp-main').click();
+  await pp('.club-question').click();
+  await passport();
+  await pp('.pp-main').click();
+  await pp('.club-answer').filter({hasText:lesson.answers[0]}).click();
+  await pp('.club-swap').click();
+  const alternate = await pp('.club-challenge p').textContent();
+  await pp('.club-disclosure a').click();
+  await pp('[data-section=retos] .pp-grid a').click();
+  assert.equal(await pp('.club-challenge p').textContent(),alternate);
+  await pp('.club-complete').click();
+  await pp('.club-pass').click();
+  await pp('[data-section=sellos] .pp-art').waitFor();
+  assert.equal(await pp('.pp-line span').textContent(),'1 / 23');
+  await pp('[data-page-key=mundos]').click();
+  await pp('.pp-routes a').nth(2).click();
+  await pp('#at-window [data-right]').click();
+  await pp('.at-save-pass').click();
+  await pp('[data-section=sellos] .pp-art').first().waitFor();
+  assert.equal(await pp('.pp-line span').textContent(),'2 / 23');
+  await pp('.pp-grid a').last().click();
+  await pp('#at-window .at-won').waitFor();
+  assert.equal(await pp('#at-title').textContent(),'Hoja de jade');
+  await passport('?pagina=mundos');
+  await pp('.pp-routes a').first().click();
+  await pp('#ll-case').waitFor();
+  await passReader.waitForLoadState('networkidle');
+  assert.ok(await pp('#reto').evaluate(el=>el.getBoundingClientRect().bottom>0 && el.getBoundingClientRect().top<innerHeight),'first world opens the challenge');
+  await passport('?pagina=mundos');
+  assert.equal(await pp('.pp-line span').textContent(),'2 / 5 visitados');
+  await passReader.evaluate(()=>localStorage.setItem('lectorlab.library.v1','{'));
+  await passport('?pagina=libros');
+  assert.match(await pp('.pp-note').textContent(),/registros originales/);
+  assert.equal(await passReader.evaluate(()=>localStorage.getItem('lectorlab.library.v1')),'{');
+  await passReader.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage disabled');}}));
+  await passport();
+  assert.match(await pp('.pp-note').textContent(),/temporales/);
+  await pp('#pp-goal').selectOption('dinero');
+  assert.equal(await pp('.pp-main').getAttribute('href'),'/habilidades/?lectura=psicologia-del-dinero');
+  await passReader.close();
+  console.log('PASS: passport bookmarks, goals, question, alternate task, seals, worlds and blocked storage.');
 
   // Observe the actual outgoing navigation without contacting the app.
   const guest = await browser.newPage({viewport:{width:375,height:667},hasTouch:true,isMobile:true});

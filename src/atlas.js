@@ -1,8 +1,8 @@
 import './atlas.css';
 import { gsap } from 'gsap';
-import { downloadSeal, lighthouseKey } from './welcome.js';
+import { worldIds, worldKeys as keys, markVisited } from './passport-keys.js';
+import { downloadSeal } from './welcome.js';
 
-const keys = [lighthouseKey,...['cobre','jade','tinta','polar'].map(id=>'lectorlab.sello.'+id+'.v1')];
 function saved(i) {
   try { return localStorage.getItem(keys[i]) === '1'; }
   catch { return false; }
@@ -27,7 +27,8 @@ export function setupAtlas(motion) {
     for(let n=0;n<size;n++) if (!earned[wrap(from+n)]) return wrap(from+n);
     return 0;
   }
-  let current = nextMissing(), sequence, gesture, entrance;
+  const requested = worldIds.indexOf(new URLSearchParams(location.search).get('mundo'));
+  let current = requested < 0 ? nextMissing() : requested, sequence, gesture, entrance;
 
   // Images keep the five standalone SVG definitions in separate namespaces.
   const stamps = seals.map(svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg)));
@@ -167,6 +168,7 @@ export function setupAtlas(motion) {
       <div class="at-list">${items.map((item,i)=>`<button type="button" class="${earned[i]?'is-earned':''}">
         <img alt="" src="${stamps[i]}"><span><strong>${item.dataset.stamp}</strong>${item.dataset.name}</span>
         <b>${earned[i]?'Ver sello':'Explorar'} →</b></button>`).join('')}</div>
+      <a class="btn" href="/pasaporte/?pagina=mundos">Mi pasaporte de lectura →</a>
       <small>${storageNote()}</small>`);
     body.querySelectorAll('.at-list button').forEach((el,i)=>el.onclick=()=>{
       show(i);
@@ -184,6 +186,7 @@ export function setupAtlas(motion) {
       <strong>${done?'¡Pasaporte completo!':count()+' de '+size+' sellos'}</strong>
       ${done?'<a class="btn" href="'+route+'" referrerpolicy="no-referrer">Abrir LectorApp ↗</a>':'<button type="button" class="btn at-onward">Siguiente reto →</button>'}
       <button type="button" class="at-save">Descargar mi sello</button>
+      <a class="at-save-pass" href="/pasaporte/?pagina=sellos">Ver en mi pasaporte →</a>
       <small>${storageNote()}</small>`);
     const onward = body.querySelector('.at-onward');
     if(onward) onward.onclick=()=>{
@@ -196,6 +199,7 @@ export function setupAtlas(motion) {
   }
   function challenge(i) {
     if (earned[i]) return receipt(i);
+    markVisited(worldIds[i]);
     if (i===0) {
       const retry=document.querySelector('.ll-case[data-phase=hint] .ll-again');
       retry?.click();
@@ -242,6 +246,15 @@ export function setupAtlas(motion) {
     show(nextMissing(),true);
     root.focus({preventScroll:true});
   });
+  if (requested === 0 && location.hash === '#reto') {
+    markVisited(worldIds[0]);
+  }
+  if (requested >= 0 && location.hash === '#lectorapp') {
+    requestAnimationFrame(()=>{
+      root.scrollIntoView({block:'start',behavior:'instant'});
+      challenge(requested);
+    });
+  }
   book.onclick=passport;
   find('.at-close').onclick=()=>dialog.close();
   window.addEventListener('lectorlab:faro',()=>{

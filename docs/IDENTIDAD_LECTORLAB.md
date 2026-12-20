@@ -177,3 +177,15 @@ En `/tienda/`, la mañana entra por el ventanal del faro. Peter presenta cuatro 
 Los puntos de luz y los rótulos del mostrador abren las mismas fichas. El catálogo está siempre disponible y comparte las cubiertas con la biblioteca. Permite buscar por título, autor y tienda. Las ilustraciones son orientativas.
 
 Para los productos de LectorLab, muestra la disponibilidad en la ficha de venta y conserva la comprobación de Stripe para el pack. Los productos externos llevan a la ficha concreta del vendedor, responsable de la compra y el envío. Indica el comercio, la edición y si es de segunda mano. Revisa los enlaces en `src/data/catalog.js` cuando cambien las existencias. Evita prometer precios, plazos o comisiones sin confirmar.
+
+## Mi pasaporte · El barco de Peter
+
+La entrada «Pasaporte» abre `/pasaporte/`. En cubierta, Peter ofrece un pasaporte verde con una rosa de los vientos dorada. La luz del faro y el farol acompañan el paso de página. En móvil, coloca el cuaderno bajo las manos de Peter. Conserva los controles de pausa y la preferencia de movimiento reducido.
+
+- **Mi viaje** ofrece una lectura breve. Dentro del objetivo elegido se priorizan las preguntas y los retos pendientes más recientes, después los libros guardados y luego los demás libros. Las lecturas ya selladas se dejan para el final. «Que elija Peter» amplía la selección a toda la biblioteca.
+- **Libros** abre la ficha de cada título guardado. Cuando todavía no hay ninguno, Peter sugiere por dónde empezar.
+- **Retos** devuelve al lector a su pregunta o a su reto, incluida la variante que eligió. Un reto se completa con la confirmación del lector.
+- **Mundos** distingue los lugares visitados de los retos superados. Abrir la actividad cuenta como visita. Un sello previo acredita la visita. Las visitas anteriores sin sello no se pueden reconstruir.
+- **Sellos** reúne las 18 estampillas del club y las cinco insignias de los mundos. Cada una lleva a su página de descarga. Solo las estampillas del club tienen fecha.
+
+Las claves comunes están en `src/passport-keys.js`. Las fichas y las lecturas guiadas admiten enlaces de la forma `/habilidades/?libro=cosmos` y `/habilidades/?lectura=cosmos`. El objetivo y las visitas se guardan en el navegador. Respeta las colecciones existentes sin migrarlas ni sobrescribirlas. No se envían a LectorApp, ni se solicita una cuenta. Si se bloquea el almacenamiento, informa de la limitación.

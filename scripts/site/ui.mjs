@@ -49,6 +49,7 @@ const NAV = [
   [productUrl(kit), "El libro", "kit"],
   ["/habilidades/", "Habilidades", "skills"],
   ["/tienda/", "Tienda", "shop"],
+  ["/pasaporte/", "Pasaporte", "passport"],
 ];
 
 function header(active) {
@@ -85,6 +86,7 @@ function footer() {
         <li><a href="/tienda/?tipo=gadget">Accesorios de lectura</a></li>
       </ul></nav>
       <nav class="footer-col" aria-label="LectorLab"><p class="eyebrow">LECTORLAB</p><ul>
+        <li><a href="/pasaporte/">Mi pasaporte</a></li>
         <li><a href="/#lectorapp">LectorApp</a></li>
         <li><a href="/laboratorio/">Laboratorio gratis</a></li>
         <li><a href="${kit.lab}">Practicar con el libro</a></li>

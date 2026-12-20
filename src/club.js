@@ -1,9 +1,9 @@
+import { clubPrefix as prefix } from './passport-keys.js';
 import { gsap } from 'gsap';
 import { club } from './data/club.js';
 import { stamp } from './club-seals.js';
 import './club.css';
 
-const prefix = 'lectorlab.club.v1.';
 const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const number = n => String(n).padStart(2,'0');
 const formatDate = date => new Date(date).toLocaleDateString('es-ES', {day:'2-digit', month:'short', year:'numeric'});
@@ -70,8 +70,11 @@ export function setupClub({room, byId, open, detail, motion}) {
   motion.onChange(stopped => { if (stopped) stop(); });
   modal.addEventListener('close', () => {
     stop();
-    if (location.hash === '#club' && location.protocol.startsWith('http')) {
-      history.replaceState(history.state,'',location.pathname+location.search);
+    const url = new URL(location.href);
+    if ((url.hash === '#club' || url.searchParams.has('lectura')) && url.protocol.startsWith('http')) {
+      url.searchParams.delete('lectura');
+      url.hash = '';
+      history.replaceState(history.state,'',url);
     }
   });
   const note = () => state.temporary ? 'Solo en esta página. El navegador no permite guardar el progreso.' : 'Tu progreso se guarda en este navegador.';
@@ -126,7 +129,7 @@ export function setupClub({room, byId, open, detail, motion}) {
       <div class="club-paging"><button class="club-back" aria-label="Página anterior">←</button>
         <span aria-live="polite">Estante ${number(index+1)} / ${number(pages)}</span>
         <button class="club-forward" aria-label="Página siguiente">→</button></div>
-      <p class="club-disclosure">${note()}</p>`, turn);
+      <p class="club-disclosure"><a href="/pasaporte/">Mi pasaporte ↗</a> · ${note()}</p>`, turn);
     if (pending) find('.club-resume').onclick = () => resume(pending);
     for(const slot of page.querySelectorAll('.club-slot')) slot.onclick = () => resume(slot.dataset.id);
     find('.club-back').onclick = () => album(index-1,-1);
@@ -189,7 +192,7 @@ export function setupClub({room, byId, open, detail, motion}) {
       <p>${escape(prompt)}</p><button class="club-swap">Cambiar de reto ↻</button></div>
       <div class="club-controls"><button class="club-primary club-complete">${completed(active) ? 'Ver mi sello' : 'Ya lo hice · Sellar'}</button>
         <button class="club-later">Volveré luego</button></div>
-      <p class="club-disclosure">${note()}</p>`);
+      <p class="club-disclosure"><a href="/pasaporte/?pagina=retos">Mis retos ↗</a> · ${note()}</p>`);
     find('.club-swap').onclick = () => { state.set(active,'challenge',!alt); challenge(!alt); };
     find('.club-complete').onclick = () => {
       state.set(active,'won',alt);
@@ -206,7 +209,7 @@ export function setupClub({room, byId, open, detail, motion}) {
       ${heading(escape(item.seal))}
       <p class="club-won">${escape(item.idea)}</p>
       <div class="club-controls">${albumBtn}<button class="club-download">Descargar sello ↓</button></div>
-      <button class="club-revisit">Volver a leer</button><p class="club-disclosure" role="status">${note()}</p>`);
+      <button class="club-revisit">Volver a leer</button><a class="club-pass" href="/pasaporte/?pagina=sellos">Ver en mi pasaporte →</a><p class="club-disclosure" role="status">${note()}</p>`);
     find('.club-revisit').onclick = story;
     find('.club-download').onclick = () => download(active, find('.club-prize svg'), find('.club-disclosure'));
   }
@@ -219,7 +222,9 @@ export function setupClub({room, byId, open, detail, motion}) {
     if (modal.open && modal.dataset.view==='album') album(index);
   });
   sync();
-  if (location.hash==='#club') visit();
+  const reading = new URLSearchParams(location.search).get('lectura');
+  if (byId.has(reading)) resume(reading);
+  else if (location.hash==='#club') visit();
   return card;
 }
 
