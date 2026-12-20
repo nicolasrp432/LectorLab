@@ -1,3 +1,4 @@
+import { voiceButton, stopVoice } from './voice.js';
 import { sound } from './sound.js';
 import { libraryKey as saveKey, rememberGoal } from './passport-keys.js';
 import { motion } from './common.js';
@@ -188,7 +189,10 @@ function read(book, direction=0){
   find('.lib-tag').textContent = route.querySelector('span').textContent;
   find('#lib-name').textContent = data.title;
   find('.lib-author').textContent = data.author;
+  stopVoice(find('.lib-detail'));
+  find('.lib-detail .p-voice')?.remove();
   find('.lib-note').textContent = data.note;
+  find('.lib-note').after(voiceButton(data.id,['tip']));
   clubCard(data.id);
   find('.lib-practice').href = route.dataset.route;
   const shop = find('.lib-shop');

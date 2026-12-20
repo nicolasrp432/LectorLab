@@ -126,7 +126,12 @@ export function setupSound(header){
   dialogs.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
   place();
 
-  function level(){return Math.pow(volume/100,1.35)*1.25;}
+  let speaking=false;
+  function level(){return Math.pow(volume/100,1.35)*1.25*(speaking ? .22 : 1);}
+  window.addEventListener('lectorlab:voice',event=>{
+    speaking=event.detail;
+    if(active)engine.volume(level(),speaking ? .055 : .34);
+  });
   function prime(){
     if(!loading && wanted && !hidden && ctx?.state==='running'){
       loading=import('./harbor-audio.js').then(({createHarbor})=>{

@@ -1,3 +1,4 @@
+import { depthMotion } from './depth.js';
 import { setupSound } from './sound.js';
 import './navigation.css';
 import { setupLight } from './harbor-light.js';
@@ -20,6 +21,7 @@ export function setupNavigation(motion){
     catch { /* Storage is optional. */ }
   }
   trackVisit();
+  depthMotion(motion);
   setupLight(still, motion,setupSound(header));
   function update(){
     const n=readProgress(ids).total;

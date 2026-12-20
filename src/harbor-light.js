@@ -11,7 +11,16 @@ function picture(layer){
   image.alt='';
   image.fetchPriority=layer.weight>=.5?'high':'auto';
   image.src=layer.src;
-  return image;
+  if(!layer.src.startsWith('/assets/planos/'))return image;
+  const frame=document.createElement('span');
+  frame.className='p-scene '+(document.body.dataset.page==='passport'?'p-deck':'p-shop');
+  const actor=new Image();
+  actor.alt='';
+  actor.src=layer.src.replace('.webp','-peter.webp');
+  actor.className='p-actor';
+  image.className='p-back';
+  frame.append(image,actor);
+  return frame;
 }
 
 // Decode incoming layers before covering the old scene. The bottom image is
@@ -29,10 +38,10 @@ function landscape(container,still){
     group.append(...frames);
     const first=!container.querySelector('.harbor-film');
     if(first) container.append(group);
-    const result=await Promise.allSettled(frames.map(img=>img.decode()));
+    const result=await Promise.allSettled(frames.map(f=>f.decode?f.decode():Promise.all([...f.children].map(img=>img.decode()))));
     if(token!==generation) return;
     if(result.some(entry=>entry.status==='rejected')){
-      const loaded=frames.find(img=>img.naturalWidth);
+      const loaded=frames.find((_,i)=>result[i].status==='fulfilled');
       if(loaded){loaded.style.opacity=1;group.replaceChildren(loaded);}
       else if(first){
         group.replaceChildren();
@@ -102,7 +111,7 @@ export function setupLight(still, motion, mix){
   };
   if(page==='shop') narrow.addEventListener('change',tick);
   motion?.onChange(stopped=>{
-    if(stopped) for(const a of document.querySelector('[data-landscape]')?.getAnimations({subtree:true})||[]) a.finish();
+    if(stopped) for(const a of document.querySelector('[data-landscape]')?.getAnimations({subtree:true})||[]) if(a.effect?.getTiming().iterations!==Infinity)a.finish();
   });
   document.addEventListener('visibilitychange',tick);
   window.addEventListener('pagehide',()=>clearTimeout(timer));

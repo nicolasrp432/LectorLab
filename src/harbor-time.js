@@ -24,11 +24,11 @@ export function lightPlan(date, preview, page, narrow) {
     add('biblioteca/sala',night);
     add('luz/sala',1-night);
   } else if(page==='passport'){
-    add('pasaporte/travesia',night);
-    add('luz/barco',1-night);
+    add('planos/travesia',night);
+    add('planos/barco',1-night);
   } else if(page==='shop'){
-    add(narrow?'gabinete/vertical':'gabinete/amanecer',1-night);
-    add(narrow?'luz/vertical':'luz/gabinete',night);
+    add(narrow?'planos/vertical':'planos/gabinete',1-night);
+    add(narrow?'planos/vertical-noche':'planos/gabinete-noche',night);
   }
   return {phase, auto:choice<0, weights:{dawn,day,sunset,"sky-night":night}, layers};
 }

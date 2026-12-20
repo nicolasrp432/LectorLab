@@ -41,7 +41,7 @@ export function home() {
   </section>
   <section class="curated-section section-pad" id="estanteria">
     <article class="club-invite">
-      <img src="/assets/club/peter.webp" width="1672" height="941" loading="lazy" alt="Peter prepara un sello en su escritorio junto al faro.">
+      <span class="p-scene p-club"><img class="p-back" src="/assets/planos/club.webp" loading="lazy" alt=""><img class="p-actor" src="/assets/planos/club-peter.webp" loading="lazy" alt="Peter prepara un sello en su escritorio junto al faro."></span>
       <div>
         <span class="eyebrow">05 / LA BIBLIOTECA</span>
         <h2>Club de lectura<br><em>de Peter</em></h2>

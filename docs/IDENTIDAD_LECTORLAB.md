@@ -255,3 +255,19 @@ La primera visita empieza en silencio. El altavoz de la barra activa el ambiente
 El sonido comparte el reloj local del paisaje y sus vistas previas de cinco minutos. Al cambiar de hora o de estancia, fundir las capas de agua, viento y vida del puerto. El mar queda en segundo plano al entrar en la biblioteca y se recoge aún más al leer. Reservar los sonidos cercanos para acciones concretas, como pasar página, abrir el lacre o imprimir un sello. Evitar música de fondo y avisos que compitan con el texto.
 
 La mezcla se genera en el dispositivo con Web Audio. El motor se carga al activar el sonido y se suspende al silenciarlo u ocultar la pestaña. La navegación entre documentos atenúa la salida y da entrada gradual a la nueva escena. Mantener el control de sonido independiente del movimiento y ofrecer las mismas pistas visuales en silencio.
+
+## La voz de Peter
+
+Peter habla de tú, como un amigo que se sienta a leer contigo junto al mar. Su voz es joven y cálida, con curiosidad y una sonrisa discreta. Empieza por una imagen concreta. Deja respirar la última pregunta. Cuando el lector vuelve, Peter le reserva un sitio. Cuando consigue un sello, recuerda la acción que lo hizo posible. Nunca regaña al lector por haberse ausentado.
+
+La voz es sintética y se mantiene igual en móvil y escritorio. Para esta edición se ha usado Kokoro 82M v1.0 en español de España con una mezcla de estilos em_alex (69 %), em_santa (26 %) y ef_dora (5 %). Velocidades de referencia de 0,936 para las historias, 0,966 para la biblioteca y 0,948 para el resto. Mantener el tono cercano al grabar nuevas frases y revisar nombres propios y números de página.
+
+«Escuchar a Peter» aparece al saludarlo en el muelle, al abrir una carta, en la ficha de cada libro y al recoger un sello del club. El lector decide cuándo escuchar y cuándo parar. Nunca iniciar la voz al cargar una página, abrir el sobre o pasar el puntero. Bajar el ambiente durante la narración y devolverlo gradualmente al terminar. Mantener la lectura en silencio disponible en todo momento.
+
+Las grabaciones se sirven desde la propia web. Cada archivo de libro contiene la historia y sus variantes. El índice de voz guarda el inicio y la duración de cada fragmento en milisegundos. La página combina el relato con una sola posdata según el progreso local. Al cambiar una carta, pregunta o recomendación, actualizar sus fragmentos y el índice juntos.
+
+## Profundidad en las ilustraciones
+
+Conservar la cara, el color y el pelaje de Peter. Preparar una placa limpia de la escena y una capa transparente del personaje con sus accesorios. Entregar ambas con el mismo tamaño, encuadre y punto de apoyo. Mantener el contacto de la pluma con la mesa y el de las patas con el barco. El movimiento de la cubierta admite un vaivén mayor que el del escritorio. Evitar que las lámparas y los libros de la tienda se desplacen con Peter.
+
+El puntero y el desplazamiento cambian el ángulo de forma progresiva. En pantallas táctiles la escena también respira sin pedir que el lector incline el dispositivo. Si se pausa la animación o se solicita movimiento reducido, conservar la composición estática y todos los controles de voz.

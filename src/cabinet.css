@@ -61,7 +61,7 @@ body:has(#cabinet[open]){overflow:hidden}
 #cabinet :focus-visible{outline-color:#a53512;outline-offset:3px}
 #cabinet .cab-close{font:400 27px/1 var(--sans);right:14px;top:14px}
 .cab-sheet{display:grid;grid-template-columns:43% 57%;isolation:isolate;overflow:hidden}
-.cab-closeup{position:relative;z-index:-1;background:#674028 url(/assets/gabinete/vertical.webp) no-repeat 60% 56%/315% auto;min-height:420px}
+.cab-closeup{position:relative;z-index:-1;background:#674028 url(/assets/planos/vertical.webp) no-repeat 60% 56%/315% auto;min-height:420px}
 [data-sheet="0"] .cab-closeup{background-position:9% 53%;background-size:275% auto}
 [data-sheet="1"] .cab-closeup{background-position:45% 99%;background-size:177% auto}
 [data-sheet="3"] .cab-closeup{background-position:99% 64%;background-size:345% auto}
