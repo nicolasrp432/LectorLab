@@ -64,7 +64,7 @@ export function welcome(memo) {
     <div class="ll-ticket">
       <div class="ll-art">
         <span>LectorLab · 01</span>
-        ${seal()}
+        <div class="p-medal"><div class="p-prize" aria-hidden="true"><img src="/assets/biblioteca/peter-0.webp" width="625" height="625" alt="" loading="lazy"></div>${seal()}</div>
         <span>Bermeo, Bizkaia</span>
       </div>
       <div class="ll-letter">

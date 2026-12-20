@@ -1,3 +1,4 @@
+import { gesture } from './peter-motion.js';
 import { voiceButton, stopVoice } from './voice.js';
 import { sound } from './sound.js';
 import { bookmark } from './peter-memory.js';
@@ -205,10 +206,12 @@ export function setupClub({room, byId, open, detail, motion}) {
       <p class="club-disclosure"><a href="/pasaporte/?pagina=retos">Mis retos ↗</a>${state.temporary?'':' · '+mailLink('Carta de Peter')}<br>${note()}</p>`);
     find('.club-swap').onclick = () => { state.set(active,'challenge',!alt); challenge(!alt); };
     find('.club-complete').onclick = () => {
+      const fresh=!completed(active);
       state.set(active,'won',alt);
       window.dispatchEvent(new Event('lectorlab:stamp'));
       sync();
       won();
+      if(fresh && !motion.stopped)gesture(modal,'win');
     };
     find('.club-later').onclick = () => modal.close();
   }

@@ -42,14 +42,23 @@ function gaze(c,img,[x,y,w,h,tilt,ix,iy,r],dx,dy){
   shade.addColorStop(.62,'#d7bba2');
   shade.addColorStop(.83,'#8e6248');
   shade.addColorStop(1,'#3b1a0e');
-  oval(c,ix-x,iy-y,r,r);
+  // In the pier portrait the far eye is foreshortened. Match the two
+  // sight lines, keeping the near eye on the same line of print.
+  const reading=img.naturalWidth===850 && y<190;
+  if(reading){
+    dx*=x<450 ? .54 : 1.17;
+    dy*=x<450 ? .74 : .85;
+    oval(c,0,0,w+h,w+h);
+  }else oval(c,ix-x,iy-y,r,r);
   c.fillStyle=shade;
   c.fill();
   const mx=ix-x+r*dx,my=iy-y+r*dy;
-  r+=.75;
+  const source=reading?r*.8:r+.75;
+  r+=reading?1.1:.75;
   oval(c,mx,my,r,r);
   c.clip();
-  c.drawImage(img,ix-r,iy-r,2*r,2*r,mx-r,my-r,2*r,2*r);
+  c.globalAlpha=1;
+  c.drawImage(img,ix-source,iy-source,2*source,2*source,mx-r,my-r,2*r,2*r);
   c.restore();
 }
 

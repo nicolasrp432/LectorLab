@@ -631,7 +631,10 @@ try {
   assert.equal(await pp('.pp-line span').textContent(),'1 / 23');
   await pp('[data-page-key=mundos]').click();
   await pp('.pp-routes a').nth(2).click();
+  await passReader.emulateMedia({reducedMotion:'no-preference'});
   await pp('#at-window [data-right]').click();
+  await pp('#at-window .p-prize .p-body').waitFor();
+  await passReader.emulateMedia({reducedMotion:'reduce'});
   await pp('.at-save-pass').click();
   await pp('[data-section=sellos] .pp-art').first().waitFor();
   assert.equal(await pp('.pp-line span').textContent(),'2 / 23');
@@ -919,6 +922,19 @@ try {
   await page.locator('.dusk-book').hover();
   await page.waitForTimeout(900);
   assert.ok(Math.abs((await peter.boundingBox()).x-startX)<10,'Peter stays on the pier while the pointer moves');
+  const dockActor=page.locator('.dusk-peter .p-rig');
+  const turnSheet=page.getByRole('button',{name:'Pasar página con Peter'});
+  await dockActor.locator('.p-body').waitFor();
+  await turnSheet.press('Enter');
+  await page.waitForFunction(()=>{
+    const sheet=document.querySelector('.dusk-peter .p-paper');
+    return sheet && sheet.getContext('2d').getImageData(0,0,sheet.width,sheet.height).data.some(Boolean);
+  },null,{timeout:3500});
+  await page.locator('.dusk-motion').click();
+  assert.ok(await turnSheet.isHidden());
+  assert.ok(await dockActor.locator('.p-body').isHidden());
+  await page.locator('.dusk-motion').click();
+  await dockActor.locator('.p-body').waitFor();
   await page.locator('.dusk-hello').click();
   assert.ok(await page.locator('.dusk-hi').isVisible());
   await page.keyboard.press('Escape');

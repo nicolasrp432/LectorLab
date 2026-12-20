@@ -112,8 +112,8 @@
 @media(max-width:690px){
   .library .club{max-width:min(480px,calc(100vw - 18px));max-height:96dvh;border-radius:17px}
   .club-layout{display:block;min-height:0}
-  .club-picture{height:clamp(146px,41vw,215px)}
-  .club-picture img{object-position:72% 38%}
+  .club-picture{height:clamp(150px,47vw,231px)}
+  .club-picture img{object-position:72% 23%}
   .club-picture:before{inset:7px;border-radius:10px 10px 0 0}
   .club-picture:after{background:linear-gradient(90deg,#090f13dd 0%,#0b131993 35%,transparent 70%)}
   .club-caption{width:52%;height:100%;padding:17px 0 16px 21px;display:flex;flex-direction:column;justify-content:center}
@@ -147,7 +147,7 @@
   .club-preview{width:49px}
 }
 @media(max-height:700px) and (max-width:690px){
-  .club-picture{height:134px}
+  .club-picture{height:clamp(145px,46vw,215px)}
   .club-caption strong{font-size:18px}
   .club[data-view=album] .club-page{padding-block:15px}
   .club-grid{padding-block:12px}
