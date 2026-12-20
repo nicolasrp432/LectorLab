@@ -4,41 +4,41 @@ import { esc, icon } from './ui.mjs';
 // Each entry pairs a print in grabados.webp with its jacket and a reading prompt.
 // The last three books use the catalog's own covers.
 const editions = {
-  'como-leer-un-libro': [0, '#f3e7c2', 'Cómo leer<br>un libro', 'Antes de leer el primer capítulo, mira el índice. ¿Qué pregunta te gustaría poder responder al cerrar el libro?',
+  'como-leer-un-libro': [0, '#f3e7c2', 'Cómo leer<br>un libro', 'Lee el principio y el final de un capítulo. Apunta una pregunta que quieras resolver al leer las páginas intermedias.',
     'Si empiezas con ganas y a mitad de camino pierdes el hilo, Adler y Van Doren te enseñan a encontrar la estructura del libro desde el índice.'],
-  'aprender-a-aprender': [1, '#124677', 'Aprender<br>a aprender', 'Cierra el libro y dibuja de memoria el recorrido de una idea. Abre la página y completa los huecos en otro color.',
+  'aprender-a-aprender': [1, '#124677', 'Aprender<br>a aprender', 'Explica en voz alta una idea de ayer sin mirar tus notas. Comprueba después si te faltó algún paso.',
     'Te lo recomiendo si al releer todo te suena, pero en el examen te quedas en blanco. Aprenderás a practicar el recuerdo.'],
-  'enfocate': [2, '#0f4238', 'Enfócate', 'Deja el móvil fuera de la habitación. Lee diez minutos y apunta en un papel cada distracción que pueda esperar.',
+  'enfocate': [2, '#0f4238', 'Enfócate', 'Apaga las notificaciones mientras terminas una sola tarea. Antes de empezar, escribe cómo sabrás que la has terminado.',
     'Para esas tardes en las que lees tres veces la misma línea. Newport te ayuda a reservar un rato sin interrupciones.'],
-  'charlas-ted': [3, '#d72f21', 'Charlas<br>TED', 'Termina esta frase antes de preparar tus diapositivas. «Si mañana solo recuerdan una cosa, que sea…»',
+  'charlas-ted': [3, '#d72f21', 'Charlas<br>TED', 'Graba una explicación de treinta segundos. Escúchala una vez y ponle un título de seis palabras.',
     'Si tienes veinte diapositivas y todavía dudas de qué va tu charla, empieza aquí. Anderson te enseña a construirla alrededor de una idea.'],
-  'hable-como-en-ted': [4, '#ffd364', 'Hable como<br>en TED', 'Graba dos comienzos de una charla, uno con un dato y otro con una anécdota. ¿Cuál te invita a seguir escuchando?',
+  'hable-como-en-ted': [4, '#ffd364', 'Hable como<br>en TED', 'Cuenta un dato a un amigo a través de algo que hayas vivido. Pregúntale qué imagen se le quedó grabada.',
     'Si tu argumento se entiende pero se olvida enseguida, fíjate en cómo los ponentes usan historias para hacerlo memorable.'],
-  'influencia': [5, '#141a21', 'Influencia', 'Busca un anuncio que te haya convencido. Tapa las reseñas y pregúntate si la oferta te sigue interesando.',
+  'influencia': [5, '#141a21', 'Influencia', 'Elige una película sin mirar su puntuación. Mira después las estrellas y observa si cambian tus ganas de verla.',
     '¿Por qué te convence más una tienda cuando ves gente haciendo cola? Cialdini te ayuda a reconocer qué influye en un sí.'],
-  'vender-es-humano': [6, '#f2e3bc', 'Vender es<br>humano', 'Antes de describir lo que ofreces, pregunta «¿Qué te cuesta más ahora mismo?» y resume la respuesta en una frase.',
+  'vender-es-humano': [6, '#f2e3bc', 'Vender es<br>humano', 'Antes de recomendar un libro, pregunta qué quiere resolver el lector. Elige un capítulo que responda a esa necesidad.',
     'Si te incomoda vender, empieza por Pink. Su propuesta parte de averiguar qué necesita la persona que tienes delante.'],
-  'rompe-la-barrera-del-no': [7, '#ac281d', 'Rompe la<br>barrera del no', 'En tu próxima conversación, repite con curiosidad las últimas palabras de la otra persona. Deja que amplíe la idea.',
+  'rompe-la-barrera-del-no': [7, '#ac281d', 'Rompe la<br>barrera del no', 'Haz una pregunta abierta sobre el día de alguien y cuenta mentalmente hasta tres antes de volver a hablar.',
     'Cuando alguien se cierra en banda, ¿qué dices después? Voss enseña a escuchar lo que hay detrás de una negativa.'],
-  'conversaciones-cruciales': [8, '#f6e8cd', 'Conversaciones<br>cruciales', 'Piensa en una conversación pendiente. Escribe un hecho que ambos reconoceríais y úsalo para abrir el diálogo.',
+  'conversaciones-cruciales': [8, '#f6e8cd', 'Conversaciones<br>cruciales', 'Busca en un mensaje tuyo una suposición sobre otra persona. Transfórmala en una pregunta que puedas hacerle.',
     'Si llevas días ensayando una conversación difícil, este libro te ayudará a separar lo que ocurrió de lo que interpretaste.'],
-  'psicologia-del-dinero': [9, '#104535', 'La psicología<br>del dinero', 'Recuerda una compra impulsiva. ¿Qué sentías justo antes de hacerla? Ponle nombre a esa emoción.',
+  'psicologia-del-dinero': [9, '#104535', 'La psicología<br>del dinero', 'Anota una fecha que le importe a alguien y programa un recordatorio para preguntarle cómo le ha ido.',
     'Para entender por qué dos personas con el mismo sueldo toman decisiones tan distintas. Housel explora el papel de la experiencia y las emociones.'],
-  'hombre-mas-rico-de-babilonia': [10, '#ffc65a', 'El hombre más<br>rico de Babilonia', 'Dibuja tres sobres para lo que necesitas, lo que disfrutas y lo que quieres guardar. ¿Dónde fue tu último ingreso?',
+  'hombre-mas-rico-de-babilonia': [10, '#ffc65a', 'El hombre más<br>rico de Babilonia', 'Busca algo que dejaste en una lista de deseos hace un mes. ¿Te sigue interesando? ¿Qué ha cambiado?',
     'Si buscas una primera lectura sobre el ahorro, las historias de Babilonia convierten una idea abstracta en decisiones cotidianas.'],
-  'el-poder-de-los-habitos': [11, '#173f83', 'El poder de<br>los hábitos', 'La próxima vez que desbloquees el móvil por inercia, anota qué pasó justo antes y qué esperabas encontrar.',
+  'el-poder-de-los-habitos': [11, '#173f83', 'El poder de<br>los hábitos', 'Escribe una meta lejana en un sobre. Dentro, guarda una nota con la acción más pequeña que puedes hacer esta semana.',
     'Si repites una rutina sin saber por qué, Duhigg te ayuda a identificar qué la pone en marcha y qué recompensa buscas.'],
-  'el-mundo-y-sus-demonios': [12, '#152545', 'El mundo y<br>sus demonios', 'Elige una afirmación que das por cierta. Escribe qué prueba concreta te haría cambiar de opinión.',
+  'el-mundo-y-sus-demonios': [12, '#152545', 'El mundo y<br>sus demonios', 'Si quieres escribir mañana, deja el cuaderno abierto y un boli sobre la mesa antes de acostarte.',
     'Si una noticia parece demasiado buena para ser verdad, Sagan te da preguntas para distinguir las pruebas de las buenas historias.'],
-  'feynman': [13, '#f6e1ba', '¿Está usted de<br>broma, Sr. Feynman?', 'Elige un objeto de tu escritorio. Explica en voz alta cómo funciona y apunta la primera duda que aparezca.',
+  'feynman': [13, '#f6e1ba', '¿Está usted de<br>broma, Sr. Feynman?', 'Elige una frase que diría tu referente al entrar en una reunión. Ensáyala una vez en voz alta.',
     'Cuando te dé vergüenza hacer una pregunta sencilla, lee una aventura de Feynman. Su curiosidad empieza justo ahí.'],
-  'cosmos': [14, '#261c4c', 'Cosmos', 'Mira la Luna esta noche. Antes de buscar la respuesta, dibuja dónde crees que está el Sol para iluminarla así.',
+  'cosmos': [14, '#261c4c', 'Cosmos', 'Cambia de lugar algo que suelas coger sin pensar. Observa cuándo lo buscas por primera vez.',
     'Si alguna vez has mirado el cielo y te has preguntado cómo sabemos lo que hay ahí arriba, Sagan te acompaña desde las primeras observaciones.'],
-  'como-ganar-amigos': [null, null, null, 'Recupera un detalle que alguien te contó la semana pasada. Pregúntale cómo le fue y escucha sin cambiar de tema.',
+  'como-ganar-amigos': [null, null, null, 'Elige una noticia que te convenza y localiza el dato original. ¿Dice lo mismo que el titular?',
     'Si mientras alguien habla ya estás pensando en qué responder, Carnegie tiene una propuesta sencilla. Aprende a mostrar interés con una buena pregunta.'],
-  'habitos-atomicos': [null, null, null, 'Deja un libro sobre la almohada. Esta noche, al apartarlo para dormir, lee una sola página.',
+  'habitos-atomicos': [null, null, null, 'Graba una explicación de veinte segundos sobre cómo funciona una cremallera. Revísala despacio con una chaqueta delante.',
     'Si empiezas con fuerza los lunes y abandonas el jueves, prueba a cambiar lo que tienes a la vista. Clear te enseña por dónde empezar.'],
-  'el-poder-de-tu-alter-ego': [null, null, null, 'Piensa en alguien a quien admires. ¿Cómo empezaría esa tarea que estás aplazando? Imita su primer gesto.',
+  'el-poder-de-tu-alter-ego': [null, null, null, 'Pon una taza junto a una linterna y dibuja su sombra. Antes de acercar la luz, predice qué cambiará.',
     'Para ese momento en que sabes qué hacer y te frena la inseguridad. Herman propone ensayar otra forma de actuar antes de un reto.'],
 };
 const rows = [
@@ -74,6 +74,10 @@ export function library(){
           <span class="lib-overline">LectorLab &nbsp; / &nbsp; ${rows.flat().length} libros</span>
           <h1 id="lib-title">La biblioteca<br><em>de Peter</em></h1>
           <button class="lib-goal" aria-haspopup="dialog"><span>¿Qué quieres mejorar?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <button class="club-entry" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v14a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2zM12 6v12M6 12h12M8 8l8 8M16 8l-8 8"/></svg>
+            Club de lectura <span class="club-count">0/${rows.flat().length}</span>
+          </button>
         </div>
         <div class="lib-peter" aria-hidden="true"><img src="/assets/biblioteca/peter-0.webp" alt=""><img src="/assets/biblioteca/peter-1.webp" alt=""></div>
         <div class="lib-tip" hidden><span>Peter te recomienda</span><button class="lib-suggestion" aria-live="polite"></button><button class="lib-more">Otro libro ↻</button></div>
@@ -105,7 +109,7 @@ export function library(){
           <span class="eyebrow lib-tag"></span>
           <h2 id="lib-name"></h2><p class="lib-author"></p>
           <p class="lib-note"></p>
-          <div class="lib-task"><strong>Prueba de Peter</strong><p></p></div>
+          <button class="club-start" aria-haspopup="dialog"></button>
           <a class="lib-practice">Practicar esta habilidad →</a>
         </div>
       </div>
@@ -113,6 +117,16 @@ export function library(){
         <a class="lib-shop" target="_blank" rel="noopener noreferrer"></a>
         <button class="lib-prev" aria-label="Libro anterior">←</button><button class="lib-next" aria-label="Libro siguiente">→</button>
       </div><small class="lib-status" role="status"></small>
+    </dialog>
+    <dialog class="lib-dialog club" id="club" aria-labelledby="club-title">
+      ${close}
+      <div class="club-layout">
+        <div class="club-picture">
+          <img src="/assets/club/peter.webp" width="1672" height="941" alt="" fetchpriority="low">
+          <div class="club-caption"></div>
+        </div>
+        <div class="club-page"></div>
+      </div>
     </dialog>
   </section>`;
 }

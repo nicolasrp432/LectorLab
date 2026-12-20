@@ -1,5 +1,6 @@
 import { motion } from './common.js';
 import './library.css';
+import { setupClub } from './club.js';
 import { gsap } from 'gsap';
 
 const room = document.querySelector('.library');
@@ -187,7 +188,7 @@ function read(book, direction=0){
   find('#lib-name').textContent = data.title;
   find('.lib-author').textContent = data.author;
   find('.lib-note').textContent = data.note;
-  find('.lib-task p').textContent = data.action;
+  clubCard(data.id);
   find('.lib-practice').href = route.dataset.route;
   const shop = find('.lib-shop');
   shop.href = data.shop;
@@ -217,6 +218,7 @@ detail.onkeydown = e=>{
   if(e.key==='ArrowRight') turn(1);
   if(e.key==='ArrowLeft') turn(-1);
 };
+const clubCard = setupClub({room, byId, open, detail, motion});
 bookmarks();
 choose(new URLSearchParams(location.search).get('objetivo'));
 if(!motion.stopped){
