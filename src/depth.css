@@ -18,6 +18,8 @@
 @media(min-width:801px) and (max-aspect-ratio:6/5){.p-carta img{object-position:29% 50%}}
 @media(max-height:530px) and (orientation:landscape){.p-carta img{object-position:center}}
 @media(prefers-reduced-motion:no-preference){
+  /* An open book pauses the shelf behind it. The reader in the dialog is still visible. */
+  html[data-motion=on] .library.is-still #club[open] .p-actor{animation-play-state:running!important}
   html[data-motion=on] .p-scene>.p-back{scale:1.021;translate:calc(-1 * var(--sway,0%)) calc(-1 * var(--rise,0%));transition:translate 1.4s cubic-bezier(.16,.76,.32,1)}
   html[data-motion=on] .p-scene>.p-actor{
     translate:var(--sway,0%) var(--rise,0%);rotate:var(--look,0deg);
