@@ -2,22 +2,7 @@ import './navigation.css';
 import { setupLight } from './harbor-light.js';
 import { clubPrefix, worldKeys } from './passport-keys.js';
 
-// Only persisted, earned seals count. A storage error is not an empty passport.
-function countSeals(ids) {
-  let total=0;
-  try {
-    for(const key of worldKeys) if(localStorage.getItem(key)==='1') total++;
-    for(const id of ids){
-      const value=localStorage.getItem(clubPrefix+id);
-      if(!value) continue;
-      try {
-        const row=JSON.parse(value);
-        if(row?.step==='won' && Number.isFinite(row.date) && Number.isFinite(new Date(row.date).valueOf())) total++;
-      } catch { /* A damaged entry does not erase the other seals. */ }
-    }
-    return total;
-  } catch { return null; }
-}
+import { readProgress, trackVisit } from './peter-memory.js';
 
 export function setupNavigation(motion){
   const header=document.querySelector('.port');
@@ -33,9 +18,10 @@ export function setupNavigation(motion){
     try { if(sessionStorage.getItem('lectorlab-motion')==='off') document.documentElement.dataset.motion='off'; }
     catch { /* Storage is optional. */ }
   }
+  trackVisit();
   setupLight(still, motion);
   function update(){
-    const n=countSeals(ids);
+    const n=readProgress(ids).total;
     const previous=count.textContent;
     count.hidden=false;
     count.textContent=n===null?'–':String(n);

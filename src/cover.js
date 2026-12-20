@@ -1,3 +1,4 @@
+import { setupHomecoming } from './homecoming.js';
 import './coast.css';
 import { setupReader } from './reader.js';
 import { gsap } from 'gsap';
@@ -15,9 +16,11 @@ export function setupCover(motion) {
   toggle.onclick = ()=>paused?.click();
   const hello = get('.dusk-hello');
   const reply = get('.dusk-hi');
+  const welcome = setupHomecoming(root,dialog,motion);
   hello.hidden = false;
   let ctx, activity, greeting;
   function greet(open) {
+    if(open) welcome.stop();
     greeting?.revert();
     hello.setAttribute('aria-expanded',String(open));
     reply.hidden = !open;
@@ -90,4 +93,5 @@ export function setupCover(motion) {
   }
   motion.onChange(motionMode);
   motionMode(motion.stopped);
+  welcome.arrive();
 }

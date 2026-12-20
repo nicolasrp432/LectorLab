@@ -223,3 +223,15 @@ Entre franjas se mantiene la escena. El reloj de la portada y el de «Explorar»
 Conservar la linterna del muelle en el 92,1 % del ancho y el 29,2 % del alto. La luz afecta al paisaje y a los reflejos. El papel de lectura, las cubiertas, los sellos y los controles conservan sus colores. En el gabinete hay dos encuadres con el mismo límite de 700 px que los objetos interactivos.
 
 La función lightPlan de src/harbor-time.js determina qué imagen anticipar y qué mezcla utilizar. Cargar solo las capas necesarias para cada escena, esperar a que estén listas antes del fundido y respetar la pausa y el movimiento reducido. Las imágenes de respaldo permiten seguir leyendo sin JavaScript.
+
+## Cuando Peter reconoce al lector
+
+La primera visita conserva la invitación «Que se note lo que lees». Al volver, Peter saluda según la hora local y el tiempo que ha pasado. Cuenta una visita nueva cuando cambia el día local o han pasado al menos treinta minutos desde la última visita registrada. Cambiar de sección dentro de la misma visita conserva el saludo. Tras una semana o más, «Tu sitio sigue aquí» invita a volver sin reproches.
+
+El billete del muelle propone una sola acción. Da prioridad a la última lectura abierta en el club, a la pregunta o reto pendiente más reciente o a la página que se pasó en la muestra de *Después de leer*. Una lectura guardada se ofrece como invitación a empezar. Si ya hay sellos y no quedan lecturas pendientes, Peter indica el siguiente mundo por explorar. El talón del billete abre los sellos del pasaporte.
+
+Los 18 libros tienen dos preguntas de bienvenida cada uno. Al editar un reto, revisar también su pregunta y la alternativa en src/data/peter-prompts.js. Preguntar por un detalle reconocible del reto, sin asumir que el lector lo ha cumplido. Solo el lector confirma la acción en el club.
+
+Peter se inclina, aparece el billete y el sello se posa sobre el papel. El gesto se hace una vez al entrar por la portada. El contenido debe entenderse con la animación en pausa, con movimiento reducido y sin el bocadillo de Peter.
+
+La bienvenida reutiliza los datos locales del pasaporte y del club. Añade dos marcas de tiempo, un único marcador de lectura y la preferencia de visibilidad en este navegador. El botón del ojo oculta la bienvenida sin borrar el progreso. Si el almacenamiento está bloqueado, se mantiene la portada inicial. Estos datos se quedan en la web de LectorLab y no se envían a LectorApp.

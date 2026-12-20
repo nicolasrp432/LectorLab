@@ -1,3 +1,4 @@
+import { bookmark } from './peter-memory.js';
 import { clubPrefix as prefix } from './passport-keys.js';
 import { gsap } from 'gsap';
 import { club } from './data/club.js';
@@ -141,6 +142,7 @@ export function setupClub({room, byId, open, detail, motion}) {
     album(pending ? Math.floor(ids.indexOf(pending)/6) : index);
   }
   function resume(id) {
+    if(!completed(id)) bookmark(id);
     active = id;
     index = Math.floor(ids.indexOf(id)/6);
     const views = {question, challenge, won};

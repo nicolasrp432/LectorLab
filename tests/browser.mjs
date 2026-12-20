@@ -113,6 +113,58 @@ try {
   await harbor.close();
   console.log('PASS: local daylight, twilight blend, mobile preview, orientation, automatic return and midnight.');
 
+  {
+    // A local visitor comes back after a night, without sharing identity with the app.
+    const guest=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',timezoneId:'Europe/Madrid'});
+    guest.setDefaultTimeout(7500);
+    guest.on('pageerror',err=>errors.push(err.message));
+    const when=day=>new Date(Date.UTC(2026,1,day,8,45));
+    await guest.clock.setFixedTime(when(1));
+    await guest.goto(base+'/',{waitUntil:'networkidle'});
+    const ticket=guest.locator('.return-card'), resume=guest.locator('.return-main');
+    assert.ok(await ticket.isHidden());
+    await guest.locator('.dusk-sample').click();
+    for(let turn=0;turn<3;turn++)await guest.locator('.dusk-forward').click();
+    await guest.locator('.dusk-close').click();
+    await guest.goto('about:blank');
+    await guest.clock.setFixedTime(when(2));
+    await guest.goto(base+'/',{waitUntil:'networkidle'});
+    assert.match(await guest.locator('#hero-title').innerText(),/verte otra vez/);
+    assert.equal(await resume.getAttribute('data-resume'),'5');
+    await resume.click();
+    assert.equal(await guest.locator('.dusk-count').innerText(),'5 de 12');
+    await guest.keyboard.press('Escape');
+    await guest.goto(base+'/habilidades/?lectura=habitos-atomicos',{waitUntil:'networkidle'});
+    await guest.locator('.club-question').click();
+    await guest.goto(base+'/',{waitUntil:'networkidle'});
+    assert.equal(await resume.getAttribute('href'),'/habilidades/?lectura=habitos-atomicos');
+    await resume.click();
+    await guest.getByRole('button',{name:club['habitos-atomicos'].answers[0],exact:true}).click();
+    await guest.locator('.club-later').click();
+    await guest.goto('about:blank');
+    await guest.clock.setFixedTime(when(11));
+    await guest.goto(base+'/',{waitUntil:'networkidle'});
+    assert.match(await guest.locator('#hero-title').innerText(),/sigue aquí/);
+    assert.match(await guest.locator('.chapter-lead').innerText(),/almohada/);
+    await guest.locator('.return-switch').click();
+    await guest.reload({waitUntil:'networkidle'});
+    assert.ok(await ticket.isHidden());
+    await guest.locator('.return-switch').click();
+    await resume.click();
+    await guest.locator('.club-swap').click();
+    await guest.goto(base+'/',{waitUntil:'networkidle'});
+    assert.match(await guest.locator('.chapter-lead').innerText(),/cremallera/);
+    await resume.click();
+    await guest.locator('.club-complete').click();
+    await guest.goto(base+'/',{waitUntil:'networkidle'});
+    assert.equal(await guest.locator('.return-stub b').innerText(),'1 sello');
+    assert.match(await guest.locator('.chapter-lead').innerText(),/Primera página/);
+    await guest.locator('.return-stub').click();
+    await guest.waitForURL(base+'/pasaporte/?pagina=sellos');
+    await guest.close();
+    console.log('PASS: Peter remembers visit, sample, pending question, alternate challenge, private display and stamp.');
+  }
+
   // Visual map, keyboard, touch and restored passport count.
   const tour=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
   const ship=await tour.newPage();
