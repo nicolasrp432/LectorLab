@@ -192,7 +192,7 @@ function read(book, direction=0){
   stopVoice(find('.lib-detail'));
   find('.lib-detail .p-voice')?.remove();
   find('.lib-note').textContent = data.note;
-  find('.lib-note').after(voiceButton(data.id,['tip']));
+  find('.lib-audio').append(voiceButton(data.id,['tip']));
   clubCard(data.id);
   find('.lib-practice').href = route.dataset.route;
   const shop = find('.lib-shop');

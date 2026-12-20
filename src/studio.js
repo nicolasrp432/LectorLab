@@ -54,7 +54,7 @@ export function setupStudio(motion) {
     change=gsap.context(()=>{
       gsap.timeline({defaults:{ease:'power3.out'}})
         .from(props[i],{duration:.62,xPercent:18*direction,rotation:7*direction,scale:.91,opacity:.35},0)
-        .from(peter[i],{rotation:-5*direction,scale:.955,y:7,duration:.64},0)
+        .from(peter[i].parentElement,{rotation:-5*direction,scale:.955,y:7,duration:.64},0)
         .from(copy[i].children,{y:10,opacity:0,duration:.38,stagger:.042},0)
         .from('.studio-window',{scale:1.034,duration:1.1},0);
     },root);
@@ -159,7 +159,7 @@ export function setupStudio(motion) {
       .from('.studio-window',{scale:1.07,duration:2.2},0)
       .from('.studio-binding',{rotationY:-46,rotationZ:6,y:12,duration:1.28},0)
       .from('.studio-copy',{y:15,opacity:.72,duration:.9},0)
-      .from(peter[0],{rotation:-4,y:9,duration:1},0)
+      .from(peter[0].parentElement,{rotation:-4,y:9,duration:1},0)
       .fromTo('.studio-binding i',{xPercent:-125},{xPercent:145,duration:1.24,ease:'sine.inOut'},.45);
   },root);
 }

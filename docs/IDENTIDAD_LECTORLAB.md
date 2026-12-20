@@ -271,3 +271,11 @@ Las grabaciones se sirven desde la propia web. Cada archivo de libro contiene la
 Conservar la cara, el color y el pelaje de Peter. Preparar una placa limpia de la escena y una capa transparente del personaje con sus accesorios. Entregar ambas con el mismo tamaño, encuadre y punto de apoyo. Mantener el contacto de la pluma con la mesa y el de las patas con el barco. El movimiento de la cubierta admite un vaivén mayor que el del escritorio. Evitar que las lámparas y los libros de la tienda se desplacen con Peter.
 
 El puntero y el desplazamiento cambian el ángulo de forma progresiva. En pantallas táctiles la escena también respira sin pedir que el lector incline el dispositivo. Si se pausa la animación o se solicita movimiento reducido, conservar la composición estática y todos los controles de voz.
+
+## Expresiones de Peter
+
+La mirada de Peter sigue primero la acción y después vuelve al libro. Al saludarlo, deja que mire al lector un instante. Mientras escribe, conserva la inclinación de la cabeza y la atención al papel. Los parpadeos tienen un cierre breve y una apertura más lenta. Deja espacio entre ellos, especialmente cuando el lector está moviendo el puntero.
+
+Cada pose conserva su ilustración original. Al añadir una, registrar en `src/peter-features.js` el centro, los dos radios y la inclinación de cada ojo, junto con el centro y el radio del iris. Para las poses que hablan, marcar también la unión del hocico bajo la nariz, el ángulo y la amplitud. Usar píxeles de la placa original y comprobar el encuadre vertical y horizontal. Mantener el brillo de los ojos, el pelo, las vibrisas y las proporciones. La misma mirada acompaña las dos capas de luz durante un fundido.
+
+El gesto de la boca sigue la intensidad, el timbre y los silencios del audio que ha elegido el lector. Mantenerlo pequeño y evitar dientes humanos. Comprobar el saludo, la recomendación, el sello y la lectura completa de la carta con su posdata. Una pausa devuelve el hocico al reposo. El lector puede escuchar la voz con la ilustración quieta.

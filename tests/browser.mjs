@@ -313,6 +313,9 @@ try {
     const speak=p.locator('.post-page .p-voice');
     assert.equal(requested.length,0);
     assert.ok(await p.locator('.p-carta .p-actor').isVisible());
+    const face=p.locator('.p-carta canvas');
+    assert.equal(await face.count(),1);
+    assert.ok(await face.isHidden());
     await speak.tap();
     await p.locator('.post-page[data-reading=body]').waitFor();
     assert.deepEqual(requested,[base+'/assets/voz/puerto.mp3']);
@@ -321,10 +324,24 @@ try {
     await p.locator('.post .p-voice[data-state=paused]').waitFor();
     await speak.tap();
     await p.locator('.post[data-speaking]').waitFor();
+    await p.emulateMedia({reducedMotion:'no-preference'});
+    await face.waitFor();
+    // Only the muzzle occupies the last 60 rows on the letter plate.
+    const jaw=canvas=>{
+      const pixels=canvas.getContext('2d').getImageData(0,canvas.height-60,canvas.width,60).data;
+      return pixels.some(channel=>channel>0);
+    };
+    await p.waitForFunction(jaw,await face.elementHandle(),{timeout:4000});
+    await speak.tap();
+    await p.locator('.post .p-voice[data-state=paused]').waitFor();
+    await p.waitForFunction(c=>!c.getContext('2d').getImageData(0,c.height-60,c.width,60).data.some(Boolean),await face.elementHandle());
+    await speak.tap();
+    await p.locator('.post[data-speaking]').waitFor();
+    await p.waitForFunction(jaw,await face.elementHandle(),{timeout:4000});
     await p.locator('.post-close').tap();
     await p.locator('.post[data-speaking]').waitFor({state:'detached'});
     await p.close();
-    console.log('PASS: silent before opt-in, separate portrait, voice playback, pause, resume, close.');
+    console.log('PASS: silent before opt-in, separate portrait, mouth follows audio, reduced motion, pause, resume, close.');
   }
 
   // Visual map, keyboard, touch and restored passport count.

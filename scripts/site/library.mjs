@@ -114,6 +114,7 @@ export function library(){
           <span class="eyebrow lib-tag"></span>
           <h2 id="lib-name"></h2><p class="lib-author"></p>
           <p class="lib-note"></p>
+          <div class="lib-audio"><span class="lib-reader" aria-hidden="true"><img src="/assets/biblioteca/peter-0.webp" alt=""></span></div>
           <button class="club-start" aria-haspopup="dialog"></button>
           <a class="lib-practice">Practicar esta habilidad →</a>
         </div>

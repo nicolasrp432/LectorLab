@@ -43,7 +43,7 @@ html[data-light] .pp-sky .pp-beam{filter:opacity(var(--beacon))}
 html[data-light] .dusk-gulls{opacity:calc(1 - var(--sky-night) * .95);color:color-mix(in srgb,#163343 calc(var(--day) * 100%),#fff3ce)}
 html[data-light] .dusk-water{filter:hue-rotate(calc(var(--sky-night) * 150deg)) saturate(.62)}
 html[data-light] .dusk-motes{opacity:calc(.32 + var(--sunset)*.6 + var(--sky-night)*.48)}
-html[data-light] .dusk-peter img{filter:drop-shadow(3px 0 3px #ffc56963) drop-shadow(-8px 8px 12px #280c0352)
+html[data-light] .dusk-peter .p-rig{filter:drop-shadow(3px 0 3px #ffc56963) drop-shadow(-8px 8px 12px #280c0352)
  brightness(calc(1 + .06 * var(--day) - .08 * var(--sky-night)))}
 html[data-light] .dusk-pan:after{background:
  linear-gradient(90deg,#021f1ce3 0%,#03211fc6 32%,#04201d75 47%,transparent 66%),
@@ -105,7 +105,7 @@ html[data-light] .port-art:after{background:linear-gradient(0deg,#021411 0%,#041
 @keyframes harbor-mist{from{transform:translateX(-9%)}to{transform:translateX(12%)}}
 @keyframes harbor-sweep{from{rotate:-16deg}to{rotate:13deg}}
 @media(prefers-reduced-motion:no-preference){
- html:not([data-motion=off])[data-light] :is(.dusk-water,.dusk-motes,.dusk-peter img,.dusk-gulls,.harbor-mist,.harbor-stars,.cab-motes,.voy-light,.port-art i){
+ html:not([data-motion=off])[data-light] :is(.dusk-water,.dusk-motes,.dusk-peter .p-rig,.dusk-gulls,.harbor-mist,.harbor-stars,.cab-motes,.voy-light,.port-art i){
    transition:opacity 1.65s ease,filter 1.65s ease,color 1.65s ease}
  html[data-motion=on] :is([data-landscape],.voy-panorama):after,html[data-motion=on] .pp-sky:before{
    transition:opacity 1.65s ease}

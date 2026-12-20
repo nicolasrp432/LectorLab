@@ -77,7 +77,7 @@ export function setupCover(motion) {
         .from(volume,{rotationY:-42,rotationZ:4,duration:1.32},0)
         .fromTo('.dusk-jacket i',{xPercent:-125,x:0},{xPercent:135,duration:1.28,ease:'power2.inOut'},.45);
       activity=gsap.timeline({repeat:-1});
-      activity.to('.dusk-peter img',{rotation:.8,transformOrigin:'58% 96%',y:-3,ease:'sine.inOut',yoyo:true,duration:2,repeat:7},0)
+      activity.to('.dusk-peter .p-rig',{rotation:.8,transformOrigin:'58% 96%',y:-3,ease:'sine.inOut',yoyo:true,duration:2,repeat:7},0)
         .fromTo('.dusk-ray',{rotation:9,opacity:.08},{rotation:-12,opacity:.68,yoyo:true,repeat:3,duration:4,ease:'sine.inOut'},0)
         .fromTo('.dusk-lamp',{scale:.85,opacity:.75},{scale:1.22,opacity:1,repeat:7,yoyo:true,duration:2,ease:'sine.inOut'},0)
         .to('.dusk-gulls',{xPercent:37,yPercent:-19,duration:8,ease:'sine.inOut',yoyo:true,repeat:1},0)
@@ -86,10 +86,10 @@ export function setupCover(motion) {
         .to('.dusk-water i',{opacity:.09,scaleX:.35,stagger:.085,duration:.75,repeat:19,yoyo:true,ease:'sine.inOut'},0)
         .fromTo('.dusk-open',{scale:.97},{scale:1.09,duration:.64,repeat:1,yoyo:true,ease:'sine.inOut'},2);
       sync();
-      gsap.to('.dusk-peter img',{yPercent:6,ease:'none',scrollTrigger:{
+      gsap.to('.dusk-peter .p-rig',{yPercent:6,ease:'none',scrollTrigger:{
         trigger:root,start:'top top',end:'bottom top',scrub:.6
       }});
-      const move = gsap.quickTo('.dusk-peter img','x',{duration:.85,ease:'power2.out'});
+      const move = gsap.quickTo('.dusk-peter .p-rig','x',{duration:.85,ease:'power2.out'});
       const sky = gsap.quickTo('.dusk-gulls','x',{duration:1.2,ease:'power2.out'});
       const turn = gsap.quickTo(volume,'rotationY',{duration:.52,ease:'power3.out'});
       const lift = gsap.quickTo(volume,'y',{duration:.52,ease:'power3.out'});
