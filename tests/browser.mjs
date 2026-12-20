@@ -9,7 +9,7 @@ import { kit } from '../src/data/catalog.js';
 import { allPages } from '../scripts/site/pages.mjs';
 
 const root = resolve('dist');
-const mime = {'.html':'text/html', '.css':'text/css', '.js':'application/javascript', '.webp':'image/webp', '.svg':'image/svg+xml', '.ttf':'font/ttf', '.pdf':'application/pdf'};
+const mime = {'.html':'text/html', '.css':'text/css', '.js':'application/javascript', '.webp':'image/webp', '.svg':'image/svg+xml', '.woff2':'font/woff2', '.ttf':'font/ttf', '.pdf':'application/pdf'};
 const server=createServer(async(req,res)=>{
   try {
     if(req.url.startsWith('/api/pack/')){
@@ -74,6 +74,167 @@ try {
     for(const v of result.violations) accessibility.push({path,id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))});
   }
   await writeFile('tmp/qa/accessibility.json',JSON.stringify(accessibility,null,2));
+  await page.goto(base+'/',{waitUntil:'networkidle'});
+  await page.evaluate(()=>document.fonts.ready);
+  const fonts=await page.evaluate(()=>[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family.replaceAll('"','')+' '+f.style));
+  for (const face of ['Bricolage Grotesque normal','Fraunces italic','Space normal']) assert.ok(fonts.includes(face),face);
+  assert.equal(await page.locator('#lectorapp .ll-app-copy a').getAttribute('href'),'https://app-lector-journal.vercel.app/?utm_source=lectorlab&utm_medium=referral&utm_content=presentacion');
+  // The hero opens the real sample without leaving the home page.
+  const reader = page.locator('#dusk-reader');
+  await page.locator('.dusk-book').click();
+  assert.ok(await reader.isVisible());
+  assert.equal(await reader.locator('.dusk-count').innerText(),'2–3 de 12');
+  assert.equal(await reader.locator('.dusk-leaf').isHidden(),true);
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await reader.locator('.dusk-left img').getAttribute('alt'),kit.samplePages[3]);
+  await page.keyboard.press('ArrowLeft');
+  await reader.locator('.dusk-zoom').click();
+  assert.equal(await reader.locator('.dusk-count').innerText(),'2 de 12');
+  await reader.locator('.dusk-zoom').click();
+  const bookReview=await new AxeBuilder({page}).include('#dusk-reader').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+  for(const v of bookReview.violations) accessibility.push({path:'/#dusk-reader',id:v.id,nodes:v.nodes.map(n=>n.target)});
+  await page.keyboard.press('Escape');
+  await reader.waitFor({state:'hidden'});
+  assert.ok(await page.locator('.dusk-book').evaluate(el=>el===document.activeElement));
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('.dusk-sample').click();
+  for(let n=2;n<=12;n++){
+    const image=reader.locator('.dusk-right img');
+    await image.evaluate(el=>el.decode());
+    assert.equal(await image.getAttribute('alt'),kit.samplePages[n-1]);
+    if(n<12)await reader.locator('.dusk-forward').click();
+  }
+  assert.ok(await reader.locator('.dusk-forward').isDisabled());
+  assert.ok(await reader.locator('.dusk-sail').isVisible());
+  await reader.locator('.dusk-close').click();
+  await page.setViewportSize({width:1440,height:1000});
+  console.log('PASS: dusk cover, reduced motion, double spread, zoom, focus and all mobile sample pages.');
+  // Verify the bending sheet itself, not just the final page number.
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('.dusk-book').click();
+  await reader.locator('.dusk-leaf').waitFor({state:'hidden',timeout:4500});
+  const sheet = await reader.locator('.dusk-right').boundingBox();
+  await page.mouse.move(sheet.x+.88*sheet.width,sheet.y+sheet.height/2);
+  await page.mouse.down();
+  await page.mouse.move(sheet.x+.22*sheet.width,sheet.y+sheet.height/2,{steps:5});
+  await page.mouse.up();
+  assert.equal(await reader.locator('.dusk-leaf b').count(),20,'both sides of all ten sections');
+  await reader.locator('.dusk-leaf').waitFor({state:'hidden',timeout:3000});
+  assert.equal(await reader.locator('.dusk-count').innerText(),'3 de 12');
+  await page.setViewportSize({width:844,height:390});
+  await reader.locator('.dusk-left').waitFor({state:'visible'});
+  assert.equal(await reader.locator('.dusk-count').innerText(),'2–3 de 12');
+  await page.keyboard.press('Escape');
+  await reader.waitFor({state:'hidden',timeout:3000});
+  assert.equal(await page.locator('.dusk-book').evaluate(el=>getComputedStyle(el).opacity),'1');
+  await page.setViewportSize({width:1440,height:1000});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  console.log('PASS: swipe, ten hinged strips, orientation change and return to the pier.');
+  await page.locator('#hero-cta').click();
+  for (const [label,feedback] of [['La caja','Era el cordón.'],['El cordón','¡Sí, el cordón!']]) {
+    await page.locator('#ll-start button:first-child').click();
+    assert.ok(await page.locator('#ll-scene').isHidden());
+    await page.getByRole('button',{name:label,exact:true}).click();
+    assert.equal(await page.locator('#ll-case').textContent(),feedback);
+    const correct = label === 'El cordón';
+    assert.equal(await page.locator('.ll-harbour').isVisible(),correct);
+    assert.equal(await page.locator('.ll-continue').isVisible(),correct);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('lectorlab.sello.faro.v1')), correct ? '1' : null);
+    if (correct) {
+      assert.equal(await page.locator('.ll-harbour').evaluate(el=>el.getAnimations({subtree:true}).length),0);
+      assert.equal(await page.locator('.ll-continue').getAttribute('href'),'https://app-lector-journal.vercel.app/ruta?utm_source=lectorlab&utm_medium=referral&utm_campaign=del_libro_al_faro&utm_content=memo');
+      await page.locator('.ll-view').press('Enter');
+      assert.equal(await page.locator('.port-glimpse').evaluate(el=>getComputedStyle(el).opacity),'0');
+      await page.locator('.ll-continue').press('Enter');
+      const welcome = page.locator('#ll-welcome');
+      assert.ok(await welcome.isVisible());
+      assert.match(await welcome.locator('#ll-message').innerText(),/muelle/);
+      assert.equal(await welcome.locator('.ll-enter').getAttribute('href'),await page.locator('.ll-continue').getAttribute('href'));
+      assert.equal(await welcome.evaluate(el=>el.getAnimations({subtree:true}).length),0);
+      const review = await new AxeBuilder({page}).include('#ll-welcome').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+      for (const v of review.violations) accessibility.push({path:'/#ll-welcome',id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)});
+      await page.keyboard.press('Escape');
+      await welcome.waitFor({state:'hidden'});
+      assert.ok(await page.locator('.ll-continue').evaluate(el=>el===document.activeElement));
+      await page.locator('.ll-view').press('Space');
+      assert.equal(await page.locator('.port-glimpse').evaluate(el=>getComputedStyle(el).opacity),'1');
+      const report = await new AxeBuilder({page}).include('#reto').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+      for (const v of report.violations) accessibility.push({path:'/#reto',id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)});
+    }
+    await page.locator('.ll-again').click();
+    assert.ok(await page.locator('#ll-scene').isVisible());
+  }
+  await page.reload({waitUntil:'networkidle'});
+  await page.locator('#ll-start .ll-saved').click();
+  assert.match(await page.locator('#ll-greeting').textContent(),/De vuelta al faro/);
+  const receiptDownload = page.waitForEvent('download');
+  await page.locator('.ll-download').click();
+  assert.equal((await receiptDownload).suggestedFilename(),'LectorLab-Faro-de-Bermeo.png');
+  await page.locator('.ll-close').click();
+  console.log('PASS: local typefaces, LectorApp link, recall, feedback, retry, welcome and saved seal.');
+
+  // Web passport. The existing reward is the first of five local stamps.
+  await page.locator('#ll-start .ll-saved').click();
+  await page.locator('.ll-atlas-link').click();
+  await page.waitForURL(base+'/#lectorapp');
+  const atlas=page.locator('#lectorapp');
+  const drawer=atlas.locator('#at-window');
+  const progress=atlas.locator('.at-book span');
+  assert.equal(await progress.textContent(),'1/5');
+  assert.equal(await atlas.getAttribute('data-index'),'1');
+  await atlas.locator('[data-to="1"]').press('ArrowRight');
+  assert.equal(await atlas.getAttribute('data-index'),'2');
+  await atlas.locator('[data-to="2"]').press('ArrowLeft');
+  for(const [i,name] of ['Billete de cobre','Hoja de jade','Llave de tinta','Estrella polar'].entries()){
+    assert.equal(await atlas.getAttribute('data-index'),String(i+1));
+    await atlas.locator('.at-play').click();
+    const read=drawer.getByRole('button',{name:/Ocultar y recordar/});
+    for(const correct of [false,true]){
+      if(await read.isVisible())await read.click();
+      if([0,2].includes(i))assert.ok(await drawer.locator('.at-text').isHidden());
+      await drawer.locator(correct?'[data-right]':'.at-options button:not([data-right])').first().click();
+      if(!correct){
+        assert.ok((await drawer.locator('.at-help').textContent()).length>0);
+        assert.equal(await progress.textContent(),(i+1)+'/5');
+      }
+    }
+    assert.equal(await drawer.locator('h3').innerText(),name);
+    assert.equal(await progress.textContent(),(i+2)+'/5');
+    const retrieving=page.waitForEvent('download');
+    await drawer.locator('.at-save').click();
+    assert.equal((await retrieving).suggestedFilename(),'LectorLab-'+name.replaceAll(' ','-')+'.png');
+    if(i<3)await drawer.locator('.at-onward').click();
+  }
+  assert.ok(await drawer.getByText('¡Pasaporte completo!').isVisible());
+  assert.equal(await drawer.locator('a').getAttribute('href'),'https://app-lector-journal.vercel.app/ruta?utm_source=lectorlab&utm_medium=referral&utm_campaign=del_libro_al_faro&utm_content=atlas');
+  await page.reload({waitUntil:'networkidle'});
+  await atlas.locator('.at-book').click();
+  assert.equal(await drawer.locator('.is-earned').count(),5);
+  const reviewBook=await new AxeBuilder({page}).include('#at-window').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+  for(const v of reviewBook.violations) accessibility.push({path:'/#lectorapp',id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)});
+  await page.keyboard.press('Escape');
+  console.log('PASS: atlas handoff, keyboard navigation, retries, downloads and five stored stamps.');
+
+  // Observe the actual outgoing navigation without contacting the app.
+  const guest = await browser.newPage({viewport:{width:375,height:667},hasTouch:true,isMobile:true});
+  await guest.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage disabled');}}));
+  await guest.route('https://app-lector-journal.vercel.app/**',route=>route.fulfill({contentType:'text/html',body:'OK'}));
+  await guest.goto(base+'/#reto',{waitUntil:'networkidle'});
+  await guest.locator('#ll-start button:first-child').tap();
+  await guest.locator('#ll-answers [data-correct]').tap();
+  await guest.locator('.ll-continue').tap();
+  assert.match(await guest.locator('.ll-save-status').innerText(),/Descárgalo/);
+  const outgoing = guest.waitForRequest('https://app-lector-journal.vercel.app/**');
+  await guest.locator('.ll-enter').tap();
+  const request = await outgoing;
+  assert.equal(request.url(),'https://app-lector-journal.vercel.app/ruta?utm_source=lectorlab&utm_medium=referral&utm_campaign=del_libro_al_faro&utm_content=memo');
+  assert.equal(request.headers().referer,undefined);
+  await guest.waitForURL(request.url(),{waitUntil:'load'});
+  await guest.goBack({waitUntil:'networkidle'});
+  assert.ok(await guest.locator('.ll-opening').isHidden());
+  await guest.close();
+  console.log('PASS: mobile welcome without local storage, outbound navigation and return.');
   await page.goto(base+'/tienda/?tipo=notebook',{waitUntil:'networkidle'});
   assert.equal(await page.locator('#product-grid .product-card:visible').count(),1);
   assert.equal(await page.locator('#filter-count').innerText(),'1 producto');
@@ -267,6 +428,15 @@ try {
   await page.goto(base+'/',{waitUntil:'networkidle'});
   await page.waitForTimeout(1500);
   await page.screenshot({path:'tmp/qa/desktop-hero.png'});
+  const peter=page.locator('.dusk-peter img');
+  const startX=(await peter.boundingBox()).x;
+  await page.locator('.dusk-book').hover();
+  await page.waitForTimeout(900);
+  assert.ok(Math.abs((await peter.boundingBox()).x-startX)<10,'Peter stays on the pier while the pointer moves');
+  await page.locator('.dusk-hello').click();
+  assert.ok(await page.locator('.dusk-hi').isVisible());
+  await page.keyboard.press('Escape');
+  assert.ok(await page.locator('.dusk-hi').isHidden());
   const flightState = () => page.evaluate(() => ({
     transform: document.querySelector('#rocket').getAttribute('transform'),
     trail: parseFloat(getComputedStyle(document.querySelector('#rocket-path')).strokeDashoffset),
@@ -288,13 +458,21 @@ try {
   await page.locator('#cohete').screenshot({path:'tmp/qa/rocket-story.png'});
   await page.locator('#motion-toggle').click();
   assert.equal(await page.locator('#rocket').evaluate(el=>getComputedStyle(el).opacity),'1','Static rocket remains visible');
-  assert.equal(await page.locator('.marquee-track').evaluate(el=>getComputedStyle(el).transform),'none','Banner animation is cleaned up');
+  assert.equal(await page.locator('.night-frame').evaluate(el=>getComputedStyle(el).position),'relative');
   await page.locator('#motion-toggle').click();
-  await page.locator('[data-story-step]').nth(1).scrollIntoViewIfNeeded();
+  await page.evaluate(()=>{
+    const section = document.querySelector('#historia');
+    const frame = section.firstElementChild;
+    scrollTo({top:scrollY+section.getBoundingClientRect().top-parseFloat(getComputedStyle(frame).top)+(section.offsetHeight-frame.offsetHeight)/2,behavior:'instant'});
+  });
+  await page.waitForSelector('.night-frame[data-scene="1"]');
   await page.waitForTimeout(900);
-  assert.ok(await page.locator('[data-story-step]').nth(1).evaluate(el=>parseFloat(getComputedStyle(el).getPropertyValue('--step-progress')) > 0),'Chapter progress reacts to scroll');
-  await page.locator('#historia').screenshot({path:'tmp/qa/peter-story.png'});
-  console.log('PASS: rocket trajectory, chapter progress, banner pause/resume and static fallback.');
+  await page.locator('.night-frame').screenshot({path:'tmp/qa/peter-story.png'});
+  for(const n of [2,3,2,4,0]){
+    await page.locator('.night-lines [data-scene="'+n+'"]:visible').click();
+    await page.waitForSelector('.night-frame[data-scene="'+n+'"]');
+  }
+  console.log('PASS: rocket, Peter greeting, scroll, choices, replay and static fallback.');
   await page.locator('.path-card').first().hover();
   await page.waitForTimeout(350);
   assert.notEqual(await page.locator('.path-card').first().evaluate(el=>getComputedStyle(el).transform),'none');
@@ -311,8 +489,123 @@ try {
   await page.locator('.mobile-nav a[href="/tienda/"]').click();
   await page.waitForURL(base+'/tienda/');
   assert.equal(await page.locator('.mobile-nav').getAttribute('open'),null);
+  // Restore the explicit motion preference paused before the full-page capture.
+  await page.locator("#motion-toggle").click();
+  // Book to coast. Exercise the same scene in both orientations, with
+  // native scrolling, interrupted playback and the static alternative.
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto(base+'/#viaje',{waitUntil:'networkidle'});
+  const voyage = page.locator('#viaje');
+  const player = page.locator('.voy-play');
+  await player.waitFor({state:'hidden',timeout:3000});
+  assert.ok(await page.locator('.voy-front img').isVisible());
+  assert.ok(await page.locator('.voy-hud a').isVisible());
+  const seek = p => voyage.evaluate((el,p)=>{
+    const frame=el.querySelector('.voy-frame');
+    const start=scrollY+el.getBoundingClientRect().top-parseFloat(getComputedStyle(frame).top);
+    const gap = el.querySelector('.voy-gap').offsetHeight;
+    scrollTo({top:start+gap*Math.min(1,p)+frame.offsetHeight*Math.max(0,p-1),behavior:'instant'});
+  },p);
+  const actor = await voyage.locator('.voy-memo').elementHandle();
+  const aboard = () => actor.evaluate(e => Boolean(e.closest('.ll-seat')));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  for(const [width,height] of [[1440,900],[390,844],[320,568],[844,390],[768,1024]]) {
+    await page.setViewportSize({width,height});
+    await page.waitForTimeout(360);
+    await seek(0);
+    await page.waitForTimeout(450);
+    assert.ok(await player.isVisible());
+    const rects = await voyage.evaluate(el=>['.voy-intro','.voy-front','.voy-hud'].map(sel=>{
+      const {top,bottom,left,right}=el.querySelector(sel).getBoundingClientRect();
+      return {top,bottom,left,right};
+    }));
+    const [text,cover,controls]=rects;
+    assert.ok(text.bottom<cover.top || text.right<cover.left, 'headline and cover '+width+' '+JSON.stringify(rects));
+    assert.ok(cover.bottom<controls.top+5 && controls.bottom<=height+1,'book and controls '+width+' '+JSON.stringify(rects));
+    await seek(.28);
+    await page.waitForTimeout(450);
+    assert.notEqual(await page.locator('.voy-cover').evaluate(el=>getComputedStyle(el).transform),'none');
+    assert.ok(await page.locator('.voy-title').isHidden());
+    await seek(1);
+    await page.getByRole('button',{name:'Seguir a Memo',exact:true}).waitFor({timeout:3000});
+    assert.ok(await page.locator('.voy-title').isVisible());
+    assert.ok(await page.locator('.voy-volume').isHidden());
+    assert.ok(await voyage.evaluate(el=>el.offsetWidth<=innerWidth+1));
+    assert.equal(await aboard(),false);
+    await seek(1.46);
+    await page.waitForTimeout(140);
+    assert.ok(await voyage.locator('.voy-wake i').first().isVisible());
+    const flying = await actor.boundingBox();
+    assert.ok(flying.x>0 && flying.x+flying.width<width && flying.y>65 && flying.y+flying.height<height);
+    await seek(2);
+    await page.waitForTimeout(180);
+    assert.ok(await aboard());
+    assert.equal(await voyage.locator('.ll-memo').count(),1);
+    const button = await page.locator('#ll-start button:first-child').boundingBox();
+    assert.ok(button.y>70 && button.y+button.height<=height,'first action visible '+width);
+    await page.locator('#ll-start button:first-child').click();
+    await page.waitForTimeout(570);
+    assert.equal(await page.locator('.ll-count').textContent(),'2 de 3');
+    assert.ok(await page.locator('#ll-scene').isHidden());
+    await page.locator('#ll-answers [data-correct]').click();
+    await voyage.locator('.ll-smile').waitFor({state:'visible', timeout:1800});
+    assert.equal(await page.locator('.ll-count').textContent(),'3 de 3');
+    const chart = voyage.locator('.ll-harbour');
+    assert.ok(await chart.isVisible());
+    assert.match(await voyage.locator('#ll-caption').innerText(),/El reloj/);
+    const moving = await chart.locator('.port-cord').evaluate(e=>e.getAnimations().length>0);
+    assert.equal(moving,width===1440,'only the first discovery draws the blue cord');
+    if (moving) await chart.evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
+    await page.waitForTimeout(470);
+    const go = await voyage.locator('.ll-continue').boundingBox();
+    assert.ok(go.x>=0 && go.x+go.width<=width+1 && go.y+go.height<=height+1,'CTA visible '+width);
+    await chart.locator('.ll-view').click();
+    assert.match(await chart.locator('[role=status]').innerText(),/desaparece/);
+    await chart.locator('.ll-view').click();
+    assert.match(await chart.locator('[role=status]').innerText(),/museo/);
+    await page.locator('.ll-again').click();
+    assert.ok(await page.locator('#ll-scene').isVisible());
+    await seek(1);
+    await page.waitForTimeout(180);
+    assert.equal(await aboard(),false);
+    assert.ok(await voyage.locator('.voy-title').isVisible());
+  }
+  await player.click();
+  await voyage.locator('.ll-seat .voy-memo').waitFor({timeout:4000});
+  await page.waitForFunction(()=>document.activeElement.id==='ll-case');
+  await voyage.locator('.ll-replay').click();
+  await page.getByRole('button',{name:'Pausar',exact:true}).waitFor();
+  await page.waitForTimeout(1350);
+  await player.click();
+  await page.getByRole('button',{name:'Continuar',exact:true}).waitFor({timeout:2000});
+  await player.click();
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Continuar',exact:true}).waitFor({timeout:2000});
+  await player.click();
+  await page.waitForFunction(()=>document.activeElement.id==='ll-case',null,{timeout:12000});
+  assert.ok(await aboard());
+  await page.locator('#ll-start button:first-child').click();
+  await page.getByRole('button',{name:'La caja',exact:true}).click();
+  assert.ok(await voyage.locator('.ll-smile').isHidden());
+  assert.equal(await voyage.locator('.ll-case').getAttribute('data-phase'),'hint');
+  assert.ok(await voyage.locator('.ll-harbour').isHidden());
+  assert.ok(await voyage.locator('.ll-continue').isHidden());
+  await voyage.locator('.ll-again').click();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await player.waitFor({state:'hidden',timeout:3000});
+  assert.ok(await page.locator('.voy-front img').isVisible());
+  await page.locator('.voy-hud a').click();
+  await page.waitForURL(base+'/#reto');
+  assert.ok(await page.locator('#ll-start button:first-child').isVisible());
+  console.log('PASS: book, coast, Memo landing, recall, feedback, reverse scroll, replay, pause, skip and reduced motion.');
   const noJs=await browser.newContext({javaScriptEnabled:false});
   const staticPage=await noJs.newPage();await staticPage.goto(base+'/');
+  assert.ok(await staticPage.locator('.voy-front img').isVisible());
+  assert.ok(await staticPage.locator('.ll-seat .voy-memo').isVisible());
+  await staticPage.locator('#reto summary').click();
+  assert.ok(await staticPage.locator('#reto details p').isVisible());
+  assert.ok(await staticPage.locator('.voy-play').isHidden());
   assert.ok(await staticPage.locator('#hero-cta').isVisible());
   assert.equal(await staticPage.locator('[data-story-step]').count(),3);
   assert.equal(await staticPage.locator('#rocket').evaluate(el=>getComputedStyle(el).opacity),'1');
