@@ -103,12 +103,14 @@ export function setupReader(motion,dialog,book,sync) {
     if(e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||e.button||e.defaultPrevented)return;
     if(e.currentTarget.classList.contains('return-main') && !e.currentTarget.dataset.resume)return;
     e.preventDefault();
+    openPage(Number(e.currentTarget.dataset.resume));
+  }
+  function openPage(requested){
     if(dialog.open)return;
     const origin=book.getBoundingClientRect();
     dialog.showModal();
     sync();
     large=false;
-    const requested=Number(e.currentTarget.dataset.resume);
     page=Number.isInteger(requested)&&requested>=2&&requested<=total ? requested : 2;
     render();
     if(motion.stopped)return;
@@ -161,6 +163,13 @@ export function setupReader(motion,dialog,book,sync) {
     }
     a.addEventListener('click',open);
   });
+  const url=new URL(location.href);
+  const targetPage=Number(url.searchParams.get('muestra'));
+  if(url.pathname==='/' && Number.isInteger(targetPage) && targetPage>=2 && targetPage<=total){
+    url.searchParams.delete('muestra');
+    history.replaceState(history.state,'',url);
+    openPage(targetPage);
+  }
   back.onclick=()=>turn(-1);
   forward.onclick=()=>turn(1);
   zoom.onclick=()=>{

@@ -9,7 +9,8 @@ const sections = [
   ['libros','Libros','M4 3h7v17H4zM14 5l5-1 3 15-5 1zM4 7h7M4 16h7'],
   ['retos','Retos','M5 22V4m0 1q4-4 9-1t7-1v10q-3 3-7 1t-9 1'],
   ['mundos','Mundos','M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20ZM2 12h20M12 2q-9 10 0 20 9-10 0-20Z'],
-  ['sellos','Sellos','M2 5q3 0 3-3h14q0 3 3 3v14q-3 0-3 3H5q0-3-3-3ZM12 7l1.5 3.2 3.5.6-2.5 2.4.6 3.5L12 15l-3.1 1.7.6-3.5L7 10.8l3.5-.6Z']
+  ['sellos','Sellos','M2 5q3 0 3-3h14q0 3 3 3v14q-3 0-3 3H5q0-3-3-3ZM12 7l1.5 3.2 3.5.6-2.5 2.4.6 3.5L12 15l-3.1 1.7.6-3.5L7 10.8l3.5-.6Z'],
+  ['cartas','Cartas','M2 5h20v14H2zM2 5l10 8L22 5M2 19l7-8M22 19l-7-8']
 ];
 
 export function passport() {

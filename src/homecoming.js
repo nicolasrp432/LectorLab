@@ -1,3 +1,5 @@
+import { mailbox } from './mailbox.js';
+import { setupPost, miniature } from './post.js';
 import { prompts } from './data/peter-prompts.js';
 import { gsap } from 'gsap';
 import { stamp } from './club-seals.js';
@@ -22,6 +24,19 @@ export function setupHomecoming(root,dialog,motion){
   const original=[prelude.textContent,first.textContent,second.textContent,lead.innerHTML,reply.textContent];
   const books=new Map([...document.querySelectorAll('template[data-peter-book]')].map(t=>[t.dataset.peterBook,t]));
   const pages=JSON.parse(dialog.dataset.pages).length;
+  const showLetter=setupPost(books,motion);
+  const post=document.createElement('button');
+  post.type='button';
+  post.className='post-door';
+  one('.dusk-scene').append(post);
+  function updatePost(){
+    const items=mailbox(books);
+    const item=items.find(v=>v.unread && v.id!=='puerto')||items[0];
+    post.dataset.unread=String(item.unread);
+    post.innerHTML=miniature+(item.updated?'Nueva posdata':item.unread?'Carta de Peter':'Releer carta');
+    post.onclick=()=>showLetter(item.id,post);
+  }
+  window.addEventListener('lectorlab:mail',updatePost);
   let state,hidden,arrival,signature;
 
   function ticket(next){
@@ -142,6 +157,7 @@ export function setupHomecoming(root,dialog,motion){
   }
   function refresh(){
     if(dialog.open || document.hidden) return;
+    updatePost();
     const data=homecoming([...books.keys()],pages);
     const current=JSON.stringify(data);
     if(signature===current)return;

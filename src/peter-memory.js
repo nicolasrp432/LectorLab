@@ -41,7 +41,9 @@ export function trackVisit(){
   });
 }
 export function bookmark(id,page){
-  write(memoryKeys.reading,{id,page,date:Date.now()});
+  const date=Date.now();
+  write(memoryKeys.reading,{id,page,date});
+  write('lectorlab.carta.v1.issued.'+id,{page,date});
 }
 export function hideGreeting(hide){
   write(memoryKeys.hidden,hide);

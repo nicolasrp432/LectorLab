@@ -79,6 +79,8 @@ export function setupClub({room, byId, open, detail, motion}) {
     }
   });
   const note = () => state.temporary ? 'Solo en esta página. El navegador no permite guardar el progreso.' : 'Tu progreso se guarda en este navegador.';
+  const mailLink = label => state.temporary ? '' :
+    `<a class="club-pass" href="/pasaporte/?pagina=cartas&amp;carta=${active}">${label} ↗</a>`;
   const heading = text => `<h2 id="club-title" tabindex="-1">${text}</h2>`;
   const albumBtn = '<button class="club-album">Mi álbum</button>';
   function show(view, content, turn=1) {
@@ -194,7 +196,7 @@ export function setupClub({room, byId, open, detail, motion}) {
       <p>${escape(prompt)}</p><button class="club-swap">Cambiar de reto ↻</button></div>
       <div class="club-controls"><button class="club-primary club-complete">${completed(active) ? 'Ver mi sello' : 'Ya lo hice · Sellar'}</button>
         <button class="club-later">Volveré luego</button></div>
-      <p class="club-disclosure"><a href="/pasaporte/?pagina=retos">Mis retos ↗</a> · ${note()}</p>`);
+      <p class="club-disclosure"><a href="/pasaporte/?pagina=retos">Mis retos ↗</a>${state.temporary?'':' · '+mailLink('Carta de Peter')}<br>${note()}</p>`);
     find('.club-swap').onclick = () => { state.set(active,'challenge',!alt); challenge(!alt); };
     find('.club-complete').onclick = () => {
       state.set(active,'won',alt);
@@ -212,7 +214,7 @@ export function setupClub({room, byId, open, detail, motion}) {
       ${heading(escape(item.seal))}
       <p class="club-won">${escape(item.idea)}</p>
       <div class="club-controls">${albumBtn}<button class="club-download">Descargar sello ↓</button></div>
-      <button class="club-revisit">Volver a leer</button><a class="club-pass" href="/pasaporte/?pagina=sellos">Ver en mi pasaporte →</a><p class="club-disclosure" role="status">${note()}</p>`);
+      <button class="club-revisit">Volver a leer</button><a class="club-pass" href="/pasaporte/?pagina=sellos">Ver en mi pasaporte →</a>${mailLink('Leer la carta de Peter')}<p class="club-disclosure" role="status">${note()}</p>`);
     find('.club-revisit').onclick = story;
     find('.club-download').onclick = () => download(active, find('.club-prize svg'), find('.club-disclosure'));
   }
