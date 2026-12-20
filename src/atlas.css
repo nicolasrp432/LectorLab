@@ -33,7 +33,7 @@
 .at-quote {display:flex;align-items:center;gap:clamp(12px,1.6vw,24px);max-width:530px;padding-right:15px}
 .at-peter {position:relative;flex:none;width:clamp(85px,8.6vw,124px);aspect-ratio:.86;border-radius:46% 46% 36% 36%;overflow:hidden;
   background:radial-gradient(circle at 50% 70%,#ffe8ba 0 55%,transparent 56%)}
-.at-peter img {position:absolute;width:135%;max-width:none;left:-25%;top:0}
+.at-peter .p-rig {position:absolute;width:135%;max-width:none;left:-25%;top:0}
 .at-quote b {color:var(--foil);display:block;margin-bottom:6px}
 .at-quote p {font:410 clamp(17px,1.42vw,21px)/1.44 var(--serif);margin:0;text-wrap:pretty}
 .at-actions {display:flex;align-items:center;gap:clamp(16px,2vw,32px);flex-wrap:wrap}

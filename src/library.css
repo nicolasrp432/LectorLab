@@ -16,9 +16,9 @@
 .library .lib-goal,.lib-save{display:inline-flex;align-items:center;justify-content:center;gap:24px;padding:0 20px;min-height:52px;color:#141705;background:var(--lime);border-radius:11px;font:650 clamp(15px,1.15vw,19px) var(--display);box-shadow:0 5px 24px #08050135}
 .lib-goal:hover{background:#e8ff92}
 .lib-peter{position:absolute;right:9%;bottom:4%;width:min(65%,38svh,390px);aspect-ratio:1;transform-origin:60% 100%;filter:drop-shadow(0 10px 6px #1609039c)}
-.lib-peter img{position:absolute;inset:0;width:100%;transition:opacity .25s;transform-origin:55% 93%;animation:lib-breathe 5s ease-in-out infinite}
-.lib-peter img+img,.guided .lib-peter img:first-child{opacity:0}
-.guided .lib-peter img+img{opacity:1}
+.lib-peter .p-rig{position:absolute;inset:0;width:100%;transition:opacity .25s;transform-origin:55% 93%;animation:lib-breathe 5s ease-in-out infinite}
+.lib-peter .p-rig+.p-rig,.guided .lib-peter .p-rig:first-child{opacity:0}
+.guided .lib-peter .p-rig+.p-rig{opacity:1}
 .lib-peter:after{content:"";position:absolute;inset:9% -14% 33% 48%;border-radius:50%;background:radial-gradient(#ffbd4999,transparent 67%);mix-blend-mode:screen;opacity:0;pointer-events:none}
 .guided .lib-peter:after{opacity:1;animation:lib-glow 2.7s ease-in-out infinite alternate}
 @keyframes lib-breathe{50%{transform:translateY(-1.1%) rotate(1.4deg)}}

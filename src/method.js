@@ -78,7 +78,7 @@ export function setupMethod(motion) {
     ambience = gsap.timeline({repeat:-1,yoyo:true,defaults:{ease:'sine.inOut'}});
     ambience.to('.night-pan i',{opacity:.15,scale:.6,stagger:.24,duration:1.45},0)
       .to('.night-light',{opacity:.36,scale:1.4,duration:1.9,repeat:1,yoyo:true},0)
-      .to('.otter img',{rotation:1.55,duration:2,repeat:1,yoyo:true},0)
+      .to('.otter .p-rig',{rotation:1.55,duration:2,repeat:1,yoyo:true},0)
       .to('.fox img',{rotation:-1.9,duration:1.78,repeat:1,yoyo:true},.28)
       .to('.night-duo',{rotation:.92,duration:2,repeat:1,yoyo:true},0);
     sync();

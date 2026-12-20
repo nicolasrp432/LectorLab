@@ -1,3 +1,5 @@
+import { articulation } from './articulation.js';
+import { speaker } from './faces.js';
 import cues from './data/voice.json';
 import './voice.css';
 
@@ -24,6 +26,7 @@ function state(job,mode){
   button.querySelector('strong').textContent=action;
   button.title=mode==='error'?'Audio no disponible. Toca para reintentar.':action;
   holder?.toggleAttribute('data-speaking',playing);
+  speaker(playing ? job : null);
   hush(playing);
 }
 function measure(job){
@@ -95,6 +98,8 @@ async function start(button,book,clips,label,length){
       at+=duration/1000;
       if(at>=job.start+length-.001)segment.onended=()=>finish(job);
     }
+    // Acquire the analysis channel after scheduling all sources.
+    job.articulate=articulation(buffer,clips);
     playing(job);
   }catch{finish(job,'error');}
 }

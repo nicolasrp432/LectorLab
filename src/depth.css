@@ -1,6 +1,6 @@
 .p-scene{position:absolute;inset:0;display:block;overflow:hidden;pointer-events:none;isolation:isolate;--pivot:65% 77%}
-.p-scene>.p-back,.p-scene>.p-actor{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;pointer-events:none}
-.p-scene>.p-actor{transform-origin:var(--pivot)}
+.p-scene>.p-back,.p-scene .p-actor{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;pointer-events:none}
+.p-scene>.p-rig{transform-origin:var(--pivot)}
 .p-deck{--pivot:27% 90%}
 .p-shop{--pivot:61% 71%}
 .p-carta{--pivot:28% 74%}
@@ -19,21 +19,21 @@
 @media(max-height:530px) and (orientation:landscape){.p-carta img{object-position:center}}
 @media(prefers-reduced-motion:no-preference){
   /* An open book pauses the shelf behind it. The reader in the dialog is still visible. */
-  html[data-motion=on] .library.is-still #club[open] .p-actor{animation-play-state:running!important}
+  html[data-motion=on] .library.is-still #club[open] .p-rig{animation-play-state:running!important}
   html[data-motion=on] .p-scene>.p-back{scale:1.021;translate:calc(-1 * var(--sway,0%)) calc(-1 * var(--rise,0%));transition:translate 1.4s cubic-bezier(.16,.76,.32,1)}
-  html[data-motion=on] .p-scene>.p-actor{
+  html[data-motion=on] .p-scene>.p-rig{
     translate:var(--sway,0%) var(--rise,0%);rotate:var(--look,0deg);
     transition:translate .86s ease-out,rotate 1s ease-out;
     animation:p-breathe 6.7s ease-in-out infinite;
   }
-  html[data-motion=on] .p-deck>.p-actor{animation:p-at-sea 7s ease-in-out infinite}
-  html[data-motion=on] .p-shop>.p-actor{animation-duration:7.8s}
-  html[data-motion=on] .p-carta>.p-actor{animation:p-write 6.3s ease-in-out infinite}
-  html[data-motion=on] .post[data-speaking] .p-actor{animation:p-read 3.8s ease-in-out infinite}
-  html[data-motion=on] #club[data-view=won] .p-actor{animation:p-stamp 1.25s ease-in-out both,p-breathe 6.7s 1.25s ease-in-out infinite}
+  html[data-motion=on] .p-deck>.p-rig{animation:p-at-sea 7s ease-in-out infinite}
+  html[data-motion=on] .p-shop>.p-rig{animation-duration:7.8s}
+  html[data-motion=on] .p-carta>.p-rig{animation:p-write 6.3s ease-in-out infinite}
+  html[data-motion=on] .post[data-speaking] .p-rig{animation:p-read 3.8s ease-in-out infinite}
+  html[data-motion=on] #club[data-view=won] .p-rig{animation:p-stamp 1.25s ease-in-out both,p-breathe 6.7s 1.25s ease-in-out infinite}
   html[data-motion=on] .cab-closeup:after{animation:p-breathe 8s ease-in-out infinite}
   html[data-motion=on] .p-shop>.p-back{scale:1.01;translate:0}
-  html[data-motion=on] .p-shop>.p-actor{translate:0;rotate:var(--look,0deg)}
+  html[data-motion=on] .p-shop>.p-rig{translate:0;rotate:var(--look,0deg)}
 }
 @keyframes p-breathe{0%,100%{transform:none}36%{transform:rotate(.8deg) scale(1.018)}76%{transform:rotate(-.46deg) scale(1.005)}}
 @keyframes p-at-sea{0%,100%{transform:rotate(-.5deg)}42%{transform:rotate(1.25deg) scale(1.02)}72%{transform:rotate(-.24deg) scale(1.008)}}

@@ -1,0 +1,21 @@
+.p-rig{display:block;position:relative;isolation:isolate;pointer-events:none}
+.p-rig>canvas{display:block;position:absolute;max-width:none;pointer-events:none}
+.p-rig>img{display:block;width:100%;height:auto}
+.p-rig:has(>[hidden]),html[data-motion=off] .p-rig>canvas{display:none}
+@media(prefers-reduced-motion:reduce){.p-rig>canvas{display:none}}
+.p-scene>.p-rig,.dusk-peter .p-rig,.night-actor .p-rig{position:absolute;inset:0}
+.dusk-peter .p-rig img{filter:none}
+.lib-peter .p-rig{aspect-ratio:1}
+.studio-peter .p-rig{transform-origin:55% 97%}
+.night-actor .p-rig{transform-origin:57% 94%}
+.night-duo.p-rig>img{height:100%;object-fit:contain;object-position:center bottom}
+.quick-intro .p-rig{width:fit-content}
+.peter-guide .p-rig{flex-shrink:0}
+.peter-quote .p-rig{grid-row:span 2}
+@media(max-width:760px){.quick-intro .p-rig{float:right}.quick-intro .p-rig img{float:none}}
+.lib-audio{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0 6px}
+.lib-audio:not(:has(.p-voice:not([hidden]))){display:none}
+.lib-audio .lib-reader{width:52px;aspect-ratio:1;overflow:hidden;border-radius:50%;background:radial-gradient(ellipse at 68% 30%,#ffdb98,#a4592a);box-shadow:0 0 0 2px #f4e3bf,0 0 0 3px #ab713b}
+.lib-reader .p-rig{width:216%;left:-58%;top:-2%}
+.lib-info .lib-audio .p-voice.p-voice{margin:0}
+@media(max-width:400px){.lib-audio .p-voice small{display:none}.lib-audio .lib-reader{width:44px}}

@@ -1,3 +1,4 @@
+import { setupFaces } from './faces.js';
 import './depth.css';
 
 // Both plates have identical registration. The outer frame keeps the
@@ -10,6 +11,7 @@ export function portrait(name,alt=''){
 }
 
 export function depthMotion(motion){
+  setupFaces(motion);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let x=0,y=0,frame;
   const draw=()=>{

@@ -45,11 +45,11 @@
 .book-invite .btn{color:#0a201c;background:var(--lime);border-color:var(--lime)}
 .book-invite .text-link{color:#fff7e2;border-color:currentColor}
 .book-invite-art{grid-area:1/2;display:flex;align-items:end;justify-content:center;gap:2%;align-self:end}
-.book-invite-art img{width:51%;filter:drop-shadow(0 10px 6px #160a06a3)}
-.book-invite-art img+img{width:36%;transform:rotate(5deg);box-shadow:-3px 1px #e6d9bb,-5px 1px #23201a}
-html[data-motion="on"] .book-invite-art img{transition:transform .5s;transform-origin:50% 95%}
-html[data-motion="on"] .book-invite-art:hover img{transform:rotate(3deg)}
-html[data-motion="on"] .book-invite-art:hover img+img{transform:rotate(-3deg) translateY(-6px)}
+.book-invite-art>:is(.p-rig,img){width:51%;filter:drop-shadow(0 10px 6px #160a06a3)}
+.book-invite-art .p-rig+img{width:36%;transform:rotate(5deg);box-shadow:-3px 1px #e6d9bb,-5px 1px #23201a}
+html[data-motion="on"] .book-invite-art>:is(.p-rig,img){transition:transform .5s;transform-origin:50% 95%}
+html[data-motion="on"] .book-invite-art:hover>:is(.p-rig,img){transform:rotate(3deg)}
+html[data-motion="on"] .book-invite-art:hover .p-rig+img{transform:rotate(-3deg) translateY(-6px)}
 .book-invite-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
 .book-invite h3 { font-weight: 500; font-size: clamp(40px, 4.6vw, 76px); margin: 0 0 16px; }
 .book-invite h3 em { font: italic 1.1em var(--serif); letter-spacing: -.03em; }
