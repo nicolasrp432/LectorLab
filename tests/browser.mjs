@@ -47,6 +47,7 @@ try {
         img.loading = 'eager';
         await img.decode().catch(() => {});
       })));
+      assert.equal(await page.locator('.port-pass[href="/pasaporte/"]').count(),1);
       assert.equal(await page.locator('h1').count(),1,`${width} ${url}: one main heading`);
       if (!await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)) {
         const overflowing=await page.locator('main *').evaluateAll(els=>els.filter(el=>el.getBoundingClientRect().right>innerWidth+1).map(el=>({tag:el.tagName,cls:el.className,right:el.getBoundingClientRect().right})).slice(0,12));
@@ -75,6 +76,53 @@ try {
     for(const v of result.violations) accessibility.push({path,id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))});
   }
   await writeFile('tmp/qa/accessibility.json',JSON.stringify(accessibility,null,2));
+  // Visual map, keyboard, touch and restored passport count.
+  const tour=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  const ship=await tour.newPage();
+  ship.on('pageerror',err=>errors.push(err.message));
+  const openMap=ship.locator('.port-menu summary');
+  const chart=ship.locator('.port-chart');
+  const counter=ship.locator('.port-pass b');
+  await ship.goto(base+'/habilidades/',{waitUntil:'networkidle'});
+  await openMap.press('Enter');
+  await chart.waitFor();
+  assert.equal(await chart.locator('.port-place').count(),4);
+  assert.equal(await chart.locator('.port-place[aria-current]').getAttribute('href'),'/habilidades/');
+  assert.equal(await ship.locator('main').evaluate(el=>el.inert),true);
+  const reviewMap=await new AxeBuilder({page:ship}).include('.port').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+  for(const v of reviewMap.violations) accessibility.push({path:'menu',id:v.id,nodes:v.nodes.map(n=>n.target)});
+  await ship.keyboard.press('Escape');
+  assert.ok(await openMap.evaluate(el=>document.activeElement===el));
+  assert.equal(await ship.locator('main').evaluate(el=>el.inert),false);
+  await openMap.tap();
+  await chart.locator('[data-stop=shop]').tap();
+  await ship.waitForURL(base+'/tienda/');
+  await ship.locator('.port-pass').tap();
+  await ship.waitForURL(base+'/pasaporte/');
+  await openMap.tap();
+  await chart.locator('[data-stop=faro]').tap();
+  await ship.waitForURL(base+'/#reto');
+  await ship.waitForLoadState('networkidle');
+  assert.ok(await ship.locator('#reto').evaluate(el=>el.getBoundingClientRect().top<innerHeight));
+  await ship.locator('#ll-start button:first-child').click();
+  await ship.getByRole('button',{name:'El cordón',exact:true}).click();
+  assert.equal(await counter.innerText(),'1');
+  const other=await tour.newPage();
+  await other.goto(base+'/pasaporte/');
+  await other.evaluate(()=>localStorage.setItem('lectorlab.club.v1.cosmos',JSON.stringify({step:'won',date:Date.now()})));
+  await ship.waitForFunction(()=>document.querySelector('.port-pass b').textContent==='2');
+  await ship.goBack();
+  await ship.waitForURL(base+'/pasaporte/');
+  assert.equal(await counter.innerText(),'2');
+  assert.equal(await ship.locator('.port-menu').getAttribute('open'),null);
+  await ship.setViewportSize({width:320,height:568});
+  await openMap.tap();
+  await chart.locator('[data-stop=club]').tap();
+  await ship.waitForURL(base+'/habilidades/#club');
+  await ship.locator('#club[open]').waitFor();
+  await tour.close();
+  console.log('PASS: navigation map, Escape, tap, lighthouse, cross-tab passport and Back.');
+
   // Library recommendations, the shared title in two goals, and saved books.
   await page.goto(base+'/habilidades/',{waitUntil:'networkidle'});
   assert.equal(await page.locator('.lib-volume').count(),18);
@@ -129,6 +177,7 @@ try {
   assert.equal(await stampCount(),'0/18');
   await page.locator('#club .club-complete').click();
   assert.equal(await page.locator('#club-title').textContent(),lesson.seal);
+  assert.equal(await page.locator('.port-pass b').textContent(),'1');
   await page.locator('#club .club-album').click();
   assert.equal(await page.locator('#club .club-slot').count(),6);
   assert.equal(await page.locator('#club .club-slot[data-step="won"]').getAttribute('data-id'),'charlas-ted');
@@ -266,6 +315,7 @@ try {
     }
     assert.equal(await drawer.locator('h3').innerText(),name);
     assert.equal(await progress.textContent(),(i+2)+'/5');
+    assert.equal(await page.locator('.port-pass b').textContent(),String(i+3));
     const retrieving=page.waitForEvent('download');
     await drawer.locator('.at-save').click();
     assert.equal((await retrieving).suggestedFilename(),'LectorLab-'+name.replaceAll(' ','-')+'.png');
@@ -652,11 +702,11 @@ try {
   await page.setViewportSize({width:390,height:844});
   await page.goto(base+'/',{waitUntil:'networkidle'});
   await page.screenshot({path:'tmp/qa/mobile-hero.png'});
-  await page.locator('.mobile-nav summary').click();
-  assert.ok(await page.locator('.mobile-nav nav').isVisible());
-  await page.locator('.mobile-nav a[href="/tienda/"]').click();
+  await page.locator('.port-menu summary').click();
+  assert.ok(await page.locator('.port-menu nav').isVisible());
+  await page.locator('.port-menu a[href="/tienda/"]').click();
   await page.waitForURL(base+'/tienda/');
-  assert.equal(await page.locator('.mobile-nav').getAttribute('open'),null);
+  assert.equal(await page.locator('.port-menu').getAttribute('open'),null);
   // Restore the explicit motion preference paused before the full-page capture.
   await page.locator("#motion-toggle").click();
   // Book to coast. Exercise the same scene in both orientations, with
@@ -781,6 +831,9 @@ try {
   await staticPage.goto(base+'/tienda/despues-de-leer/');
   assert.ok(await staticPage.locator('#adelanto a[download]').isVisible());
   assert.ok(await staticPage.locator('.ddl-controls').isHidden());
+  await staticPage.locator('.port-menu summary').click();
+  await staticPage.locator('.port-chart a[data-stop=passport]').click();
+  await staticPage.waitForURL(base+'/pasaporte/');
   await noJs.close();
   console.log('PASS: Motion hover/pause, mobile menu and no-JavaScript content.');
   await writeFile('tmp/qa/accessibility.json',JSON.stringify({accessibility,layoutIssues},null,2));

@@ -1,3 +1,4 @@
+import { setupNavigation } from './navigation.js';
 import {stages,fields,emptyIdea,parseBackup,backup,markdown,anki,calendar,downloadFile,storageAdapter} from './learning-core.js';
 import './lab-workspace.css';
 const $=id=>document.getElementById(id);
@@ -57,3 +58,5 @@ if(new URLSearchParams(location.search).get("desde")==="libro"){
     }
   }catch{status("No se pudo abrir la ficha. Vuelve a la lectura y descarga tus notas.");}
 }
+
+setupNavigation();

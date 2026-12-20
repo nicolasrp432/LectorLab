@@ -19,29 +19,6 @@
   white-space: nowrap;
 }
 
-/* Transiciones entre páginas (mejora progresiva). */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
-.site-header {
-  view-transition-name: site-header;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.28s;
-}
-
-/* Navegación activa */
-.desktop-nav a[aria-current="page"] {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
-}
-.mobile-nav nav a[aria-current="page"] {
-  font-weight: 700;
-}
 .reading-progress {
   transition: transform 0.08s linear;
 }

@@ -2,15 +2,6 @@
 .ll-guide {display:block;flex-shrink:0;width:100%}
 .ll-app .btn {min-height:52px;padding:14px 21px;font-size:15px;line-height:1.35;border-radius:6px;gap:19px;box-shadow:none;border:1px solid var(--forest)}
 body[data-page="home"] {--dusk-head:86px}
-body[data-page="home"] .site-header:not(.is-past) {
-  color:#fff9ed;background:linear-gradient(#021c19a8,transparent);border-color:#fff6d72e;
-}
-.site-header:not(.is-past) .mobile-nav nav {color:var(--forest)}
-body[data-page="home"] .site-header:not(.is-past) .brand-star {color:#ff8253}
-body[data-page="home"] .site-header:not(.is-past) :is(.btn,summary) {
-  background:#102f29b0;color:#fffbef;border:1px solid #fff9e887;border-radius:40px;
-}
-body[data-page="home"] .site-header:not(.is-past) .btn:hover {background:#fff8e6;color:#102f29}
 .chapter-hero {
   --night:#092520;--light:#fff8e8;--gold:#ffcc87;
   --dusk-pad:max(6vw,(100vw - 1560px)/2);
@@ -168,9 +159,6 @@ body[data-page="home"] .site-header:not(.is-past) .btn:hover {background:#fff8e6
   .dusk-sample svg {display:none}
   .dusk-footer {position:absolute;inset:auto 4vw 2px;margin:0;font-size:9px}
   .dusk-motion {width:36px;min-height:36px}
-}
-@media(scripting:none) {
-  body[data-page="home"] .site-header:not(.is-past) {background:#0b241e}
 }
 .dusk-hello{position:absolute;inset:5% 15% 11% 32%;pointer-events:auto;background:none;border:0;border-radius:44%;z-index:1;cursor:pointer}
 .dusk-hi{bottom:99%;left:55%;translate:-50%;width:max-content;transform-origin:60% 100%;z-index:2;white-space:nowrap;pointer-events:none}

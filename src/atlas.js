@@ -237,6 +237,7 @@ export function setupAtlas(motion) {
       }
       earned[i]=true;
       try { localStorage.setItem(keys[i],'1'); } catch { /* Export still works. */ }
+      window.dispatchEvent(new Event('lectorlab:stamp'));
       refresh();
       receipt(i,help.dataset.why);
     };
