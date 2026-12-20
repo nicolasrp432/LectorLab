@@ -1,3 +1,4 @@
+import { navigation } from './navigation.mjs';
 /**
  * Piezas compartidas del sitio: layout, cabecera, pie, iconos y componentes.
  * Las usan las plantillas de scripts/site/pages.mjs. Devuelven strings HTML.
@@ -43,29 +44,8 @@ export const icon = (name, cls = "icon") =>
 /* Layout                                                              */
 /* ------------------------------------------------------------------ */
 const star = '<svg class="brand-star" viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><path d="M16 1v30M1 16h30M5.4 5.4l21.2 21.2M26.6 5.4 5.4 26.6" stroke="currentColor" stroke-width="4.3"/></svg>';
-const NAV = [
-  ["/#historia", "Método", "story"],
-  ["/#viaje", "LectorApp", "app"],
-  [productUrl(kit), "El libro", "kit"],
-  ["/habilidades/", "Habilidades", "skills"],
-  ["/tienda/", "Tienda", "shop"],
-  ["/pasaporte/", "Pasaporte", "passport"],
-];
-
-function header(active) {
-  const links = NAV.map(
-    ([href, label, key]) =>
-      `<a href="${href}"${key === active ? ' aria-current="page"' : ""}>${label}</a>`,
-  ).join("");
-  return `<header class="site-header">
-      <a class="brand" href="/" aria-label="LectorLab, inicio">lectorlab${star}</a>
-      <nav class="desktop-nav" aria-label="Principal">${links}</nav>
-      <a class="btn btn-small" href="/#reto" id="header-cta">Probar gratis <span aria-hidden="true">↗</span></a>
-      <details class="mobile-nav">
-        <summary>Menú +</summary>
-        <nav aria-label="Móvil"><a href="/">Inicio</a>${links}</nav>
-      </details>
-    </header>`;
+export function header(active) {
+  return navigation(active, star, productUrl(kit));
 }
 
 function footer() {

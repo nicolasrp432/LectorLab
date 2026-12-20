@@ -390,14 +390,6 @@ $("reset-dialog").addEventListener("close", () => {
       : "Sesión borrada. No se ha podido eliminar el guardado anterior: bórralo desde los ajustes del navegador.",
   );
 });
-document
-  .querySelectorAll(".mobile-nav nav a")
-  .forEach((a) =>
-    a.addEventListener(
-      "click",
-      () => (document.querySelector(".mobile-nav").open = false),
-    ),
-  );
 selectRoute("money");
 // La entrada desde el libro abre su semana sin sobrescribir las demás notas.
 if (globalThis.location && new URLSearchParams(location.search).get("ruta") === "despues-de-leer") {

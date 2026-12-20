@@ -18,16 +18,15 @@ body { -webkit-font-smoothing: antialiased; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid #b92c20; outline-offset: 5px; }
 .eyebrow { font-size: 10px; letter-spacing: .13em; font-weight: 600; line-height: 1.5; }
-.site-header { height: 86px; border-color: var(--line); background: #f5f3eaf5; }
+
 .brand { letter-spacing: -1.6px; font-size: 29px; }
 .brand-star { color: #b92c20; font-size: 29px; }
-.desktop-nav { gap: 28px; }
-.desktop-nav a { font-size: 12px; }
+
 .btn { border-radius: 7px; box-shadow: none; }
 .btn-lime { border-color: var(--accent); }
 .btn-lime:hover { background: #c7ed32; border-color: #c7ed32; }
 .text-link { font-weight: 600; }
-.mobile-nav nav { background: var(--paper); }
+
 .section-pad { padding-inline: var(--gutter); }
 .edition { font-size: 9px; letter-spacing: .13em; }
 .path-section, .own-section, .curated-section, .home-faq { padding-block: clamp(60px, 7vw, 100px); }
@@ -139,7 +138,7 @@ body { -webkit-font-smoothing: antialiased; }
 .notebook-details { max-width: 700px; margin: 50px auto 0; font-size: 15px; color: var(--muted); }
 .notebook-details h3 { color: var(--ink); font-size: 28px; margin-top: 30px; }
 @media (min-width: 1600px) {
-  .section-pad, .site-header { padding-inline: max(var(--gutter), calc((100vw - 1440px) / 2)); }
+  .section-pad { padding-inline: max(var(--gutter), calc((100vw - 1440px) / 2)); }
 }
 @media (max-width: 1100px) {
   .editorial-heading { gap: 40px; }
@@ -149,9 +148,7 @@ body { -webkit-font-smoothing: antialiased; }
   .gadget-link { gap: 20px; }
 }
 @media (max-width: 800px) {
-  .site-header { height: 74px; padding-block: 14px; }
-  .desktop-nav, .site-header > .btn { display: none; }
-  .mobile-nav { display: block; }
+
   .editorial-heading { grid-template-columns: 1fr; gap: 20px; }
   .editorial-heading > div:last-child { justify-self: start; max-width: 500px; }
   .path-grid { grid-template-columns: 1fr; gap: 12px; }
@@ -235,20 +232,6 @@ html[data-motion="off"] .path-card { transform: none !important; }
 }
 
 .product-card--kit .product-media { background: var(--lime); }
-@media (min-width: 801px) and (max-width: 1020px) {
-  .desktop-nav { gap: 16px; }
-  .site-header > .btn { display: none; }
-}
 
-/* Cabecera compartida, incluidas las páginas de compra y práctica. */
-.site-header { color: var(--forest); }
-.site-header .btn { color: var(--paper); background: var(--forest); }
-.site-header .btn:hover { color: var(--ink); background: var(--lime); }
-.desktop-nav a { font-size: 14px; font-weight: 550; }
+
 .faq-list details a { text-decoration: underline; }
-@media (min-width:761px) and (max-width:1020px) {
-  .site-header { padding-inline: 3vw; gap: 12px; }
-  .desktop-nav { gap: 1.6vw; }
-  .desktop-nav a { font-size: 12px; }
-  .site-header .btn { padding: 10px 12px; gap: 10px; font-size: 12px; }
-}

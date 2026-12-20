@@ -155,19 +155,7 @@ summary:focus-visible,
   transform: scaleX(0);
   transform-origin: left;
 }
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 20px var(--gutter);
-  height: 90px;
-  background: var(--paper);
-  border-bottom: 1px solid var(--ink);
-}
+
 .brand {
   font-size: 32px;
   letter-spacing: -2px;
@@ -182,19 +170,7 @@ summary:focus-visible,
   line-height: 1;
   color: var(--ink);
 }
-.desktop-nav {
-  display: flex;
-  gap: 32px;
-  font-size: 13px;
-}
-.desktop-nav a {
-  padding: 12px 0;
-  min-height: 44px;
-}
-.desktop-nav a:hover {
-  text-decoration: underline;
-  text-underline-offset: 6px;
-}
+
 .btn,
 .button {
   display: inline-flex;
@@ -245,9 +221,7 @@ summary:focus-visible,
 .btn-lime:hover {
   background: var(--paper);
 }
-.mobile-nav {
-  display: none;
-}
+
 .text-link,
 .subtle-link {
   display: inline-flex;
@@ -1318,9 +1292,7 @@ dialog p {
   .section-pad {
     padding-inline: max(var(--gutter), calc((100vw - 1400px) / 2));
   }
-  .site-header {
-    padding-inline: max(var(--gutter), calc((100vw - 1400px) / 2));
-  }
+
   .hero-layout {
     min-height: 740px;
   }
@@ -1449,9 +1421,7 @@ dialog p {
   .hero-bottom > span:last-child {
     display: none;
   }
-  .desktop-nav {
-    gap: 20px;
-  }
+
 }
 @media (max-width: 760px) {
   :root {
@@ -1460,58 +1430,14 @@ dialog p {
   html {
     scroll-padding-top: 85px;
   }
-  .site-header {
-    height: 77px;
-    padding-block: 12px;
-    gap: 12px;
-  }
+
   .brand {
     font-size: 28px;
   }
   .brand-star {
     font-size: 29px;
   }
-  .desktop-nav {
-    display: none;
-  }
-  .site-header > .btn {
-    margin-left: auto;
-    font-size: 11px;
-    gap: 16px;
-    padding: 10px 12px;
-    min-height: 44px;
-  }
-  .mobile-nav {
-    display: block;
-    font-size: 11px;
-  }
-  .mobile-nav summary {
-    min-height: 44px;
-    min-width: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--ink);
-    border-radius: 5px;
-    padding: 8px;
-  }
-  .mobile-nav nav {
-    position: absolute;
-    z-index: 45;
-    left: 0;
-    right: 0;
-    top: 76px;
-    background: var(--paper);
-    padding: 20px var(--gutter);
-    border-bottom: 1px solid var(--ink);
-    box-shadow: 0 12px 20px #12121215;
-  }
-  .mobile-nav nav a {
-    display: block;
-    min-height: 48px;
-    padding: 12px 0;
-    font-size: 15px;
-  }
+
   .hero {
     padding-top: 20px;
   }
@@ -2109,14 +2035,7 @@ dialog p {
   .brand-star {
     font-size: 26px;
   }
-  .site-header > .btn {
-    gap: 9px;
-    font-size: 10px;
-    padding: 9px;
-  }
-  .mobile-nav summary {
-    min-width: 44px;
-  }
+
   .hero h1 {
     font-size: 65px;
   }
@@ -2186,10 +2105,6 @@ dialog p {
   .reading-progress {
     display: none;
   }
-}
-
-@media (max-width: 420px) {
-  .site-header > .btn { display: none; }
 }
 
 /* Peter belongs to LectorLab; the wordmark stays independent. */

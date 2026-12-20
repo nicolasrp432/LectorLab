@@ -189,3 +189,20 @@ La entrada «Pasaporte» abre `/pasaporte/`. En cubierta, Peter ofrece un pasapo
 - **Sellos** reúne las 18 estampillas del club y las cinco insignias de los mundos. Cada una lleva a su página de descarga. Solo las estampillas del club tienen fecha.
 
 Las claves comunes están en `src/passport-keys.js`. Las fichas y las lecturas guiadas admiten enlaces de la forma `/habilidades/?libro=cosmos` y `/habilidades/?lectura=cosmos`. El objetivo y las visitas se guardan en el navegador. Respeta las colecciones existentes sin migrarlas ni sobrescribirlas. No se envían a LectorApp, ni se solicita una cuenta. Si se bloquea el almacenamiento, informa de la limitación.
+
+## Navegación · El puerto de Bermeo
+
+La barra verde flotante acompaña al lector desde la portada hasta las herramientas del laboratorio. El logotipo vuelve al inicio. «Explorar» abre la carta de destinos. En móvil conserva el acceso al pasaporte, su contador y el botón «Explorar» aunque los enlaces secundarios pasen al mapa.
+
+| Lugar | Qué encuentra el lector | Destino |
+| --- | --- | --- |
+| La biblioteca | Libros y recomendaciones de Peter | `/habilidades/` |
+| El gabinete | La tienda | `/tienda/` |
+| El barco | Mi pasaporte | `/pasaporte/` |
+| El faro | El primer reto de Memo | `/#reto` |
+
+La ventana de la biblioteca, la fachada del gabinete, las velas del barco y el haz del faro son las referencias visuales de cada destino. Conserva el orden de las cuatro ilustraciones en `public/assets/navegacion/puerto.webp`. En vertical se organizan en dos columnas. La ubicación se señala con «Estás aquí» y un borde dorado. El método, el libro, el club, el laboratorio y LectorApp tienen accesos directos en el mapa.
+
+Cada enlace funciona con la navegación del navegador. Si admite transiciones entre documentos, la ilustración elegida se amplía al dar paso a la nueva escena. La barra permanece sobre el cambio de plano. Al reducir el movimiento o pausarlo, la navegación es directa. El menú se puede cerrar con Escape, el botón de cierre, «Explorar» o tocando el fondo.
+
+El contador representa únicamente los sellos guardados en este navegador. Suma el club y los cinco mundos y se actualiza al conseguir un sello, volver a la página o cambiar la colección en otra pestaña. Una raya indica que el navegador impide consultarlos. Los XP y la cuenta de LectorApp son independientes.

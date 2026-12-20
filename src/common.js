@@ -1,3 +1,4 @@
+import { setupNavigation } from './navigation.js';
 /**
  * Comportamiento común a todas las páginas:
  * estilos, preferencia de movimiento, menú móvil, tarjetas con inclinación 3D
@@ -59,20 +60,7 @@ media.addEventListener("change", (e) => {
 });
 applyMotion();
 
-/* Menú móvil: se cierra al navegar a un ancla. */
-const mobileNav = document.querySelector(".mobile-nav");
-mobileNav?.querySelectorAll("nav a").forEach((a) =>
-  a.addEventListener("click", () => {
-    mobileNav.open = false;
-  }),
-);
-
-mobileNav?.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    mobileNav.open = false;
-    mobileNav.querySelector("summary")?.focus();
-  }
-});
+setupNavigation(motion);
 
 /* Barra de progreso de lectura (CSS custom property, sin librerías). */
 const progress = document.querySelector(".reading-progress");

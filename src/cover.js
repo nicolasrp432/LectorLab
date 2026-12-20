@@ -5,7 +5,6 @@ import { gsap } from 'gsap';
 export function setupCover(motion) {
   const root = document.querySelector('#inicio');
   const get = selector => root.querySelector(selector);
-  const header = document.querySelector('.site-header');
   const toggle = get('.dusk-motion');
   const dialog = document.querySelector('#dusk-reader');
   const scene = get('.dusk-scene');
@@ -14,12 +13,6 @@ export function setupCover(motion) {
   const paused = document.getElementById('motion-toggle');
   toggle.hidden = !paused;
   toggle.onclick = ()=>paused?.click();
-  function nav() {
-    header.classList.toggle('is-past',scrollY>42);
-  }
-  nav();
-  addEventListener('scroll',nav,{passive:true});
-  addEventListener('pageshow',nav);
   const hello = get('.dusk-hello');
   const reply = get('.dusk-hi');
   hello.hidden = false;

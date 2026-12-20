@@ -196,6 +196,7 @@ export function setupClub({room, byId, open, detail, motion}) {
     find('.club-swap').onclick = () => { state.set(active,'challenge',!alt); challenge(!alt); };
     find('.club-complete').onclick = () => {
       state.set(active,'won',alt);
+      window.dispatchEvent(new Event('lectorlab:stamp'));
       sync();
       won();
     };
