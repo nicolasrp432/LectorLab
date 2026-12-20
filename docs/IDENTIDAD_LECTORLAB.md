@@ -153,3 +153,9 @@ La portada abre el mundo de Bermeo. La ficha de `/tienda/despues-de-leer/` muest
 - **Continuidad.** En las siguientes secciones usa un escenario, un gesto y una decisión por pantalla. Mantén visibles los controles con el movimiento desactivado. La ficha conserva los estados de compra y descarga determinados por el servidor.
 
 La escena se construye en `scripts/site/studio.mjs`, `src/studio.css` y `src/studio.js`. Las tres poses de Peter y el fondo pertenecen a `public/assets/despues-de-leer/`. La vista previa del libro comparte `src/reader.js` con la portada.
+
+## La biblioteca de Peter
+
+En `/habilidades/`, la noche cae sobre el faro. Peter señala las estanterías y, al elegir un objetivo, levanta la linterna. El ámbar guía hacia una lectura concreta y el lima marca la decisión del lector. Cada ficha lleva una recomendación breve escrita en la voz de Peter y una pequeña prueba original para hoy. Las cubiertas ilustradas llevan crédito de LectorLab para distinguirlas de las ediciones comerciales.
+
+Los siete objetivos usan las selecciones del catálogo. La portada puede enlazar a una selección mediante `?objetivo=foco-y-habitos`. En móvil se pueden ampliar las baldas y deslizar cada una por separado. Los marcadores se guardan en el navegador. La biblioteca funciona independientemente de las cuentas de LectorApp.

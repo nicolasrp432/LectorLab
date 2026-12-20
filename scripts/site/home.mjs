@@ -36,8 +36,8 @@ export function home() {
     <div class="own-grid">${ownProduct(notebooks)}${ownProduct(course)}</div>
   </section>
   <section class="path-section section-pad" id="habilidades">
-    ${sectionIntro('04 / AHORA, TU HISTORIA', '¿Qué te gustaría<br><em>hacer mejor?</em>', 'Una selección de libros y una pequeña práctica para empezar por algo que te importe.', '<a class="text-link" href="/habilidades/">Explora las 7 habilidades ↗</a>')}
-    <div class="path-grid">${routes.map(([n,name,slug,title,desc])=>`<a class="path-card" href="/habilidades/${slug}/"><div class="path-top"><span>${n}</span><span>${name}</span><span aria-hidden="true">↗</span></div><h3>${title}</h3><p>${desc}</p></a>`).join('')}</div>
+    ${sectionIntro('04 / AHORA, TU HISTORIA', '¿Qué te gustaría<br><em>hacer mejor?</em>', 'Una selección de libros y una pequeña práctica para empezar por algo que te importe.', '<a class="text-link" href="/habilidades/">Entrar en la biblioteca de Peter ↗</a>')}
+    <div class="path-grid">${routes.map(([n,name,slug,title,desc])=>`<a class="path-card" href="/habilidades/?objetivo=${slug}"><div class="path-top"><span>${n}</span><span>${name}</span><span aria-hidden="true">↗</span></div><h3>${title}</h3><p>${desc}</p></a>`).join('')}</div>
   </section>
   <section class="curated-section section-pad" id="estanteria">
     ${sectionIntro('05 / UNA ESTANTERÍA CON INTENCIÓN', 'Menos acumular.<br><em>Más encontrar.</em>', 'Tres puntos de partida. Cada libro tiene una razón para estar aquí y una habilidad que puedes practicar.', '<a class="text-link" href="/tienda/?tipo=book">Ver todos los libros ↗</a>')}

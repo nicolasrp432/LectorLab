@@ -1,3 +1,4 @@
+import { library } from './library.mjs';
 import { readingLab } from "./reading-lab.mjs";
 import { labPlatform } from "./lab-platform.mjs";
 import { samples } from "../../src/data/lab-scenes.js";
@@ -24,29 +25,7 @@ const courseCta = (id = "course-cta") =>
 /* HABILIDADES                                                         */
 /* ================================================================== */
 function skillsHub() {
-  const spines = skills
-    .map(
-      (s, i) => `<a class="spine spine--${s.color}" href="/habilidades/${s.slug}/" style="--h:${78 + ((i * 37) % 22)}%;--w:${54 + ((i * 13) % 18)}px" aria-label="${esc(s.name)}">
-          <span class="spine-num">${s.num}</span><span class="spine-title">${esc(s.name)}</span>${icon(s.icon, "spine-icon")}
-        </a>`,
-    )
-    .join("");
-  const body = `
-      <section class="page-hero section-pad">
-        <nav class="crumbs" aria-label="Migas"><a href="/">Inicio</a><span>/</span><span aria-current="page">Habilidades</span></nav>
-        <div class="page-hero-grid">
-          <div>
-            <p class="eyebrow">LA BIBLIOTECA DE HABILIDADES</p>
-            <h1 class="page-title">Lee una idea.<br /><em>Entrena una habilidad.</em></h1>
-            <p class="page-lead">Elige un lomo de la estantería. Cada habilidad incluye los libros que recomendamos, por qué leerlos y un ejercicio para empezar hoy.</p>
-          </div>
-          <div class="shelf" aria-label="Estantería de habilidades">
-            <div class="shelf-row">${spines}</div>
-            <div class="shelf-board" aria-hidden="true"></div>
-            <span class="shelf-note" aria-hidden="true">Pasa el cursor.<br /><i>Saca un libro.</i></span>
-          </div>
-        </div>
-      </section>
+  const body = `${library()}
       <section class="skills-section section-pad">
         <div class="skill-grid">${skills.map((s) => skillCard(s, { heading: "h2" })).join("")}</div>
       </section>
@@ -54,10 +33,10 @@ function skillsHub() {
   return {
     path: "habilidades/index.html",
     html: layout({
-      title: "Habilidades que se aprenden leyendo — LectorLab",
+      title: "La biblioteca de Peter — LectorLab",
       description: "Hablar en público, vender, negociar, dinero, foco o pensamiento científico: libros recomendados y ejercicios para aprender cualquier habilidad leyendo.",
       path: "/habilidades/",
-      entry: "/src/site.js",
+      entry: "/src/library.js",
       active: "skills",
       page: "skills",
       body,
@@ -88,7 +67,7 @@ function skillPage(s, idx) {
   const gadgetCards = s.gadgets.map((id) => productCard(getProduct(id))).join("");
   const body = `
       <section class="page-hero skill-hero skill-hero--${s.color} section-pad">
-        <nav class="crumbs" aria-label="Migas"><a href="/">Inicio</a><span>/</span><a href="/habilidades/">Habilidades</a><span>/</span><span aria-current="page">${esc(s.name)}</span></nav>
+        <nav class="crumbs" aria-label="Migas"><a href="/">Inicio</a><span>/</span><a href="/habilidades/?objetivo=${s.slug}">Biblioteca</a><span>/</span><span aria-current="page">${esc(s.name)}</span></nav>
         <div class="page-hero-grid">
           <div>
             <p class="eyebrow">HABILIDAD ${s.num} · ${esc(s.tag)}</p>

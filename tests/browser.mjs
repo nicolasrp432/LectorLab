@@ -5,7 +5,7 @@ import { resolve, extname, join } from 'node:path';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import worker from '../worker/index.js';
-import { kit } from '../src/data/catalog.js';
+import { skills, kit } from '../src/data/catalog.js';
 import { allPages } from '../scripts/site/pages.mjs';
 
 const root = resolve('dist');
@@ -68,12 +68,45 @@ try {
   console.log(JSON.stringify({layoutIssues}));
   await page.setViewportSize({width:1440,height:1000});
   await page.emulateMedia({reducedMotion:'reduce'});
-  for(const path of ['/','/tienda/','/tienda/despues-de-leer/','/tienda/curso-lectura-rapida/','/tienda/cuadernos-lectorlab/','/laboratorio/',kit.lab,'/laboratorio/mesa/','/habilidades/comunicar/']) {
+  for(const path of ['/','/tienda/','/tienda/despues-de-leer/','/tienda/curso-lectura-rapida/','/tienda/cuadernos-lectorlab/','/laboratorio/',kit.lab,'/laboratorio/mesa/','/habilidades/','/habilidades/comunicar/']) {
     await page.goto(base+path,{waitUntil:'networkidle'});
     const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
     for(const v of result.violations) accessibility.push({path,id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))});
   }
   await writeFile('tmp/qa/accessibility.json',JSON.stringify(accessibility,null,2));
+  // Library recommendations, the shared title in two goals, and saved books.
+  await page.goto(base+'/habilidades/',{waitUntil:'networkidle'});
+  assert.equal(await page.locator('.lib-volume').count(),18);
+  const lit = page.locator('.lib-row.lit .lib-volume.lit');
+  for(const entry of skills){
+    await page.locator('.lib-goal').click();
+    await page.locator(`[data-goal="${entry.slug}"]`).click();
+    assert.equal(await lit.getAttribute('data-id'),entry.books[0]);
+    for(const id of entry.books.slice(1)){
+      await page.locator('.lib-more').click();
+      assert.equal(await lit.getAttribute('data-id'),id);
+    }
+  }
+  await page.goto(base+'/habilidades/?objetivo=foco-y-habitos',{waitUntil:'networkidle'});
+  await page.locator('.lib-suggestion').click();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.locator('#lib-name').innerText(),'Enfócate');
+  assert.equal(await page.locator('.lib-practice').getAttribute('href'),'/habilidades/foco-y-habitos/#ejercicio');
+  await page.locator('.lib-save').click();
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({width:390,height:844});
+  await page.reload({waitUntil:'networkidle'});
+  await page.locator('.lib-list').click();
+  await page.locator('.lib-saved div button').click();
+  assert.equal(await page.locator('.lib-save').getAttribute('aria-pressed'),'true');
+  await page.locator('.lib-save').click();
+  await page.keyboard.press('Escape');
+  await page.locator('.lib-zoom').click();
+  assert.ok(await page.locator('.lib-row').first().evaluate(row=>row.scrollWidth>row.clientWidth));
+  await page.locator('.lib-zoom').click();
+  await page.setViewportSize({width:1440,height:1000});
+  console.log('PASS: library selection, lighting, navigation, deep links, saved books and mobile zoom.');
   await page.goto(base+'/',{waitUntil:'networkidle'});
   await page.evaluate(()=>document.fonts.ready);
   const fonts=await page.evaluate(()=>[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family.replaceAll('"','')+' '+f.style));
