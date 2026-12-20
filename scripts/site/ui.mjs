@@ -1,3 +1,4 @@
+import { lightHint } from './daylight.mjs';
 import { navigation } from './navigation.mjs';
 /**
  * Piezas compartidas del sitio: layout, cabecera, pie, iconos y componentes.
@@ -114,6 +115,7 @@ export function layout({ title, description, path, body, entry, active = "", pag
     <link rel="icon" href="/assets/mark.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/SpaceGrotesk.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="preload" href="/fonts/bricolage-grotesque-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
+    ${lightHint(page)}
     ${extraHead}
     <script type="module" src="${entry}"></script>
   </head>

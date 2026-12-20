@@ -206,3 +206,20 @@ La ventana de la biblioteca, la fachada del gabinete, las velas del barco y el h
 Cada enlace funciona con la navegación del navegador. Si admite transiciones entre documentos, la ilustración elegida se amplía al dar paso a la nueva escena. La barra permanece sobre el cambio de plano. Al reducir el movimiento o pausarlo, la navegación es directa. El menú se puede cerrar con Escape, el botón de cierre, «Explorar» o tocando el fondo.
 
 El contador representa únicamente los sellos guardados en este navegador. Suma el club y los cinco mundos y se actualiza al conseguir un sello, volver a la página o cambiar la colección en otra pestaña. Una raya indica que el navegador impide consultarlos. Los XP y la cuenta de LectorApp son independientes.
+
+## La luz del puerto
+
+La portada, la carta de destinos, la biblioteca, el gabinete, el barco y el reto del faro siguen el reloj local del lector. Bermeo es el escenario. Los horarios son una decisión artística y no dependen de la ubicación ni de la fecha astronómica. La historia de Peter junto al zorro conserva su noche propia.
+
+| Transición local | Señales en el muelle |
+| --- | --- |
+| 05:30 – 06:40 | La bruma rosada va cubriendo las estrellas y se apaga el haz. |
+| 07:35 – 09:15 | La luz se aclara sobre el acantilado y aparecen reflejos turquesa. |
+| 16:30 – 18:20 | El cielo se vuelve cobre y las ventanas recogen la luz baja. |
+| 19:20 – 21:00 | Se enciende el faro. La luna se refleja en el agua y las gaviotas se retiran. |
+
+Entre franjas se mantiene la escena. El reloj de la portada y el de «Explorar» permiten probar cualquiera de los cuatro ambientes en la pestaña actual. La vista previa se cancela al elegir «Automática» o a los cinco minutos. No modifica el pasaporte ni se comparte con LectorApp.
+
+Conservar la linterna del muelle en el 92,1 % del ancho y el 29,2 % del alto. La luz afecta al paisaje y a los reflejos. El papel de lectura, las cubiertas, los sellos y los controles conservan sus colores. En el gabinete hay dos encuadres con el mismo límite de 700 px que los objetos interactivos.
+
+La función lightPlan de src/harbor-time.js determina qué imagen anticipar y qué mezcla utilizar. Cargar solo las capas necesarias para cada escena, esperar a que estén listas antes del fundido y respetar la pausa y el movimiento reducido. Las imágenes de respaldo permiten seguir leyendo sin JavaScript.

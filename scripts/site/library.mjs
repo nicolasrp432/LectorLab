@@ -72,7 +72,7 @@ function volume(id) {
 
 export function library(){
   return `<section class="library" aria-labelledby="lib-title">
-    <img class="lib-bg" src="/assets/biblioteca/sala.webp" alt="" fetchpriority="high">
+    <div class="lib-bg" data-landscape aria-hidden="true"><noscript><img src="/assets/biblioteca/sala.webp" alt=""></noscript></div>
     <div class="lib-room">
       <div class="lib-guide">
         <div class="lib-heading">

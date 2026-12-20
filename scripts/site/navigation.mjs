@@ -1,3 +1,4 @@
+import { lightPicker } from './daylight.mjs';
 import { club } from '../../src/data/club.js';
 
 const places = [
@@ -46,11 +47,12 @@ export function navigation(active,star,book){
             <div class="port-top">
               <h2 id="port-title">¿Adónde <em>vamos?</em></h2>
               <span class="port-coordinate" aria-hidden="true">BERMEO &nbsp; ✦ &nbsp; BIZKAIA</span>
+              ${lightPicker()}
               <button type="button" class="port-close" aria-label="Cerrar mapa" hidden>${svg('<path d="m6 6 12 12M6 18 18 6"/>')}</button>
             </div>
             <div class="port-places">${places.map(([key,url,name,detail],i)=>`
               <a class="port-place" data-stop="${key}" href="${url}"${current(key)}>
-                <i class="port-art" aria-hidden="true"></i>
+                <i class="port-art" aria-hidden="true"><i></i></i>
                 <span class="port-pin" aria-hidden="true"><span>0${i+1}</span><b>Estás aquí</b></span>
                 <span class="port-caption"><strong>${name}</strong><span>${detail}</span></span>${win}
               </a>`).join('')}

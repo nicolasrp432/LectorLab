@@ -1,0 +1,117 @@
+/* A clock, shared between the chart and the pier. The native picker also
+   works with a keyboard and the platform's own touch controls. */
+.harbor-clock[hidden]{display:none}
+.harbor-clock{display:inline-flex;position:relative;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;min-width:44px;padding:0 14px;cursor:pointer;flex:none;
+  color:#ffe0a2;background:#062021b8;border:1px solid #ffe6ad66;border-radius:28px}
+.harbor-clock b{font:600 14px/1 var(--sans, sans-serif);font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none;color:#fff4da}
+.harbor-clock:after{content:'';border:solid currentColor;border-width:0 1.5px 1.5px 0;width:5px;height:5px;transform:rotate(45deg);margin:-3px 1px 0 2px}
+.harbor-clock select{position:absolute;inset:0;width:100%;height:100%;font-size:16px;opacity:0;cursor:pointer}
+.harbor-clock:hover{background:#214743}
+.harbor-clock:focus-within{outline:3px solid #ffd687;outline-offset:3px}
+.harbor-clock path{display:none}
+.harbor-clock[data-phase=alba] [data-hour=alba],.harbor-clock[data-phase=dia] [data-hour=dia],
+.harbor-clock[data-phase=ocaso] [data-hour=ocaso],.harbor-clock[data-phase=noche] [data-hour=noche]{display:block}
+@media(max-width:930px){
+ .port .port-coordinate{display:none}
+ .port-top .harbor-clock{margin-left:auto}
+}
+@media(max-width:600px){
+ .port .harbor-clock,.dusk-footer .harbor-clock{padding:0 10px;gap:5px}
+ .port .harbor-clock b,.port .harbor-clock:after,.dusk-footer .harbor-clock:after{display:none}
+ .dusk-footer .harbor-clock b{font-size:12px}
+ .chapter-hero .dusk-footer{gap:7px;letter-spacing:.04em}
+}
+@media(max-width:378px){
+ .dusk-footer .harbor-clock b{display:none}
+ .chapter-hero .dusk-footer a{gap:4px}
+ .port .port-top h2{font-size:clamp(21px,6.8vw,25px)}
+}
+
+[data-landscape]{isolation:isolate;pointer-events:none}
+.harbor-film,.pp-sky [data-landscape],[data-landscape] img,[data-landscape]:after{
+ position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}
+.lib-bg img{object-fit:cover;object-position:inherit}
+.lib-bg .harbor-film{object-position:inherit}
+html[data-light]{--beacon:calc(var(--sky-night) + var(--dawn) * .32 + var(--sunset) * .75)}
+html[data-light] [data-landscape]:after{content:''}
+html[data-light] .dusk-coast:after{
+ background:radial-gradient(ellipse at 63% 53%,#ffd6a44a,transparent 37%);
+ opacity:var(--dawn)}
+html[data-light] .dusk-pan .dusk-ray,html[data-light] .dusk-pan .dusk-lamp,
+html[data-light] .pp-sky .pp-beam{filter:opacity(var(--beacon))}
+html[data-light] .dusk-gulls{opacity:calc(1 - var(--sky-night) * .95);color:color-mix(in srgb,#163343 calc(var(--day) * 100%),#fff3ce)}
+html[data-light] .dusk-water{filter:hue-rotate(calc(var(--sky-night) * 150deg)) saturate(.62)}
+html[data-light] .dusk-motes{opacity:calc(.32 + var(--sunset)*.6 + var(--sky-night)*.48)}
+html[data-light] .dusk-peter img{filter:drop-shadow(3px 0 3px #ffc56963) drop-shadow(-8px 8px 12px #280c0352)
+ brightness(calc(1 + .06 * var(--day) - .08 * var(--sky-night)))}
+html[data-light] .dusk-pan:after{background:
+ linear-gradient(90deg,#021f1ce3 0%,#03211fc6 32%,#04201d75 47%,transparent 66%),
+ linear-gradient(0deg,#020f0cd6,transparent 19%,transparent 75%,#031c1b4a)}
+.harbor-mist,.harbor-stars{position:absolute;pointer-events:none}
+.harbor-mist{inset:32% 14% 40% 14%;opacity:var(--dawn,0);
+ background:radial-gradient(ellipse 52% 12% at 45% 60%,#ffe4d183,transparent),
+ radial-gradient(ellipse 32% 11% at 63% 53%,#fffbef6b,transparent)}
+.harbor-stars{inset:4% 12% 58% 23%;opacity:var(--sky-night,0)}
+.harbor-stars:after,.harbor-stars:before{content:'';position:absolute;inset:0;
+ background:radial-gradient(circle at 50% 20%,#fffbe6 1px,#fff3cb38 2px,transparent 4px),
+ radial-gradient(circle at 62% 65%,#fff5cf 1px,transparent 2.5px),
+ radial-gradient(circle at 80% 47%,white .75px,transparent 2px),
+ radial-gradient(circle at 36% 80%,white .65px,transparent 2px),
+ radial-gradient(circle at 88% 18%,#fff5cf .85px,transparent 2.5px)}
+.harbor-stars:before{transform:translate(-12%,7%) scale(.67)}
+/* Interior light never covers headlines, shelves, book jackets or actions. */
+html[data-light] .pp-sky [data-landscape]:after,html[data-light] .lib-bg:after{
+ background:linear-gradient(180deg,#fa676187,transparent 64%),radial-gradient(ellipse at 45% 52%,#ffa035bc,transparent 53%);
+ mix-blend-mode:hard-light;opacity:calc(var(--sunset) + var(--dawn) * .44)}
+html[data-light] .pp-lead{z-index:2;pointer-events:none}
+html[data-light] .pp-sky:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:radial-gradient(ellipse 32% 33% at 23% 4%,#001f32d9,transparent);opacity:calc(1 - var(--sky-night))}
+html[data-light] .pp-sky .pp-lamp{filter:opacity(calc(.25 + .75 * var(--beacon)))}
+html[data-light] .cab-sun{filter:opacity(calc(1 - var(--sky-night)))}
+html[data-light] .cab-scene:after{
+ background:radial-gradient(ellipse at 35% 18%,#ff772e81,transparent 50%);mix-blend-mode:overlay;opacity:var(--sunset)}
+html[data-light] .cab-scene .harbor-film{filter:saturate(calc(1 - .18 * var(--day)))}
+html[data-light] .cab-motes{opacity:calc(1 - var(--sky-night) * .73)}
+html[data-light] .lib-peter:after{filter:opacity(calc(.3 + .7 * var(--beacon)))}
+/* The same compass light reaches Memo's paper coast, behind the exercise. */
+html[data-light] .voy-panorama:after{background:#072e42;opacity:calc(var(--sea,0) * .14)}
+html[data-light] .voy-panorama .voy-shore:before{content:'';position:absolute;inset:0;
+ background:var(--moon-coast,none) center/100% 100% no-repeat;opacity:calc(var(--sea,0) * var(--sky-night))}
+html[data-light] .voy-panorama{
+ --ivory:color-mix(in srgb,#05223e calc(var(--sea,0) * var(--sky-night) * 100%),#faf6eb)}
+html[data-light] .voy-panorama .voy-east:after{z-index:2}
+html[data-light] .voy-light{z-index:1}
+@media(max-aspect-ratio:1/1){
+ html[data-light] .voy-panorama .voy-haze{background:radial-gradient(ellipse 66% 52% at 50% 50%,var(--ivory) 40%,transparent 80%)}
+}
+html[data-light] .voy-panorama .voy-light{opacity:calc(.12 + .88 * var(--beacon))}
+html[data-light] .voyage:not(.is-live) .ll-dock{background-size:100% 100%}
+html[data-light] .voyage:not(.is-live) .ll-dock:before{content:'';position:absolute;inset:0;pointer-events:none;
+ background:var(--moon-coast,none) center/100% 100% no-repeat;opacity:var(--sky-night)}
+html[data-light] .voy-landed .ll-replay{background:#fffaf0;color:#16382e}
+.port-menu[open] .port-art i{position:absolute;inset:0;z-index:-1;background-image:var(--day-map,none);
+ background-size:inherit;background-position:inherit;opacity:calc(var(--day,0) + var(--dawn,0) * .82)}
+html[data-light] .port-art:after{background:linear-gradient(0deg,#021411 0%,#04161aea 10%,#0213109e 30%,transparent 54%),
+ linear-gradient(160deg,rgba(8,51,108,calc(.44 * var(--sky-night))),transparent 58%),
+ linear-gradient(145deg,rgba(253,159,80,calc(.36 * var(--sunset) + .26 * var(--dawn))),transparent 63%)}
+@media(max-width:800px) and (orientation:portrait){
+ html[data-light] .dusk-scene{background:linear-gradient(#041c34 0%,var(--night) 30%)}
+ html[data-light] .dusk-pan{top:clamp(29px,calc(94px - 12vw),55px);mask-image:linear-gradient(transparent,#000 8%)}
+ html[data-light] .dusk-pan:after{background:linear-gradient(0deg,var(--night) 0%,transparent 12%,transparent 80%,#041f1da1)}
+ html[data-light] .pp-sky:before{background:radial-gradient(ellipse 34% 35% at 26% 3%,#041931d9,transparent)}
+}
+@keyframes harbor-stars{0%,100%{opacity:.23}45%{opacity:.97}80%{opacity:.45}}
+@keyframes harbor-mist{from{transform:translateX(-9%)}to{transform:translateX(12%)}}
+@keyframes harbor-sweep{from{rotate:-16deg}to{rotate:13deg}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=off])[data-light] :is(.dusk-water,.dusk-motes,.dusk-peter img,.dusk-gulls,.harbor-mist,.harbor-stars,.cab-motes,.voy-light,.port-art i){
+   transition:opacity 1.65s ease,filter 1.65s ease,color 1.65s ease}
+ html[data-motion=on] :is([data-landscape],.voy-panorama):after,html[data-motion=on] .pp-sky:before{
+   transition:opacity 1.65s ease}
+ html[data-motion=on] :is(.dusk-lamp,.dusk-ray,.pp-beam,.pp-lamp,.cab-sun,.cab-scene .harbor-film){transition:filter 1.65s ease}
+ html[data-motion=on] .harbor-stars:after,html[data-motion=on] .harbor-stars:before{animation:harbor-stars 4.7s ease-in-out infinite}
+ html[data-motion=on] .harbor-stars:before{animation-delay:-2.2s;animation-duration:6.4s}
+ html[data-motion=on] .harbor-mist{animation:harbor-mist 22s ease-in-out infinite alternate}
+ html[data-motion=on] .voy-landed .voy-light{animation:harbor-sweep 7s ease-in-out infinite alternate}
+}

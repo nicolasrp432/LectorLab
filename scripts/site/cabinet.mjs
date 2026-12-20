@@ -35,9 +35,10 @@ export function cabinet(){
   return `<section class="cab" aria-labelledby="cab-title">
     <div class="cab-room">
       <div class="cab-stage">
-        <picture><source media="(max-width: 700px)" srcset="/assets/gabinete/vertical.webp">
-          <img class="cab-scene" src="/assets/gabinete/amanecer.webp" alt="Peter te recibe en el mostrador del faro al amanecer." fetchpriority="high">
-        </picture>
+        <div class="cab-scene" data-landscape role="img" aria-label="Peter te recibe en el mostrador del faro.">
+          <noscript><picture><source media="(max-width: 700px)" srcset="/assets/gabinete/vertical.webp">
+          <img src="/assets/gabinete/amanecer.webp" alt=""></picture></noscript>
+        </div>
         <img class="cab-jacket" src="${kit.image}" alt="">
         <div class="cab-sun"></div><div class="cab-light"></div>
         <div class="cab-motes" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="left:${16+i*29%72}%;top:${8+i*23%64}%"></i>`).join('')}</div>
