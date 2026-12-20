@@ -1,3 +1,4 @@
+import { gesture as peterGesture } from './peter-motion.js';
 import './atlas.css';
 import { gsap } from 'gsap';
 import { worldIds, worldKeys as keys, markVisited } from './passport-keys.js';
@@ -181,7 +182,7 @@ export function setupAtlas(motion) {
     const route = new URL(document.querySelector('.ll-enter').href);
     route.searchParams.set('utm_content','atlas');
     const title = items[i].dataset.stamp;
-    panel(title,`<img class="at-won" src="${stamps[i]}" alt="">
+    panel(title,`<div class="p-medal"><div class="p-prize" aria-hidden="true"><img src="/assets/biblioteca/peter-0.webp" width="625" height="625" alt=""></div><img class="at-won" src="${stamps[i]}" alt=""></div>
       <p>${why || 'Sello conseguido en '+items[i].dataset.name+'.'}</p>
       <strong>${done?'¡Pasaporte completo!':count()+' de '+size+' sellos'}</strong>
       ${done?'<a class="btn" href="'+route+'" referrerpolicy="no-referrer">Abrir LectorApp ↗</a>':'<button type="button" class="btn at-onward">Siguiente reto →</button>'}
@@ -195,6 +196,7 @@ export function setupAtlas(motion) {
       play.focus({preventScroll:true});
     };
     find('.at-save').onclick=()=>downloadSeal(seals[i],i?'LectorLab-'+title.replaceAll(' ','-'):undefined);
+    if(why && !motion.stopped)peterGesture(find('.p-prize'),'win');
     if (!motion.stopped) gsap.from(find('.at-won'),{scale:1.42,rotation:-22,opacity:0,ease:'back.out(2)',duration:.52});
   }
   function challenge(i) {

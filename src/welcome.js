@@ -1,3 +1,4 @@
+import { gesture } from './peter-motion.js';
 import { worldKeys } from './passport-keys.js';
 import './welcome.css';
 
@@ -77,6 +78,7 @@ export function setupWelcome(reward, motion) {
     panel.scrollTop = 0;
     greeting.focus({preventScroll:true});
     if (showStamp && !motion.stopped && seal.animate) {
+      gesture(panel.querySelector('.p-prize'),'win');
       seal.animate([
         {opacity:0,transform:'rotate(-24deg) scale(1.42)'},
         {opacity:1,transform:'rotate(-6deg) scale(.93)',offset:.58},

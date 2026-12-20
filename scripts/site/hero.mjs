@@ -24,6 +24,7 @@ function scene() {
     <div class="dusk-cast">
       <div class="dusk-peter">
         <span class="return-hello" aria-hidden="true"></span><button type="button" class="dusk-hello" hidden aria-label="Saludar a Peter" aria-expanded="false"></button><span class="dusk-hi" hidden role="status">¿Leemos juntos?</span>
+        <button type="button" class="dusk-turn" hidden aria-label="Pasar página con Peter" title="Pasar página con Peter"></button>
         <img src="/assets/peter-reading-cutout.webp" width="850" height="1062" fetchpriority="high" alt="Peter con un libro abierto en el muelle de Bermeo">
       </div>
       <a class="dusk-book" data-browse href="${product}#adelanto" aria-label="Hojear Después de leer">

@@ -1,3 +1,4 @@
+import { gesture } from './peter-motion.js';
 import { voiceButton, stopVoice } from './voice.js';
 import { setupHomecoming } from './homecoming.js';
 import './coast.css';
@@ -33,9 +34,9 @@ export function setupCover(motion) {
     }
     reply.hidden = !open;
     if (!open || motion.stopped) return;
+    gesture(otter,'hello');
     greeting = gsap.context(()=>{
       gsap.timeline()
-        .to('.dusk-peter',{rotation:-4,y:-5,repeat:1,yoyo:true,duration:.32,ease:'sine.inOut'})
         .from(reply,{y:9,scale:.72,opacity:0,duration:.42,ease:'back.out(1.7)'},.12)
         .fromTo('.dusk-open svg',{rotation:-12},{rotation:12,repeat:3,yoyo:true,duration:.18},.35)
         .to('.dusk-open svg',{rotation:0,duration:.2});
@@ -43,6 +44,14 @@ export function setupCover(motion) {
   }
   hello.onclick = ()=>greet(reply.hidden);
   const otter=get('.dusk-peter');
+  const page=get('.dusk-turn');
+  hello.addEventListener('pointerenter',e=>{
+    if(e.pointerType==='mouse' && !motion.stopped)gesture(otter,'near');
+  });
+  page.onclick=()=>{
+    if(!reply.hidden)greet(false);
+    gesture(otter,'turn');
+  };
   otter.addEventListener('focusout',e=>{
     if(e.relatedTarget && !otter.contains(e.relatedTarget) && !reply.hidden)greet(false);
   });
@@ -62,7 +71,8 @@ export function setupCover(motion) {
   function motionMode(stopped) {
     toggle.setAttribute('aria-pressed',String(stopped));
     toggle.setAttribute('aria-label',(stopped?'Activar':'Pausar')+' animaciones de la web');
-    greet(false);
+    page.hidden=stopped;
+    greeting?.revert();
     ctx?.revert();
     activity=null;
     if(stopped) return;

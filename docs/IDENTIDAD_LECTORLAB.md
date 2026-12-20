@@ -279,3 +279,13 @@ La mirada de Peter sigue primero la acción y después vuelve al libro. Al salud
 Cada pose conserva su ilustración original. Al añadir una, registrar en `src/peter-features.js` el centro, los dos radios y la inclinación de cada ojo, junto con el centro y el radio del iris. Para las poses que hablan, marcar también la unión del hocico bajo la nariz, el ángulo y la amplitud. Usar píxeles de la placa original y comprobar el encuadre vertical y horizontal. Mantener el brillo de los ojos, el pelo, las vibrisas y las proporciones. La misma mirada acompaña las dos capas de luz durante un fundido.
 
 El gesto de la boca sigue la intensidad, el timbre y los silencios del audio que ha elegido el lector. Mantenerlo pequeño y evitar dientes humanos. Comprobar el saludo, la recomendación, el sello y la lectura completa de la carta con su posdata. Una pausa devuelve el hocico al reposo. El lector puede escuchar la voz con la ilustración quieta.
+
+## Lenguaje corporal de Peter
+
+En el muelle, Peter baja la mirada al libro después de la entrada. Al saludarlo, los ojos se adelantan a la cabeza y el cuello acompaña el gesto. Mientras habla, un asentimiento leve sigue el inicio de la frase. Cuando el lector cierra el saludo, Peter termina el gesto antes de volver al libro. Mantener el cuerpo apoyado sobre las patas.
+
+La primera hoja se vuelve sola. Las siguientes esperan entre 14 y 22 segundos y dejan espacio para escuchar. Tocar el libro de Peter o activar «Pasar página con Peter» con el teclado también pasa la hoja. La cubierta de «Después de leer» sigue abriendo la muestra. El lomo fija el eje, el papel se curva y el borde exterior termina el movimiento sobre la otra pila.
+
+En los cinco mundos, Peter señala el sello nuevo y asiente. En el club acompaña el golpe del tampón con la cabeza y la pata, manteniendo el otro apoyo en la mesa. Reservar la reacción corporal para el primer logro. Consultar el álbum conserva el sello.
+
+Para una nueva postura, medir el volumen de la cabeza, el hocico, la base del cuello y la articulación del brazo sobre la misma ilustración que los ojos. Comprobar la silueta y los puntos de contacto en móvil y escritorio. Con movimiento reducido se mantiene la ilustración original y la escucha voluntaria. Si WebGL no está disponible, se conservan los ojos, la voz, el giro de página y una inclinación más sencilla.

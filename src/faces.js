@@ -1,3 +1,4 @@
+import { bodyFor } from './peter-motion.js';
 import { poseFor, paint } from './peter-features.js';
 import './faces.css';
 
@@ -8,7 +9,7 @@ export function speaker(job){
 }
 
 const selector=[
-  '.p-actor','.dusk-peter img','.lib-peter img','.lib-reader img','.studio-peter img',
+  '.p-actor','.p-prize img','.dusk-peter img','.lib-peter img','.lib-reader img','.studio-peter img',
   '.night-actor.otter img','img.night-duo','.book-invite-art img:first-child',
   '.at-peter img','.quick-intro img','.peter-guide img','.peter-quote img'
 ].join(',');
@@ -31,6 +32,7 @@ function register(img,pose){
   }
   const canvas=document.createElement('canvas');
   canvas.setAttribute('aria-hidden','true');
+  canvas.className='p-expression';
   img.before(rig);
   rig.append(img,canvas);
   const [a,b,m]=pose;
@@ -43,6 +45,7 @@ function register(img,pose){
   ctx.bounds=[left,top,canvas.width,canvas.height];
   ctx.translate(-left,-top);
   const face={img,canvas,pose,ctx,rig,dialog:rig.closest('dialog')};
+  face.body=bodyFor(face);
   face.fit=()=>{
     const w=img.clientWidth,h=img.clientHeight,iw=img.naturalWidth,ih=img.naturalHeight;
     if(!iw || !w || !h)return;
@@ -55,9 +58,11 @@ function register(img,pose){
       left:((w-iw*sx)*px+left*sx)+'px',top:((h-ih*sy)*py+top*sy)+'px',
       width:canvas.width*sx+'px',height:canvas.height*sy+'px'
     });
+    face.plate={left:((w-iw*sx)*px)+'px',top:((h-ih*sy)*py)+'px',width:iw*sx+'px',height:ih*sy+'px'};
+    face.skin?.resize();
     face.ready=true;
   };
-  img.addEventListener('load',face.fit,{once:true});
+  img.addEventListener('load',()=>{face.fit();wake?.();},{once:true});
   return face;
 }
 
@@ -71,6 +76,7 @@ export function setupFaces(motion){
     document.documentElement.dataset.motion==='off';
   const reset=f=>{
     f.ctx.clearRect(...f.ctx.bounds);
+    f.body?.stop();
     f.x=f.y=0;
     f.last=null;
   };
@@ -114,7 +120,7 @@ export function setupFaces(motion){
     if(attention && now>=attention.until)attention=null;
     const lid=blink(now-lidAt);
     const smile=now-reactAt;
-    let moving=false;
+    let moving=false,nextPose=Infinity;
     for(const f of visible){
       if(!f.ready || (active && active!==f.dialog))continue;
       const isVoice=talking?.contains(f.img);
@@ -129,23 +135,31 @@ export function setupFaces(motion){
         tx=f.pose[0][4]>30 ? .2 : -.12;
         ty=-.21;
       }
+      const body=f.body?.update(now,dt,tx,ty,isVoice,now-lastAccent);
+      if(body){
+        tx=body.tx;ty=body.ty;
+        nextPose=Math.min(nextPose,body.next);
+        moving ||= body.active;
+      }
       // Fast acquisition, slower release. Smooth independently of frame rate.
       const k=1-Math.exp(-dt/(engaged||isVoice?48:86));
       f.x=(f.x||0)+k*(tx-(f.x||0));
       f.y=(f.y||0)+k*(ty-(f.y||0));
       const state={
         x:Math.round(f.x*200)/200,y:Math.round(f.y*200)/200,
-        lid:Math.max(lid,smile>=0&&smile<620 ? .13*Math.sin(Math.PI*smile/620):0),
+        lid:Math.max(lid,body?.lid||0,smile>=0&&smile<620 ? .13*Math.sin(Math.PI*smile/620):0),
         jaw:isVoice?sound.jaw:0,round:isVoice?sound.round:0
       };
-      if(!f.last || Object.keys(state).some(key=>state[key]!==f.last[key])){
+      const changed=!f.last || Object.keys(state).some(key=>state[key]!==f.last[key]);
+      if(changed){
         paint(f.ctx,f.img,f.pose,state);
         f.last=state;
       }
+      f.body?.render(changed);
       if(Math.abs(f.x-tx)+Math.abs(f.y-ty)>.004 || isVoice)moving=true;
     }
     if(moving || (now>=lidAt && now<=lidAt+255) || smile<620)frame=requestAnimationFrame(tick);
-    else timer=setTimeout(wake,Math.max(12,Math.min(nextLook,lidAt,attention?.until??Infinity)-now));
+    else timer=setTimeout(wake,Math.max(12,Math.min(nextPose,nextLook,lidAt,attention?.until??Infinity)-now));
   }
   wake=()=>{
     clearTimeout(timer);
@@ -176,6 +190,7 @@ export function setupFaces(motion){
     }
     for(const [img,f] of faces){
       if(img.isConnected)continue;
+      f.skin?.release();
       resized.unobserve(img);seen.unobserve(img);faces.delete(img);visible.delete(f);
     }
     if(update)wake();
@@ -193,6 +208,7 @@ export function setupFaces(motion){
     wake();
   }
   for(const name of ['pointermove','pointerdown','focusin'])document.addEventListener(name,attend,{passive:true});
+  document.addEventListener('peter:gesture',wake);
   document.addEventListener('visibilitychange',wake);
   window.addEventListener('resize',()=>{for(const f of visible)f.fit();wake();});
   motion?.onChange(wake);
