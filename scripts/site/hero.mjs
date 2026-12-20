@@ -1,3 +1,4 @@
+import { lightPicker } from './daylight.mjs';
 import { kit, productUrl } from '../../src/data/catalog.js';
 import { esc } from './ui.mjs';
 
@@ -8,7 +9,8 @@ const product = productUrl(kit);
 function scene() {
   return `<div class="dusk-scene">
     <div class="dusk-pan" aria-hidden="true">
-      <img class="dusk-coast" src="/assets/bermeo-ocaso.webp" fetchpriority="high" width="1672" height="941" alt="">
+      <div class="dusk-coast" data-landscape><noscript><img src="/assets/bermeo-ocaso.webp" alt=""></noscript></div>
+      <div class="harbor-stars"></div><div class="harbor-mist"></div>
       <div class="dusk-ray"></div><div class="dusk-lamp"></div>
       <div class="dusk-gulls">
         ${[1,.76,.53].map((k,i)=>`<svg width="54" height="24" viewBox="0 0 54 24" style="width:${k*31}%;top:${[50,0,66][i]}%;left:${[0,36,64][i]}%" fill="currentColor">
@@ -83,6 +85,7 @@ export function coverScene(){
     <div class="dusk-footer">
       <a href="#historia">${arrow} Descubre el método</a>
       <span><svg width="16" height="19" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 22S2 14 2 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="10" cy="9" r="3"/></svg> Bermeo, Bizkaia</span>
+      ${lightPicker()}
       <button type="button" class="dusk-motion" hidden aria-label="Pausar animaciones de la web">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2h3v12H3zm7 0h3v12h-3z"/><path d="M3 1l12 7-12 7z"/></svg>
       </button>

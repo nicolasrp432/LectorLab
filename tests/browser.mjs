@@ -76,6 +76,43 @@ try {
     for(const v of result.violations) accessibility.push({path,id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))});
   }
   await writeFile('tmp/qa/accessibility.json',JSON.stringify(accessibility,null,2));
+  // Light follows local time, preserving only a short preview in this tab.
+  const harbor=await browser.newPage({timezoneId:'Europe/Madrid',viewport:{width:390,height:844},reducedMotion:'reduce'});
+  const coast=harbor.locator('[data-landscape] img').last();
+  const pick=harbor.locator('.dusk-footer select');
+  const local=(hour,minute=0)=>new Date(Date.UTC(2026,1,7,hour-1,minute));
+  await harbor.clock.setFixedTime(local(7));
+  await harbor.goto(base+'/',{waitUntil:'networkidle'});
+  assert.equal(await coast.getAttribute('src'),'/assets/luz/alba.webp');
+  const phaseAt=async (hour,minute=0)=>{
+    await harbor.clock.setFixedTime(local(hour,minute));
+    await harbor.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  };
+  await phaseAt(8,25);
+  await harbor.waitForFunction(()=>document.querySelectorAll('[data-landscape] img').length===2);
+  assert.equal(await coast.evaluate(el=>Number(el.style.opacity)),.5);
+  await phaseAt(12);
+  await harbor.waitForFunction(()=>document.documentElement.dataset.light==='dia');
+  await pick.selectOption('noche');
+  await harbor.waitForFunction(()=>document.documentElement.dataset.light==='noche');
+  assert.equal(await coast.getAttribute('src'),'/assets/luz/noche.webp');
+  assert.equal(await harbor.locator('.harbor-film').count(),1);
+  await harbor.goto(base+'/tienda/',{waitUntil:'networkidle'});
+  assert.equal(await coast.getAttribute('src'),'/assets/luz/vertical.webp');
+  await harbor.setViewportSize({width:1366,height:840});
+  await harbor.waitForFunction(()=>document.querySelector('[data-landscape] img')?.src.endsWith('luz/gabinete.webp'));
+  await phaseAt(12,5);
+  await harbor.waitForFunction(()=>document.documentElement.dataset.light==='dia');
+  assert.equal(await coast.getAttribute('src'),'/assets/gabinete/amanecer.webp');
+  await phaseAt(19);
+  await harbor.waitForFunction(()=>document.documentElement.dataset.light==='ocaso');
+  await phaseAt(23,59);
+  await harbor.waitForFunction(()=>document.documentElement.dataset.light==='noche');
+  await phaseAt(24);
+  assert.equal(await harbor.locator('.harbor-clock b').textContent(),'00:00');
+  await harbor.close();
+  console.log('PASS: local daylight, twilight blend, mobile preview, orientation, automatic return and midnight.');
+
   // Visual map, keyboard, touch and restored passport count.
   const tour=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
   const ship=await tour.newPage();

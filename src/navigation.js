@@ -1,4 +1,5 @@
 import './navigation.css';
+import { setupLight } from './harbor-light.js';
 import { clubPrefix, worldKeys } from './passport-keys.js';
 
 // Only persisted, earned seals count. A storage error is not an empty passport.
@@ -32,6 +33,7 @@ export function setupNavigation(motion){
     try { if(sessionStorage.getItem('lectorlab-motion')==='off') document.documentElement.dataset.motion='off'; }
     catch { /* Storage is optional. */ }
   }
+  setupLight(still, motion);
   function update(){
     const n=countSeals(ids);
     const previous=count.textContent;

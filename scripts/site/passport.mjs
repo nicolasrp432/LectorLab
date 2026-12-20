@@ -16,7 +16,7 @@ export function passport() {
   const body = `<section class="pp" aria-labelledby="pp-title">
     <div class="pp-scene">
       <div class="pp-sky" aria-hidden="true">
-        <img src="/assets/pasaporte/travesia.webp" alt="" fetchpriority="high">
+        <div data-landscape><noscript><img src="/assets/pasaporte/travesia.webp" alt=""></noscript></div>
         <i class="pp-lamp"></i><i class="pp-beam"></i><i class="pp-glint"></i>
       </div>
       <div class="pp-lead">
