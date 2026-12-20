@@ -229,6 +229,77 @@ try {
     console.log('PASS: closed envelope, deferred collection, deep link, alternate task, seal and duplicate prevention.');
   }
 
+  // Sound is optional. Probe the actual Web Audio graph independently of the UI.
+  {
+    const listener=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+    listener.setDefaultTimeout(10500);
+    listener.on('pageerror',err=>errors.push(err.message));
+    await listener.addInitScript(()=>{
+      window.contexts=[];
+      const Native=window.AudioContext;
+      window.AudioContext=class extends Native{
+        constructor(...args){
+          super(...args);
+          window.contexts.push(this);
+          this.probe=this.createAnalyser();
+          const connect=AudioNode.prototype.connect;
+          const destination=this.destination, analyser=this.probe;
+          AudioNode.prototype.connect=function(node,...ports){
+            if(node===destination)connect.call(this,analyser);
+            return connect.call(this,node,...ports);
+          };
+        }
+      };
+      window.audible=()=>{
+        const meter=window.contexts[0]?.probe;
+        if(!meter)return false;
+        const samples=new Float32Array(meter.fftSize);
+        meter.getFloatTimeDomainData(samples);
+        return samples.some(v=>Math.abs(v)>.001);
+      };
+    });
+    const speaker=listener.locator('.port-bar>.snd-toggle');
+    const chart=listener.locator('.port-menu summary');
+    const room=name=>listener.waitForFunction(n=>document.querySelector('.port').dataset.soundRoom===n,name);
+    await listener.goto(base+'/',{waitUntil:'networkidle'});
+    assert.equal(await speaker.getAttribute('aria-pressed'),'false');
+    assert.equal(await listener.evaluate(()=>window.contexts.length),0);
+    await speaker.tap();
+    await listener.waitForFunction(()=>window.audible());
+    await room('harbor');
+    await chart.tap();
+    const volume=listener.locator('.snd-panel input');
+    await volume.fill('32');
+    await listener.locator('.port-top select').selectOption('noche');
+    await listener.waitForFunction(()=>document.querySelector('.snd-copy span').textContent.includes('Noche'));
+    await chart.tap();
+    await listener.locator('.dusk-sample').tap();
+    await room('reading');
+    await listener.locator('.dusk-forward').tap();
+    await listener.locator('.dusk-close').tap();
+    await listener.locator('.port-pass').tap();
+    await room('deck');
+    await listener.waitForFunction(()=>window.audible());
+    assert.equal(await volume.inputValue(),'32');
+    await listener.locator('[data-page-key="cartas"]').tap();
+    await listener.locator('[data-letter="puerto"]').tap();
+    await room('desk');
+    await listener.locator('.post .snd-toggle').tap();
+    await listener.waitForFunction(()=>window.contexts[0]?.state==='suspended');
+    await listener.locator('.post-close').tap();
+    assert.equal(await speaker.getAttribute('aria-pressed'),'false');
+    await listener.goto(base+'/habilidades/',{waitUntil:'networkidle'});
+    await room('library');
+    assert.equal(await listener.evaluate(()=>window.contexts.length),0);
+    await listener.setViewportSize({width:1280,height:800});
+    await speaker.click();
+    await listener.waitForFunction(()=>window.audible());
+    await listener.goto(base+'/tienda/',{waitUntil:'networkidle'});
+    await room('cabinet');
+    await listener.close();
+    console.log('PASS: silent initial load, real signal, level, clock, rooms, tab-scoped preference and modal mute.');
+  }
+
   // Visual map, keyboard, touch and restored passport count.
   const tour=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
   const ship=await tour.newPage();

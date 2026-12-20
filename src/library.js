@@ -1,3 +1,4 @@
+import { sound } from './sound.js';
 import { libraryKey as saveKey, rememberGoal } from './passport-keys.js';
 import { motion } from './common.js';
 import './library.css';
@@ -197,6 +198,7 @@ function read(book, direction=0){
     data.id === 'como-leer-un-libro' ? 'de segunda mano ' : '';
   shop.textContent = (data.retailer ? 'Ver '+edition+'en '+data.retailer : 'Buscar en Amazon')+(data.affiliate==='true' ? ' (afiliado)' : '')+' ↗';
   bookmarks();
+  sound('paper',Math.sign(direction||0));
   if (!detail.open) open(detail);
   detail.scrollTop = 0;
   const origin = book.getBoundingClientRect();

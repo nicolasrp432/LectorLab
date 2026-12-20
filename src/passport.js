@@ -1,3 +1,4 @@
+import { sound } from './sound.js';
 import { mailbox, letterIds } from './mailbox.js';
 import { setupPost, miniature } from './post.js';
 import { motion } from './common.js';
@@ -182,6 +183,7 @@ function render(direction=0){
 }
 function go(next){
   const dir=Math.sign(tabs.indexOf(next)-tabs.indexOf(tab));
+  if(dir)sound('paper',dir);
   tab=next;
   index=page=0;
   if(location.protocol.startsWith('http')){
@@ -206,7 +208,7 @@ content.onclick=e=>{
   const {jump,turn,letter}=button.dataset;
   if(letter)return showLetter(letter,button);
   if(jump) return go(tabs.find(t=>t.dataset.pageKey===jump));
-  if(turn) page+=Number(turn);
+  if(turn){page+=Number(turn);sound('paper',Number(turn));}
   else index++;
   render(Number(turn)||1);
   const next=turn?one('[data-turn="'+turn+'"]'):one('[data-cycle]');

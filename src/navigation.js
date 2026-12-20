@@ -1,3 +1,4 @@
+import { setupSound } from './sound.js';
 import './navigation.css';
 import { setupLight } from './harbor-light.js';
 import { clubPrefix, worldKeys } from './passport-keys.js';
@@ -19,7 +20,7 @@ export function setupNavigation(motion){
     catch { /* Storage is optional. */ }
   }
   trackVisit();
-  setupLight(still, motion);
+  setupLight(still, motion,setupSound(header));
   function update(){
     const n=readProgress(ids).total;
     const previous=count.textContent;
@@ -28,7 +29,7 @@ export function setupNavigation(motion){
     const note=n===null?'No se puede consultar el progreso en este navegador':
       `${n} ${n===1?'sello conseguido':'sellos conseguidos'} de ${worldKeys.length+ids.length}`;
     pass.title=note;
-    pass.setAttribute('aria-label','Mi pasaporte · '+note);
+    pass.setAttribute('aria-label','Mi pasaporte '+(n===null?'– · '+note:note));
     if(previous && Number(previous)<n && !still()){
       count.animate?.([{transform:'scale(1)'},{transform:'scale(1.38) rotate(-8deg)'},{transform:'scale(1)'}],
         {duration:540,easing:'ease-out'});

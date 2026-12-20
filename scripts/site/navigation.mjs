@@ -35,7 +35,7 @@ export function navigation(active,star,book){
       <nav class="port-direct" aria-label="Principal">${links(primary)}</nav>
       <a class="port-try" href="/#reto" id="header-cta">Probar gratis ${win}</a>
       <a class="port-pass" href="/pasaporte/"${current('passport')} aria-label="Mi pasaporte">${svg(passport)}
-        <span>Pasaporte</span><b hidden></b>
+        <span>Pasaporte</span> <b hidden></b>
       </a>
       <details class="port-menu">
         <summary aria-controls="port-destinations">
