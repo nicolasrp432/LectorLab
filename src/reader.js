@@ -1,3 +1,4 @@
+import { bookmark } from './peter-memory.js';
 import './reader.css';
 import { gsap } from 'gsap';
 
@@ -88,6 +89,7 @@ export function setupReader(motion,dialog,book,sync) {
     const target=from+direction*(single()?1:2);
     if(target<2||target>total)return;
     page=target;
+    bookmark('sample',page);
     if(motion.stopped||large){ render();return; }
     const a=direction>0?from:target,b=direction>0?target:from;
     const draw=hinge(leaf,source(single()?a:a+1),source(b),false);
@@ -99,17 +101,19 @@ export function setupReader(motion,dialog,book,sync) {
   }
   function open(e){
     if(e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||e.button||e.defaultPrevented)return;
+    if(e.currentTarget.classList.contains('return-main') && !e.currentTarget.dataset.resume)return;
     e.preventDefault();
     if(dialog.open)return;
     const origin=book.getBoundingClientRect();
     dialog.showModal();
     sync();
     large=false;
-    page=2;
+    const requested=Number(e.currentTarget.dataset.resume);
+    page=Number.isInteger(requested)&&requested>=2&&requested<=total ? requested : 2;
     render();
     if(motion.stopped)return;
     const target=right.getBoundingClientRect();
-    const draw=hinge(leaf,source(1),source(2),true);
+    const draw=hinge(leaf,source(1),source(page),true);
     draw(0);
     left.style.visibility='hidden';
     const state={t:0};
@@ -150,9 +154,11 @@ export function setupReader(motion,dialog,book,sync) {
       },.25)
       .to(find('veil'),{opacity:0,duration:.34},.4);
   }
-  document.querySelectorAll('[data-browse]').forEach(a=>{
-    a.setAttribute('aria-haspopup','dialog');
-    a.setAttribute('aria-controls',dialog.id);
+  document.querySelectorAll('[data-browse], .return-main').forEach(a=>{
+    if(a.hasAttribute('data-browse')){
+      a.setAttribute('aria-haspopup','dialog');
+      a.setAttribute('aria-controls',dialog.id);
+    }
     a.addEventListener('click',open);
   });
   back.onclick=()=>turn(-1);

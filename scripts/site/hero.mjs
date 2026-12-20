@@ -1,5 +1,7 @@
 import { lightPicker } from './daylight.mjs';
-import { kit, productUrl } from '../../src/data/catalog.js';
+import { jacket } from './library.mjs';
+import { club } from '../../src/data/club.js';
+import { books, kit, productUrl } from '../../src/data/catalog.js';
 import { esc } from './ui.mjs';
 
 const bookIcon = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 3.5 2 4v15c4-.5 7 0 10 2 3-2 6-2.5 10-2V4c-4-.5-7 0-10 2Zm0 0v15"/></svg>`;
@@ -21,7 +23,7 @@ function scene() {
     </div>
     <div class="dusk-cast">
       <div class="dusk-peter">
-        <button type="button" class="dusk-hello" hidden aria-label="Saludar a Peter" aria-expanded="false"></button><span class="dusk-hi" hidden role="status">¿Leemos juntos?</span>
+        <span class="return-hello" aria-hidden="true"></span><button type="button" class="dusk-hello" hidden aria-label="Saludar a Peter" aria-expanded="false"></button><span class="dusk-hi" hidden role="status">¿Leemos juntos?</span>
         <img src="/assets/peter-reading-cutout.webp" width="850" height="1062" fetchpriority="high" alt="Peter con un libro abierto en el muelle de Bermeo">
       </div>
       <a class="dusk-book" data-browse href="${product}#adelanto" aria-label="Hojear Después de leer">
@@ -76,6 +78,15 @@ export function coverScene(){
       <div class="hero-prelude">${star} Lectura activa</div>
       <h1 id="hero-title"><span>Que se note</span> <em>lo que lees.</em></h1>
       <p class="chapter-lead">Aprende a recordar lo que lees y a usarlo en tu día a día con <i>Después de leer</i> y los retos de LectorApp.</p>
+      <div class="return-card" hidden>
+        <a class="return-main">
+          <span class="return-cover" aria-hidden="true"></span>
+          <span class="return-copy"><small></small><strong></strong><span class="return-go"><b></b>${arrow}</span></span>
+        </a>
+        <a class="return-stub" href="/pasaporte/?pagina=sellos" hidden>
+          <span class="return-mark" aria-hidden="true"></span><b></b><span class="return-detail"> · Ver mi pasaporte</span>
+        </a>
+      </div>
       <div class="hero-actions">
         <a class="btn" href="#reto" id="hero-cta">Probar un reto gratis ${arrow}</a>
         <a class="dusk-sample" data-browse href="${product}#adelanto">${bookIcon} Hojear el libro</a>
@@ -85,11 +96,16 @@ export function coverScene(){
     <div class="dusk-footer">
       <a href="#historia">${arrow} Descubre el método</a>
       <span><svg width="16" height="19" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 22S2 14 2 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="10" cy="9" r="3"/></svg> Bermeo, Bizkaia</span>
+      <button class="return-switch" type="button" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/><path class="return-strike" d="M3 3l18 18"/></svg>
+        <b></b>
+      </button>
       ${lightPicker()}
       <button type="button" class="dusk-motion" hidden aria-label="Pausar animaciones de la web">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2h3v12H3zm7 0h3v12h-3z"/><path d="M3 1l12 7-12 7z"/></svg>
       </button>
     </div>
   </section>
+  ${books.map(b=>`<template data-peter-book="${b.id}" data-title="${esc(b.title)}" data-stamp="${esc(club[b.id].seal)}">${jacket(b)}</template>`).join('')}
   ${reader()}`;
 }
