@@ -1,8 +1,10 @@
-import "./common.js";
+import { motion } from "./common.js";
 import "./kit.css";
 import "./checkout.js";
+import { setupStudio } from "./studio.js";
 import { backup, downloadFile, emptyIdea } from "./learning-core.js";
 
+setupStudio(motion);
 const dialog = document.querySelector("#ddl-dialog");
 function showPanel(id) {
   const panel = dialog.querySelector(`[data-view="${id}"]`);
@@ -25,7 +27,7 @@ if (new URLSearchParams(location.search).get("demo") === "1") {
 
 const video = document.querySelector("#ddl-video");
 const play = document.querySelector("#ddl-play");
-if (video.querySelector("source")) {
+if (video?.querySelector("source")) {
   document.querySelector("#ddl-transcript").hidden = false;
   function fallback() {
     video.hidden = true;
@@ -40,7 +42,7 @@ if (video.querySelector("source")) {
   video.addEventListener("error", fallback);
   document.querySelector("#ddl-transcript").addEventListener("click", () => video.pause());
 } else {
-  play.addEventListener("click", () => showPanel("intro"));
+  play.hidden = false;
 }
 
 // Sin JavaScript la portada sigue siendo un enlace al PDF completo de muestra.

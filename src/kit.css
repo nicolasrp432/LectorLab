@@ -39,7 +39,7 @@ body[data-page="kit"] { --ddl-coral: #b92c20; }
 .ddl-actions { display: flex; gap: 16px 22px; flex-wrap: wrap; align-self: start; margin-top: 8px; }
 .ddl-small { font-size: 13px; width: 100%; color: var(--muted); margin: 0; }
 .ddl-media { grid-area: 1 / 2 / 3 / 3; }
-#ddl-play, #ddl-video {
+#ddl-play:not([data-panel]), #ddl-video {
   width: 100%;
   display: block;
   background: var(--ink);
@@ -51,7 +51,7 @@ body[data-page="kit"] { --ddl-coral: #b92c20; }
   color: white;
 }
 #ddl-video { aspect-ratio: 16/9; }
-#ddl-play img { width: 100%; height: 100%; object-fit: cover; object-position: 58% center; }
+#ddl-play:not([data-panel]) img { width: 100%; height: 100%; object-fit: cover; object-position: 58% center; }
 .ddl-play-icon {
   position: absolute;
   left: 50%;
@@ -66,8 +66,8 @@ body[data-page="kit"] { --ddl-coral: #b92c20; }
   border-radius: 50%;
   box-shadow: 0 0 0 8px #ffffff38;
 }
-html[data-motion="on"] #ddl-play img { transition: transform .6s; }
-html[data-motion="on"] #ddl-play:hover img { transform: scale(1.035); }
+html[data-motion="on"] #ddl-play:not([data-panel]) img { transition: transform .6s; }
+html[data-motion="on"] #ddl-play:not([data-panel]):hover img { transform: scale(1.035); }
 .ddl-caption {
   position: absolute;
   inset: auto 0 0;
@@ -202,7 +202,7 @@ html[data-motion="on"] #ddl-play:hover img { transform: scale(1.035); }
 .ddl-close button { width: 40px; height: 40px; font-size: 26px; line-height: 1; }
 body:has(#ddl-dialog[open]) { overflow: hidden; }
 @media (max-width: 1100px) {
-  #ddl-play { aspect-ratio: 1.26; }
+  #ddl-play:not([data-panel]) { aspect-ratio: 1.26; }
   .ddl-hero { grid-template-columns: 45fr 55fr; }
   .ddl-actions { gap: 12px; }
   .ddl-actions .btn { padding: 14px; gap: 12px; }
@@ -215,7 +215,7 @@ body:has(#ddl-dialog[open]) { overflow: hidden; }
   .ddl-hero { gap: 22px; padding-top: 24px; }
   .ddl-intro h1 { font-size: clamp(52px, 14vw, 86px); margin-bottom: 18px; }
   .ddl-intro > p:last-child { margin: 0 auto; }
-  #ddl-play { aspect-ratio: 1.65; }
+  #ddl-play:not([data-panel]) { aspect-ratio: 1.65; }
   .ddl-books { max-width: 380px; }
   .ddl-play-icon svg { width: 20px; }
   .ddl-sheet { margin-right: 6px; }
@@ -235,7 +235,7 @@ body:has(#ddl-dialog[open]) { overflow: hidden; }
   .ddl-reader summary { gap: 8px; font-size: 12px; }
 }
 @media (scripting: none) {
-  #ddl-play, .ddl-sheet button { display: none; }
+  #ddl-play:not([data-panel]), .ddl-sheet button { display: none; }
 }
 
 #ddl-pay [hidden] { display: none !important; }

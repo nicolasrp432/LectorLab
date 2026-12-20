@@ -1,3 +1,4 @@
+import { studio } from './studio.mjs';
 import { course, kit, notebooks, productUrl } from "../../src/data/catalog.js";
 import { esc, layout } from "./ui.mjs";
 
@@ -6,7 +7,7 @@ const sampleLabel = `Descargar muestra · PDF de ${samplePages.length} páginas`
 
 function packContents() {
   return contents.map(({ title, format, detail }, index) => `
-    <details${index === 0 ? " open" : ""}>
+    <details>
       <summary><span>${esc(title)}</span><small>${esc(format)}</small></summary>
       <p>${esc(detail)}</p>
       ${index === 0 ? '<a href="#adelanto" class="text-link">Hojear la muestra gratuita</a>' : ""}
@@ -19,7 +20,7 @@ function sampleViewer() {
       <p class="eyebrow">MUESTRA GRATUITA · ${samplePages.length} PÁGINAS</p>
       <h2 id="sample-heading">Abre el <em>primer capítulo.</em></h2>
       <p>Inés tiene cinco minutos antes de una reunión y una nota que ya no entiende. ¿Qué pregunta le ayudaría a descubrir el problema antes de que suba el telón?</p>
-      <p>Lee su historia, descubre qué hizo visible Florence Nightingale con un gráfico y prueba el método con un caso de trabajo.</p>
+      ${player()}
       <div class="ddl-sample-links">
         <a href="${sample}" class="btn" download>Descargar muestra gratis <span aria-hidden="true">↓</span></a>
         <a class="text-link" href="${kit.lab}">Practicar con Inés ↗</a>
@@ -50,6 +51,8 @@ const reading = `
 
 function player() {
   const { poster, src, captions } = kit.video;
+  if (!src) return `<button class="text-link" type="button" id="ddl-play" data-panel="intro" hidden>Leer la presentación de Peter →</button>
+    <noscript><details><summary>Leer la presentación de Peter</summary>${reading}</details></noscript>`;
   return `<div class="ddl-media">
     <button id="ddl-play" aria-label="${src ? "Reproducir el vídeo" : "Leer la presentación de Peter"}">
       <img src="${poster}" alt="Peter cruza un lago a bordo de un libro abierto" width="1440" height="810" fetchpriority="high">
@@ -135,29 +138,16 @@ function dialogs() {
 
 export function kitPage() {
   const url = productUrl(kit);
-  const body = `<section class="ddl-hero section-pad">
-    <div class="ddl-intro">
-      <nav class="crumbs" aria-label="Migas"><a href="/">Inicio</a><span>/</span><a href="/tienda/">Tienda</a><span>/</span><span aria-current="page">Después de leer</span></nav>
-      <p class="eyebrow">DESPUÉS DE LEER · EDICIÓN DE LABORATORIO</p>
-      <h1>Que se note<br><em>lo que lees.</em></h1>
-      <p>Elige una idea, recuérdala sin mirar y pruébala en tu próxima reunión o conversación. Empieza con un libro ilustrado de 128 páginas y 36 tarjetas de práctica.</p>
-    </div>
-    ${player()}
-    <div class="ddl-actions">
-      <a class="btn btn-lime" href="#adelanto">Leer la muestra gratis <span aria-hidden="true">↓</span></a>
-      <a class="text-link" href="#kit">Ver el pack · ${kit.price}</a>
-      <p class="ddl-small">${samplePages.length} páginas sin registro · <a href="${sample}" download>Descargar PDF</a></p>
-    </div>
-  </section>
+  const body = `${studio()}
   <section class="ddl-grid ddl-dark section-pad" id="kit">
     <div class="ddl-books" aria-hidden="true">
       <div class="ddl-workbook">lectorlab ✳<strong>Cuaderno<br>de práctica</strong><em>Siete días</em></div>
       <img src="${kit.image}" alt="" width="660" height="990" loading="lazy">
     </div>
     <div>
-      <p class="eyebrow">PACK DIGITAL · PAGO ÚNICO DE ${kit.price}</p>
-      <h2>Después <em>de leer</em></h2>
-      <p>Un libro para entender el método, un cuaderno para probarlo esta semana y recursos para seguir practicando a tu ritmo.</p>
+      <p class="eyebrow">EDICIÓN DIGITAL · PAGO ÚNICO</p>
+      <h2>El pack <em>completo</em></h2>
+
       <div class="ddl-contents">${packContents()}</div>
       <p class="ddl-price">${kit.price} <small>Pack completo · Sin suscripción</small></p>
       <div id="ddl-pay">

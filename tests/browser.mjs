@@ -253,12 +253,38 @@ try {
   await page.locator('.product-card--kit .btn').click();
   await page.waitForURL(base+'/tienda/despues-de-leer/');
   assert.ok(await page.locator('#ddl-demo').isHidden());
+  // The new studio uses only material from the public sample.
+  await page.locator('.studio-book').click();
+  await page.locator('#dusk-reader[open]').waitFor();
+  await page.locator('.dusk-forward').click();
+  await page.locator('.dusk-close').click();
+  await page.locator('#dusk-reader').waitFor({state:'hidden'});
+  const switches = page.locator('.studio-switch button');
+  await switches.nth(0).press('ArrowRight');
+  for(let n=1;n<=3;n++) {
+    await page.locator('.studio-card').click();
+    assert.equal(await page.locator('.studio-card').getAttribute('aria-pressed'),'true');
+    assert.match(await page.locator('#studio-count').innerText(),new RegExp(n+' de 3'));
+    await page.locator('#studio-skip').click();
+  }
+  assert.ok(await page.locator('#studio-note').isVisible());
+  const myQuestion = '¿Qué puede retrasar la entrega del viernes?';
+  await page.locator('#studio-question').fill(myQuestion);
+  const noteDownload = page.waitForEvent('download');
+  await page.locator('#studio-note button').click();
+  assert.ok((await readFile(await (await noteDownload).path(),'utf8')).includes(myQuestion));
+  await switches.nth(0).click();
+  console.log('PASS: studio, sample, three example cards, keyboard, notebook and local download.');
   await page.locator('#ddl-play').click();
   assert.ok(await page.locator('#ddl-dialog [data-view="intro"]').isVisible());
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.ddl-contents details').count(),kit.contents.length);
   assert.ok((await page.locator('#kit').innerText()).includes(kit.price));
   await page.locator('.ddl-actions a[href="#adelanto"]').click();
+  await page.locator("#dusk-reader[open]").waitFor();
+  await page.locator(".dusk-close").click();
+  await page.locator("#dusk-reader").waitFor({state:"hidden"});
+  await page.locator("#adelanto").scrollIntoViewIfNeeded();
   assert.ok(await page.locator('#ddl-prev').isDisabled());
   for (let i=0;i<kit.samplePages.length;i++){
     if(i) await page.locator('#ddl-next').click();

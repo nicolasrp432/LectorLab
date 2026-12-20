@@ -34,7 +34,9 @@ function scene() {
   </div>`;
 }
 
-function reader() {
+export function reader(inStudio = false) {
+  const destination = inStudio ? '#tarjetas' : '#viaje';
+  const invitation = inStudio ? 'Probar tarjetas →' : 'Viajar al faro →';
   const sources=kit.samplePages.map((title,i)=>({title,src:i?'/assets/despues-de-leer/muestra-'+(i+1)+'.webp':kit.image}));
   return `<dialog id="dusk-reader" aria-labelledby="dusk-name" data-pages="${esc(JSON.stringify(sources))}">
     <div class="dusk-veil" aria-hidden="true"></div>
@@ -46,7 +48,7 @@ function reader() {
       <div class="dusk-spread">
         <div class="dusk-page dusk-left"><img src="${kit.image}" alt=""></div>
         <div class="dusk-page dusk-right"><img src="${kit.image}" alt="">
-          <div class="dusk-end" hidden>${star}<strong>Ahora te toca <em>recordar.</em></strong><a href="#viaje">Viajar al faro →</a></div>
+          <div class="dusk-end" hidden>${star}<strong>Ahora te toca <em>recordar.</em></strong><a href="${destination}">${invitation}</a></div>
         </div>
         <div class="dusk-leaf" aria-hidden="true" hidden></div>
       </div>
@@ -58,9 +60,9 @@ function reader() {
         <button type="button" class="dusk-forward" aria-label="Página siguiente">${arrow}</button>
       </div>
       <button type="button" class="dusk-zoom" aria-pressed="false">Ampliar</button>
-      <a href="${product}#capitulo" class="dusk-text">Leer en texto</a>
-      <a class="dusk-sail" href="#viaje" hidden>Viajar al faro →</a>
-      <a class="dusk-detail" href="${product}">Ver el libro ↗</a>
+      <a href="${inStudio ? '' : product}#capitulo" class="dusk-text">Leer en texto</a>
+      <a class="dusk-sail" href="${destination}" hidden>${invitation}</a>
+      <a class="dusk-detail" href="${inStudio ? '#kit' : product}">${inStudio ? 'Ver el pack' : 'Ver el libro ↗'}</a>
     </div>
   </dialog>`;
 }
