@@ -17,18 +17,19 @@ export function home() {
   ${voyage()}
   ${lectorApp()}
   <section class="own-section section-pad" id="productos">
-    ${sectionIntro('03 / LA EDICIÓN DE LABORATORIO', 'Una página para<br><em>esta semana.</em>', 'Empieza por lo que tienes mañana. Una presentación, una conversación difícil o una decisión que llevas días aplazando.')}
     <article class="book-invite">
+      <img class="invite-window" src="/assets/despues-de-leer/estudio.webp" alt="" width="1672" height="941" loading="lazy">
       <a class="book-invite-art" href="${productUrl(kit)}" aria-label="Descubre Después de leer">
+        <img src="/assets/despues-de-leer/guia-2.webp" alt="" loading="lazy" width="610" height="654">
         <img src="${kit.image}" alt="" loading="lazy" width="660" height="990">
       </a>
       <div>
-        <p class="eyebrow">EL LIBRO DE LECTORLAB · EDICIÓN DE LABORATORIO</p>
+        <p class="eyebrow">03 / EL ESCRITORIO DE PETER</p>
         <h3>Después <em>de leer</em></h3>
-        <p>Peter empezó con una conversación. ¿Qué te gustaría hacer mejor esta semana? Elige un reto entre 128 páginas ilustradas y pruébalo con el cuaderno de siete días y las 36 tarjetas.</p>
+        <p>Abre el primer capítulo, gira una tarjeta y llévate una pregunta para esta semana.</p>
         <div class="book-invite-links">
-          <a class="btn" href="${productUrl(kit)}">Ver el pack · ${kit.price} <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="${kit.sample}" download>Descargar muestra gratuita · ${kit.samplePages.length} páginas</a>
+          <a class="btn" href="${productUrl(kit)}">Explorar el libro <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="${kit.sample}" download>Muestra gratis · PDF ↓</a>
         </div>
       </div>
     </article>

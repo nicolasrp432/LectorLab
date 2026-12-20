@@ -33,42 +33,32 @@
 
 /* Un puente desde la historia de Peter, antes de los cuadernos y el curso. */
 .book-invite {
-  display: grid;
-  grid-template-columns: 2fr 3fr;
-  align-items: center;
-  gap: 5%;
-  background: var(--lime);
-  border-radius: 12px;
-  overflow: hidden;
-  padding: 38px 6%;
-  margin-bottom: 28px;
+  position:relative;isolation:isolate;overflow:clip;display:grid;grid-template-columns:1fr 1.12fr;
+  align-items:center;gap:3%;background:#10241c;color:#fff9ed;border-radius:12px;
+  padding:55px 5%;margin-bottom:28px;min-height:clamp(390px,35vw,510px)
 }
-.book-invite-art {
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-.book-invite-art::before {
-  content: "✳︎";
-  position: absolute;
-  color: var(--red);
-  font-size: clamp(270px, 30vw, 430px);
-  line-height: 1;
-  transform: rotate(12deg);
-}
-.book-invite-art img {
-  width: 185px;
-  box-shadow: -2px 3px var(--paper), -4px 5px var(--ink), 3px 20px 24px #12121238;
-  transform: rotate(-9deg);
-}
-html[data-motion="on"] .book-invite-art img { transition: transform .4s; }
-html[data-motion="on"] .book-invite-art:hover img { transform: rotate(-3deg) translateY(-5px); }
+.book-invite>div{grid-area:1/1}
+.book-invite .invite-window,.book-invite:before{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.book-invite:before{content:'';background:linear-gradient(90deg,#041c18f5,#041b18b5 39%,transparent 75%)}
+.book-invite .invite-window{z-index:-2}
+.book-invite .eyebrow,.book-invite h3 em{color:#ffd096}
+.book-invite .btn{color:#0a201c;background:var(--lime);border-color:var(--lime)}
+.book-invite .text-link{color:#fff7e2;border-color:currentColor}
+.book-invite-art{grid-area:1/2;display:flex;align-items:end;justify-content:center;gap:2%;align-self:end}
+.book-invite-art img{width:51%;filter:drop-shadow(0 10px 6px #160a06a3)}
+.book-invite-art img+img{width:36%;transform:rotate(5deg);box-shadow:-3px 1px #e6d9bb,-5px 1px #23201a}
+html[data-motion="on"] .book-invite-art img{transition:transform .5s;transform-origin:50% 95%}
+html[data-motion="on"] .book-invite-art:hover img{transform:rotate(3deg)}
+html[data-motion="on"] .book-invite-art:hover img+img{transform:rotate(-3deg) translateY(-6px)}
 .book-invite-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
 .book-invite h3 { font-weight: 500; font-size: clamp(40px, 4.6vw, 76px); margin: 0 0 16px; }
 .book-invite h3 em { font: italic 1.1em var(--serif); letter-spacing: -.03em; }
 .book-invite p:not(.eyebrow) { max-width: 46ch; }
 @media (max-width: 800px) {
-  .book-invite { grid-template-columns: 100%; gap: 30px; padding: 34px 24px 24px; }
-  .book-invite-art img { width: 135px; }
+  .book-invite{display:flex;flex-direction:column;gap:22px;padding:0 6% 35px;text-align:center}
+  .book-invite .invite-window{width:174%;left:auto;right:0;height:min(78vw,385px);max-width:none}
+  .book-invite:before{background:linear-gradient(transparent 62%,#10241c);height:min(78vw,385px)}
+  .book-invite-art{height:min(69vw,340px);width:min(100%,430px);align-self:center}
+  .book-invite-links{justify-content:center}
   .book-invite .btn { font-size: 13px; padding: 14px; gap: 8px; }
 }

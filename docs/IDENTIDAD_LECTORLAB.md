@@ -142,3 +142,14 @@ Los cinco paisajes corresponden a las entradas 1, 2, 3, 4 y 6 de `components/que
 - **Salida hacia LectorApp.** La portada mantiene el enlace de presentación. Tras reunir los cinco sellos, la invitación final abre la ruta pública con las etiquetas del faro y `utm_content=atlas`. La cuenta, los pasos, los logros y los XP de la aplicación permanecen independientes.
 
 El contenido y las ilustraciones de las postales se editan en `scripts/site/atlas.mjs`. Los sellos comparten el marco de `scripts/site/lighthouse.mjs`. Los gestos, los retos y el pasaporte están en `src/atlas.js` y la composición en `src/atlas.css`. Los cuatro fondos adicionales de `public/assets/atlas` se sirven en WebP desde la web. El primero reutiliza la costa de la portada.
+
+## El escritorio de Peter · Después de leer
+
+La portada abre el mundo de Bermeo. La ficha de `/tienda/despues-de-leer/` muestra el interior del estudio, con el faro al otro lado de la ventana. Desde la sección de productos, «Explorar el libro» enlaza las dos escenas. La luz cálida acompaña la lectura. El verde oscuro enmarca la mesa y el lima identifica la acción principal.
+
+- **Libro.** Peter invita a hojear la muestra gratuita. Usa la cubierta real y el mismo lector de la portada. Aquí, la última página lleva a las tarjetas. Conserva el PDF y la lectura en texto como alternativas.
+- **Tarjetas.** Peter piensa mientras el lector intenta recuperar una idea. Las tres preguntas de demostración se basan en el capítulo público del teatro de Inés. El anverso plantea una sola pregunta y el reverso revela una respuesta. Las 36 tarjetas del producto permanecen en el pack.
+- **Cuaderno.** Peter escribe. La persona se lleva una pregunta propia en un TXT con espacio para revisar lo ocurrido el séptimo día. Este ejemplo se genera en su navegador. El cuaderno de pago es un PDF rellenable.
+- **Continuidad.** En las siguientes secciones usa un escenario, un gesto y una decisión por pantalla. Mantén visibles los controles con el movimiento desactivado. La ficha conserva los estados de compra y descarga determinados por el servidor.
+
+La escena se construye en `scripts/site/studio.mjs`, `src/studio.css` y `src/studio.js`. Las tres poses de Peter y el fondo pertenecen a `public/assets/despues-de-leer/`. La vista previa del libro comparte `src/reader.js` con la portada.
