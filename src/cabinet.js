@@ -1,3 +1,4 @@
+import { sound } from './sound.js';
 import { motion } from './common.js';
 import { gsap } from 'gsap';
 import './cabinet.css';
@@ -40,6 +41,7 @@ function present(n, step=0){
   sheets.forEach(el=>{el.hidden=el!==sheet;});
   modal.setAttribute('aria-labelledby','cab-title-'+current);
   one('.cab-pager span').textContent='0'+(current+1)+' / 0'+sheets.length;
+  sound(step?'paper':'creak',Math.sign(step));
   if(!modal.open) modal.showModal();
   modal.scrollTop=0;
   if(!step) sheet.querySelector('h2').focus({preventScroll:true});

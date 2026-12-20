@@ -1,3 +1,4 @@
+import { sound } from './sound.js';
 import { gsap } from 'gsap';
 import { stamp } from './club-seals.js';
 import { collectLetter, mailbox } from './mailbox.js';
@@ -120,7 +121,7 @@ export function setupPost(volumes,motion,onClose){
     el('read').hidden=false;
     el('read').inert=true;
     const reveal=()=>{el('read').inert=false;finish();};
-    if(motion.stopped)return reveal();
+    if(motion.stopped){sound('paper');return reveal();}
     const pack=el('pack'), slip=el('slip'), paper=el('page');
     const page=paper.getBoundingClientRect(), start=slip.getBoundingClientRect();
     const dy=Math.min(start.height*.69,innerHeight*.19);
@@ -130,6 +131,9 @@ export function setupPost(volumes,motion,onClose){
     // The seal lifts first. The flap crosses the fold edge-on. Pull the sheet
     // above the pocket before revealing the text and signing in ink.
     timeline=gsap.timeline({defaults:{ease:'power2.inOut'},onComplete:reveal})
+      .call(()=>sound('wax'),[],.18)
+      .call(()=>sound('paper',-1),[],.82)
+      .call(()=>sound('nib',1),[],1.99)
       .to(el('prompt'),{opacity:0,y:8,duration:.22},0)
       .to(el('intro'),{opacity:0,y:-20,duration:.36},.1)
       .to(el('wax'),{scale:.91,duration:.12},0)

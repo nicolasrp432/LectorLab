@@ -53,7 +53,7 @@ function landscape(container,still){
   };
 }
 
-export function setupLight(still, motion){
+export function setupLight(still, motion, mix){
   const root=document.documentElement;
   const page=document.body.dataset.page;
   const narrow=matchMedia('(max-width: 700px)');
@@ -79,6 +79,7 @@ export function setupLight(still, motion){
       clock.querySelector('b').textContent=auto?time:names[phase];
       clock.title=auto?'Luz del puerto · '+names[phase]+' · Hora local':'Vista previa · '+names[phase];
     }
+    mix?.(plan);
     const apply=()=>{
       root.dataset.light=phase;
       if(weights.day || weights.dawn) root.style.setProperty('--day-map','url(/assets/luz/mapa.webp)');

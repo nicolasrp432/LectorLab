@@ -247,3 +247,11 @@ La portada muestra un sobre junto a Peter cuando el saludo personalizado está a
 La escena del escritorio usa el retrato de Peter a la izquierda en horizontal y arriba en vertical. Al tocar el sobre, deslizar hacia arriba o pulsar Intro, se levanta el lacre, gira la solapa, sale el papel y Peter firma en tinta. Con movimiento reducido se abre directamente. Cerrar el sobre antes de que termine de abrirse deja la carta pendiente.
 
 Los datos se guardan en este navegador. Por lectura se recuerda la entrega y, tras la primera apertura, la fecha, la versión de la posdata y la página cuando corresponda. Si falla el guardado, se avisa al lector. Los textos son originales y viven en src/data/letters.js. No se piden datos personales ni se envía la actividad a LectorApp.
+
+## El sonido del puerto
+
+La primera visita empieza en silencio. El altavoz de la barra activa el ambiente y permite silenciarlo con un toque. En «Explorar» se ajusta el volumen y se identifica la escena. El nivel y la elección de escuchar se guardan en la sesión de la pestaña. Si el navegador requiere otro gesto al cargar una página, el control indica «Reanudar sonido».
+
+El sonido comparte el reloj local del paisaje y sus vistas previas de cinco minutos. Al cambiar de hora o de estancia, fundir las capas de agua, viento y vida del puerto. El mar queda en segundo plano al entrar en la biblioteca y se recoge aún más al leer. Reservar los sonidos cercanos para acciones concretas, como pasar página, abrir el lacre o imprimir un sello. Evitar música de fondo y avisos que compitan con el texto.
+
+La mezcla se genera en el dispositivo con Web Audio. El motor se carga al activar el sonido y se suspende al silenciarlo u ocultar la pestaña. La navegación entre documentos atenúa la salida y da entrada gradual a la nueva escena. Mantener el control de sonido independiente del movimiento y ofrecer las mismas pistas visuales en silencio.

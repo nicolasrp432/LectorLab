@@ -1,3 +1,4 @@
+import { sound } from './sound.js';
 import { bookmark } from './peter-memory.js';
 import './reader.css';
 import { gsap } from 'gsap';
@@ -88,6 +89,7 @@ export function setupReader(motion,dialog,book,sync) {
     const from=page;
     const target=from+direction*(single()?1:2);
     if(target<2||target>total)return;
+    sound('paper',direction);
     page=target;
     bookmark('sample',page);
     if(motion.stopped||large){ render();return; }
@@ -109,6 +111,7 @@ export function setupReader(motion,dialog,book,sync) {
     if(dialog.open)return;
     const origin=book.getBoundingClientRect();
     dialog.showModal();
+    sound('paper',1);
     sync();
     large=false;
     page=Number.isInteger(requested)&&requested>=2&&requested<=total ? requested : 2;

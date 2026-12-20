@@ -1,3 +1,4 @@
+import { sound } from './sound.js';
 import { bookmark } from './peter-memory.js';
 import { clubPrefix as prefix } from './passport-keys.js';
 import { gsap } from 'gsap';
@@ -96,6 +97,8 @@ export function setupClub({room, byId, open, detail, motion}) {
     find('#club-title').focus({preventScroll:true});
     const back = find('.club-album');
     if (back) back.onclick = () => album(index);
+    if(view==='won' && motion.stopped)sound('seal');
+    else if(view!=='won')sound('paper',turn);
     if (motion.stopped) return;
     animation = gsap.timeline({defaults:{ease:'power3.out'}});
     animation.fromTo(page.children,{x:turn*13,opacity:.35},{x:0,opacity:1,duration:.38,stagger:.028,clearProps:'transform,opacity'});
@@ -106,6 +109,7 @@ export function setupClub({room, byId, open, detail, motion}) {
       const target = find('.club-imprint').getBoundingClientRect();
       const x = source.left + source.width * (innerWidth <= 690 ? .62 : .45) - target.left - target.width/2;
       const y = source.top + source.height*.84 - target.top - target.height/2;
+      animation.call(()=>sound('seal'),[],.97);
       animation.fromTo(find('.club-picture img'),{filter:'brightness(1)'},{filter:'brightness(1.16)',duration:.2,yoyo:true,repeat:1,clearProps:'filter'},0);
 
       animation.fromTo(find('.club-prize'),{x,y,scale:.16,rotation:18,opacity:.25},{x:0,y:0,scale:1,rotation:-5,opacity:1,duration:.76,ease:'power3.inOut'},.05)
