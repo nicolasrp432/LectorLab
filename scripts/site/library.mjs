@@ -48,10 +48,8 @@ const rows = [
 ];
 const bookmark = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4q0-2 2-2h10q2 0 2 2v17l-7-5-7 5z"/></svg>';
 const close = '<button class="lib-x" aria-label="Cerrar" autofocus>×</button>';
-function volume(id) {
-  const b = getProduct(id);
-  const [tile, paper, title, action, reason] = editions[id];
-  const route = skills.find(s=>s.books.includes(id));
+export function jacket(b) {
+  const [tile, paper, title] = editions[b.id];
   const color = [0,4,6,8,10,13].includes(tile) ? '#151e24' : '#fff4d8';
   const face = b.image ? `<img src="${b.image}" alt="">` :
     `<span class="lib-print" style="background:${paper};color:${color}">
@@ -59,10 +57,17 @@ function volume(id) {
       <small>${esc(b.author)}</small>
       <span><img src="/assets/biblioteca/grabados.webp" style="left:-${tile%5*104+2}%;top:-${Math.floor(tile/5)*105+3}%" alt=""></span>
     </span>`;
+  return `<span class="lib-cover" aria-hidden="true">${face}</span>`;
+}
+
+function volume(id) {
+  const b = getProduct(id);
+  const [, , , action, reason] = editions[id];
+  const route = skills.find(s=>s.books.includes(id));
   return `<a class="lib-volume" href="/habilidades/${route.slug}/#libros" aria-label="${esc(b.title)} · ${esc(b.author)}"
     data-id="${id}" data-title="${esc(b.title)}" data-author="${esc(b.author)}" data-note="${esc(reason)}"
     data-action="${esc(action)}" data-shop="${esc(productUrl(b))}" data-retailer="${esc(b.retailer || '')}" data-affiliate="${isAffiliate() && !b.buyUrl}">
-    <span class="lib-cover" aria-hidden="true">${face}</span></a>`;
+    ${jacket(b)}</a>`;
 }
 
 export function library(){

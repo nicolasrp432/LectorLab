@@ -193,7 +193,9 @@ function read(book, direction=0){
   const shop = find('.lib-shop');
   shop.href = data.shop;
   shop.rel = (data.affiliate==='true' ? 'sponsored ' : '')+'noopener noreferrer';
-  shop.textContent = (data.retailer ? 'Ver en '+data.retailer : 'Buscar en Amazon')+(data.affiliate==='true' ? ' (afiliado)' : '')+' ↗';
+  const edition = data.id === 'enfocate' ? 'Céntrate ' :
+    data.id === 'como-leer-un-libro' ? 'de segunda mano ' : '';
+  shop.textContent = (data.retailer ? 'Ver '+edition+'en '+data.retailer : 'Buscar en Amazon')+(data.affiliate==='true' ? ' (afiliado)' : '')+' ↗';
   bookmarks();
   if (!detail.open) open(detail);
   detail.scrollTop = 0;

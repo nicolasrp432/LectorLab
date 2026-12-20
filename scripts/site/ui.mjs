@@ -82,7 +82,7 @@ function footer() {
         <li><a href="${productUrl(kit)}">${kit.title} · Pack de lectura</a></li>
         <li><a href="/tienda/curso-lectura-rapida/">Curso de lectura estratégica</a></li><li><a href="/tienda/cuadernos-lectorlab/">Cuadernos LectorLab</a></li>
         <li><a href="/tienda/?tipo=book">Libros</a></li>
-        <li><a href="/tienda/?tipo=gadget">Gadgets de lectura</a></li>
+        <li><a href="/tienda/?tipo=gadget">Accesorios de lectura</a></li>
       </ul></nav>
       <nav class="footer-col" aria-label="LectorLab"><p class="eyebrow">LECTORLAB</p><ul>
         <li><a href="/#lectorapp">LectorApp</a></li>
@@ -188,24 +188,24 @@ function affiliateFlag(item) {
 }
 
 /** Tarjeta de producto para libros, gadgets y curso. */
-export function productCard(item, { heading = "h3" } = {}) {
+export function productCard(item, { heading = "h3", artwork } = {}) {
   const itemSkills = skillsOf(item.id);
   const skillNames = itemSkills.map((s) => getSkill(s)?.name).filter(Boolean);
-  const typeLabel = { kit: "EDICIÓN DE LABORATORIO", book: "LIBRO", gadget: "GADGET", course: "CURSO", notebook: "CUADERNOS" }[item.type];
+  const typeLabel = { kit: "EDICIÓN DE LABORATORIO", book: "LIBRO", gadget: "ACCESORIO", course: "CURSO", notebook: "CUADERNOS" }[item.type];
   const href = productUrl(item);
   const external = !href.startsWith("/");
   const internalLabels = { course: "Ver el curso", notebook: "Ver los cuadernos", kit: "Ver el pack y la muestra" };
-  const media =
+  const media = artwork || (
     ["book", "kit"].includes(item.type)
       ? bookCover(item)
       : item.type === "gadget"
         ? `<img src="${item.image}" alt="" width="800" height="800" loading="lazy" decoding="async" />`
-        : item.type === "notebook" ? notebookBox() : courseBox();
+        : item.type === "notebook" ? notebookBox() : courseBox());
   const cta =
     !external
       ? `<a class="btn btn-small" href="${href}">${internalLabels[item.type]} <span aria-hidden="true">↗</span></a>`
       : `<a class="btn btn-small" href="${esc(href)}" target="_blank" rel="${isAffiliate() && !item.buyUrl ? "sponsored " : ""}noopener noreferrer">${item.buyUrl ? "Ver en " + esc(item.retailer) : "Buscar en Amazon"} <span aria-hidden="true">↗</span><span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>`;
-  return `<article class="product-card product-card--${item.type}" data-type="${item.type === "kit" ? "book" : item.type}" data-skills="${itemSkills.join(" ")}" data-tilt>
+  return `<article class="product-card product-card--${item.type}" data-product="${esc(item.id)}" data-type="${item.type === "kit" ? "book" : item.type}" data-skills="${itemSkills.join(" ")}" data-tilt>
       <div class="product-media">${media}</div>
       ${item.type === "gadget" ? '<p class="media-caption">Imagen ilustrativa · comprueba el modelo en tienda</p>' : ""}
       <div class="product-body">

@@ -22,7 +22,7 @@ for (const b of books) {
   assert.ok(b.author, "Book must have author");
   const url = productUrl(b);
   assert.equal(new URL(url).protocol, "https:");
-  assert.ok(["www.amazon.es", "www.planetadelibros.com", "www.casadellibro.com"].includes(new URL(url).hostname));
+  assert.ok(["www.amazon.es", "www.planetadelibros.com", "www.casadellibro.com", "www.todocoleccion.net"].includes(new URL(url).hostname));
   if (b.buyUrl) assert.equal(url, b.buyUrl, "Use the verified edition link rather than a generic search");
 }
 
@@ -34,7 +34,7 @@ for (const g of gadgets) {
   assert.ok(g.image, "Gadget must have image");
   const url = productUrl(g);
   assert.equal(new URL(url).protocol, "https:");
-  assert.ok(["www.amazon.es", "glocusent.com"].includes(new URL(url).hostname));
+  assert.ok(["www.amazon.es", "glocusent.com", "www.imosver.com", "www.pccomponentes.com", "www.leroymerlin.es", "activitea.es"].includes(new URL(url).hostname));
 }
 
 // Test course integrity
@@ -68,3 +68,11 @@ assert.equal(kit.price, "9,90 €");
 assert.equal(kit.samplePages.length, 12);
 assert.equal(kit.contents.length, 6);
 assert.equal(kit.contents[0].title, "Libro ilustrado de 128 páginas");
+
+for (const item of [...books, ...gadgets]) {
+  const target = new URL(productUrl(item));
+  assert.ok(item.retailer && item.buyUrl, item.id);
+  assert.equal(target.href, item.buyUrl);
+  assert.ok(!target.search && target.pathname !== '/' && target.pathname !== '/s', item.id);
+}
+assert.equal(new Set([...books, ...gadgets].map(productUrl)).size, books.length+gadgets.length);
