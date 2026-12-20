@@ -165,6 +165,70 @@ try {
     console.log('PASS: Peter remembers visit, sample, pending question, alternate challenge, private display and stamp.');
   }
 
+  // A sealed letter is unread. A postscript belongs to the same collectible.
+  {
+    const reader=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    reader.on('pageerror',err=>errors.push(err.message));
+    reader.setDefaultTimeout(9500);
+    const find=selector=>reader.locator(selector);
+    const album=base+'/pasaporte/?pagina=cartas';
+    const book='habitos-atomicos';
+    const note=find('[data-letter="'+book+'"]');
+    const open=async()=>{
+      await find('.post-open').click();
+      await find('.post[data-phase="read"]').waitFor();
+      assert.match(await find('.post-status').innerText(),/Guardada/);
+      return find('.post-ps').innerText();
+    };
+    await reader.goto(album);
+    assert.equal(await find('[data-letter]').count(),1);
+    await find('[data-letter="puerto"]').click();
+    await reader.keyboard.press('Escape');
+    assert.equal(await find('.pp-line span').innerText(),'0 / 20');
+    await reader.goto(base+'/habilidades/?lectura='+book);
+    await find('.club-question').click();
+    await find('.club-answer').filter({hasText:club[book].answers[0]}).click();
+    await reader.getByRole('link',{name:/Carta de Peter/}).click();
+    assert.match(await open(),/almohada/);
+    await find('.post-file').click();
+    await find('[data-letter][data-unread="false"]').waitFor();
+    assert.equal(await find('.pp-line span').innerText(),'1 / 20');
+    await reader.reload();
+    await note.click();
+    assert.match(await open(),/almohada/);
+    await find('.post-actions a').click();
+    await find('.club-swap').click();
+    await reader.goto(base+'/');
+    await find('.post-door').click();
+    assert.match(await open(),/cremallera/);
+    await find('.post-actions a').first().click();
+    await find('.club-complete').click();
+    await reader.setViewportSize({width:1366,height:840});
+    await reader.getByRole('link',{name:/Leer la carta de Peter/}).click();
+    assert.match(await open(),/Primera página.*cremallera/);
+    await reader.keyboard.press('Escape');
+    await find('.post').waitFor({state:'hidden'});
+    await reader.goto(album);
+    assert.equal(await note.count(),1);
+    assert.equal(await find('.pp-line span').innerText(),'1 / 20');
+    await reader.setViewportSize({width:390,height:844});
+    await reader.goto(base+'/');
+    await find('.dusk-sample').click();
+    for(let i=0;i<5;i++)await find('.dusk-forward').click();
+    await find('.dusk-close').click();
+    await reader.goto(album);
+    await find('[data-letter="sample"]').click();
+    assert.match(await open(),/página 7/);
+    await find('.post-actions a').click();
+    await find('#dusk-reader[open]').waitFor();
+    assert.equal(await find('.dusk-count').innerText(),'7 de 12');
+    await reader.keyboard.press('Escape');
+    await reader.goto(album);
+    assert.equal(await find('.pp-line span').innerText(),'2 / 20');
+    await reader.close();
+    console.log('PASS: closed envelope, deferred collection, deep link, alternate task, seal and duplicate prevention.');
+  }
+
   // Visual map, keyboard, touch and restored passport count.
   const tour=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
   const ship=await tour.newPage();
@@ -443,11 +507,11 @@ try {
   await pp('.club-answer').filter({hasText:lesson.answers[0]}).click();
   await pp('.club-swap').click();
   const alternate = await pp('.club-challenge p').textContent();
-  await pp('.club-disclosure a').click();
+  await passReader.getByRole('link',{name:/Mis retos/}).click();
   await pp('[data-section=retos] .pp-grid a').click();
   assert.equal(await pp('.club-challenge p').textContent(),alternate);
   await pp('.club-complete').click();
-  await pp('.club-pass').click();
+  await passReader.getByRole('link',{name:/Ver en mi pasaporte/}).click();
   await pp('[data-section=sellos] .pp-art').waitFor();
   assert.equal(await pp('.pp-line span').textContent(),'1 / 23');
   await pp('[data-page-key=mundos]').click();

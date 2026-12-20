@@ -1,3 +1,5 @@
+import { mailbox, letterIds } from './mailbox.js';
+import { setupPost, miniature } from './post.js';
 import { motion } from './common.js';
 import { gsap } from 'gsap';
 import { club } from './data/club.js';
@@ -139,10 +141,27 @@ function seals(){
     paginate(preview,6,s=>`<a href="${s.link}"><span class="pp-art" aria-hidden="true">${s.art}</span><strong>${s.name}</strong><small>${s.info}</small></a>`)+
     `<a class="pp-link" href="${href('/habilidades/#club')}">Álbum del club →</a>`;
 }
-const panels={viaje:voyage,libros:books,retos:tasks,mundos:atlas,sellos:seals};
+const showLetter=setupPost(volumes,motion,id=>{
+  const items=mailbox(volumes);
+  page=Math.max(0,Math.floor(items.findIndex(item=>item.id===id)/3));
+  render();
+  one('[data-letter="'+id+'"]')?.focus({preventScroll:true});
+});
+function correspondence(){
+  const items=mailbox(volumes);
+  const collected=items.filter(item=>item.opened).length;
+  return heading('Cartas de Peter',collected+' / '+letterIds.length)+
+    '<p class="pp-tip">Abre un sobre para guardar la carta. Cada lectura trae una nueva y cada reto cambia su posdata.</p>'+
+    paginate(items,3,item=>`<button data-letter="${item.id}" data-unread="${item.unread}">
+      ${miniature}<span><small>${item.updated?'Nueva posdata':item.opened?'Guardada · '+date(item.opened):'Sin abrir'} · N.º ${item.number}</small>
+      <strong>${item.subject}</strong>${item.book}</span><b aria-hidden="true">↗</b></button>`)+
+    '<a class="pp-link" href="/habilidades/">Elegir otra lectura →</a>';
+}
+const panels={viaje:voyage,libros:books,retos:tasks,mundos:atlas,sellos:seals,cartas:correspondence};
 function render(direction=0){
   transition?.progress(1).kill();
   const key=tab.dataset.pageKey;
+  one('[data-page-key="cartas"]').dataset.new=String(mailbox(volumes).some(v=>v.unread));
   for(const t of tabs) {
     if(t===tab) t.setAttribute('aria-current','page');
     else t.removeAttribute('aria-current');
@@ -184,7 +203,8 @@ goal.onchange=()=>{
 content.onclick=e=>{
   const button=e.target.closest('button');
   if(!button) return;
-  const {jump,turn}=button.dataset;
+  const {jump,turn,letter}=button.dataset;
+  if(letter)return showLetter(letter,button);
   if(jump) return go(tabs.find(t=>t.dataset.pageKey===jump));
   if(turn) page+=Number(turn);
   else index++;
@@ -198,10 +218,20 @@ function refresh(){
 }
 window.addEventListener('pageshow',e=>{if(e.persisted){sessionGoal=undefined;refresh();}});
 window.addEventListener('storage',e=>{
-  if(e.key && !e.key.startsWith('lectorlab.')) return;
+  if(e.key && (!e.key.startsWith('lectorlab.') || e.key==='lectorlab.peter.visit.v1')) return;
   if(!e.key || e.key===goalKey) sessionGoal=undefined;
   refresh();
 });
 for(const el of [pause,one('.pp-tabs'),one('.pp-foot')]) el.hidden=false;
 refresh();
 syncMotion();
+
+if(tab.dataset.pageKey==='cartas'){
+  const url=new URL(location.href);
+  const id=url.searchParams.get('carta');
+  if(id && mailbox(volumes).some(item=>item.id===id)){
+    showLetter(id,tab);
+    url.searchParams.delete('carta');
+    history.replaceState(history.state,'',url);
+  }
+}

@@ -235,3 +235,15 @@ Los 18 libros tienen dos preguntas de bienvenida cada uno. Al editar un reto, re
 Peter se inclina, aparece el billete y el sello se posa sobre el papel. El gesto se hace una vez al entrar por la portada. El contenido debe entenderse con la animación en pausa, con movimiento reducido y sin el bocadillo de Peter.
 
 La bienvenida reutiliza los datos locales del pasaporte y del club. Añade dos marcas de tiempo, un único marcador de lectura y la preferencia de visibilidad en este navegador. El botón del ojo oculta la bienvenida sin borrar el progreso. Si el almacenamiento está bloqueado, se mantiene la portada inicial. Estos datos se quedan en la web de LectorLab y no se envían a LectorApp.
+
+## Cartas de Peter
+
+Cada carta comienza con una anécdota breve de Peter en el puerto. El relato se conserva. La posdata acompaña la pregunta, el reto elegido o el sello que el lector ha confirmado. Si el lector cambia de reto, cambia también la pregunta de Peter. Nunca atribuirle una respuesta que no ha dado.
+
+Hay veinte cartas coleccionables. Una de bienvenida está disponible desde la primera visita al pasaporte. Otra recuerda la página de la muestra de *Después de leer*. Cada uno de los dieciocho libros del club entrega una carta al iniciar la lectura guiada. Guardar un libro en la estantería no cuenta como leerlo. Al cambiar una actividad aparece «Nueva posdata» y se conserva la fecha de la primera apertura. Los sellos y las cartas tienen recuentos independientes.
+
+La portada muestra un sobre junto a Peter cuando el saludo personalizado está activo. El club enlaza a la carta de la lectura en curso. En el pasaporte, «Cartas» permite leerlas de nuevo. El lacre rojo señala lo que queda por leer y el verde identifica lo guardado. Acompañar siempre el color con una etiqueta.
+
+La escena del escritorio usa el retrato de Peter a la izquierda en horizontal y arriba en vertical. Al tocar el sobre, deslizar hacia arriba o pulsar Intro, se levanta el lacre, gira la solapa, sale el papel y Peter firma en tinta. Con movimiento reducido se abre directamente. Cerrar el sobre antes de que termine de abrirse deja la carta pendiente.
+
+Los datos se guardan en este navegador. Por lectura se recuerda la entrega y, tras la primera apertura, la fecha, la versión de la posdata y la página cuando corresponda. Si falla el guardado, se avisa al lector. Los textos son originales y viven en src/data/letters.js. No se piden datos personales ni se envía la actividad a LectorApp.
