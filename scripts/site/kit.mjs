@@ -109,6 +109,7 @@ function dialogs() {
     <form method="dialog" class="ddl-close"><button aria-label="Cerrar" autofocus>×</button></form>
     <h2 id="ddl-title"></h2>
     <div data-view="intro" data-title="El método, con Peter" hidden>
+      <span class="p-scene p-lago"><img class="p-back" loading="lazy" src="/assets/planos/lago.webp" alt=""><img class="p-actor" loading="lazy" src="/assets/planos/lago-peter.webp" alt="Peter cruza el lago en un libro abierto"></span>
       ${reading}
       <a class="btn btn-lime" href="#muestra">Probar el ejercicio</a>
     </div>

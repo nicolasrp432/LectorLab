@@ -1,3 +1,4 @@
+import { voiceButton, stopVoice } from './voice.js';
 import { sound } from './sound.js';
 import { bookmark } from './peter-memory.js';
 import { clubPrefix as prefix } from './passport-keys.js';
@@ -91,6 +92,7 @@ export function setupClub({room, byId, open, detail, motion}) {
     caption.innerHTML = isAlbum
       ? '<span>Biblioteca del faro</span><strong>Club de lectura<br><em>de Peter</em></strong>'
       : `<span>Lectura ${number(ids.indexOf(active)+1)} / ${ids.length}</span><strong>${title(active)}</strong><small>${escape(byId.get(active).dataset.author)}</small>`;
+    stopVoice(page);
     page.innerHTML = content;
     if (!modal.open) open(modal);
     modal.scrollTop = 0;
@@ -189,6 +191,7 @@ export function setupClub({room, byId, open, detail, motion}) {
         }
       };
     });
+    find('.club-won').after(voiceButton('muelle',['sello']));
     find('.club-revisit').onclick = story;
   }
   function challenge(alt=state.get(active).alternate) {
@@ -219,6 +222,7 @@ export function setupClub({room, byId, open, detail, motion}) {
       <p class="club-won">${escape(item.idea)}</p>
       <div class="club-controls">${albumBtn}<button class="club-download">Descargar sello ↓</button></div>
       <button class="club-revisit">Volver a leer</button><a class="club-pass" href="/pasaporte/?pagina=sellos">Ver en mi pasaporte →</a>${mailLink('Leer la carta de Peter')}<p class="club-disclosure" role="status">${note()}</p>`);
+    find('.club-won').after(voiceButton('muelle',['sello']));
     find('.club-revisit').onclick = story;
     find('.club-download').onclick = () => download(active, find('.club-prize svg'), find('.club-disclosure'));
   }

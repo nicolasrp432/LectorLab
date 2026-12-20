@@ -78,7 +78,7 @@ try {
   await writeFile('tmp/qa/accessibility.json',JSON.stringify(accessibility,null,2));
   // Light follows local time, preserving only a short preview in this tab.
   const harbor=await browser.newPage({timezoneId:'Europe/Madrid',viewport:{width:390,height:844},reducedMotion:'reduce'});
-  const coast=harbor.locator('[data-landscape] img').last();
+  const coast=harbor.locator('[data-landscape] img:not(.p-actor)').last();
   const pick=harbor.locator('.dusk-footer select');
   const local=(hour,minute=0)=>new Date(Date.UTC(2026,1,7,hour-1,minute));
   await harbor.clock.setFixedTime(local(7));
@@ -98,12 +98,12 @@ try {
   assert.equal(await coast.getAttribute('src'),'/assets/luz/noche.webp');
   assert.equal(await harbor.locator('.harbor-film').count(),1);
   await harbor.goto(base+'/tienda/',{waitUntil:'networkidle'});
-  assert.equal(await coast.getAttribute('src'),'/assets/luz/vertical.webp');
+  assert.equal(await coast.getAttribute('src'),'/assets/planos/vertical-noche.webp');
   await harbor.setViewportSize({width:1366,height:840});
-  await harbor.waitForFunction(()=>document.querySelector('[data-landscape] img')?.src.endsWith('luz/gabinete.webp'));
+  await harbor.waitForFunction(()=>document.querySelector('[data-landscape] img')?.src.endsWith('planos/gabinete-noche.webp'));
   await phaseAt(12,5);
   await harbor.waitForFunction(()=>document.documentElement.dataset.light==='dia');
-  assert.equal(await coast.getAttribute('src'),'/assets/gabinete/amanecer.webp');
+  assert.equal(await coast.getAttribute('src'),'/assets/planos/gabinete.webp');
   await phaseAt(19);
   await harbor.waitForFunction(()=>document.documentElement.dataset.light==='ocaso');
   await phaseAt(23,59);
@@ -298,6 +298,33 @@ try {
     await room('cabinet');
     await listener.close();
     console.log('PASS: silent initial load, real signal, level, clock, rooms, tab-scoped preference and modal mute.');
+  }
+
+  // A deliberate tap starts a single narration, independently from the sea.
+  {
+    const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+    p.setDefaultTimeout(10500);
+    p.on('pageerror',err=>errors.push(err.message));
+    const requested=[];
+    p.on('request',req=>{if(req.url().includes('/assets/voz/'))requested.push(req.url());});
+    await p.goto(base+'/pasaporte/?pagina=cartas',{waitUntil:'networkidle'});
+    await p.locator('[data-letter="puerto"]').tap();
+    await p.locator('.post-open').tap();
+    const speak=p.locator('.post-page .p-voice');
+    assert.equal(requested.length,0);
+    assert.ok(await p.locator('.p-carta .p-actor').isVisible());
+    await speak.tap();
+    await p.locator('.post-page[data-reading=body]').waitFor();
+    assert.deepEqual(requested,[base+'/assets/voz/puerto.mp3']);
+    assert.equal(await p.locator('.post .snd-toggle').getAttribute('aria-pressed'),'false');
+    await speak.tap();
+    await p.locator('.post .p-voice[data-state=paused]').waitFor();
+    await speak.tap();
+    await p.locator('.post[data-speaking]').waitFor();
+    await p.locator('.post-close').tap();
+    await p.locator('.post[data-speaking]').waitFor({state:'detached'});
+    await p.close();
+    console.log('PASS: silent before opt-in, separate portrait, voice playback, pause, resume, close.');
   }
 
   // Visual map, keyboard, touch and restored passport count.

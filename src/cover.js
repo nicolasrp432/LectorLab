@@ -1,3 +1,4 @@
+import { voiceButton, stopVoice } from './voice.js';
 import { setupHomecoming } from './homecoming.js';
 import './coast.css';
 import { setupReader } from './reader.js';
@@ -23,6 +24,13 @@ export function setupCover(motion) {
     if(open) welcome.stop();
     greeting?.revert();
     hello.setAttribute('aria-expanded',String(open));
+    if(open){
+      const key=root.classList.contains('has-return')?'vuelta':'hola';
+      reply.append(voiceButton('muelle',[key]));
+    }else{
+      stopVoice(reply);
+      reply.querySelector('.p-voice')?.remove();
+    }
     reply.hidden = !open;
     if (!open || motion.stopped) return;
     greeting = gsap.context(()=>{
@@ -34,10 +42,19 @@ export function setupCover(motion) {
     },root);
   }
   hello.onclick = ()=>greet(reply.hidden);
-  hello.onblur = ()=>greet(false);
-  hello.onkeydown = e=>{ if(e.key==='Escape') greet(false); };
+  const otter=get('.dusk-peter');
+  otter.addEventListener('focusout',e=>{
+    if(e.relatedTarget && !otter.contains(e.relatedTarget) && !reply.hidden)greet(false);
+  });
+  otter.addEventListener('keydown',e=>{ if(e.key==='Escape'){hello.focus();greet(false);} });
+  document.addEventListener('pointerdown',e=>{
+    if(!reply.hidden && !otter.contains(e.target))greet(false);
+  });
   let inView = true;
-  const sync = () => activity?.paused(!inView || document.hidden || dialog.open);
+  const sync = () => {
+    activity?.paused(!inView || document.hidden || dialog.open);
+    if(!inView && !reply.hidden)greet(false);
+  };
   new IntersectionObserver(([entry])=>{ inView=entry.isIntersecting; sync(); }).observe(scene);
   document.addEventListener('visibilitychange',sync);
   dialog.addEventListener('close',sync);

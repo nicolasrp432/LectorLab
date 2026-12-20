@@ -127,7 +127,7 @@ export function library(){
       ${close}
       <div class="club-layout">
         <div class="club-picture">
-          <img src="/assets/club/peter.webp" width="1672" height="941" alt="" fetchpriority="low">
+          <span class="p-scene p-club"><img class="p-back" src="/assets/planos/club.webp" loading="lazy" alt=""><img class="p-actor" src="/assets/planos/club-peter.webp" loading="lazy" alt=""></span>
           <div class="club-caption"></div>
         </div>
         <div class="club-page"></div>

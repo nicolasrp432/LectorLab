@@ -1,3 +1,5 @@
+import { voiceButton, ending } from './voice.js';
+import { portrait } from './depth.js';
 import { sound } from './sound.js';
 import { gsap } from 'gsap';
 import { stamp } from './club-seals.js';
@@ -54,7 +56,7 @@ export function setupPost(volumes,motion,onClose){
     const destination=id==='puerto'?'/habilidades/':id==='sample'?'/?muestra='+(letter.page||2):'/habilidades/?lectura='+id;
     const action=id==='puerto'?'Elegir un libro':id==='sample'?'Volver a la página '+(letter.page||2):step==='challenge'?'Retomar el reto':step==='won'?'Ver mi sello':step==='question'?'Responder':'Seguir leyendo';
     dialog.innerHTML=`<div class="post-stage">
-      <div class="post-view" aria-hidden="true"><i></i></div>
+      <div class="post-view" aria-hidden="true">${portrait('carta')}<i></i></div>
       <button class="post-close" type="button" aria-label="Cerrar la carta">${closeIcon}</button>
       <div class="post-desk">
         <div class="post-intro">
@@ -72,7 +74,7 @@ export function setupPost(volumes,motion,onClose){
             <h2 id="post-subject">${subject}</h2>
             <p>${body}</p>
             <p class="post-ps"><b>P. D.</b> ${ps}</p>
-            ${autograph}
+            <div class="post-end">${autograph}</div>
           </article>
           <div class="post-actions">
             <a href="${destination}">${action} →</a>
@@ -82,6 +84,7 @@ export function setupPost(volumes,motion,onClose){
         </div>
       </div>
     </div>`;
+    el('end').prepend(voiceButton(id,['body',ending(letter)]));
     dialog.showModal();
     dialog.scrollTop=0;
     el('open').focus({preventScroll:true});
