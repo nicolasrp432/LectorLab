@@ -191,7 +191,6 @@ export function setupClub({room, byId, open, detail, motion}) {
         }
       };
     });
-    find('.club-won').after(voiceButton('muelle',['sello']));
     find('.club-revisit').onclick = story;
   }
   function challenge(alt=state.get(active).alternate) {
