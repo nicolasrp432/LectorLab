@@ -101,33 +101,15 @@ html[data-motion="on"] #ddl-play:not([data-panel]):hover img { transform: scale(
   container-type: inline-size;
 }
 .ddl-books::before {
-  content: "";
-  position: absolute;
-  inset: 3% 7%;
-  background: var(--red);
-  border-radius: 50%;
+  content: ""; position: absolute; inset: -6%;
+  background: radial-gradient(closest-side,#ad79354d,transparent);
 }
-.ddl-workbook, .ddl-books img {
-  position: absolute;
-  border-radius: 2px 6px 6px 2px;
-  box-shadow: -2px 2px var(--paper), -4px 5px var(--ink), -12px 20px 32px #0005;
+.ddl-books img {
+  position: absolute; border-radius: 2px 6px 6px 2px;
+  box-shadow: -2px 2px #f4eddd, -4px 5px #1f1b18, -12px 20px 32px #0005;
+  height:auto; width:43%; top:13%; left:5%; transform:rotate(-6deg);
 }
-.ddl-books img { width: 51%; top: 7%; left: 7%; transform: rotate(-9deg); }
-.ddl-workbook {
-  width: 48%;
-  top: 10%;
-  right: 6%;
-  padding: 5%;
-  aspect-ratio: 2/3;
-  background: var(--lime);
-  color: var(--ink);
-  transform: rotate(12deg);
-  text-align: right;
-  font-weight: 600;
-  font-size: 3cqw;
-}
-.ddl-workbook strong { display: block; margin-top: 19%; font-size: 6.6cqw; line-height: 1; letter-spacing: -.065em; }
-.ddl-workbook em { font: italic 5cqw var(--serif); }
+.ddl-books .ddl-workbook {top:11%;left:52%;transform:rotate(6deg)}
 .ddl-grid details { border-top: 1px solid var(--line); padding-block: 16px; }
 .ddl-grid details:last-of-type { border-bottom: 1px solid var(--line); }
 .ddl-grid summary, .ddl-reader summary { display: flex; align-items: center; gap: 16px; min-height: 44px; font-size: 18px; font-weight: 550; }
@@ -194,7 +176,7 @@ html[data-motion="on"] #ddl-play:not([data-panel]):hover img { transform: scale(
 .ddl-sheet textarea { display: block; width: 100%; padding: 14px; resize: vertical; font: inherit; margin: 12px 0 18px; background: var(--paper); color: var(--ink); border: 1px solid var(--muted); }
 .ddl-sheet .text-link, #ddl-dialog .text-link { display: block; width: fit-content; margin: 10px 0; }
 .ddl-small a, .ddl-faq p a, #ddl-dialog p a { text-decoration: underline; text-underline-offset: 3px; }
-.ddl-end { background: var(--lime); text-align: center; padding-block: clamp(54px, 6vw, 95px); }
+.ddl-end { background: #e6dbbe; text-align: center; padding-block: clamp(54px, 6vw, 95px); }
 .ddl-end h2 { margin: 0 0 32px; }
 #ddl-dialog { max-width: 580px; max-height: 90dvh; }
 #ddl-title { font-size: clamp(34px, 3vw, 46px); margin-right: 28px; }

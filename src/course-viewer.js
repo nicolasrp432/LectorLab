@@ -1,3 +1,4 @@
+import { course } from './data/catalog.js';
 import * as THREE from "three";
 
 /**
@@ -45,50 +46,63 @@ export function createCourseViewer(container, gsap) {
     return t;
   }
 
-  const front = canvasTexture(768, 1036, (c, w, h) => {
-    c.fillStyle = "#d7ff3f";
-    c.fillRect(0, 0, w, h);
-    c.fillStyle = "#121212";
-    c.font = "600 34px Space, sans-serif";
-    c.fillText("lectorlab / curso 01", 60, 90);
-    c.fillRect(60, 125, w - 120, 2);
-    c.font = "700 118px Space, sans-serif";
-    ["LECTURA", "CON", "INTEN-", "CIÓN."].forEach((l, i) => c.fillText(l, 54, 290 + i * 112));
-    c.font = "italic 400 64px Instrument, serif";
-    c.fillText("Lee mejor. Aprende todo.", 60, 820);
-    c.font = "600 24px Space, sans-serif";
-    c.fillText("6 MÓDULOS · A TU RITMO", 60, 960);
-    c.font = "400 70px Instrument, serif";
-    c.fillText("↗", w - 120, 965);
-  });
+  // Match the static sleeve and reuse its image, even on a slow connection.
+  const coast=container.querySelector('.course-front img');
+  function paintFront(c,w,h) {
+    c.fillStyle = '#082538';
+    c.fillRect(0,0,w,h);
+    if(coast.naturalWidth){
+      const ratio = coast.naturalWidth/coast.naturalHeight;
+      const height=h*.71;
+      c.drawImage(coast,(w-ratio*height)*.9,h-height,ratio*height,height);
+      const shade=c.createLinearGradient(0,h*.29,0,h*.56);
+      shade.addColorStop(0,'#082538');
+      shade.addColorStop(1,'#08253800');
+      c.fillStyle=shade;
+      c.fillRect(0,h*.29-1,w,height+1);
+    }
+    c.fillStyle='#0d302d';
+    c.fillRect(0,h-112,w,112);
+    c.textAlign='center';
+    c.fillStyle='#ffce86';
+    c.font='600 35px Space, sans-serif';
+    c.fillText('LECTORLAB   ✦   CURSO 01',w/2,120);
+    c.fillText(course.modules.length+' MÓDULOS   ·   A TU RITMO',w/2,h-44);
+    c.fillStyle='#fff6da';
+    c.font='640 141px "Bricolage Grotesque", sans-serif';
+    c.fillText('Lectura',w/2,297);
+    c.font='italic 400 124px Fraunces, serif';
+    c.fillText('estratégica',w/2,413,w-55);
+  }
+  const front=canvasTexture(768,1036,paintFront);
   const back = canvasTexture(768, 1036, (c, w, h) => {
     c.fillStyle = "#f5f3ea";
     c.fillRect(0, 0, w, h);
-    c.fillStyle = "#121212";
+    c.fillStyle = "#113d36";
     c.font = "600 30px Space, sans-serif";
     c.fillText("LO QUE VAS A ENTRENAR", 60, 110);
     c.fillRect(60, 140, w - 120, 2);
     c.font = "500 40px Space, sans-serif";
-    ["01  Lee con un objetivo", "02  Previsualiza", "03  Menos relecturas", "04  Lectura selectiva", "05  Recordar lo leído", "06  Tu sistema"].forEach(
-      (l, i) => c.fillText(l, 60, 240 + i * 92),
+    course.modules.forEach(
+      ([title], i) => c.fillText('0'+(i+1)+'   '+title, 60, 240 + i * 92, w-100),
     );
-    c.fillStyle = "#f04432";
+    c.fillStyle = "#e89d5d";
     c.beginPath();
     c.arc(w - 150, h - 160, 80, 0, Math.PI * 2);
     c.fill();
-    c.fillStyle = "#121212";
-    c.font = "400 110px Instrument, serif";
+    c.fillStyle = "#113d36";
+    c.font = "400 110px Fraunces, serif";
     c.fillText("✳", w - 190, h - 125);
   });
   const spine = canvasTexture(256, 1036, (c, w, h) => {
-    c.fillStyle = "#121212";
+    c.fillStyle = "#113d36";
     c.fillRect(0, 0, w, h);
     c.save();
     c.translate(w / 2 + 16, h - 60);
     c.rotate(-Math.PI / 2);
-    c.fillStyle = "#d7ff3f";
-    c.font = "700 54px Space, sans-serif";
-    c.fillText("LECTORLAB ✳ LEER MEJOR", 0, 0);
+    c.fillStyle = "#f4c27a";
+    c.font = "700 46px Space, sans-serif";
+    c.fillText("LECTORLAB ✦ LECTURA ESTRATÉGICA", 0, 0);
     c.restore();
   });
   const pages = canvasTexture(256, 1036, (c, w, h) => {
@@ -105,21 +119,22 @@ export function createCourseViewer(container, gsap) {
   });
 
   const m = (map, roughness = 0.75) => new THREE.MeshStandardMaterial({ map, roughness });
-  const materials = [m(pages, 1), m(spine, 0.6), m(pagesTop, 1), m(pagesTop, 1), m(front, 0.55), m(back, 0.8)];
+  const materials = [m(pages, 1), m(spine, 0.6), m(pagesTop, 1), m(pagesTop, 1), new THREE.MeshBasicMaterial({map:front,toneMapped:false}), m(back, 0.8)];
   const geo = new THREE.BoxGeometry(2.3, 3.1, 0.62);
   const box = new THREE.Mesh(geo, materials);
   const group = new THREE.Group();
   group.add(box);
   scene.add(group);
 
-  // Anillo orbital decorativo y «luna» lima.
+  // Anillo y reflejo del faro.
   const ringGeo = new THREE.TorusGeometry(2.45, 0.012, 8, 120);
-  const ringMat = new THREE.MeshBasicMaterial({ color: "#121212" });
+  const ringMat = new THREE.MeshBasicMaterial({ color: "#efbe80" });
   const ring = new THREE.Mesh(ringGeo, ringMat);
   ring.rotation.set(1.2, 0.25, 0);
+  ring.position.z=-3.6;
   scene.add(ring);
   const moonGeo = new THREE.SphereGeometry(0.16, 24, 16);
-  const moonMat = new THREE.MeshStandardMaterial({ color: "#f04432", roughness: 0.45 });
+  const moonMat = new THREE.MeshStandardMaterial({ color: "#e89d5d", roughness: 0.45 });
   const moon = new THREE.Mesh(moonGeo, moonMat);
   scene.add(moon);
 
@@ -134,13 +149,21 @@ export function createCourseViewer(container, gsap) {
     if (disposed || !visible || document.hidden) return;
     group.rotation.set(pose.rx + pose.tiltY * 0.15, pose.ry + pose.tiltX * 0.25, -0.06);
     const a = pose.moon + pose.ry * 0.35;
-    moon.position.set(Math.cos(a) * 2.45, Math.sin(a) * 2.45 * Math.cos(1.2) * 0.4, Math.sin(a) * 2.45 * Math.sin(1.2) * 0.4);
-    moon.position.applyEuler(new THREE.Euler(0, 0.25, 0));
+    moon.position.set(Math.cos(a)*2.45,Math.sin(a)*2.45,0);
+    moon.position.applyEuler(ring.rotation).add(ring.position);
     renderer.render(scene, camera);
   }
   const requestDraw = () => {
     if (!raf && !disposed) raf = requestAnimationFrame(draw);
   };
+
+  if(!coast.naturalWidth)coast.addEventListener('load',()=>{
+    if(disposed)return;
+    const c=front.image;
+    paintFront(c.getContext('2d'),c.width,c.height);
+    front.needsUpdate=true;
+    requestDraw();
+  },{once:true});
 
   function resize() {
     const w = container.clientWidth,
@@ -209,7 +232,7 @@ export function createCourseViewer(container, gsap) {
 
   resize();
   container.classList.add("ready");
-  const intro = gsap.to(pose, { ry: REST, moon: 1.4, duration: 1.6, ease: "power3.out", onUpdate: requestDraw });
+  const intro = gsap.to(pose, { ry: REST, moon: .16, duration: 1.6, ease: "power3.out", onUpdate: requestDraw });
 
   return {
     /** Giro adicional vinculado al scroll (0–1). */

@@ -30,7 +30,7 @@
 .voy-hud button:focus-visible,.voy-hud a:focus-visible {outline:3px solid currentColor;outline-offset:3px}
 .voy-hud a:hover {text-decoration:underline;text-underline-offset:5px}
 .voy-hud a span {font-size:21px}
-.is-live .voy-gap {height:200svh}
+.is-live .voy-gap {height:250svh}
 .is-live .voy-frame {height:calc(100svh - var(--nav-h));top:var(--nav-h);position:sticky}
 .is-live .voy-intro {position:absolute;left:8%;top:46%;transform:translateY(-50%);padding:0;text-align:left}
 .is-live .voy-hud {position:absolute;z-index:3;inset:auto 6% max(14px,4svh);padding:0;justify-content:space-between}
@@ -156,6 +156,34 @@
 @media (max-width:600px){.voy-play{min-width:116px}}
 .voy-panorama::after {content:"";position:absolute;inset:0;background:#0c392e;opacity:calc(var(--sea,0) * .21)}
 .voy-flight .voy-memo {transform-origin:50% 82%}
+
+/* The illustrated spread opens into the same pier as Peter's story. */
+.voy-meet,.voy-glints {display:none;pointer-events:none;position:absolute;inset:0;z-index:2;overflow:hidden}
+.is-live :is(.voy-meet,.voy-glints):not([hidden]) {display:block}
+.voy-pier {position:absolute;inset:0;transform-origin:56% 80%;
+  background:linear-gradient(to top,#001017de,transparent 21%),radial-gradient(ellipse at 54% 37%,transparent 34%,#0015278c),
+    url(/assets/bermeo-noche.webp) 50% 85%/cover}
+.voy-meet:after {content:"";position:absolute;inset:0;opacity:var(--dawn);
+  background:radial-gradient(ellipse at 55% 34%,#fffbdd 2%,#ffd6929c 36%,transparent 73%)}
+.voy-friend {position:absolute;left:0;top:0;transform-origin:50% 100%}
+.voy-friend:before,.voy-flame {position:absolute;content:"";pointer-events:none}
+.voy-friend:before {inset:83% 0 -2%;background:radial-gradient(ellipse,#070606 6%,#0e0805a8 42%,transparent 68%)}
+.voy-friend .p-expression {left:32%;top:4.8%;width:30.72%;height:23.2%}
+.voy-flame {left:48.8%;top:7%;width:64%;height:64%;
+  background:radial-gradient(closest-side,#fff9bd 0%,#ffb62f70 25%,#ff771f2b 59%,transparent)}
+.voy-glints i {position:absolute;left:-2px;top:-2px;width:4px;height:4px;background:#fff8bb;border-radius:50%;
+  box-shadow:0 0 5px 1px #ffcd53,0 0 14px 3px #f88722}
+.voy-glints i:first-child {left:-6px;top:-6px;width:12px;height:12px;box-shadow:0 0 7px 4px #ffeb83,0 0 29px 12px #ff9a29}
+.voy-glints i:first-child:before {content:"";position:absolute;inset:-140%;background:#fffadd;
+  clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
+.voy-flight .voy-lit {filter:drop-shadow(0 3px 2px #4e29172b) drop-shadow(-1px 2px 3px rgb(255 191 80 / var(--shine)))}
+.voy-flight .voy-lit ellipse {opacity:calc(.14 * (1 - var(--shine)))}
+.voy-flight .voy-lit .ll-eyes,.voy-flight .voy-lit .ll-smile {transform-origin:50px 65px;transition:none!important}
+.voy-flight .voy-lit .ll-eyes {transform:var(--look) scaleY(var(--blink));opacity:calc(1 - var(--smile))}
+.voy-flight .voy-lit .ll-smile {display:block;transform:var(--look);opacity:var(--smile)}
+@media (max-aspect-ratio:1/1) {
+  .voy-pier {background-position:76% 85%}
+}
 .is-live .ll-dock {pointer-events:none}
 .is-live .ll-dock > * {pointer-events:auto}
 

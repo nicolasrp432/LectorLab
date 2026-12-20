@@ -2,7 +2,7 @@
 // viewer. The skull and muzzle have different depths, and the neck eases
 // into the shoulders. The feet and the table never leave their anchors.
 const models={
-  reader:{size:[850,1062],skull:[480,194,181,157,140],nose:[435,186],neck:[484,273],joint:[497,497]},
+  lantern:{size:[625,625],skull:[266,133,132,120,105],nose:[329,121],neck:[276,209],joint:[505,126]},
   guide:{size:[625,625],skull:[302,129,133,118,97],nose:[363,146],neck:[303,204],joint:[414,313]},
   seal:{size:[1672,941],skull:[1068,262,251,227,202],nose:[1146,362],neck:[1094,410],joint:[865,613]}
 };
@@ -20,14 +20,15 @@ function surface(kind){
     const r=((x-cx)/rx)**2+((y-cy)/ry)**2;
     const depth=z*(.82*smooth(1.38,.03,r)+.18*Math.exp(-((x-mx)**2+(y-my)**2)/(.25*rx*rx)));
     let head,arm,base;
-    if(kind==='reader'){
-      head=1-smooth(259+.17*(x-350),407,y);
-      arm=smooth(329,398,y)*(1-smooth(635,744,y));
-      base=1-smooth(550,883,y);
-    }else if(kind==='guide'){
+    if(kind==='guide'){
       arm=smooth(395,470,x)*smooth(487,335,y);
       head=(1-smooth(194,284,y))*(1-smooth(419,463,x));
       base=1-smooth(264,444,y);
+    }else if(kind==='lantern'){
+      // The hanging light pivots around the ring held in the raised paw.
+      arm=smooth(370,449,x)*(1-smooth(302,350,y));
+      head=(1-smooth(182,289,y))*(1-smooth(371,427,x));
+      base=1-smooth(272,460,y);
     }else{
       // The paw and stamp pass in front of the chest.
       arm=smooth(384,466,y)*(1-smooth(1116,1210,x))*smooth(816,967,x);

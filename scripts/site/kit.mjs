@@ -142,7 +142,7 @@ export function kitPage() {
   const body = `${studio()}
   <section class="ddl-grid ddl-dark section-pad" id="kit">
     <div class="ddl-books" aria-hidden="true">
-      <div class="ddl-workbook">lectorlab ✳<strong>Cuaderno<br>de práctica</strong><em>Siete días</em></div>
+      <img class="ddl-workbook" src="/assets/cuadernos/portada-alba.svg" width="368" height="544" alt="" loading="lazy">
       <img src="${kit.image}" alt="" width="660" height="990" loading="lazy">
     </div>
     <div>

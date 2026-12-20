@@ -924,7 +924,7 @@ try {
   assert.ok(Math.abs((await peter.boundingBox()).x-startX)<10,'Peter stays on the pier while the pointer moves');
   const dockActor=page.locator('.dusk-peter .p-rig');
   const turnSheet=page.getByRole('button',{name:'Pasar página con Peter'});
-  await dockActor.locator('.p-body').waitFor();
+  assert.equal(await dockActor.locator('.p-body').count(),0,'original pier portrait');
   await turnSheet.press('Enter');
   await page.waitForFunction(()=>{
     const sheet=document.querySelector('.dusk-peter .p-paper');
@@ -934,7 +934,7 @@ try {
   assert.ok(await turnSheet.isHidden());
   assert.ok(await dockActor.locator('.p-body').isHidden());
   await page.locator('.dusk-motion').click();
-  await dockActor.locator('.p-body').waitFor();
+  assert.equal(await peter.evaluate(el=>getComputedStyle(el).opacity),'1');
   await page.locator('.dusk-hello').click();
   assert.ok(await page.locator('.dusk-hi').isVisible());
   await page.keyboard.press('Escape');
@@ -1028,10 +1028,32 @@ try {
     await page.waitForTimeout(450);
     assert.notEqual(await page.locator('.voy-cover').evaluate(el=>getComputedStyle(el).transform),'none');
     assert.ok(await page.locator('.voy-title').isHidden());
+    await seek(.49);
+    await page.waitForTimeout(450);
+    const peter = voyage.locator('.voy-friend');
+    const friend = await peter.boundingBox();
+    const guest = await actor.boundingBox();
+    assert.ok(guest.x > friend.x + friend.width*.55 && guest.x+guest.width < width,
+      'Memo faces Peter within frame '+width);
+    assert.ok(guest.y > 62 && guest.y+guest.height < controls.top);
+    assert.ok(await actor.evaluate(el=>Number(getComputedStyle(el.querySelector('.ll-smile')).opacity)>.9));
+    await seek(.56);
+    await page.waitForTimeout(450);
+    const lifted = await actor.boundingBox();
+    assert.ok(lifted.y < guest.y && lifted.x+lifted.width < width, 'Memo takes off '+width);
+    await seek(.73);
+    await page.waitForTimeout(450);
+    assert.ok(await actor.evaluate(el=>Number(getComputedStyle(el.querySelector('.ll-smile')).opacity)===0));
+    await seek(.49);
+    await page.waitForTimeout(450);
+    const back = await actor.boundingBox();
+    assert.ok(Math.hypot(back.x-guest.x,back.y-guest.y)<2, 'reversible bow '+width);
     await seek(1);
     await page.getByRole('button',{name:'Seguir a Memo',exact:true}).waitFor({timeout:3000});
     assert.ok(await page.locator('.voy-title').isVisible());
     assert.ok(await page.locator('.voy-volume').isHidden());
+    assert.ok(await voyage.locator('.voy-meet').isHidden());
+    assert.ok(!await actor.evaluate(el=>el.classList.contains('voy-lit')));
     assert.ok(await voyage.evaluate(el=>el.offsetWidth<=innerWidth+1));
     assert.equal(await aboard(),false);
     await seek(1.46);

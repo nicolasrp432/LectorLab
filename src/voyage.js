@@ -1,4 +1,5 @@
 import './voyage.css';
+import { encounter } from './lantern.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -33,6 +34,7 @@ function camera(root) {
   const dock = root.querySelector('.ll-dock'), seat = root.querySelector('.ll-seat');
   const card = root.querySelector('.ll-case');
   const wake = get('wake'), trail = [...wake.children];
+  const friends = encounter(frame, memo, ease);
   let seatX, seatY, memoScale;
   let w, h, portrait, pw, ph, startScale, points, ratio, lift;
 
@@ -53,6 +55,7 @@ function camera(root) {
     ph = Math.min(h * (compact ? .51 : .645), w * .665);
     pw = ph * 2 / 3;
     const initialHeight = portrait ? Math.min(h * .5, w * .93, h - 190) : Math.min(h * (compact ? .55 : .65), w * .54);
+    friends.measure(w, h, pw, ph, lift);
     startScale = Math.max(.45, initialHeight / ph);
     frame.style.setProperty('--pw', pw + 'px');
     frame.style.setProperty('--ph', ph + 'px');
@@ -89,11 +92,17 @@ function camera(root) {
     };
   }
 
-  function paint(p, landing) {
+  function paint(t, landing) {
+    // Let the last spread breathe while the two guides meet. The paper
+    // resumes its zoom underneath the pier before the light dissolves.
+    const p = t < .265 ? t * .503 / .265
+      : t < .575 ? .503
+      : t < .8 ? mix(.503, .785, clamp((t-.575)/.058))
+      : mix(.785, 1, (t-.8)/.2);
     const open = ease(p, 0, .28);
     const flatten = ease(p, .13, .484);
     const zoom = ease(p, .505, .785);
-    const travel = ease(p, .69, .987);
+    const travel = ease(p, .785, .995);
     const x = mix(portrait ? -pw * startScale / 2 : w * .203 - pw * startScale / 2, 0, open);
     const y = mix(portrait ? h * .062 : lift, lift, open);
     const scale = mix(startScale, 1, open);
@@ -135,13 +144,13 @@ function camera(root) {
       haze.style.opacity = zoom;
       light.style.transform = `rotate(${mix(-37,18, ease(p,.54,1))}deg)`;
     }
-    const enter = ease(p, .595, .805);
+    const enter = ease(t, .753, .834);
     const leave = ease(landing, 0, .45);
-    opacity(title, ease(p, .515, .61) * (1-leave));
+    opacity(title, ease(t, .723, .792) * (1-leave));
     for (const child of captions) child.style.opacity = enter;
     title.style.transform = `translate(-50%,${-20-30*enter-42*leave}%) scale(${.82+enter*.18})`;
     compass.style.transform = `rotate(${-90+travel*110}deg)`;
-    opacity(chart, ease(p,.686,.737) * (1-ease(landing,0,.62)));
+    opacity(chart, ease(t,.727,.793) * (1-ease(landing,0,.62)));
     reveal.style.strokeDashoffset = 1 - travel;
     const n = Math.min(179, Math.floor(travel*180));
     const s = 180*travel - n;
@@ -163,8 +172,9 @@ function camera(root) {
     }
     const host = docked ? seat : flight;
     if (memo.parentNode !== host) host.append(memo);
+    const together = friends.render(t, left, top);
     if (docked) memo.removeAttribute('style');
-    else {
+    else if (!together) {
       const {x,y,arc,size} = approach(landing, left, top - hop*hop*7);
       const spring = Math.sin(ease(landing,.72,.865)*Math.PI*2);
       memo.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-82%) rotate(${hop*7-arc*13+spring*4}deg) scale(${size*(1+spring*.09)},${size*(1-spring*.12)})`;
@@ -175,11 +185,12 @@ function camera(root) {
     card.style.opacity = ease(landing,.01,.37);
     panorama.style.setProperty('--sea', ease(landing, .12, .95));
 
-    meter.style.transform = `scaleX(${p})`;
-    root.classList.toggle('voy-landed', p > .649);
+    meter.style.transform = `scaleX(${t})`;
+    root.classList.toggle('voy-landed', t > .689);
   }
   function reset() {
     wake.hidden = true;
+    friends.reset();
     seat.append(memo);
     memo.removeAttribute('style');
     card.style.removeProperty('opacity');
@@ -242,7 +253,7 @@ export function setupVoyage(motion) {
       ride.to({y:previous},{y:target,duration:replay ? .82 : .48,ease:'power2.inOut',
         onUpdate(){ jump(this.targets()[0].y); }});
     }
-    ride.to(cursor,{value:1,duration:Math.max(.5, (1-start)*5.6),ease:'sine.inOut',
+    ride.to(cursor,{value:1,duration:Math.max(.5, (1-start)*8.8),ease:'none',
       onUpdate(){ jump(mix(trigger.start,trigger.end,cursor.value)); }});
     ride.to(cursor,{value:2,duration:1.55,ease:'sine.inOut',
       onUpdate(){ jump(mix(crossing.start, crossing.end, cursor.value-1)); }}, '+=.36');

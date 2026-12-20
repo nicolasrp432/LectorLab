@@ -1,0 +1,125 @@
+@import "./jackets.css";
+
+/* The same covers travel from the workbench to the catalogue and print. */
+.price strong,.own-price strong {white-space:nowrap;flex-shrink:0}
+.own-grid .own-product {background:#fffaf0;border:1px solid #163c3126;border-radius:20px;display:flex;flex-direction:column}
+.own-grid .own-visual,.notebook-display,.course-viewer-wrap,.shop-catalog .featured-course .featured-media {
+  position:relative;isolation:isolate;overflow:hidden;
+  background:linear-gradient(180deg,#14110c21,#09080666),url(/assets/planos/club.webp) center 63%/cover;
+}
+.own-grid .own-course .own-visual,.course-viewer-wrap,.shop-catalog .featured-course .featured-media {
+  background:linear-gradient(#04162242,#00192cb5),url(/assets/bermeo-noche.webp) center 64%/cover;
+}
+.own-grid .own-visual:before,.notebook-display:before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(ellipse at 50% 40%,#ffc87138,transparent 58%),linear-gradient(0deg,#180b02b0,transparent 25%);
+}
+.own-grid .own-copy {display:flex;flex:1;flex-direction:column;align-items:flex-start;padding:clamp(22px,2.4vw,36px);color:var(--forest)}
+.own-grid .own-copy h3 {font-size:clamp(32px,3vw,48px);font-weight:620;letter-spacing:-.043em;margin:0 0 12px}
+.own-grid .own-copy h3 em {font-weight:450;color:#993920}
+.own-grid .own-copy>p:not(.eyebrow) {font-size:16px;line-height:1.55;max-width:48ch;padding-bottom:24px;color:#434c43}
+.own-grid .own-copy .eyebrow {color:#824325;letter-spacing:.12em;margin-bottom:16px}
+.own-grid .own-price {margin: auto 0 16px}
+.own-grid .own-price>span {font-size:12px;color:#55554c}
+.own-grid .own-copy .text-link {border-radius:24px;border:1px solid #315b4859;padding:12px 20px;font-size:14px}
+.own-grid .own-copy .text-link:is(:hover,:focus-visible) {background:var(--forest);color:#fffaf1}
+
+.notebook-stack {width:min(90%,420px);aspect-ratio:1.5;position:relative;perspective:1100px}
+.notebook-stack img {position:absolute;width:43%;height:auto;max-height:none;object-fit:contain;top:3%;
+  border-radius:2px 5px 5px 2px;background:#fcf5e3;box-shadow:-2px 2px #c5b495,-4px 3px #fff3d4,-5px 5px #634422,-10px 19px 24px #10090570}
+.notebook-front {left:7%;transform:rotateY(10deg) rotateZ(-8deg);z-index:1}
+.notebook-back {right:7%;transform:rotateY(-9deg) rotateZ(8deg)}
+.own-grid .own-visual {height:clamp(294px,27vw,380px)}
+.notebook-hero .notebook-display {min-height:clamp(320px,40vw,590px);border-radius:20px}
+.notebook-display .notebook-stack {width:min(90%,540px)}
+.product-card--notebook .product-media .notebook-stack {width:min(88%,273px);transform:none}
+.product-card--notebook .product-media .notebook-stack img {width:43%;height:auto;max-height:none;mix-blend-mode:normal;scale:1}
+.notebook-details details {border-top:1px solid #254b3b40;padding:16px 0}
+.notebook-details details:first-of-type {margin-top:32px}
+.notebook-details summary {font-weight:600;cursor:pointer;color:var(--forest)}
+.notebook-details details p {margin-top:12px}
+.notebook-details details a {text-decoration:underline}
+.notebook-includes .module-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+.notebook-includes .module,.syllabus .module {background:#fffaf1;border:1px solid #254b3b36}
+.module-list .module-num {color:#a34825;font:italic 460 38px/1 var(--serif)}
+.module-list .module h3 {color:var(--forest);font-size:clamp(21px,1.8vw,30px)}
+.course-hero .check-list li {color:var(--forest);border-bottom-color:#123e3430}
+.course-hero .page-hero-grid,.notebook-hero .page-hero-grid {gap:4%}
+.course-viewer-wrap {border-radius:20px}
+.course-viewer-wrap .viewer-hint {color:#ffe8b7;margin:0 0 22px}
+.course-hero .course-scene {background:none}
+.course-hero .course-scene canvas {display:block}
+.course-hero .course-box,.own-grid .own-visual .course-box,.shop-catalog .featured-media .course-box {
+  container-type:inline-size;transform:rotateY(18deg) rotateZ(5deg);height:auto;aspect-ratio:2.3/3.1;
+}
+.own-grid .own-visual .course-box {width:clamp(158px,14.4vw,204px)}
+.course-box .course-face.course-front {
+  background:#082538;overflow:hidden;padding:0;border:1px solid #876d4e;display:block;
+  color:#fff6da;text-align:center;transform:translateZ(9cqw);box-shadow:0 16px 22px #0007;
+}
+.course-box .course-front img {position:absolute;inset:auto 0 0;width:100%;height:71%;object-fit:cover;object-position:90% center;mask-image:linear-gradient(transparent,#000 38%)}
+.course-box .course-front :is(span,strong,small) {position:absolute;inset-inline:0}
+.course-box .course-face.course-front span {top:9%;font:600 4.7cqw/1 var(--sans);letter-spacing:.13em;color:#ffce86}
+.course-box .course-face.course-front strong {top:18%;font:640 18cqw/.9 var(--display);letter-spacing:-.055em}
+.course-box .course-front em {font:italic 400 16cqw/1 var(--serif)}
+.course-box .course-face.course-front small {bottom:0;padding:5% 0;background:#0d302d;color:#ffe4ae;font-size:4.7cqw;letter-spacing:.1em}
+.course-box .course-face.course-spine {width:18cqw;background:#113d36;color:#f5ce90;transform:translateZ(9cqw) rotateY(-90deg);border-color:#ae8b53}
+.course-box .course-spine span {font-size:4cqw}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  html[data-motion="on"] :is(.notebook-stack img,.own-visual .course-box,.product-media .lib-cover) {transition:transform .65s cubic-bezier(.2,.7,.25,1)}
+  html[data-motion="on"] :is(.own-visual,.notebook-display,.product-card):is(:hover,:focus-within) .notebook-front {transform:translate(-5%,-3%) rotate(-4deg)}
+  html[data-motion="on"] :is(.own-visual,.notebook-display,.product-card):is(:hover,:focus-within) .notebook-back {transform:translate(6%,-5%) rotate(5deg)}
+  html[data-motion="on"] .own-visual:is(:hover,:focus-visible) .course-box {transform:translateY(-3%) rotateY(5deg) rotateZ(1deg)}
+}
+@media (max-width:800px) {
+  .course-hero .page-hero-grid,.notebook-hero .page-hero-grid {gap:32px}
+  .notebook-includes .module-list {grid-template-columns:1fr}
+  .own-grid .own-visual {height:clamp(232px,76vw,332px)}
+  .notebook-hero .notebook-display {min-height:clamp(235px,75vw,360px)}
+  .notebook-display .notebook-stack {width:min(88%,410px)}
+}
+
+/* Carry the port's paper, wood and ink through the interior pages. */
+body .skip:not(:focus) {clip-path:inset(50%)}
+body .skip:focus {z-index:10000}
+body .site-footer-v2 {background:#0b211e;border-top:1px solid #ccb48a42}
+.site-footer-v2 .footer-col a:focus-visible {outline-color:#ffdc95}
+body .lab-invitation {background:linear-gradient(90deg,#0c2524 10%,#102722ce),url(/assets/planos/carta.webp) center 64%/cover}
+body .course-band {background:linear-gradient(95deg,#092624f7,#0b2820b8),url(/assets/biblioteca/sala.webp) center 41%/cover}
+body .course-band h2 em,body .lab-invitation h2 em {color:#ffd69c}
+body .course-band-actions p {color:#f4ede0}
+body .path-card:hover {background:#f8eaca}
+body .skill-token--lime {background:#f2c579}
+body .skill-token--red {background:#e6906d}
+body .skill-card--master {background:var(--forest)}
+body .exercise,body .honesty-card {color:#173e35;background:linear-gradient(115deg,#f6ead0,#ead7af);border-color:#cdb48b}
+body .exercise .text-link,body .exercise .eyebrow {color:#73401c}
+body .honesty-card p {color:#443521}
+body .exercise .exercise-text {max-width:29em}
+.product-media .lib-cover {width:clamp(106px,50%,145px);transform:rotateY(-13deg) rotateZ(-4deg);box-shadow:-4px 1px #4e3723,0 13px 15px #40352542}
+.product-media .lib-print img {max-width:none;width:520%;height:315%;object-fit:fill;scale:1}
+body .product-card--book .product-media {background:radial-gradient(ellipse at 60% 25%,#f6eddc,#e2dbce)}
+body:not([data-page=shop]) .product-card--book .product-media {min-height:258px}
+body .product-card--book:hover .lib-cover {transform:translateY(-4px)}
+body:not([data-page=shop]) .shelf-section .product-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}
+body .product-card--gadget .product-media>img {object-fit:contain;mix-blend-mode:multiply}
+body .product-card--gadget[data-product=luz-escritorio] .product-media {position:relative}
+body .product-card--gadget[data-product=luz-escritorio] .product-media img {position:absolute;width:auto;height:272%;left:50%;top:50%;translate:-54.4% -55.7%;max-width:none;mix-blend-mode:normal}
+body .product-grid--gadgets {grid-template-columns:repeat(auto-fit,minmax(min(100%,252px),1fr))}
+@media(min-width:850px) {
+  .product-grid--gadgets .product-card:only-child {
+    display:grid;grid-template-columns:min(38%,380px) 1fr;grid-template-rows:1fr auto;
+  }
+  .product-grid--gadgets .product-card:only-child .product-media {grid-area:1/1;min-height:235px;max-height:300px;width:100%;aspect-ratio:auto}
+  .product-grid--gadgets .product-card:only-child .media-caption {grid-area:2/1}
+  .product-grid--gadgets .product-card:only-child .product-body {grid-area:1/2/3/3;align-self:center;max-width:58ch}
+}
+body[data-page=legal] .prose {border-left:2px solid #ca9557;padding-inline-start:clamp(16px,3vw,38px)}
+body[data-page="404"] .not-found {background:linear-gradient(90deg,#071d20f7 1%,#06181c88 75%),url(/assets/luz/noche.webp) center/cover;color:#fff4db}
+body[data-page="404"] .not-found :is(.eyebrow,.page-lead,.text-link) {color:#ffeac6}
+body[data-page="404"] .not-found .btn {background:#f1d7a2;color:#123e34}
+@media screen {
+  body .quick-lab {background:linear-gradient(112deg,#eef0e2,#e3d6b8);color:#163d34;border-color:#c3b497}
+  body .quick-card,body .rl-sheet {border:1px solid #93795573;border-radius:12px;box-shadow:0 12px 32px #522a0615,0 4px #d5c6ab}
+  body .quick-card :is(select,textarea,input[type=date]) {border-radius:8px;border-color:#42635999}
+}

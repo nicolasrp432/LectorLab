@@ -88,6 +88,17 @@ export function voyage() {
           <small>Bermeo, Bizkaia</small>
         </div>
       </div>
+      <div class="voy-meet" aria-hidden="true">
+        <div class="voy-pier"></div>
+        <div class="voy-friend">
+          <span class="p-rig">
+            <img src="/assets/biblioteca/peter-1.webp" width="625" height="625" alt="" loading="lazy" decoding="async">
+            <canvas class="p-expression" width="192" height="145"></canvas>
+          </span>
+          <i class="voy-flame"></i>
+        </div>
+      </div>
+      <div class="voy-glints" aria-hidden="true">${'<i></i>'.repeat(16)}</div>
       <div class="voy-hud">
         <button type="button" class="voy-play" hidden>
           <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2L18 10 4 18Z"/></svg>

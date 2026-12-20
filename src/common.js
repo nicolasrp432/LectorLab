@@ -8,6 +8,7 @@ import { setupNavigation } from './navigation.js';
 import "./style.css";
 import "./store.css";
 import "./editorial.css";
+import "./editions.css";
 
 const STORAGE_KEY = "lectorlab-motion";
 const media = window.matchMedia("(prefers-reduced-motion: reduce)");

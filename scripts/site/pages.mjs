@@ -11,7 +11,7 @@ import { home } from "./home.mjs";
  * `path` es el archivo de salida relativo a la raíz del proyecto.
  */
 import { skills, course, notebooks, kit, books, gadgets, productUrl, getProduct, getSkill, isAffiliate } from "../../src/data/catalog.js";
-import { esc, icon, layout, bookCover, courseBox, productCard, skillCard, skillChip, notebookBox } from "./ui.mjs";
+import { esc, icon, layout, courseBox, productCard, skillCard, skillChip, notebookBox } from "./ui.mjs";
 
 const affiliateNote = () =>
   isAffiliate()
@@ -62,10 +62,15 @@ function courseBand() {
 /* ================================================================== */
 /* HABILIDAD · DETALLE                                                 */
 /* ================================================================== */
+function shelfCard(id) {
+  const item = getProduct(id);
+  return productCard(item, {artwork: item.image ? null : jacket(item)});
+}
+
 function skillPage(s, idx) {
   const prev = skills[(idx - 1 + skills.length) % skills.length];
   const next = skills[(idx + 1) % skills.length];
-  const bookCards = s.books.map((id) => productCard(getProduct(id))).join("");
+  const bookCards = s.books.map(shelfCard).join("");
   const gadgetCards = s.gadgets.map((id) => productCard(getProduct(id))).join("");
   const body = `
       <section class="page-hero skill-hero skill-hero--${s.color} section-pad">
@@ -213,7 +218,7 @@ function shop() {
 /* CURSO                                                               */
 /* ================================================================== */
 function coursePage() {
-  const related = getSkill("leer-mejor").books.map((id) => productCard(getProduct(id))).join("");
+  const related = getSkill("leer-mejor").books.map(shelfCard).join("");
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Course",
@@ -229,9 +234,9 @@ function coursePage() {
           <div>
             <p class="eyebrow">${esc(course.kicker)} · LA LLAVE MAESTRA</p>
             <h1 class="page-title">Lectura<br /><em>estratégica.</em></h1>
-            <p class="page-lead">${esc(course.short)}</p><p>Estamos preparando lecciones narradas, ejemplos visuales y demostraciones del laboratorio. Los cuadernos y el manual serán material de apoyo. El curso audiovisual todavía no está terminado ni a la venta.</p>
+            <p class="page-lead">Trae un libro y una pregunta. En seis módulos aprenderás a decidir dónde detenerte, qué recordar y cómo probar una idea.</p>
             <ul class="check-list">${course.promises.map((p, i) => `<li><span>0${i + 1}</span> ${esc(p)}</li>`).join("")}</ul>
-            <div class="price"><strong>${esc(priceLabel())}</strong><p>${course.checkoutUrl ? "Pago único. Acceso a tu ritmo." : "Precio previsto. Producción audiovisual; venta no abierta."}</p></div>
+            <div class="price"><strong>${esc(priceLabel())}</strong><p>${course.checkoutUrl ? "Pago único. Acceso a tu ritmo." : "Precio previsto. Curso en producción, aún sin venta."}</p></div>
             <div class="hero-actions">${courseCta()}</div>
           </div>
           <div class="course-viewer-wrap">
@@ -251,8 +256,8 @@ function coursePage() {
 
       <section class="honesty section-pad">
         <div class="honesty-card">
-          <p class="eyebrow">LO QUE NO TE PROMETEMOS</p>
-          <h2>Ni 1.000 palabras por minuto<br /><em>ni magia.</em></h2>
+          <p class="eyebrow">EL RITMO DE CADA LIBRO</p>
+          <h2>¿Cuándo conviene<br><em>frenar?</em></h2>
           <p>${esc(course.limits)}</p>
         </div>
         <figure class="peter-quote peter-quote--large">
@@ -396,7 +401,7 @@ function affiliates() {
               : "En esta versión los enlaces no generan comisión. Si en el futuro lo hacen, lo indicaremos en cada ficha y en esta página."
           }</p>
           <p>Elegimos las recomendaciones por lo que enseñan, no por la comisión. No publicamos reseñas inventadas ni precios que no podamos mantener actualizados.</p>
-          <p>Nuestros productos propios son el pack Después de leer (edición de laboratorio de 128 páginas), el pack de cuadernos y herramientas (contenido preparado) y el curso de lectura estratégica (producción audiovisual). Cada ficha indica si el producto está disponible. Los libros destacados muestran las portadas de sus ediciones enlazadas. El resto de portadas tipográficas son interpretaciones gráficas de LectorLab.</p>
+          <p>Nuestros productos propios son el pack Después de leer (edición de laboratorio de 128 páginas), el pack de cuadernos y herramientas (contenido preparado) y el curso de lectura estratégica (producción audiovisual). Cada ficha indica si el producto está disponible. Las cubiertas ilustradas de nuestra biblioteca son interpretaciones de LectorLab. La edición de la tienda puede tener otra portada.</p>
           <a class="text-link" href="/tienda/">Volver a la tienda ↗</a>
         </div>
       </section>`;
@@ -441,7 +446,14 @@ export function allPages() {
 function notebooksPage() {
   const body = `<section class="page-hero notebook-hero section-pad">
     <nav class="crumbs" aria-label="Migas"><a href="/">Inicio</a><span>/</span><a href="/tienda/">Tienda</a><span>/</span><span aria-current="page">Cuadernos</span></nav>
-    <div class="page-hero-grid"><div><p class="eyebrow">EL PODER DE ENTENDER · PACK COMPLETO</p><h1 class="page-title">Lee y<br><em>hazlo tuyo.</em></h1><p class="page-lead">${esc(notebooks.short)}</p><div class="price"><strong>${esc(notebooks.price)}</strong><p>${esc(notebooks.priceNote)}. Venta aún no abierta.</p></div><a class="btn" href="/laboratorio/">Prueba el laboratorio gratis ↗</a></div><div class="notebook-display">${notebookBox()}</div></div>
-  </section><section class="section-pad notebook-includes"><div class="section-heading"><h2>Dos cuadernos.<br><em>Tu propia forma de leer.</em></h2><p>Dos cuadernos, 33 páginas de contenido en dos formatos, y un espacio web para llevar tus ideas a la práctica. Elige papel o pantalla: no tienes que usarlo todo.</p></div><div class="module-list">${notebooks.includes.map(([t,d],i)=>`<article class="module"><span class="module-num">0${i+1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></article>`).join('')}</div><div class="notebook-details"><h3>Qué necesitas</h3><p>Un libro al que tengas acceso y un navegador moderno o un visor de PDF compatible. El pack se entrega como ZIP: descomprímelo y abre la guía. El HTML funciona localmente; en móviles que solo muestran una vista previa puedes usar los PDFs. No requiere cuenta ni sincroniza entre dispositivos.</p><h3>Qué no incluye</h3><p>Libros de terceros, vídeos, tutoría, sincronización en la nube ni el curso de 49 € previstos. Tus notas se guardan solo si lo eliges; exporta una copia para conservarlas.</p><h3>Qué puedes probar hoy</h3><p>En unos tres minutos puedes leer una escena original, recordar una idea y elegir una prueba. Después puedes continuar con siete sesiones opcionales. La copia JSON de tu primera prueba se puede importar en el pack.</p><a class="text-link" href="/laboratorio/">Abre el laboratorio ↗</a></div></section>`;
+    <div class="page-hero-grid"><div><p class="eyebrow">TALLER DE LECTURA · DOS CUADERNOS</p><h1 class="page-title">Lee y hazlo<br><em>tuyo.</em></h1><p class="page-lead">${esc(notebooks.short)}</p><div class="price"><strong>${esc(notebooks.price)}</strong><p>${esc(notebooks.priceNote)}. Venta aún no abierta.</p></div><a class="btn" href="/laboratorio/">Prueba el laboratorio gratis ↗</a></div><div class="notebook-display">${notebookBox()}</div></div>
+  </section><section class="section-pad notebook-includes"><div class="section-heading"><h2>Dos cuadernos.<br><em>Tu propia forma de leer.</em></h2><p>Son 33 páginas de práctica entre los dos. Imprime en A5 o escribe en el PDF rellenable en A4.</p></div><div class="module-list">${notebooks.includes.map(([t,d],i)=>`<article class="module"><span class="module-num">0${i+1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></article>`).join('')}</div><div class="notebook-details">
+      <h3>Prueba una página</h3>
+      <p>Cierra el libro. Anota una idea que recuerdes sin mirar. Después busca la frase que la sostiene. ¿Qué habías añadido tú?</p>
+      <a class="text-link" href="/laboratorio/">Escribir en el laboratorio gratuito ↗</a>
+      <details><summary>¿Qué necesito para usar los cuadernos?</summary><p>Un libro tuyo y un lápiz o un visor de PDF compatible con formularios. Para guardar una copia digital, descarga el PDF antes de rellenarlo.</p></details>
+      <details><summary>¿Qué diferencia hay con Después de leer?</summary><p>Estos dos cuadernos funcionan con cualquier lectura. El <a href="${productUrl(kit)}#kit">cuaderno de siete días</a> acompaña al libro Después de leer y forma parte de otra edición.</p></details>
+      <details><summary>¿Se guardan mis notas?</summary><p>El laboratorio gratuito guarda tus notas en este navegador si lo eliges. Exporta una copia para llevarlas a otro dispositivo. Los libros, el curso audiovisual y la tutoría quedan fuera del pack.</p></details>
+    </div></section>`;
   return {path:"tienda/cuadernos-lectorlab/index.html",html:layout({title:"Cuadernos LectorLab — Lee y hazlo tuyo",description:notebooks.short,path:"/tienda/cuadernos-lectorlab/",body,entry:"/src/site.js",page:"notebooks",active:"shop"})};
 }

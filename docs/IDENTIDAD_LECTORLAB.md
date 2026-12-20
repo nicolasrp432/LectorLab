@@ -274,7 +274,7 @@ El puntero y el desplazamiento cambian el ángulo de forma progresiva. En pantal
 
 ## Expresiones de Peter
 
-La mirada de Peter sigue primero la acción y después vuelve al libro. Al saludarlo, deja que mire al lector un instante. Mientras escribe, conserva la inclinación de la cabeza y la atención al papel. Los parpadeos tienen un cierre breve y una apertura más lenta. Deja espacio entre ellos, especialmente cuando el lector está moviendo el puntero.
+En la portada, Peter conserva la mirada de su retrato. En otras escenas, los ojos se anticipan al gesto. Mientras escribe, conserva la inclinación de la cabeza y la atención al papel. Los parpadeos tienen un cierre breve y una apertura más lenta. Deja espacio entre ellos, especialmente cuando el lector está moviendo el puntero.
 
 Cada pose conserva su ilustración original. Al añadir una, registrar en `src/peter-features.js` el centro, los dos radios y la inclinación de cada ojo, junto con el centro y el radio del iris. Para las poses que hablan, marcar también la unión del hocico bajo la nariz, el ángulo y la amplitud. Usar píxeles de la placa original y comprobar el encuadre vertical y horizontal. Mantener el brillo de los ojos, el pelo, las vibrisas y las proporciones. La misma mirada acompaña las dos capas de luz durante un fundido.
 
@@ -282,10 +282,22 @@ El gesto de la boca sigue la intensidad, el timbre y los silencios del audio que
 
 ## Lenguaje corporal de Peter
 
-En el muelle, Peter baja la mirada al libro después de la entrada. Al saludarlo, los ojos se adelantan a la cabeza y el cuello acompaña el gesto. Mientras habla, un asentimiento leve sigue el inicio de la frase. Cuando el lector cierra el saludo, Peter termina el gesto antes de volver al libro. Mantener el cuerpo apoyado sobre las patas.
+En la portada, mantener el retrato original del muelle. Conservar el parpadeo y la voz voluntaria. No reproyectar el rostro, dirigir las pupilas hacia el libro ni doblar el cuello. El saludo puede inclinar brevemente la figura completa sin alterar sus proporciones.
 
-La primera hoja se vuelve sola. Las siguientes esperan entre 14 y 22 segundos y dejan espacio para escuchar. Tocar el libro de Peter o activar «Pasar página con Peter» con el teclado también pasa la hoja. La cubierta de «Después de leer» sigue abriendo la muestra. El lomo fija el eje, el papel se curva y el borde exterior termina el movimiento sobre la otra pila.
+La hoja se mueve solo al tocar el libro de Peter o activar «Pasar página con Peter» con el teclado. La cubierta de «Después de leer» abre la muestra. El lomo fija el eje, el papel se curva y el borde exterior termina el movimiento sobre la otra pila.
 
 En los cinco mundos, Peter señala el sello nuevo y asiente. En el club acompaña el golpe del tampón con la cabeza y la pata, manteniendo el otro apoyo en la mesa. Reservar la reacción corporal para el primer logro. Consultar el álbum conserva el sello.
 
 Para una nueva postura, medir el volumen de la cabeza, el hocico, la base del cuello y la articulación del brazo sobre la misma ilustración que los ojos. Comprobar la silueta y los puntos de contacto en móvil y escritorio. Con movimiento reducido se mantiene la ilustración original y la escucha voluntaria. Si WebGL no está disponible, se conservan los ojos, la voz, el giro de página y una inclinación más sencilla.
+
+## El encuentro en el puerto
+
+Al abrir el libro, el grabado de la costa se convierte en el muelle de noche. Peter sostiene el farol por la anilla. La mirada se adelanta al brazo. Memo sube hacia él, se inclina y sonríe. Peter responde con una inclinación breve antes de que Memo lleve la luz hasta la ruta de «El despertar». Conservar las pausas entre pregunta y respuesta. Ningún texto nuevo interrumpe el encuentro.
+
+La escena se controla mediante el desplazamiento o «Abrir el libro». La luz y los gestos deben detenerse y retroceder juntos. En vertical hay que dejar aire alrededor de Memo cuando sube y separar la sonrisa de la pata de Peter. Esperar al paso de Memo para componer el título. Usar una única figura de Memo hasta el primer ejercicio. Con movimiento reducido se conserva el acceso directo al reto.
+
+## Cuadernos y curso
+
+Las cubiertas impresas y las fichas comparten el papel marfil, los títulos de Bricolage Grotesque, la cursiva Fraunces y un arco abierto al mar. Usar los SVG de `public/assets/cuadernos/` en inicio, gabinete y fichas. El ocaso identifica «Lee y hazlo tuyo», la noche «Vuelve al libro» y el alba el «Cuaderno de siete días». Este último acompaña exclusivamente a «Después de leer». Las cubiertas se pueden mostrar en la web. Los interiores se distribuyen por separado.
+
+El curso «Lectura estratégica» se identifica por el faro nocturno sobre azul profundo. Mantener el mismo título en la caja, el visor tridimensional y el temario, y reservar los tonos cítricos para acciones puntuales. Los libros recomendados conservan los grabados de la biblioteca en las fichas de habilidades y en el catálogo.
