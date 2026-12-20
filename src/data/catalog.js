@@ -269,10 +269,10 @@ export const notebooks = {
   title: "Lee y hazlo tuyo", subtitle: "El pack de cuadernos LectorLab",
   price: "19 €", priceNote: "Precio del pack · pago único", checkoutUrl: "",
   status: "Contenido preparado", skills: ["leer-mejor", "foco-y-habitos"],
-  short: "Dos cuadernos y un espacio interactivo para comprender, probar y volver a tus ideas.",
+  short: "Lee y hazlo tuyo te ayuda a probar una idea. Vuelve al libro te acompaña cuando cuesta retomar la lectura.",
   includes: [
-    ["Lee y hazlo tuyo", "19 páginas · preguntas, recuerdo, contraste y pruebas. A5 imprimible y A4 rellenable."],
-    ["Vuelve al libro", "14 páginas · señales, entorno y regreso a la lectura. A5 imprimible y A4 rellenable."],
+    ["Lee y hazlo tuyo", "19 páginas de práctica. Formula tu pregunta, explica lo que recuerdas y contrástalo con el texto."],
+    ["Vuelve al libro", "14 páginas de práctica. Elige una señal para empezar a leer y prepara un regreso para los días difíciles."],
     ["Mi laboratorio", "Versión local del laboratorio gratuito: tablero, revisiones y exportaciones. También puedes usar la herramienta web sin comprar el pack."],
     ["Empieza y vuelve", "Guía de inicio en diez minutos y plantillas Markdown para importar en Notion o abrir en Obsidian."]
   ],

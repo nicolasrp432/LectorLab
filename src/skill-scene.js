@@ -34,7 +34,7 @@ export function createSkillTotemScene(container, gsap, { icon, color }) {
   keyLight.position.set(-3, 6, 7);
   scene.add(keyLight);
 
-  const rimColor = color === "red" ? 0xff6b5b : color === "lime" ? 0xe1ff90 : 0xffffff;
+  const rimColor = color === "red" ? 0xff6b5b : color === "lime" ? 0xffde9b : 0xffffff;
   const rimLight = new THREE.DirectionalLight(rimColor, 1.5);
   rimLight.position.set(4, -2, -3);
   scene.add(rimLight);
@@ -42,12 +42,12 @@ export function createSkillTotemScene(container, gsap, { icon, color }) {
   /* ---------------- Materiales ---------------- */
   const mat = {
     paper: new THREE.MeshStandardMaterial({ color: "#f5f3ea", roughness: 0.85 }),
-    lime: new THREE.MeshStandardMaterial({ color: "#d7ff3f", roughness: 0.48, metalness: 0.05 }),
-    red: new THREE.MeshStandardMaterial({ color: "#f04432", roughness: 0.5 }),
-    ink: new THREE.MeshStandardMaterial({ color: "#121212", roughness: 0.6 }),
-    lens: new THREE.MeshStandardMaterial({ color: "#d7ff3f", roughness: 0.2, transparent: true, opacity: 0.55 }),
+    lime: new THREE.MeshStandardMaterial({ color: "#f4bd6e", roughness: 0.48, metalness: 0.05 }),
+    red: new THREE.MeshStandardMaterial({ color: "#d86a40", roughness: 0.5 }),
+    ink: new THREE.MeshStandardMaterial({ color: "#163d34", roughness: 0.6 }),
+    lens: new THREE.MeshStandardMaterial({ color: "#f4bd6e", roughness: 0.2, transparent: true, opacity: 0.55 }),
     pedestalTop: new THREE.MeshStandardMaterial({
-      color: color === "red" ? "#f04432" : color === "lime" ? "#d7ff3f" : "#f5f3ea",
+      color: color === "red" ? "#d86a40" : color === "lime" ? "#f4bd6e" : "#f5f3ea",
       roughness: 0.6,
     }),
   };

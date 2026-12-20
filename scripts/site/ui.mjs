@@ -157,11 +157,12 @@ export function bookCover(book, size = "") {
 export function courseBox() {
   return `<div class="course-box" aria-hidden="true">
         <div class="course-face course-front">
-          <span>lectorlab / curso 01</span>
-          <strong>LECTURA<br />CON<br />INTEN-<br />CIÓN.</strong>
+          <img src="/assets/luz/noche.webp" alt="" loading="lazy">
+          <span>LECTORLAB ✦ CURSO 01</span>
+          <strong>Lectura<br><em>estratégica</em></strong>
           <small>${course.modules.length} MÓDULOS · A TU RITMO</small>
         </div>
-        <div class="course-face course-spine"><span>LECTORLAB ✳ LEER MEJOR</span></div>
+        <div class="course-face course-spine"><span>LECTORLAB ✦ LECTURA ESTRATÉGICA</span></div>
       </div>`;
 }
 
@@ -220,7 +221,10 @@ export const skillChip = (s, attrs = "") =>
 
 /** Identidad visual del pack: un único componente para inicio, tienda y ficha. */
 export function notebookBox() {
-  return `<div class="notebook-stack" aria-hidden="true"><div class="notebook-back"><span>lectorlab / 02</span><strong>Vuelve<br>al libro.</strong><small>UN LUGAR AL QUE VOLVER</small></div><div class="notebook-front"><span>lectorlab / 01</span><strong>Lee y<br>hazlo<br><em>tuyo.</em></strong><small>EL PODER DE ENTENDER</small></div></div>`;
+  return `<div class="notebook-stack" aria-hidden="true">
+    <img class="notebook-front" src="/assets/cuadernos/portada-ocaso.svg" width="368" height="544" alt="" loading="lazy">
+    <img class="notebook-back" src="/assets/cuadernos/portada-noche.svg" width="368" height="544" alt="" loading="lazy">
+  </div>`;
 }
 
 export function sectionIntro(kicker, title, copy, link = "") {
@@ -229,5 +233,16 @@ export function sectionIntro(kicker, title, copy, link = "") {
 
 export function ownProduct(item) {
   const isCourse = item.type === "course";
-  return `<article class="own-product ${isCourse ? "own-course" : "own-notebook"}"><a class="own-visual" href="${productUrl(item)}" aria-label="Ver ${esc(item.title)}">${isCourse ? courseBox() : notebookBox()}</a><div class="own-copy"><p class="eyebrow">${isCourse ? "CURSO AUDIOVISUAL · EN PRODUCCIÓN" : "CUADERNOS + ESPACIO INTERACTIVO"}</p><h3>${esc(item.title)}</h3><p>${esc(item.short)}</p><div class="own-price"><strong>${esc(item.price)}</strong><span>${esc(item.priceNote)}</span></div><a class="text-link" href="${productUrl(item)}">${isCourse ? "Descubre el temario" : "Qué incluyen los cuadernos"} ↗</a><p class="availability">Venta aún no abierta.</p></div></article>`;
+  return `<article class="own-product ${isCourse ? "own-course" : "own-notebook"}">
+    <a class="own-visual" href="${productUrl(item)}" aria-label="Ver ${esc(item.title)}">
+      ${isCourse ? courseBox() : notebookBox()}
+    </a>
+    <div class="own-copy">
+      <p class="eyebrow">${isCourse ? "CURSO AUDIOVISUAL · 6 MÓDULOS" : "DOS CUADERNOS · A5 Y A4"}</p>
+      <h3>${isCourse ? 'Lectura <em>estratégica</em>' : 'Lee y hazlo <em>tuyo</em>'}</h3>
+      <p>${isCourse ? 'Elige qué leer despacio y pon a prueba lo que recuerdas con un libro tuyo.' : 'Una pregunta para antes de leer y una prueba para después. El segundo cuaderno te ayuda a retomar el hábito.'}</p>
+      <div class="own-price"><strong>${esc(item.price)}</strong><span>Precio previsto<br>Venta aún no abierta</span></div>
+      <a class="text-link" href="${productUrl(item)}">${isCourse ? "Descubre el temario" : "Explora los cuadernos"} ↗</a>
+    </div>
+  </article>`;
 }

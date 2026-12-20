@@ -155,7 +155,7 @@ export function setupFaces(motion){
         paint(f.ctx,f.img,f.pose,state);
         f.last=state;
       }
-      f.body?.render(changed);
+      f.body?.render?.(changed);
       if(Math.abs(f.x-tx)+Math.abs(f.y-ty)>.004 || isVoice)moving=true;
     }
     if(moving || (now>=lidAt && now<=lidAt+255) || smile<620)frame=requestAnimationFrame(tick);

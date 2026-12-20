@@ -26,16 +26,45 @@ function actor(img){
   if(img.matches('.lib-peter img[src$="peter-0.webp"]'))return {stage:img.closest('.library'),kind:'guide'};
 }
 
-// Use the same clock as the eyes. Timed actions sleep between movements.
-// The first pass of a page is automatic, later turns can be requested.
+// Keep the pier portrait in its original proportions. A page may turn
+// on request, but the head and eyes never follow the page.
+function pageOnly(f,stage){
+  let cue,paper,start=-Infinity,previous=0;
+  return {
+    stop(){
+      start=-Infinity;
+      previous=0;
+      paper?.(0,0);
+    },
+    update(now){
+      const signal=cues.get(stage);
+      if(signal && signal!==cue){
+        cue=signal;
+        if(signal.name==='turn' && now-signal.at<1800 && now-start>1690)start=now;
+      }
+      const elapsed=now-start;
+      const active=elapsed<1690;
+      if(active || previous){
+        const page=ease((elapsed-219)/1280);
+        if(!paper)paper=leaf(f.rig,'reader');
+        if(page>.09 && previous<=.09 && page<.5)sound('paper',1);
+        paper(page,0);
+        previous=active?page:0;
+      }
+      return {tx:0,ty:0,active,next:Infinity};
+    }
+  };
+}
+
 export function bodyFor(f){
   const model=actor(f.img);
   if(!model)return;
   const {stage,kind,award}=model;
-  const reader=kind==='reader',stamp=kind==='seal';
+  if(kind==='reader')return pageOnly(f,stage);
+  const stamp=kind==='seal';
   const reading=!award&&!stamp;
-  let entered,scheduled,turn=-Infinity,ack=-Infinity,win=-Infinity;
-  let cue,paper,oldPage=0,look=0,previous,pose,interest=-Infinity;
+  let entered,scheduled,turn=-Infinity,win=-Infinity;
+  let cue,paper,oldPage=0,previous,pose;
   const start=now=>{
     turn=now;
     scheduled=now+14500+Math.random()*8000;
@@ -43,8 +72,8 @@ export function bodyFor(f){
   return {
     stop(){
       entered=0;
-      turn=ack=win=interest=-Infinity;
-      oldPage=look=0;
+      turn=win=-Infinity;
+      oldPage=0;
       paper?.(0,0);
       previous=null;
       f.rig.classList.remove('p-posed');
@@ -58,57 +87,27 @@ export function bodyFor(f){
       const signal=cues.get(stage);
       if(signal && signal!==cue){
         cue=signal;
-        if(now-signal.at<1800){
-          if(signal.name==='hello')ack=now;
-          if(signal.name==='near' && now-interest>2500)interest=now;
-          if(signal.name==='turn'){
-            ack=-Infinity;
-            if(now-turn>1690)start(now);
-          }
-          if(signal.name==='win')win=now;
-        }
+        if(signal.name==='win' && now-signal.at<1800)win=now;
       }
-      const salute=now-ack;
       const won=now-win;
       const speaking=voiced?beat(accent,0,180,590):0;
-      const open=reader && !!stage.querySelector('.dusk-hello[aria-expanded=true]');
-      const hidden=!reader && reading && stage.classList.contains('guided');
+      const hidden=reading && stage.classList.contains('guided');
       if(hidden || (stamp && stage.dataset.view!=='won' && !voiced)){
         if(previous)this.stop();
         pose=null;
         return {tx,ty,next:Infinity};
       }
-      const recent=salute<2900;
-      const listen=reader && (open||recent||voiced);
-      if(reading && now>=scheduled && !listen)start(now);
-      if(listen)scheduled=now+5300;
+      if(reading && now>=scheduled)start(now);
       const elapsed=now-turn;
       const flipping=elapsed<1690;
       const page=ease((elapsed-219)/1280);
-      const liftPage=beat(elapsed,0,670,1650);
-      const liftGaze=listen?1:0;
-      look+=(liftGaze-look)*(1-Math.exp(-dt/(listen?155:260)));
-      if(Math.abs(liftGaze-look)<.004)look=liftGaze;
       const dip=beat(won,260,550,900)+.46*beat(won,1020,1240,1580);
       const eyesUp=beat(won,280,820,2370);
       const point=beat(won,100,650,2100);
       const press=beat(won,260,724,970)-1.51*beat(won,796,970,1290);
-      const curiosity=beat(salute,170,700,2450);
-      const tilt=beat(now-interest,70,540,1680)*(1-look);
-      const inclined=reading ? (1-look)*ease((now-entered-540)/940) : 0;
       const attentive=flipping?beat(elapsed,65,360,1580):0;
       let pitch=0,yaw=0,roll=0,arm=0,lift=0,bob=0,lid=0;
-      if(reader){
-        pitch=.375*inclined-.038*look+.043*speaking+.025*liftPage;
-        yaw=.36*inclined+.092*look;
-        roll=-.225*inclined-.12*curiosity-.045*look+.034*speaking+.087*tilt;
-        lift=-8*liftPage+5*look;
-        bob=-5*look-4*curiosity;
-        // Shift fixation immediately. The heavier head follows with damping.
-        tx=tx*.52+(listen ? .2 : .46*inclined)+(.1-.20*page)*attentive;
-        ty=ty*.4+(listen ? -.10 : .54*inclined);
-        lid=.105*inclined;
-      }else if(stamp){
+      if(stamp){
         const nod=beat(won,721,988,1320);
         pitch=.095*nod-.17*eyesUp+.05*speaking;
         yaw=-.09*eyesUp;
@@ -119,13 +118,12 @@ export function bodyFor(f){
         ty-=.35*eyesUp;
         lid=.75*nod;
       }else{
-        pitch=.21*inclined+.18*dip-.08*point;
-        yaw=-.13*inclined;
-        roll=.095*inclined-.085*point+.052*dip;
+        pitch=.18*dip-.08*point;
+        roll=-.085*point+.052*dip;
         arm=-.18*point+.08*dip;
         bob=-9*point+7*dip;
         tx+=.18*point+(.1-.24*page)*attentive;
-        ty+=.38*inclined-.19*point;
+        ty-=.19*point;
         lid=.48*dip;
       }
       // A glance precedes the neck, and support from the feet is unchanged.
@@ -134,13 +132,11 @@ export function bodyFor(f){
       pose={pitch,yaw,roll,arm,lift,bob};
       if((flipping || oldPage) && reading){
         if(!paper)paper=leaf(f.rig,kind);
-        if(page>.09 && oldPage<=.09 && page<.5 && reader) sound('paper',1);
         paper(page,lift+bob);
         oldPage=flipping?page:0;
       }
-      const active=flipping || look!==liftGaze || (reading && now-entered<1850) ||
-        salute<2950 || won<2450 || now-interest<1730;
-      return {tx,ty,lid,active,next:reading&&!listen?scheduled:Infinity};
+      const active=flipping || won<2450;
+      return {tx,ty,lid,active,next:reading?scheduled:Infinity};
     },
     render(changed){
       if(!pose || (!changed && previous && Object.keys(pose).every(key=>previous[key]===pose[key])))return;

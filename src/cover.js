@@ -34,7 +34,6 @@ export function setupCover(motion) {
     }
     reply.hidden = !open;
     if (!open || motion.stopped) return;
-    gesture(otter,'hello');
     greeting = gsap.context(()=>{
       gsap.timeline()
         .from(reply,{y:9,scale:.72,opacity:0,duration:.42,ease:'back.out(1.7)'},.12)
@@ -45,9 +44,6 @@ export function setupCover(motion) {
   hello.onclick = ()=>greet(reply.hidden);
   const otter=get('.dusk-peter');
   const page=get('.dusk-turn');
-  hello.addEventListener('pointerenter',e=>{
-    if(e.pointerType==='mouse' && !motion.stopped)gesture(otter,'near');
-  });
   page.onclick=()=>{
     if(!reply.hidden)greet(false);
     gesture(otter,'turn');
