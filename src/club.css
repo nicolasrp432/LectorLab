@@ -1,0 +1,163 @@
+/* Door into the club, on the shelf and inside the book card */
+.library:not(.ready) .club-entry{display:none}
+.library .club-entry{display:flex;align-items:center;gap:10px;width:max-content;color:#fff4db;font-size:15px;font-weight:600;min-height:44px;margin-top:8px;text-shadow:0 2px 6px #000}
+.club-entry svg{color:#ffd496}
+.club-count{font:600 12px var(--sans);color:#ffe0a2;background:#170f0cd6;border:1px solid #ffd59687;padding:3px 8px;border-radius:20px}
+.club-entry:hover span{background:#ffdf9a;color:#452016;text-shadow:none}
+.lib-volume.has-stamp:before{content:'✳';position:absolute;z-index:1;right:-4%;bottom:3%;width:29%;aspect-ratio:1;border:1px solid #ffe6a0;background:#164632;color:#fff0aa;display:grid;place-items:center;line-height:1;font-size:clamp(10px,1.1vw,18px);border-radius:50%;box-shadow:0 2px 5px #0005}
+.library .club-start{display:flex;align-items:center;gap:20px;width:100%;margin:20px 0 16px;padding:12px 20px;background:linear-gradient(112deg,#244c41,#0f322d);color:#fff7df;border-radius:12px;text-align:left}
+.club-start small,.club-label,.club-caption>span{display:block;font:650 11px/1.35 var(--sans);text-transform:uppercase;letter-spacing:.11em}
+.club-start small{color:#ffd29b;margin-bottom:4px;letter-spacing:.06em}
+.club-start strong{font:600 22px/1.1 var(--display);letter-spacing:-.03em}
+.club-preview{width:55px;flex-shrink:0;transform:rotate(-9deg);filter:drop-shadow(0 3px 3px #0004);transition:transform .35s}
+.club-start:hover .club-preview{transform:rotate(0) scale(1.09)}
+/* Peter's desk and the open folio */
+.library .club{width:930px;max-width:min(96vw,calc(100vw - 22px));max-height:94dvh;padding:0;overflow:auto;background:#fff7e6;--cedar:#963814;--pine:#103f34;--muted-ink:#635848;color:#202621}
+.club .lib-x{background:#fffbefdb;color:#28352d;top:15px;right:15px;z-index:3}
+.club .lib-x:hover{background:#fff}
+.club-layout{display:grid;grid-template-columns:42% 58%;min-height:min(598px,88dvh)}
+.club-picture{position:relative;isolation:isolate;overflow:hidden;background:#241708;color:#fff3db}
+.club-picture img,.club-picture:after,.club-picture:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 50%;z-index:-2}
+.club-picture:after{content:'';z-index:-1;background:linear-gradient(to bottom,#0b1318ed 0%,#0b1115bf 11%,transparent 34%,transparent 94%,#28130365)}
+.club-picture:before{content:'';z-index:1;inset:12px;width:auto;height:auto;border:1px solid #ffdc925c;border-radius:12px 0 0 12px}
+.club-caption{padding:38px 34px 0;text-shadow:0 1px 9px #0f0604b0}
+.club-caption>span{color:#ffda90;letter-spacing:.16em;margin-bottom:8px}
+.club-caption strong{display:block;font:550 32px/1.02 var(--display);letter-spacing:-.035em;text-wrap:balance}
+.club-caption small{display:block;font-size:14px;color:#ffe4bd;margin-top:8px}
+.club[data-view=album] .club-caption strong{font-size:clamp(32px,4vw,47px)}
+.club-caption em{font:italic 440 1em/1.1 var(--serif);color:#ffcf87}
+.club-page{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0;padding:64px clamp(32px,4.2vw,55px) 42px;box-shadow:inset 18px 0 28px -22px #6743207a;background:radial-gradient(ellipse at 60% 40%,#fffdf4,#f9efda 96%)}
+.club-page>*,.club .club-challenge p,.club-page button{margin:0}
+.club-page p{line-height:1.55}
+.club #club-title{margin:0 0 18px;width:100%;color:#142f29;outline:none;box-shadow:none;font-size:clamp(34px,4vw,46px);font-weight:620;letter-spacing:-.048em;line-height:1.02;text-wrap:balance}
+.club .club-label{color:var(--cedar);font-size:11px}
+.club-page .club-disclosure{color:var(--muted-ink);font-size:12px;line-height:1.35;margin-top:16px}
+.club-page .club-primary,.club[data-view=won] .club-album{display:inline-flex;align-items:center;justify-content:center;background:var(--pine);color:white;min-height:50px;border-radius:10px;padding:10px 20px;font:620 16px/1.22 var(--display);letter-spacing:-.01em;box-shadow:0 4px 12px #164c3514}
+.club-page .club-primary:hover,.club[data-view=won] .club-album:hover{background:#205847}
+.club-top,.club-controls,.club-paging{display:flex;align-items:center;gap:16px}
+.club-top,.club-paging{justify-content:space-between;width:100%}
+.club-top button,.club-revisit,.club-later,.club-swap,.club-download{color:var(--pine);font-size:14px;font-weight:650;min-height:42px}
+.club-top button:hover,.club-revisit:hover,.club-later:hover,.club-swap:hover,.club-download:hover{text-decoration:underline;text-underline-offset:4px}
+.club-top button:before{content:'← ';font-size:17px}
+.club-rule{width:100%;height:3px;border-radius:5px;background:#dfd3b7;margin:5px 0 35px}
+.club-rule div{height:100%;background:#c05c31}
+.club-story{font:440 21px/1.55 var(--serif);letter-spacing:-.01em}
+.club-page .club-question{margin-top:30px}
+.club[data-view=question] #club-title{font-size:clamp(30px,3.3vw,39px)}
+.club-options{display:grid;gap:12px;width:100%;counter-reset:option}
+.club .club-answer{display:flex;gap:13px;width:100%;align-items:center;padding:15px;text-align:left;border:1px solid #b8ac91;border-radius:14px;background:#fffdf5;font-weight:550;font-size:16px;line-height:1.32}
+.club-answer:before{counter-increment:option;content:counter(option,upper-alpha);display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:#e2ecdf;color:var(--pine);font-size:14px;font-weight:700}
+.club-answer:hover{border-color:var(--pine);background:#eff7eb}
+.club-answer.retry{border-color:#b44e2e;background:#fff2df}
+.club-answer.retry:before{background:#ffe0be;color:#842a10}
+.club-feedback:not(:empty){font-size:14px;margin-top:14px;color:#913118}
+.club-page .club-revisit{margin-top:10px}
+.club-why{font-size:17px}
+.club-challenge{border:1px solid #ddccab;background:#f7ecd3;border-radius:12px;padding:18px 18px 8px;width:100%;margin:20px 0}
+.club-challenge .club-label{margin-bottom:7px}
+.club-challenge p{font-size:17px;font-weight:530;line-height:1.38}
+.club .club-swap{font-size:13px}
+.club-controls{flex-wrap:wrap;gap:5px 20px}
+/* Three sheets of six stamps */
+.club[data-view=album] .club-page{padding:36px 46px 25px}
+.club[data-view=album] #club-title{font-size:37px;margin:6px 0 8px}
+.club-intro{font-size:15px;max-width:38ch}
+.club-grid{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px 14px;padding:22px 0 18px}
+.club-slot{display:flex;flex-direction:column;align-items:center;gap:9px;min-width:0}
+.club-print{position:relative;width:min(78%,92px);filter:drop-shadow(0 3px 2px #50331d3b);transition:transform .3s ease}
+.club-slot[data-step=new] .club-stamp{filter:saturate(.58);opacity:.69}
+.club-slot[data-step=challenge] .club-stamp,.club-slot[data-step=question] .club-stamp{filter:saturate(.82)}
+.club-slot[data-step=won] .club-print{transform:rotate(-6deg)}
+.club-slot:hover .club-print,.club-slot:focus-visible .club-print{transform:rotate(3deg) translateY(-4px) scale(1.04)}
+.club-slot:is(:hover,:focus-visible) .club-stamp{opacity:1;filter:none}
+.club-print i{position:absolute;right:-7%;bottom:2%;display:grid;place-items:center;border:2px solid #fff9e6;width:26px;height:26px;font:700 15px var(--sans);border-radius:50%;background:#ffdf82;color:#412911}
+.club-slot[data-step=won] i{background:var(--pine);color:white}
+.club-book{font:600 14px/1.12 var(--display);letter-spacing:-.01em;text-wrap:balance}
+.club-paging{border-top:1px solid #ddcbaa;padding-top:12px}
+.club-paging button{width:43px;height:40px;border-radius:50%;font-size:23px;background:#f3e7cd}
+.club-paging button:hover{color:white;background:var(--pine)}
+.club-paging span{text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:.12em;color:#56422c}
+.club[data-view=album] .club-disclosure{align-self:center;text-align:center;margin-top:6px}
+/* A hand-cancelled print on the last page */
+.club[data-view=won] .club-page{text-align:center;align-items:center}
+.club-imprint{position:relative;width:min(46%,174px);margin:28px 0}
+.club-prize{transform:rotate(-5deg);filter:drop-shadow(2px 6px 6px #411d1240)}
+.club-postmark{position:absolute;width:52%;aspect-ratio:1;right:-29%;bottom:8%;display:grid;align-content:center;border-radius:50%;border:3px double currentColor;color:#973717;opacity:.94;background:#fffbe6ac;transform:rotate(15deg);font:700 clamp(8px,1vw,10px) var(--sans);mix-blend-mode:multiply;text-transform:uppercase}
+.club-postmark b{font-size:20px;line-height:1.25}
+.club[data-view=won] #club-title{margin-bottom:7px;font:italic 520 45px/1 var(--serif)}
+.club-won{font-size:17px;text-wrap:balance}
+.club[data-view=won] .club-controls{justify-content:center;margin-top:22px}
+.club[data-view=won] .club-disclosure{margin-top:3px}
+@media(min-width:801px) and (max-height:760px){
+  .lib-heading{top:5%}
+  .library .club-entry{margin-top:2px}
+  .club-layout{min-height:552px}
+  .club[data-view=album] .club-page{padding-block:26px 18px}
+  .club-print{width:min(72%,80px)}
+  .club-grid{gap:15px 10px;padding-block:16px}
+}
+@media(max-width:800px){
+  .library .club-entry{min-height:40px;margin-top:3px;gap:6px;font-size:clamp(13px,3.55vw,16px)}
+  .club-count{font-size:11px}
+  .lib-heading,.guided .lib-heading{top:7%}
+  .library h1{margin:.26em 0 .36em}
+  .lib-guide{height:clamp(230px,61vw,375px)}
+  .guided .lib-guide{height:clamp(290px,calc(61vw + 60px),435px)}
+  .club-layout{grid-template-columns:36% 64%}
+  .club-page,.club[data-view=album] .club-page{padding:52px 26px 26px}
+  .club-caption{padding:30px 22px}
+  .club-caption strong,.club[data-view=album] .club-caption strong{font-size:25px}
+  .club .lib-x{top:10px;right:10px}
+}
+@media(max-width:690px){
+  .library .club{max-width:min(480px,calc(100vw - 18px));max-height:96dvh;border-radius:17px}
+  .club-layout{display:block;min-height:0}
+  .club-picture{height:clamp(146px,41vw,215px)}
+  .club-picture img{object-position:72% 38%}
+  .club-picture:before{inset:7px;border-radius:10px 10px 0 0}
+  .club-picture:after{background:linear-gradient(90deg,#090f13dd 0%,#0b131993 35%,transparent 70%)}
+  .club-caption{width:52%;height:100%;padding:17px 0 16px 21px;display:flex;flex-direction:column;justify-content:center}
+  .club-caption>span{font-size:9px;letter-spacing:.1em}
+  .club-caption strong,.club[data-view=album] .club-caption strong{font-size:clamp(19px,5.6vw,27px)}
+  .club-caption small{font-size:12px;margin-top:5px}
+  .club-page,.club[data-view=album] .club-page{padding:14px 22px 22px;box-shadow:inset 0 16px 16px -19px #9d5a26}
+  .club[data-view=album] .club-page{padding-top:20px}
+  .club #club-title,.club[data-view=album] #club-title{font-size:clamp(27px,7vw,34px);margin-bottom:10px}
+  .club[data-view=question] #club-title{font-size:clamp(25px,6.6vw,32px)}
+  .club-story{font-size:18px}
+  .club-label,.club .club-label{font-size:10px}
+  .club-rule{margin:2px 0 20px}
+  .club-intro{font-size:14px}
+  .club-grid{gap:14px 8px;padding:16px 0}
+  .club-print{width:min(80%,78px)}
+  .club-book{font-size:13px}
+  .club .club-answer{font-size:15px;padding:12px;gap:10px}
+  .club-challenge{margin:14px 0;padding:14px 14px 5px}
+  .club-challenge p,.club-why{font-size:15px}
+  .club .club-controls{gap:4px 12px}
+  .club-page .club-primary,.club[data-view=won] .club-album{min-height:46px;padding:10px 14px;font-size:15px}
+  .club-page .club-question{margin-top:20px}
+  .club-imprint{width:145px;margin:20px 0}
+  .club[data-view=won] .club-page{padding-top:22px}
+  .club[data-view=won] #club-title{font-size:37px}
+  .club-postmark{font-size:9px}
+  .club-start strong{font-size:19px}
+  .club-start small{font-size:10px}
+  .library .club-start{padding:10px 12px;gap:14px}
+  .club-preview{width:49px}
+}
+@media(max-height:700px) and (max-width:690px){
+  .club-picture{height:134px}
+  .club-caption strong{font-size:18px}
+  .club[data-view=album] .club-page{padding-block:15px}
+  .club-grid{padding-block:12px}
+  .club-print{width:min(75%,61px)}
+  .club-page,.club[data-view=album] .club-page{padding-inline:16px}
+  .club-story{font-size:16px}
+  .club .club-controls{gap:4px 10px}
+  .club-page .club-primary{padding-inline:12px;font-size:14px}
+  .club .club-later{font-size:13px}
+}
+.club .club-resume{font:650 15px/1.3 var(--display);min-height:44px;background:#efe2c5;color:#164638;border-radius:10px;padding:8px 14px;text-align:left}
+.club-resume:hover{text-decoration:underline}
+.club-imprint{z-index:2;pointer-events:none}

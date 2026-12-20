@@ -1,7 +1,7 @@
 /* Sala de lectura */
 .library{--gold:#ffcf8c;isolation:isolate;position:relative;overflow:hidden;color:#fff7e7;background:#120d09;line-height:1.28}
 .library :focus-visible{outline:3px solid var(--lime);outline-offset:3px}
-.library svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.library svg:not(.club-stamp,.club-stamp svg){width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
 .library button{padding:0}
 .lib-bg,.library:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% center;z-index:-2}
 .library:before{content:"";z-index:-1;background:radial-gradient(ellipse 52% 64% at 12% 18%,#050d12ed,#050a10a6 56%,transparent),linear-gradient(0deg,#090604aa,transparent 15%),linear-gradient(90deg,transparent 30%,#08040399 82%)}
@@ -78,12 +78,10 @@ body:has(.lib-dialog[open]){overflow:hidden}
 .lib-art .lib-cover{box-shadow:-6px 6px 0 #45311f,0 20px 28px #28180d47}
 .lib-art small{display:block;font-size:11px;color:#625744;margin-top:24px}
 .lib-detail h2{font-size:clamp(28px,3vw,40px);margin:7px 0 5px}
-.lib-tag,.lib-task strong{color:#99371b;text-transform:uppercase}
+.lib-tag{color:#99371b;text-transform:uppercase}
 .lib-author{font-size:15px;color:#665741}
 .lib-detail p{margin:0;line-height:1.42}
 .lib-detail .lib-note{margin-top:18px}
-.lib-task{margin:16px 0;padding:14px 16px;background:#f1e7d2;border-radius:12px;font-size:15px}
-.lib-task strong{display:block;margin-bottom:4px;font-size:11px;letter-spacing:.09em}
 .lib-practice{font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:4px}
 .lib-actions{display:flex;align-items:center;gap:10px;border-top:1px solid #d5c9b8;margin-top:26px;padding-top:20px}
 .lib-actions button{height:44px;min-width:44px;border-radius:50%;border:1px solid #a6927d;font-size:20px}
@@ -128,7 +126,6 @@ html[data-motion=off] .library *{transition:none!important;animation:none!import
   .lib-tag{display:block;margin:10px 30px 6px 0;font-size:9px}
   .lib-actions{flex-wrap:wrap;margin-top:18px;padding-top:16px;gap:6px}
   .lib-prev{margin-left:auto}.lib-shop{order:4;flex-basis:100%;padding:10px 0 0}
-  .lib-task{font-size:14px}
   .lib-choices h2{font-size:26px}
 }
 @media(max-width:800px){

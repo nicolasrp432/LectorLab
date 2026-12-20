@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import worker from '../worker/index.js';
 import { skills, kit } from '../src/data/catalog.js';
+import { club } from '../src/data/club.js';
 import { allPages } from '../scripts/site/pages.mjs';
 
 const root = resolve('dist');
@@ -107,6 +108,37 @@ try {
   await page.locator('.lib-zoom').click();
   await page.setViewportSize({width:1440,height:1000});
   console.log('PASS: library selection, lighting, navigation, deep links, saved books and mobile zoom.');
+  // Revisiting an unfinished challenge resumes it. A completed one earns a single stamp.
+  const lesson = club['charlas-ted'];
+  const openLesson = async () => {
+    await page.locator('.lib-volume[data-id="charlas-ted"]').click();
+    await page.locator('.club-start').click();
+  };
+  const stampCount = () => page.locator('.club-entry .club-count').innerText();
+  const answers = page.locator('#club .club-answer');
+  await openLesson();
+  await page.locator('#club .club-question').click();
+  await answers.filter({hasText:lesson.answers[1]}).click();
+  assert.ok((await page.locator('#club .club-feedback').innerText()).trim());
+  assert.equal(await stampCount(),'0/18');
+  await answers.filter({hasText:lesson.answers[0]}).click();
+  assert.ok(await page.locator('#club .club-challenge').isVisible());
+  await page.reload({waitUntil:'networkidle'});
+  await openLesson();
+  assert.equal(await page.locator('#club .club-challenge p').textContent(),lesson.challenge);
+  assert.equal(await stampCount(),'0/18');
+  await page.locator('#club .club-complete').click();
+  assert.equal(await page.locator('#club-title').textContent(),lesson.seal);
+  await page.locator('#club .club-album').click();
+  assert.equal(await page.locator('#club .club-slot').count(),6);
+  assert.equal(await page.locator('#club .club-slot[data-step="won"]').getAttribute('data-id'),'charlas-ted');
+  await page.reload({waitUntil:'networkidle'});
+  assert.equal(await stampCount(),'1/18');
+  await openLesson();
+  assert.ok(await page.locator('#club .club-won').isVisible());
+  await page.keyboard.press('Escape');
+  assert.equal(await stampCount(),'1/18');
+  console.log('PASS: reading club retry, challenge resume, album and persistent one-time stamp.');
   await page.goto(base+'/',{waitUntil:'networkidle'});
   await page.evaluate(()=>document.fonts.ready);
   const fonts=await page.evaluate(()=>[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family.replaceAll('"','')+' '+f.style));

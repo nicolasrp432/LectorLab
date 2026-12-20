@@ -40,7 +40,16 @@ export function home() {
     <div class="path-grid">${routes.map(([n,name,slug,title,desc])=>`<a class="path-card" href="/habilidades/?objetivo=${slug}"><div class="path-top"><span>${n}</span><span>${name}</span><span aria-hidden="true">↗</span></div><h3>${title}</h3><p>${desc}</p></a>`).join('')}</div>
   </section>
   <section class="curated-section section-pad" id="estanteria">
-    ${sectionIntro('05 / UNA ESTANTERÍA CON INTENCIÓN', 'Menos acumular.<br><em>Más encontrar.</em>', 'Tres puntos de partida. Cada libro tiene una razón para estar aquí y una habilidad que puedes practicar.', '<a class="text-link" href="/tienda/?tipo=book">Ver todos los libros ↗</a>')}
+    <article class="club-invite">
+      <img src="/assets/club/peter.webp" width="1672" height="941" loading="lazy" alt="Peter prepara un sello en su escritorio junto al faro.">
+      <div>
+        <span class="eyebrow">05 / LA BIBLIOTECA</span>
+        <h2>Club de lectura<br><em>de Peter</em></h2>
+        <p>Elige un libro. Prueba una idea en tu día a día y llévate su sello ilustrado.</p>
+        <a class="btn btn-lime" href="/habilidades/#club">Abrir el álbum <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+    <div class="club-links"><h3>Tres libros para empezar</h3><a class="text-link" href="/tienda/?tipo=book">Ver todos los libros ↗</a></div>
     <div class="product-grid curated-grid">${['habitos-atomicos','el-poder-de-tu-alter-ego','como-ganar-amigos'].map(id=>productCard(getProduct(id))).join('')}</div>
     <p class="fine shop-disclaimer">Portadas de las ediciones enlazadas. Consulta el precio y la disponibilidad en cada tienda. Estos enlaces no generan comisión.</p>
     <a class="gadget-link" href="/tienda/?tipo=gadget"><span>HAZ SITIO A LA LECTURA</span><strong>Una luz. Un libro. Tu momento.</strong><span>Explora accesorios ↗</span></a>

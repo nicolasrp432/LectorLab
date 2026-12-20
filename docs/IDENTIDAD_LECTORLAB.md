@@ -159,3 +159,13 @@ La escena se construye en `scripts/site/studio.mjs`, `src/studio.css` y `src/stu
 En `/habilidades/`, la noche cae sobre el faro. Peter señala las estanterías y, al elegir un objetivo, levanta la linterna. El ámbar guía hacia una lectura concreta y el lima marca la decisión del lector. Cada ficha lleva una recomendación breve escrita en la voz de Peter y una pequeña prueba original para hoy. Las cubiertas ilustradas llevan crédito de LectorLab para distinguirlas de las ediciones comerciales.
 
 Los siete objetivos usan las selecciones del catálogo. La portada puede enlazar a una selección mediante `?objetivo=foco-y-habitos`. En móvil se pueden ampliar las baldas y deslizar cada una por separado. Los marcadores se guardan en el navegador. La biblioteca funciona independientemente de las cuentas de LectorApp.
+
+## Club de lectura de Peter · El álbum del faro
+
+La invitación de la portada abre `/habilidades/#club`. El álbum tiene tres páginas en el mismo orden que las baldas. En cada ficha, «Leer con Peter» da acceso a una escena breve escrita para el club. Acompaña al lector desde una idea a una decisión y luego a una acción cotidiana. La voz de Peter ofrece una pista al equivocarse y explica el porqué del acierto.
+
+Cada libro tiene dos retos alternativos. El lector elige cuál hacer y confirma que lo ha realizado para recibir un sello ilustrado con fecha en el álbum. La ilustración se puede descargar en PNG. Releer conserva el sello y la fecha originales. Presenta estas escenas como creaciones de LectorLab y evita atribuirlas a los autores.
+
+Los 18 motivos combinan el borde dentado del papel de un sello de correos con las tintas de las cubiertas. Al completar el reto, el sello viaja desde la mesa de Peter hasta el álbum y recibe el matasellos. Con movimiento reducido aparece directamente.
+
+Los textos y las ilustraciones se mantienen en `src/data/club.js` y `src/club-seals.js`. Los identificadores coinciden con el catálogo de la biblioteca. Las preguntas, los retos pendientes y los sellos se conservan por libro en el navegador, bajo `lectorlab.club.v1.`. Si el almacenamiento está bloqueado, el progreso dura lo que dure esa página. Los sellos del club son independientes de las recompensas de LectorApp.
