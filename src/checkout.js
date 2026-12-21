@@ -16,7 +16,7 @@ function setupCheckout() {
   const testing = query.get('prueba') === 'stripe';
   if (!testing && kind !== 'libro') return;
   const base = testing ? '/api/pack/pruebas/'+kind+'/' : '/api/pack/';
-  let mode, timer, verifying = false, checks = 0;
+  let mode, timer, archive, fetching = false, verifying = false, checks = 0;
   function show(message, action, again=false) {
     status.textContent = message;
     for (const el of [buy, download, retry]) el.hidden = el !== action;
@@ -44,6 +44,7 @@ function setupCheckout() {
       const result = await api('estado');
       mode = result.mode;
       if (result.state === 'paid') {
+        archive = result.archive;
         download.href = base+'descargar';
         const receipt = !testing && result.paidMode === 'test';
         download.textContent = receipt ? 'Descargar comprobante de prueba' : 'Descargar mi pack ↓';
@@ -70,6 +71,45 @@ function setupCheckout() {
       verifying = buy.disabled = retry.disabled = repeat.disabled = false;
     }
   }
+  // The private review verifies the whole response before offering it to the OS.
+  // Keep the original URL as a fallback for browsers without Web Crypto.
+  download.addEventListener('click', async event => {
+    if (!testing || !archive || !window.crypto?.subtle || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    if (fetching) return;
+    fetching = true;
+    repeat.hidden = true;
+    download.setAttribute('aria-disabled','true');
+    status.textContent = 'Recibiendo el ZIP y comprobando que esté completo…';
+    try {
+      const response = await fetch(base+'descargar', {
+        cache:'no-store', credentials:'same-origin', redirect:'error', signal:AbortSignal.timeout(90000)
+      });
+      if (!response.ok || response.headers.get('Content-Type')!=='application/zip') throw Error('download');
+      const bytes = await response.arrayBuffer();
+      const sum = await crypto.subtle.digest('SHA-256',bytes);
+      const hash = Array.from(new Uint8Array(sum),b=>b.toString(16).padStart(2,'0')).join('');
+      if (bytes.byteLength!==archive.size || hash!==archive.hash) throw Error('integrity');
+      const save = document.createElement('a');
+      save.href = URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));
+      save.download = archive.file;
+      save.textContent = 'Guardar otra vez';
+      status.textContent = 'ZIP verificado · '+(bytes.byteLength/1e6).toFixed(2).replace('.',',')+
+        ' MB. Busca el archivo en Descargas. ';
+      status.append(save);
+      save.click();
+      setTimeout(()=>{
+        URL.revokeObjectURL(save.href);
+        save.remove();
+      },120000);
+    } catch {
+      status.textContent = 'No se pudo verificar el ZIP. Comprueba tu conexión y pulsa de nuevo en descargar. No necesitas repetir el pago.';
+    } finally {
+      fetching = false;
+      download.removeAttribute('aria-disabled');
+      repeat.hidden = false;
+    }
+  });
   buy.addEventListener('click', async () => {
     if (buy.disabled || buy.hidden) return;
     if (testing && !code.value.trim()) {

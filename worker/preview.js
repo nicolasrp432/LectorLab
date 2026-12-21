@@ -101,7 +101,7 @@ export async function preview(req, env, path, helpers) {
     const [issued,paid] = await Promise.all(['issued','paid'].map(k=>env.PACKS.get('qa:'+k+':'+ref)));
     if (issued===offer.sku) state = paid===offer.sku ? 'paid' : 'pending';
   }
-  if (action==='estado') return json({mode:'test',state});
+  if (action==='estado') return json({mode:'test',state,archive:state==='paid' ? {file:offer.file,hash:offer.hash,size:offer.size} : undefined});
   if (action!=='descargar') return json({error:'method'},405);
   if (state!=='paid') return json({error:'payment_required'},403);
   const file = await archive(env,offer,digest);

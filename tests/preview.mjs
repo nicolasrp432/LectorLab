@@ -101,6 +101,7 @@ try {
       await page.locator('#ddl-download').waitFor();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       const [d] = await Promise.all([page.waitForEvent('download'),page.locator('#ddl-download').click()]);
+      assert.match(await page.locator('#ddl-status').textContent(),/ZIP verificado/);
       assert.equal(d.suggestedFilename(),p.file);
       assert.ok((await readFile(await d.path())).equals(files[kind]));
       const key=p.file+'.b64'+(p.chunks===1?'':'.0');
