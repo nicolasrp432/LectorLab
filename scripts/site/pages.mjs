@@ -11,7 +11,7 @@ import { home } from "./home.mjs";
  * `path` es el archivo de salida relativo a la raíz del proyecto.
  */
 import { skills, course, notebooks, kit, books, gadgets, productUrl, getProduct, getSkill, isAffiliate } from "../../src/data/catalog.js";
-import { esc, icon, layout, courseBox, productCard, skillCard, skillChip, notebookBox } from "./ui.mjs";
+import { checkoutBox, esc, icon, layout, courseBox, productCard, skillCard, skillChip, notebookBox } from "./ui.mjs";
 
 const affiliateNote = () =>
   isAffiliate()
@@ -446,7 +446,7 @@ export function allPages() {
 function notebooksPage() {
   const body = `<section class="page-hero notebook-hero section-pad">
     <nav class="crumbs" aria-label="Migas"><a href="/">Inicio</a><span>/</span><a href="/tienda/">Tienda</a><span>/</span><span aria-current="page">Cuadernos</span></nav>
-    <div class="page-hero-grid"><div><p class="eyebrow">TALLER DE LECTURA · DOS CUADERNOS</p><h1 class="page-title">Lee y hazlo<br><em>tuyo.</em></h1><p class="page-lead">${esc(notebooks.short)}</p><div class="price"><strong>${esc(notebooks.price)}</strong><p>${esc(notebooks.priceNote)}. Venta aún no abierta.</p></div><a class="btn" href="/laboratorio/">Prueba el laboratorio gratis ↗</a></div><div class="notebook-display">${notebookBox()}</div></div>
+    <div class="page-hero-grid"><div><p class="eyebrow">TALLER DE LECTURA · DOS CUADERNOS</p><h1 class="page-title">Lee y hazlo<br><em>tuyo.</em></h1><p class="page-lead">${esc(notebooks.short)}</p><div id="kit" class="price"><strong>${esc(notebooks.price)}</strong><p>${esc(notebooks.priceNote)}</p></div>${checkoutBox("cuadernos",notebooks.price)}<a class="btn" href="/laboratorio/">Prueba el laboratorio gratis ↗</a></div><div class="notebook-display">${notebookBox()}</div></div>
   </section><section class="section-pad notebook-includes"><div class="section-heading"><h2>Dos cuadernos.<br><em>Tu propia forma de leer.</em></h2><p>Son 33 páginas de práctica entre los dos. Imprime en A5 o escribe en el PDF rellenable en A4.</p></div><div class="module-list">${notebooks.includes.map(([t,d],i)=>`<article class="module"><span class="module-num">0${i+1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></article>`).join('')}</div><div class="notebook-details">
       <h3>Prueba una página</h3>
       <p>Cierra el libro. Anota una idea que recuerdes sin mirar. Después busca la frase que la sostiene. ¿Qué habías añadido tú?</p>

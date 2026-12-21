@@ -780,15 +780,15 @@ try {
   const offer=base+'/tienda/despues-de-leer/';
   await page.route('https://buy.stripe.com/test_**',r=>r.fulfill({body:'Pruebas de Stripe'}));
   await page.goto(offer+'?prueba=stripe#kit');
-  await page.locator('#ddl-buy').click();
-  await page.waitForURL('https://buy.stripe.com/test_**');
+  await page.waitForLoadState('networkidle');
+  assert.ok(await page.locator('#ddl-buy').isHidden());
   let checkoutState={mode:'test',state:'none'};
   let attempts=0;
   await page.route('**/api/pack/**',route=>{
     if(route.request().url().endsWith('/iniciar')){
       attempts++;
-      assert.equal(route.request().postDataJSON().mode,'test');
-      return route.fulfill({json:{url:'https://checkout.stripe.com/c/pay/mock'}});
+      assert.equal(route.request().postDataJSON().code,'fake-code');
+      return route.fulfill({json:{url:'https://buy.stripe.com/test_mock'}});
     }
     return route.fulfill({json:checkoutState});
   });
@@ -796,8 +796,9 @@ try {
   await page.goto(offer,{waitUntil:'networkidle'});
   assert.ok(await page.locator('#ddl-buy').isHidden());
   await page.goto(offer+'?prueba=stripe#kit');
+  await page.locator('#ddl-code').fill('fake-code');
   await page.locator('#ddl-buy').click();
-  await page.waitForURL('https://checkout.stripe.com/**');
+  await page.waitForURL('https://buy.stripe.com/test_**');
   assert.equal(attempts,1);
   checkoutState={mode:'live',state:'open'};
   await page.setViewportSize({width:320,height:800});

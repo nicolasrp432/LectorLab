@@ -246,3 +246,16 @@ export function ownProduct(item) {
     </div>
   </article>`;
 }
+
+export function checkoutBox(kind,price) {
+  return `<div id="ddl-pay" data-kind="${kind}" data-price="${esc(price)}">
+    <p id="ddl-status" role="status">Venta aún no abierta</p>
+    <label id="ddl-private" hidden>Código privado de pruebas
+      <input id="ddl-code" type="password" maxlength="32" autocomplete="off" spellcheck="false">
+    </label>
+    <button type="button" class="btn btn-lime" id="ddl-buy" hidden>Comprar por ${esc(price)} ↗</button>
+    <a class="btn btn-lime" id="ddl-download" hidden>Descargar mi pack ↓</a>
+    <button type="button" class="btn btn-lime" id="ddl-retry" hidden>Comprobar de nuevo</button>
+    <button type="button" id="ddl-repeat" hidden>Iniciar otra prueba</button>
+  </div>`;
+}
