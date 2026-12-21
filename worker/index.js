@@ -26,7 +26,7 @@ function configuration(env, kind) {
 }
 
 async function stripe(env,path,body,idempotencyKey) {
-  const opts={headers:{'Stripe-Version':'2026-11-18.endive',Authorization:'Bearer '+env.STRIPE_SECRET_KEY},redirect:'error',signal:AbortSignal.timeout(10000)};
+  const opts={headers:{'Stripe-Version':'2026-11-18.endive',Authorization:'Bearer '+env.STRIPE_SECRET_KEY},redirect:'manual',signal:AbortSignal.timeout(10000)};
   if (body) {
     opts.method='POST';
     opts.body=new URLSearchParams(body);

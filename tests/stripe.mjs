@@ -34,6 +34,8 @@ function setup(t,live=false,kind='libro'){
   const calls=[],mail=[];
   t.mock.method(globalThis,'fetch',async(url,opts)=>{
     calls.push({url,opts});
+    if (env.redirectHost && new URL(url).hostname===env.redirectHost)
+      return Response.redirect('https://example.org/untrusted',307);
     if(url==='https://api.resend.com/emails'){
       mail.push({body:JSON.parse(opts.body),key:opts.headers['Idempotency-Key']});
       return env.failMail?new Response(null,{status:503}):Response.json({id:'msg_fixture'});
@@ -213,3 +215,18 @@ for(const [kind,item] of Object.entries(packs)){
     assert.equal((await call((prefix?'':'cuadernos/')+'descargar',{headers})).status,403);
   });
 }
+
+test('Workers: do not follow redirects with credentials or confirm an undelivered pack',async t=>{
+  const {env,event,calls,mail}=setup(t,true,'libro');
+  for(const host of ['api.stripe.com','api.resend.com']){
+    env.redirectHost=host;
+    assert.equal((await event()).status,503);
+    assert.equal(new URL(calls.at(-1).url).hostname,host);
+    assert.equal(mail.length,0);
+  }
+  delete env.redirectHost;
+  assert.equal((await event()).status,200);
+  assert.equal(mail.length,1);
+  // Worker compatibility date 2026-10-19 lacks redirect: 'error'.
+  for(const {opts} of calls)assert.equal(opts.redirect,'manual');
+});
