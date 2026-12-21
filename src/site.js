@@ -2,6 +2,7 @@
  * Páginas interiores (habilidades, curso, afiliados, 404).
  * Carga GSAP y Three.js solo donde hay un visor 3D.
  */
+import "./checkout.js";
 import { motion, lazyScene } from "./common.js";
 
 /* ---------------- Visor 3D del curso ---------------- */
@@ -37,4 +38,3 @@ if (skillEl) {
     return totem;
   });
 }
-

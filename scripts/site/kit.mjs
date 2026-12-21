@@ -1,6 +1,6 @@
 import { studio } from './studio.mjs';
 import { course, kit, notebooks, productUrl } from "../../src/data/catalog.js";
-import { esc, layout } from "./ui.mjs";
+import { checkoutBox, esc, layout } from "./ui.mjs";
 
 const { sample, contents, samplePages } = kit;
 const sampleLabel = `Descargar muestra · PDF de ${samplePages.length} páginas`;
@@ -151,12 +151,7 @@ export function kitPage() {
 
       <div class="ddl-contents">${packContents()}</div>
       <p class="ddl-price">${kit.price} <small>Pack completo · Sin suscripción</small></p>
-      <div id="ddl-pay">
-        <p id="ddl-status" role="status">Venta aún no abierta</p>
-        <button type="button" class="btn btn-lime" id="ddl-buy" hidden>Comprar por ${kit.price} ↗</button>
-        <a class="btn btn-lime" id="ddl-download" download hidden>Descargar mi pack ↓</a>
-        <button type="button" class="btn btn-lime" id="ddl-retry" hidden>Comprobar de nuevo</button>
-      </div>
+      ${checkoutBox("libro",kit.price)}
       <button class="btn btn-lime" id="ddl-demo" data-panel="cart" hidden>Probar compra simulada</button>
     </div>
   </section>

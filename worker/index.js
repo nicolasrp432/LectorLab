@@ -1,3 +1,5 @@
+import { preview } from './preview.js';
+
 // Stripe credentials and private downloads never enter the Vite bundle.
 const SITE = 'https://lectorlab.nicolasrp432.workers.dev';
 const PRODUCT = 'despues-de-leer-128';
@@ -146,6 +148,7 @@ async function webhook(req,env,cfg) {
 }
 
 async function handle(req,env,path) {
+  if(path.startsWith('pruebas/')) return preview(req,env,path,{SITE,json,digest,headers,signed,validId});
   const cfg=configuration(env);
   if(path==='webhook' && req.method==='POST')return webhook(req,env,cfg);
   const id=cfg && getId(req,cfg);

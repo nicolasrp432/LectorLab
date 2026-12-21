@@ -123,3 +123,14 @@ body[data-page="404"] .not-found .btn {background:#f1d7a2;color:#123e34}
   body .quick-card,body .rl-sheet {border:1px solid #93795573;border-radius:12px;box-shadow:0 12px 32px #522a0615,0 4px #d5c6ab}
   body .quick-card :is(select,textarea,input[type=date]) {border-radius:8px;border-color:#42635999}
 }
+
+#ddl-pay [hidden]{display:none!important}
+#ddl-pay{max-width:100%;margin-bottom:1.25rem;scroll-margin-top:110px}
+#ddl-status{font-size:15px;line-height:1.5;max-width:44ch;margin:0 0 14px;color:inherit}
+#ddl-pay .btn{white-space:normal;max-width:100%;text-align:center;min-height:48px}
+#ddl-pay .btn:disabled{opacity:.75;cursor:progress}
+#ddl-private{display:block;font-size:.9rem;font-weight:600}
+#ddl-code{display:block;color:inherit;font:inherit;width:min(100%,340px);box-sizing:border-box;font-size:16px;background:transparent;border-radius:12px;border:1px solid currentColor;padding:12px;margin:6px 0 16px}
+#ddl-repeat{display:block;color:inherit;background:transparent;border:0;text-decoration:underline;text-underline-offset:4px;padding:12px 0;font:inherit;font-size:.88rem;cursor:pointer}
+#kit{scroll-margin-top:100px}
+.notebook-hero #ddl-pay .btn{background:#113f36;color:#fff7dc}
