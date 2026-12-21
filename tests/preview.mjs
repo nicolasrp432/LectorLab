@@ -52,6 +52,20 @@ async function notify(session,signature=true,type='checkout.session.completed') 
   const mac = createHmac('sha256',signature?env.STRIPE_PACK_TEST_SIGNING_SECRET:'wrong').update(t+'.'+body).digest('hex');
   return api('eventos',{method:'POST',body,headers:{'Stripe-Signature':'t='+t+',v1='+mac}});
 }
+// Capture outbound mail locally, including the exact link a reader would open.
+const emails=[];
+env.PACK_TEST_RECIPIENT='pruebas@example.org';
+env.RESEND_API_KEY='re_'+crypto.randomUUID();
+env.PACK_LINK_SECRET=crypto.randomUUID();
+env.PACK_FROM='tienda@example.org';
+const originalFetch=globalThis.fetch;
+globalThis.fetch=async (url,options)=>{
+  assert.equal(url,'https://api.resend.com/emails');
+  const body=JSON.parse(options.body);
+  assert.deepEqual(body.to,[env.PACK_TEST_RECIPIENT]);
+  emails.push(body);
+  return Response.json({id:'simulated-provider'});
+};
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,args:['--no-sandbox']});
 const mime = {'.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
 try {
@@ -94,7 +108,16 @@ try {
       await page.goto(offer+'&pago=volver#kit');
       await page.locator('#ddl-retry').waitFor();
       assert.ok(await page.locator('#ddl-download').isHidden());
+      const before=emails.length;
+      await notify({...session,customer_details:{email:'other@example.org'}});
+      assert.equal(emails.length,before);
+      session.customer_details={email:env.PACK_TEST_RECIPIENT};
       for(let i=0;i<2;i++)assert.equal((await notify(session)).status,200);
+      assert.equal(emails.length,before+1);
+      const email=emails.at(-1);
+      assert.ok(email.subject.startsWith('[Prueba]'));
+      const link=email.html.match(/href="([^"]+#entrega=[0-9a-f]{64})"/)[1];
+      assert.ok(link.startsWith(offer+'#entrega='));
       assert.equal((await api(kind+'/descargar')).status,403);
       assert.equal((await api((kind==='libro'?'cuadernos':'libro')+'/descargar',{headers})).status,403);
       await page.locator('#ddl-retry').click();
@@ -104,6 +127,13 @@ try {
       assert.match(await page.locator('#ddl-status').textContent(),/ZIP verificado/);
       assert.equal(d.suggestedFilename(),p.file);
       assert.ok((await readFile(await d.path())).equals(files[kind]));
+      await context.clearCookies();
+      await page.goto(link);
+      await page.locator('#ddl-download').waitFor({timeout:5000});
+      assert.ok(!page.url().includes('entrega='));
+      assert.ok(await page.locator('#ddl-buy').isHidden());
+      const [copy]=await Promise.all([page.waitForEvent('download'),page.locator('#ddl-download').click()]);
+      assert.ok((await readFile(await copy.path())).equals(files[kind]));
       const key=p.file+'.b64'+(p.chunks===1?'':'.0');
       const saved=data.get(key);
       data.set(key,'AAAA'+saved.slice(4));
@@ -114,4 +144,4 @@ try {
     assert.deepEqual(errors,[]);
     await context.close();
   }
-} finally { await browser.close(); }
+} finally { globalThis.fetch=originalFetch; await browser.close(); }

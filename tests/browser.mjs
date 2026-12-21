@@ -815,6 +815,32 @@ try {
   assert.equal(await page.locator('#ddl-download').getAttribute('href'),'/api/pack/descargar');
   assert.ok(await page.locator('#ddl-buy').isHidden());
   await page.unroute('**/api/pack/**');
+  for(const [slug,segment] of [['despues-de-leer',''],['cuadernos-lectorlab','cuadernos/']]){
+    const token='c'.repeat(64);
+    let restored=false;
+    await page.route('**/api/pack/**',route=>{
+      const r=route.request();
+      assert.ok(r.url().includes('/api/pack/'+segment));
+      if(r.url().endsWith('/recuperar')){
+        assert.equal(r.method(),'POST');
+        assert.equal(r.postDataJSON().token,token);
+        restored=true;
+        return route.fulfill({json:{ok:true}});
+      }
+      return route.fulfill({json:{state:restored?'paid':'none',mode:'live',paidMode:'live',mail:'accepted'}});
+    });
+    const target=base+'/tienda/'+slug+'/';
+    await page.goto(target,{waitUntil:'networkidle'});
+    assert.ok(await page.locator('#ddl-buy').isVisible());
+    await page.goto('about:blank');
+    await page.goto(target+'#entrega='+token,{waitUntil:'networkidle'});
+    assert.ok(restored && !page.url().includes(token));
+    assert.equal(await page.locator('#ddl-download').getAttribute('href'),'/api/pack/'+segment+'descargar');
+    assert.match(await page.locator('#ddl-status').textContent(),/enviado/);
+    assert.ok(await page.locator('#ddl-buy').isHidden());
+    await page.unroute('**/api/pack/**');
+  }
+  console.log('PASS: emailed links for both products, clean URL, correct download and no repurchase.');
   await page.setViewportSize({width:1440,height:1000});
   console.log('PASS: Stripe test, cancel, unverified return, confirmed download.');
 

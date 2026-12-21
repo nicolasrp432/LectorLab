@@ -3,7 +3,7 @@ import { esc } from './ui.mjs';
 
 const objects = [
   [kit, 'El libro', 'Pack digital · LectorLab', 'Una historia, una decisión y una idea que probar. Incluye el libro ilustrado, el cuaderno y 36 tarjetas interactivas.', 'Ver el pack y la muestra'],
-  [notebooks, 'Cuadernos', 'Cuadernos digitales · LectorLab', 'Dos cuadernos para leer con una pregunta y volver a tus notas. Puedes probar el laboratorio gratis mientras preparamos la venta.', 'Explorar los cuadernos'],
+  [notebooks, 'Cuadernos', 'Cuadernos digitales · LectorLab', 'Dos cuadernos para leer con una pregunta y volver a tus notas. Puedes probar el laboratorio gratis.', 'Explorar los cuadernos'],
   [getProduct('luz-escritorio'), 'Lámpara', 'Luz de escritorio · Relaxdays', 'La pantalla verde y el interruptor de cadena recuerdan a las bibliotecas de antes. Comprueba las medidas y el tipo de bombilla en la tienda.'],
   [getProduct('e-reader'), 'Lector digital', 'Lectura digital · Amazon', 'Un lector de tinta electrónica de 16 GB para llevar tus libros de viaje. Revisa las características de esta edición antes de elegir.'],
 ];
@@ -11,7 +11,7 @@ const objects = [
 function sheet([item, label, category, description, action], index) {
   const store = item.retailer;
   const note = store ? 'Imagen ilustrativa. Consulta precio y disponibilidad en la tienda. Su vendedor gestiona el pago, el envío y las devoluciones.' :
-    item === notebooks ? 'Precio previsto. Venta aún no abierta.' : 'Edición digital. Consulta la disponibilidad en la ficha.';
+    'Edición digital. Consulta la disponibilidad en la ficha.';
   return `<article class="cab-sheet" data-sheet="${index}" hidden>
     <div class="cab-closeup" aria-hidden="true"></div>
     <div class="cab-info">

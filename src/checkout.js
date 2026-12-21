@@ -14,8 +14,10 @@ function setupCheckout() {
   const code = area.querySelector('#ddl-code');
   const returned = query.get('pago');
   const testing = query.get('prueba') === 'stripe';
-  if (!testing && kind !== 'libro') return;
-  const base = testing ? '/api/pack/pruebas/'+kind+'/' : '/api/pack/';
+  const delivery = location.hash.startsWith('#entrega=');
+  let token = delivery ? location.hash.slice('#entrega='.length) : null;
+  if (delivery) history.replaceState(history.state,'',location.pathname+location.search+'#kit');
+  const base = testing ? '/api/pack/pruebas/'+kind+'/' : kind==='cuadernos' ? '/api/pack/cuadernos/' : '/api/pack/';
   let mode, timer, archive, fetching = false, verifying = false, checks = 0;
   function show(message, action, again=false) {
     status.textContent = message;
@@ -36,11 +38,28 @@ function setupCheckout() {
     show('Prueba privada sin cargo real. Usa una tarjeta de prueba de Stripe. Al volver podrás descargar el ZIP en este navegador.', buy);
   }
   async function check() {
-    if (verifying) return;
+    if (verifying || fetching) return;
     clearTimeout(timer);
     verifying = true;
     buy.disabled = retry.disabled = repeat.disabled = true;
     try {
+      if(token!==null){
+        show('Comprobando el enlace privado de tu pack…');
+        if(!/^[a-f0-9]{64}$/.test(token)){
+          show('El enlace está incompleto. Ábrelo de nuevo desde el correo original.');
+          return;
+        }
+        try{
+          await api('recuperar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
+          token=null;
+        }catch{
+          if(checks++ < 5){
+            show('Comprobando tu enlace. Si acaba de llegar, puede tardar un minuto en estar disponible.',retry);
+            timer=setTimeout(check,12000);
+          }else show('El enlace no está disponible o ha caducado. Comprueba el correo original antes de volver a pagar.',retry);
+          return;
+        }
+      }
       const result = await api('estado');
       mode = result.mode;
       if (result.state === 'paid') {
@@ -48,9 +67,18 @@ function setupCheckout() {
         download.href = base+'descargar';
         const receipt = !testing && result.paidMode === 'test';
         download.textContent = receipt ? 'Descargar comprobante de prueba' : 'Descargar mi pack ↓';
+        const until=result.expires ? ' Acceso hasta el '+new Date(result.expires*1000).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})+'.' : '';
+        const deliveryInfo=result.mail==='accepted' ? 'Hemos enviado el enlace al correo de compra.' :
+          checks>=4 ? 'El correo se está retrasando. Guarda tu copia aquí sin volver a pagar.' : 'Estamos preparando el correo con tu enlace.';
         show(testing ? 'Stripe ha confirmado la prueba. Sin cargo real. Guarda el ZIP y descomprímelo para empezar. Tu acceso dura 24 horas desde el inicio de la prueba.' :
-          receipt ? 'Prueba confirmada. El comprobante no contiene el libro.' :
-          'Pago confirmado. Guarda el ZIP en tu dispositivo. Puedes volver a descargarlo en este navegador durante 30 días si conservas las cookies.', download, true);
+          receipt ? 'Prueba confirmada. El comprobante no incluye el pack.' :
+          'Pago confirmado. '+deliveryInfo+' Descarga el ZIP y descomprímelo.'+until, download, true);
+        if(!testing && !receipt && result.mail==='pending' && checks++<4)timer=setTimeout(check,6000);
+      } else if (delivery || (!testing && (returned==='volver' || result.state==='pending'))) {
+        if(checks++ < 12){
+          show('Estamos comprobando tu compra. No vuelvas a pagar. Si ya tienes el correo, abre el enlace desde allí.',retry);
+          timer=setTimeout(check,5000);
+        }else show('No se pudo confirmar el acceso. Activa las cookies y abre el enlace original del correo. No repitas el pago.',retry);
       } else if (testing && mode==='test') {
         if (returned==='volver' && checks++ < 24) {
           show('Esperando la confirmación de Stripe. Esta página se actualizará sola. Mantén abierta la pestaña.',retry);
@@ -58,12 +86,12 @@ function setupCheckout() {
         } else if (returned==='volver' || result.state==='pending') {
           show('Sin confirmación de pago. Comprueba el estado en el navegador donde empezaste la prueba, con las cookies activas.',retry,true);
         } else startTest();
-      } else if (['pending','blocked'].includes(result.state) || (returned==='volver' && result.state!=='open')) {
+      } else if (result.state==='blocked' || returned==='volver') {
         show('No hemos podido confirmar tu compra. Vuelve a este navegador con las cookies activas y comprueba el estado antes de pagar otra vez.', retry);
       } else if (!testing && mode==='live') {
         buy.textContent = result.state==='open' ? 'Retomar el pago ↗' : 'Comprar por '+price+' ↗';
         show((returned==='cancelado' ? 'Has vuelto sin terminar la compra. ' : '') +
-          'IVA incluido. Paga en Stripe y descarga el ZIP al volver a este navegador. Mantén activas las cookies.', buy);
+          'Pago único con Stripe. Recibirás un enlace privado en el correo que indiques al pagar. También podrás descargar el ZIP aquí durante 30 días.', buy);
       } else show('Venta aún no abierta');
     } catch {
       show('Ahora mismo no podemos comprobar el pago. Si ya pagaste, evita repetir la compra.', retry);
@@ -71,12 +99,13 @@ function setupCheckout() {
       verifying = buy.disabled = retry.disabled = repeat.disabled = false;
     }
   }
-  // The private review verifies the whole response before offering it to the OS.
+  // Both checkout flows verify the whole response before offering it to the OS.
   // Keep the original URL as a fallback for browsers without Web Crypto.
   download.addEventListener('click', async event => {
-    if (!testing || !archive || !window.crypto?.subtle || event.ctrlKey || event.metaKey) return;
+    if (!archive || !window.crypto?.subtle || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
     if (fetching) return;
+    clearTimeout(timer);
     fetching = true;
     repeat.hidden = true;
     download.setAttribute('aria-disabled','true');
@@ -107,7 +136,7 @@ function setupCheckout() {
     } finally {
       fetching = false;
       download.removeAttribute('aria-disabled');
-      repeat.hidden = false;
+      repeat.hidden = !testing;
     }
   });
   buy.addEventListener('click', async () => {
@@ -139,5 +168,5 @@ function setupCheckout() {
   repeat.addEventListener('click', ()=>{ startTest(); code.focus(); });
   retry.addEventListener('click', check);
   window.addEventListener('pageshow', event => { if (event.persisted) check(); });
-  check().then(()=>{ if (testing && location.hash==='#kit') area.scrollIntoView({block:'center',behavior:'instant'}); });
+  check().then(()=>{ if ((testing || delivery || returned) && location.hash==='#kit') area.scrollIntoView({block:'center',behavior:'instant'}); });
 }

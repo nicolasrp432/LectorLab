@@ -1,24 +1,28 @@
 import { preview } from './preview.js';
+import { packs, archive } from './packs.js';
+import { deliver, mailReady, redeem, deliveryKey } from './delivery.js';
 
-// Stripe credentials and private downloads never enter the Vite bundle.
 const SITE = 'https://lectorlab.nicolasrp432.workers.dev';
-const PRODUCT = 'despues-de-leer-128';
-const PAGE = SITE + '/tienda/despues-de-leer/';
-const ZIP = 'despues-de-leer-128-v1.zip';
-const SHA256 = 'a408d73af31d2bc33576ef42dda80a03657c470504e0906df0f8a49e7f09ff82';
-const AMOUNT = 990;
+const lifetime = 30 * 86400;
+const now = () => Math.floor(Date.now()/1000);
 const enc = new TextEncoder();
 const headers = {'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'no-referrer'};
 const json = (body,status=200,extra={}) => Response.json(body,{status,headers:{...headers,...extra}});
 const hex = data => Array.from(new Uint8Array(data), b=>b.toString(16).padStart(2,'0')).join('');
 const digest = async data => hex(await crypto.subtle.digest('SHA-256',data));
 
-function configuration(env) {
+function configuration(env, kind) {
   const match = /^(?:rk|sk)_(test|live)_[A-Za-z0-9]{12,}$/.exec(env.STRIPE_SECRET_KEY || '');
-  if (!match || !env.PACKS || !/^price_[A-Za-z0-9]+$/.test(env.STRIPE_PRICE_ID || '')) return null;
-  const mode = match[1];
-  return {mode, live:mode==='live', cookie:'__Host-ll-'+mode, price:env.STRIPE_PRICE_ID,
-    enabled:env.PACK_SALES===mode && /^whsec_[A-Za-z0-9]{12,}$/.test(env.STRIPE_WEBHOOK_SECRET || '')};
+  const price = kind === 'libro' ? env.STRIPE_PRICE_ID : env.STRIPE_NOTEBOOKS_PRICE_ID;
+  if (!match || !env.PACKS || !/^price_[A-Za-z0-9]+$/.test(price || '')) return null;
+  const mode = match[1], live = mode === 'live';
+  // Closing sales never cancels fulfillment or an existing customer's access.
+  const otherPrice = kind==='libro' ? env.STRIPE_NOTEBOOKS_PRICE_ID : env.STRIPE_PRICE_ID;
+  const enabled = live
+    ? env.PACK_SALES==='live-v2' && mailReady(env) && price!==otherPrice && /^price_[A-Za-z0-9]+$/.test(otherPrice || '')
+    : env.PACK_SALES==='test';
+  return {mode,live,kind,price,offer:packs[kind],cookie:'__Host-ll-'+mode+(kind==='libro'?'':'-'+kind),
+    enabled:enabled && /^whsec_[A-Za-z0-9]{12,}$/.test(env.STRIPE_WEBHOOK_SECRET || '')};
 }
 
 async function stripe(env,path,body,idempotencyKey) {
@@ -45,18 +49,12 @@ function getId(req,cfg) {
   return validId(id,cfg) ? id : null;
 }
 function matches(s,cfg) {
-  return s?.mode==='payment' && s.livemode===cfg.live && s.currency==='eur' && s.amount_total===AMOUNT &&
-    s.metadata?.sku===PRODUCT && s.metadata.price===cfg.price && validId(s.id,cfg);
+  return s?.mode==='payment' && s.livemode===cfg.live && s.currency==='eur' && s.amount_total===cfg.offer.amount &&
+    s.metadata?.sku===cfg.offer.sku && s.metadata.price===cfg.price && validId(s.id,cfg);
 }
 function allowedURL(url) {
   return typeof url==='string' && url.startsWith('https://checkout.stripe.com/');
 }
-async function pack(env) {
-  const file=await env.PACKS.get(ZIP,'arrayBuffer');
-  if(!file || file.byteLength!==8474758 || await digest(file)!==SHA256)throw Error('missing_asset');
-  return file;
-}
-
 // Both the authenticated webhook and the returning browser run this check.
 // Never use the cached entitlement alone: refunds and disputes must block downloads.
 async function verify(env,cfg,id) {
@@ -70,14 +68,16 @@ async function verify(env,cfg,id) {
   if (s.status!=='complete' || s.payment_status!=='paid')return {state:'pending'};
   const pi=s.payment_intent, charge=pi?.latest_charge, items=s.line_items;
   if (items?.has_more!==false || items.data?.length!==1 || items.data[0]?.price?.id!==cfg.price ||
-      items.data[0].quantity!==1 || pi?.status!=='succeeded' || pi.amount_received!==AMOUNT ||
+      items.data[0].quantity!==1 || pi?.status!=='succeeded' || pi.amount_received!==cfg.offer.amount ||
       pi.currency!=='eur' || pi.livemode!==cfg.live || charge?.paid!==true || charge.captured!==true ||
       charge.refunded!==false || charge.amount_refunded!==0 || charge.disputed!==false) return {state:'blocked'};
+  const expires=(charge.created ?? s.created)+lifetime;
+  if(cfg.live && (!Number.isSafeInteger(expires) || expires<=now() || s.created>now()+300))return {state:'expired'};
   const ref=await digest(enc.encode(id));
-  const order={sku:PRODUCT,amount:AMOUNT,currency:'eur',created:s.created,mode:cfg.mode};
+  const order={sku:cfg.offer.sku,amount:cfg.offer.amount,currency:'eur',created:s.created,mode:cfg.mode};
   // Deterministic writes make simultaneous redirects and Stripe retries harmless.
   // Download access still works during a transient KV write failure. Webhooks retry.
-  return {state:'paid', orderKey:'order:'+ref,order};
+  return {state:'paid', orderKey:'order:'+ref,order,ref,expires,email:s.customer_details?.email};
 }
 
 async function record(env,check) {
@@ -103,18 +103,19 @@ async function create(req,env,cfg,id) {
   }
   const price=await stripe(env,'prices/'+cfg.price);
   if(price?.id!==cfg.price || !price.active || price.type!=='one_time' || price.currency!=='eur' ||
-      price.unit_amount!==AMOUNT || price.tax_behavior!=='inclusive' || price.livemode!==cfg.live)throw Error('price');
-  if(cfg.live)await pack(env);
+      price.unit_amount!==cfg.offer.amount || price.tax_behavior!=='inclusive' || price.livemode!==cfg.live)throw Error('price');
+  if(cfg.live)await archive(env,cfg.offer,digest);
+  const page=SITE+'/tienda/'+cfg.offer.slug+'/';
   const s=await stripe(env,'checkout/sessions',{
     mode:'payment',locale:'es','automatic_tax[enabled]':'true','adaptive_pricing[enabled]':'false',
-    'allowed_payment_method_types[0]':'card',
+    integration_identifier:'lectorlab_packs_mzqkvhpa',
     'line_items[0][price]':cfg.price,'line_items[0][quantity]':'1',
-    'metadata[sku]':PRODUCT,'metadata[price]':cfg.price,
-    'payment_intent_data[metadata][sku]':PRODUCT,
-    success_url:PAGE+'?pago=volver#kit',cancel_url:PAGE+'?pago=cancelado#kit'
-  },PRODUCT+'-'+cfg.price+'-'+attempt);
-  if(!matches(s,cfg) || !allowedURL(s.url))throw Error('checkout');
-  // No session IDs, secrets, emails or download credentials in URLs or localStorage.
+    'metadata[sku]':cfg.offer.sku,'metadata[price]':cfg.price,
+    'payment_intent_data[metadata][sku]':cfg.offer.sku,
+    success_url:page+'?pago=volver#kit',cancel_url:page+'?pago=cancelado#kit'
+  },cfg.offer.sku+'-'+cfg.price+'-'+attempt);
+  if(!matches(s,cfg) || s.status!=='open' || !allowedURL(s.url))throw Error('checkout');
+  // Only an HttpOnly cookie carries the checkout ID back to this site.
   return json({url:s.url},200,{'Set-Cookie':cfg.cookie+'='+s.id+'; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax'});
 }
 
@@ -132,44 +133,76 @@ async function signed(raw,signature,secret) {
   return false;
 }
 
-async function webhook(req,env,cfg) {
-  if(!cfg || !env.STRIPE_WEBHOOK_SECRET)return json({error:'closed'},503);
+async function webhook(req,env) {
+  if(!env.STRIPE_WEBHOOK_SECRET)return json({error:'closed'},503);
   if(!req.headers.has('Stripe-Signature') || Number(req.headers.get('Content-Length'))>1048576)return json({error:'signature'},400);
   const raw=await req.text();
   if(!await signed(raw,req.headers.get('Stripe-Signature'),env.STRIPE_WEBHOOK_SECRET))return json({error:'signature'},400);
   const event=JSON.parse(raw);
   if(!['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type))return json({received:true});
   const s=event.data?.object;
+  const kind=Object.keys(packs).find(k=>packs[k].sku===s?.metadata?.sku);
+  if(!kind || s.metadata?.channel==='sandbox-preview')return json({ignored:true});
+  const cfg=configuration(env,kind);
+  if(!cfg)return json({error:'configuration'},503);
   if(event.livemode!==cfg.live || !matches(s,cfg))return json({ignored:true});
   const check=await verify(env,cfg,s.id);
   if(check.state==='pending')return json({error:'pending'},503);
-  if(check.state==='paid')await record(env,check);
+  if(check.state==='paid'){
+    await record(env,check);
+    if(cfg.live){
+      await deliver(env,{...check,offer:cfg.offer,id:s.id,site:SITE,mode:'live'},digest);
+    }
+  }
   return json({received:true});
 }
 
 async function handle(req,env,path) {
   if(path.startsWith('pruebas/')) return preview(req,env,path,{SITE,json,digest,headers,signed,validId});
-  const cfg=configuration(env);
-  if(path==='webhook' && req.method==='POST')return webhook(req,env,cfg);
+  if(path==='webhook' && req.method==='POST')return webhook(req,env);
+  const route=/^(?:(cuadernos)\/)?(estado|iniciar|descargar|recuperar)$/.exec(path);
+  if(!route)return json({error:'not_found'},404);
+  const cfg=configuration(env,route[1]||'libro');
+  path=route[2];
+  if(path==='recuperar' && req.method==='POST'){
+    if(!cfg?.live)return json({error:'closed'},503);
+    const grant=await redeem(req,env,cfg.offer,'live',SITE,digest);
+    if(!grant || !validId(grant.id,cfg))return json({error:'link'},403);
+    const check=await verify(env,cfg,grant.id);
+    if(check.state!=='paid')return json({error:'revoked'},403);
+    const age=Math.min(grant.expires,check.expires)-now();
+    if(age<=0)return json({error:'expired'},403);
+    return json({ok:true},200,{'Set-Cookie':cfg.cookie+'='+grant.id+'; Path=/; Max-Age='+age+'; Secure; HttpOnly; SameSite=Lax'});
+  }
   const id=cfg && getId(req,cfg);
   if(path==='iniciar' && req.method==='POST')return create(req,env,cfg,id);
   if(req.method!=='GET')return json({error:'method'},405);
   if(path==='estado'){
     const check=id ? await verify(env,cfg,id) : {state:'none'};
     if(check.state==='paid')await record(env,check).catch(()=>{});
-    const ready=cfg?.enabled && (!cfg.live || (await env.PACKS.get('ready:'+ZIP))===SHA256);
+    const ready=cfg?.enabled;
     const extra={};
     if(ready && (!attemptCookie(req,cfg) || check.state==='expired')){
       extra['Set-Cookie']=cfg.cookie+'-attempt='+crypto.randomUUID()+'; Path=/; Max-Age=86400; Secure; HttpOnly; SameSite=Lax';
     }
-    return json({mode:ready?cfg.mode:'closed',state:check.state,paidMode:check.state==='paid'?cfg.mode:undefined},200,extra);
+    const result={mode:ready?cfg.mode:'closed',state:check.state};
+    if(check.state==='paid'){
+      result.paidMode=cfg.mode;
+      if(cfg.live){
+        const {file,size,hash}=cfg.offer;
+        result.archive={file,size,hash};
+        result.expires=check.expires;
+        result.mail=await env.PACKS.get(deliveryKey('live',check.ref)).catch(()=>null) ? 'accepted' : 'pending';
+      }
+    }
+    return json(result,200,extra);
   }
   if(path==='descargar'){
     if(!id || (await verify(env,cfg,id)).state!=='paid')return json({error:'payment_required'},403);
-    const file=cfg.live?await pack(env):'LectorLab · Pago de prueba confirmado. No se ha cobrado dinero. El contenido de pago permanece protegido.';
+    const file=cfg.live?await archive(env,cfg.offer,digest):'LectorLab · Pago de prueba confirmado. No se ha cobrado dinero. El contenido de pago permanece protegido.';
     return new Response(file,{headers:{...headers,
       'Content-Type':cfg.live?'application/zip':'text/plain; charset=utf-8',
-      'Content-Disposition':'attachment; filename="'+(cfg.live?'LectorLab-Despues-de-leer.zip':'LectorLab-prueba.txt')+'"'}});
+      'Content-Disposition':'attachment; filename="'+(cfg.live?cfg.offer.file:'LectorLab-prueba.txt')+'"'}});
   }
   return json({error:'not_found'},404);
 }

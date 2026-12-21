@@ -76,8 +76,8 @@ function homeFooter() {
           <dd>Sí. Prueba <a href="#reto">el reto de Memo</a> o <a href="${kit.lab}">el primer capítulo en el laboratorio</a>. Las notas se guardan en este navegador.</dd>
           <dt>¿Los libros de la biblioteca están incluidos?</dt>
           <dd>Son recomendaciones. Puedes conseguir los libros por tu cuenta o pedirlos en tu biblioteca.</dd>
-          <dt>¿Cuándo podré comprar los materiales?</dt>
-          <dd>La venta aún no está abierta. En la <a href="/tienda/">tienda</a> puedes consultar cada pack y descargar la muestra de <em>Después de leer</em>.</dd>
+          <dt>¿Dónde consulto la disponibilidad?</dt>
+          <dd>En la <a href="/tienda/">tienda</a> puedes ver la disponibilidad de cada pack y descargar la muestra de <em>Después de leer</em>.</dd>
         </dl>
       </details>
     </div>
@@ -276,7 +276,7 @@ export function ownProduct(item) {
       <p class="eyebrow">${isCourse ? "CURSO AUDIOVISUAL · 6 MÓDULOS" : "DOS CUADERNOS · A5 Y A4"}</p>
       <h3>${isCourse ? 'Lectura <em>estratégica</em>' : 'Lee y hazlo <em>tuyo</em>'}</h3>
       <p>${isCourse ? 'Elige qué leer despacio y pon a prueba lo que recuerdas con un libro tuyo.' : 'Una pregunta para antes de leer y una prueba para después. El segundo cuaderno te ayuda a retomar el hábito.'}</p>
-      <div class="own-price"><strong>${esc(item.price)}</strong><span>Precio previsto<br>Venta aún no abierta</span></div>
+      <div class="own-price"><strong>${esc(item.price)}</strong><span>${isCourse ? 'Precio previsto<br>Venta aún no abierta' : 'Pack digital<br>Pago único'}</span></div>
       <a class="text-link" href="${productUrl(item)}">${isCourse ? "Descubre el temario" : "Explora los cuadernos"} ↗</a>
     </div>
   </article>`;
