@@ -9,12 +9,14 @@
  *  - Verificar cada libro (título, edición en español, autor) antes de recomendarlo.
  */
 
+import { STORE_ORIGIN } from './origins.js';
+
 /** Tag de Amazon Afiliados. Vacío = enlaces normales, sin comisión ni aviso de afiliado. */
 export const AMAZON_TAG = "";
 
 export const SITE = {
   name: "LectorLab",
-  url: "https://lectorlab.nicolasrp432.workers.dev",
+  url: STORE_ORIGIN,
   claim: "Lee. Aprende. Hazlo posible.",
   promise:
     "Te ayudamos a elegir qué leer, a leer mejor y a convertir lo leído en una habilidad.",

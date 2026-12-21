@@ -5,6 +5,7 @@ import { join,resolve,extname } from 'node:path';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { chromium } from 'playwright';
+import { PREVIEW_ORIGIN as origin } from '../src/data/origins.js';
 import worker from '../worker/index.js';
 
 const dir = process.env.PACK_DIR;
@@ -36,7 +37,6 @@ const offers = {
     "url": "https://buy.stripe.com/test_5kQ00jfOZglmbZE8ep8bS01"
   }
 };
-const origin = 'https://lectorlab.nicolasrp432.workers.dev';
 const api = (path,options) => worker.fetch(new Request(origin+'/api/pack/pruebas/'+path,options),env);
 for (const [kind,p] of Object.entries(offers)) {
   const b = files[kind] = await readFile(join(dir,p.file));

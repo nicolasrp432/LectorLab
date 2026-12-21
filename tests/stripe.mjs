@@ -4,8 +4,7 @@ import { createHmac } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import {packs} from '../worker/packs.js';
 import worker from '../worker/index.js';
-
-const site='https://lectorlab.nicolasrp432.workers.dev';
+import { STORE_ORIGIN as site, PREVIEW_ORIGIN } from '../src/data/origins.js';
 const price='price_fixture';
 const id='cs_test_1234567890abcdefgh';
 const target='https://checkout.stripe.com/c/pay/fixture';
@@ -168,7 +167,7 @@ for(const [kind,item] of Object.entries(packs)){
     const {body}=mail[1];
     assert.deepEqual(body.to,[actual]);
     assert.ok(body.subject.includes(item.title));
-    assert.ok(body.text.includes('/tienda/'+item.slug+'/#entrega='));
+    assert.ok(body.text.includes(site+'/tienda/'+item.slug+'/#entrega='));
     assert.ok(!body.html.includes(s.id));
     const token=body.text.match(/#entrega=([a-f0-9]{64})/)[1];
     assert.ok(body.html.includes(token));
@@ -229,4 +228,19 @@ test('Workers: do not follow redirects with credentials or confirm an undelivere
   assert.equal(mail.length,1);
   // Worker compatibility date 2026-10-19 lacks redirect: 'error'.
   for(const {opts} of calls)assert.equal(opts.redirect,'manual');
+});
+
+test('store and private rehearsal only accept their own exact HTTPS origin',async t=>{
+  const {env,calls}=setup(t,true);
+  env.STRIPE_PACK_TEST_SIGNING_SECRET='whsec_local';
+  for(const [path,allowed] of [['estado',site],['pruebas/libro/estado',PREVIEW_ORIGIN]]){
+    assert.equal(new URL(allowed).origin,allowed);
+    assert.equal(new URL(allowed).protocol,'https:');
+    const status=async root=>(await worker.fetch(new Request(root+'/api/pack/'+path),env)).json();
+    assert.equal((await status(allowed)).mode,path==='estado'?'live':'test');
+    for(const root of new Set([site,PREVIEW_ORIGIN,allowed+'.example.org',allowed.replace('https:','http:')])){
+      if(root!==allowed)assert.equal((await status(root)).mode,'closed');
+    }
+  }
+  assert.equal(calls.length,0);
 });

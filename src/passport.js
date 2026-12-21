@@ -1,3 +1,4 @@
+import { STORE_ORIGIN } from './data/origins.js';
 import { sound } from './sound.js';
 import { mailbox, letterIds } from './mailbox.js';
 import { setupPost, miniature } from './post.js';
@@ -20,7 +21,7 @@ const realms = all('[data-realm]');
 const ids = [...volumes.keys()];
 const pad = n=>String(n).padStart(2,'0');
 const date = n=>new Date(n).toLocaleDateString('es-ES',{day:'numeric', month:'short',year:'numeric'});
-const href = path=>location.protocol==='file:' ? 'https://lectorlab.nicolasrp432.workers.dev'+path : path;
+const href = path=>location.protocol==='file:' ? STORE_ORIGIN+path : path;
 const reading = id=>href('/habilidades/?lectura='+id);
 const details = id=>href('/habilidades/?libro='+id);
 const title = id=>volumes.get(id).dataset.title;
