@@ -80,7 +80,7 @@ async function sendPack(env,order,digest,progress){
   const body=JSON.stringify({from:'LectorLab <'+env.PACK_FROM+'>',to:[to],...message(order,token)});
   progress('resend_request');
   const response=await fetch('https://api.resend.com/emails',{
-    method:'POST',redirect:'error',signal:AbortSignal.timeout(6000),
+    method:'POST',redirect:'manual',signal:AbortSignal.timeout(6000),
     headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json',
       'User-Agent':'LectorLab/1.0','Idempotency-Key':'lectorlab/'+mode+'/'+ref},
     body
