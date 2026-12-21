@@ -6,14 +6,12 @@
 .p-carta{--pivot:28% 74%}
 .p-lago{--pivot:73% 67%;position:relative;aspect-ratio:1440/810;margin:12px auto 18px;border-radius:12px}
 .p-lago img{margin:0}
-.club-invite .p-scene{z-index:-1}
 .club-picture .p-scene{z-index:-2}
 .post-view .p-scene{z-index:-1}
 .post-view:after{content:'';position:absolute;inset:0;background:inherit}
 .cab-closeup{overflow:hidden}
 .cab-closeup:after{content:'';position:absolute;inset:0;background:url('/assets/planos/vertical-peter.webp') no-repeat;background-size:inherit;background-position:inherit;transform-origin:52% 80%}
 @media(max-width:700px){.p-shop{--pivot:69% 47%}}
-@media(max-width:680px){.club-invite .p-scene{bottom:auto;aspect-ratio:1672/941}}
 @media(max-width:800px){.p-carta img{object-position:4% 48%}}
 @media(min-width:801px) and (max-aspect-ratio:6/5){.p-carta img{object-position:29% 50%}}
 @media(max-height:530px) and (orientation:landscape){.p-carta img{object-position:center}}

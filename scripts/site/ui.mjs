@@ -31,6 +31,9 @@ const ICONS = {
   eye: '<circle cx="7" cy="14" r="3.6"/><circle cx="17" cy="14" r="3.6"/><path d="M10.6 14h2.8M3.4 14 2 9M20.6 14 22 9"/>',
   mic: '<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
   chart: '<path d="M3 21h18"/><rect x="5" y="13" width="3" height="5"/><rect x="10.5" y="9" width="3" height="9"/><rect x="16" y="4.5" width="3" height="13.5"/>',
+  sprout: '<path d="M12 21v-6c0-6 3-10 10-11 0 7-4 11-10 11Zm0 2C5 17 2 14 2 8c6 0 10 3 10 9Z"/>',
+  tag: '<path d="M3 4a1 1 0 0 1 1-1h8l9 9a1.4 1.4 0 0 1 0 2l-7 7a1.4 1.4 0 0 1-2 0l-9-9Z"/><circle cx="8" cy="8" r="1.5"/>',
+  stamp: '<path d="M4 17v-2a3 3 0 0 1 3-3h2c2-3-1-4-1-7a4 4 0 0 1 8 0c0 3-3 4-1 7h2a3 3 0 0 1 3 3v2ZM5 21h14"/>',
   chat: '<path d="M4 4.5h16v11H10l-5 4v-4H4z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01"/>',
   coin: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',
   bolt: '<path d="M13.5 2.5 5 13.5h6.5l-1 8 8.5-11h-6.5z"/>',
@@ -47,6 +50,38 @@ export const icon = (name, cls = "icon") =>
 const star = '<svg class="brand-star" viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><path d="M16 1v30M1 16h30M5.4 5.4l21.2 21.2M26.6 5.4 5.4 26.6" stroke="currentColor" stroke-width="4.3"/></svg>';
 export function header(active) {
   return navigation(active, star, productUrl(kit));
+}
+
+function homeFooter() {
+  return `<footer class="home-colophon section-pad">
+    <div class="colophon-row">
+      <a class="brand" href="#inicio">lectorlab${star}</a>
+      <nav aria-label="Enlaces de LectorLab">
+        <a href="${kit.lab}">Laboratorio gratis</a>
+        <a href="/tienda/">Tienda</a>
+        <a href="/pasaporte/">Mi pasaporte</a>
+      </nav>
+      <a id="cohete" href="#inicio" aria-label="Volver arriba">
+        <span>Volver arriba</span>${icon('rocket', 'return-rocket')}
+      </a>
+    </div>
+    <div class="colophon-info">
+      <span>© 2026 LectorLab · Nicolás Rodríguez</span>
+      <a href="/afiliados/">Enlaces y afiliados</a>
+      <button id="motion-toggle" type="button" aria-pressed="false">Pausar animaciones</button>
+      <details>
+        <summary>Preguntas frecuentes</summary>
+        <dl>
+          <dt>¿Puedo probarlo sin registrarme?</dt>
+          <dd>Sí. Prueba <a href="#reto">el reto de Memo</a> o <a href="${kit.lab}">el primer capítulo en el laboratorio</a>. Las notas se guardan en este navegador.</dd>
+          <dt>¿Los libros de la biblioteca están incluidos?</dt>
+          <dd>Son recomendaciones. Puedes conseguir los libros por tu cuenta o pedirlos en tu biblioteca.</dd>
+          <dt>¿Cuándo podré comprar los materiales?</dt>
+          <dd>La venta aún no está abierta. En la <a href="/tienda/">tienda</a> puedes consultar cada pack y descargar la muestra de <em>Después de leer</em>.</dd>
+        </dl>
+      </details>
+    </div>
+  </footer>`;
 }
 
 function footer() {
@@ -126,7 +161,7 @@ export function layout({ title, description, path, body, entry, active = "", pag
     <main id="contenido">
 ${body}
     </main>
-    ${footer()}
+    ${page === 'home' ? homeFooter() : footer()}
     ${after}
   </body>
 </html>

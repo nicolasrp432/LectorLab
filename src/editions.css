@@ -84,11 +84,9 @@ body .skip:not(:focus) {clip-path:inset(50%)}
 body .skip:focus {z-index:10000}
 body .site-footer-v2 {background:#0b211e;border-top:1px solid #ccb48a42}
 .site-footer-v2 .footer-col a:focus-visible {outline-color:#ffdc95}
-body .lab-invitation {background:linear-gradient(90deg,#0c2524 10%,#102722ce),url(/assets/planos/carta.webp) center 64%/cover}
 body .course-band {background:linear-gradient(95deg,#092624f7,#0b2820b8),url(/assets/biblioteca/sala.webp) center 41%/cover}
-body .course-band h2 em,body .lab-invitation h2 em {color:#ffd69c}
+body .course-band h2 em {color:#ffd69c}
 body .course-band-actions p {color:#f4ede0}
-body .path-card:hover {background:#f8eaca}
 body .skill-token--lime {background:#f2c579}
 body .skill-token--red {background:#e6906d}
 body .skill-card--master {background:var(--forest)}
