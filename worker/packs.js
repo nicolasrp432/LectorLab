@@ -1,0 +1,47 @@
+// Private KV assets shared by the two independent payment flows.
+export const packs = {
+  "libro": {
+    "file": "LectorLab-Despues-de-leer-v2.zip",
+    "size": 8599835,
+    "hash": "f5425a70591700c22ce1cda340504793bac07cce69df497a20391249fa2e7afc",
+    "chunks": 4,
+    "sku": "despues-de-leer-128",
+    "amount": 990,
+    "title": "Después de leer",
+    "slug": "despues-de-leer",
+    "description": "Libro ilustrado, cuaderno de siete días, 36 tarjetas y materiales de práctica.",
+    "first": "Abre el primer capítulo. Después, cierra el libro y cuenta qué le pasó a Inés."
+  },
+  "cuadernos": {
+    "file": "LectorLab-Cuadernos-v2.zip",
+    "size": 1075866,
+    "hash": "090c1608189df72e0a8579c7f581d85c9aea3ee530fc8c4da62a794b93cd1941",
+    "chunks": 1,
+    "sku": "cuadernos-lectorlab",
+    "amount": 1900,
+    "title": "Lee y hazlo tuyo",
+    "slug": "cuadernos-lectorlab",
+    "description": "Los cuadernos Lee y hazlo tuyo y Vuelve al libro, en versiones para imprimir y rellenar, con sus plantillas.",
+    "first": "Elige un libro y escribe una pregunta que quieras resolver en tu próxima lectura."
+  }
+};
+
+export async function archive(env, offer, digest) {
+  const bytes = new Uint8Array(offer.size);
+  let offset = 0;
+  for (let i=0; i<offer.chunks; i++) {
+    const key = offer.file+'.b64'+(offer.chunks>1 ? '.'+i : '');
+    const part = await env.PACKS.get(key,'text');
+    if (!part) throw Error('missing');
+    if (bytes.setFromBase64) {
+      const result = bytes.subarray(offset).setFromBase64(part);
+      if (result.read !== part.length) throw Error('length');
+      offset += result.written;
+    } else {
+      const decoded = atob(part);
+      for (let j=0; j<decoded.length; j++) bytes[offset++] = decoded.charCodeAt(j);
+    }
+  }
+  if (offset!==offer.size || await digest(bytes)!==offer.hash) throw Error('integrity');
+  return bytes;
+}

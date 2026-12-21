@@ -1,25 +1,17 @@
+import { deliver, redeem } from './delivery.js';
+import { packs, archive } from './packs.js';
 // Private QA only. The test Payment Link and its reference are public identifiers.
-// Neither authorizes delivery without the original browser and the signed event.
+// Private checkouts require an issued reference and a signed test event.
 const offers = {
   "libro": {
-    "file": "LectorLab-Despues-de-leer-v2.zip",
-    "size": 8599835,
-    "hash": "f5425a70591700c22ce1cda340504793bac07cce69df497a20391249fa2e7afc",
-    "chunks": 4,
-    "sku": "despues-de-leer-128",
+    ...packs.libro,
     "price": "price_1Uo44aHEDV8FYrLZQ5w6YEGu",
-    "amount": 990,
     "link": "plink_1Uo46yHEDV8FYrLZyeAhDZbu",
     "url": "https://buy.stripe.com/test_3cI6oHfOZedefbQbqB8bS00"
   },
   "cuadernos": {
-    "file": "LectorLab-Cuadernos-v2.zip",
-    "size": 1075866,
-    "hash": "090c1608189df72e0a8579c7f581d85c9aea3ee530fc8c4da62a794b93cd1941",
-    "chunks": 1,
-    "sku": "cuadernos-lectorlab",
+    ...packs.cuadernos,
     "price": "price_1Uow2zHEDV8FYrLZtb4CTEve",
-    "amount": 1900,
     "link": "plink_1UowAFHEDV8FYrLZ0k4bHYeZ",
     "url": "https://buy.stripe.com/test_5kQ00jfOZglmbZE8ep8bS01"
   }
@@ -29,27 +21,7 @@ const ttl = 86400;
 const encoder = new TextEncoder();
 const refFor = (kind, token, digest) => digest(encoder.encode(kind+':'+token));
 
-async function archive(env, offer, digest) {
-  const bytes = new Uint8Array(offer.size);
-  let offset = 0;
-  for (let i=0; i<offer.chunks; i++) {
-    const key = offer.file+'.b64'+(offer.chunks>1 ? '.'+i : '');
-    const part = await env.PACKS.get(key,'text');
-    if (!part) throw Error('missing');
-    if (bytes.setFromBase64) {
-      const result = bytes.subarray(offset).setFromBase64(part);
-      if (result.read !== part.length) throw Error('length');
-      offset += result.written;
-    } else {
-      const decoded = atob(part);
-      for (let j=0; j<decoded.length; j++) bytes[offset++] = decoded.charCodeAt(j);
-    }
-  }
-  if (offset!==offer.size || await digest(bytes)!==offer.hash) throw Error('integrity');
-  return bytes;
-}
-
-async function event(req, env, {json,signed,validId}) {
+async function event(req, env, {json,signed,validId,digest,SITE}) {
   const sig = req.headers.get('Stripe-Signature');
   if (!sig || Number(req.headers.get('Content-Length'))>1048576) return json({error:'signature'},400);
   const raw = await req.text();
@@ -65,7 +37,16 @@ async function event(req, env, {json,signed,validId}) {
       !/^[a-f0-9]{64}$/.test(s.client_reference_id)) return json({ignored:true});
   // Write only a SKU. Return and event can arrive in either order. The issued
   // record expires independently, so a replay cannot extend download access.
-  await env.PACKS.put('qa:paid:'+s.client_reference_id,offer.sku,{expirationTtl:ttl});
+  const ref=s.client_reference_id;
+  if(await env.PACKS.get('qa:paid:'+ref)!==offer.sku)
+    await env.PACKS.put('qa:paid:'+ref,offer.sku,{expirationTtl:ttl});
+  // Optional rehearsal: only the operator's configured address, never arbitrary test customers.
+  if(env.PACK_TEST_RECIPIENT && s.customer_details?.email===env.PACK_TEST_RECIPIENT){
+    if(await env.PACKS.get('qa:issued:'+ref)!==offer.sku) return json({error:'not_issued'},503);
+    const expires=Number(await env.PACKS.get('qa:expires:'+ref));
+    if(!expires)return json({error:'pending'},503);
+    await deliver(env,{offer,mode:'preview',id:ref,ref:await digest(encoder.encode(s.id)),expires,site:SITE},digest);
+  }
   return json({received:true});
 }
 
@@ -74,11 +55,22 @@ export async function preview(req, env, path, helpers) {
   if (!env.STRIPE_PACK_TEST_SIGNING_SECRET || !env.PACKS)
     return path.endsWith('/estado') ? json({mode:'closed',state:'none'}) : json({error:'closed'},503);
   if (path==='pruebas/eventos' && req.method==='POST') return event(req,env,helpers);
-  const route = /^pruebas\/(libro|cuadernos)\/(estado|iniciar|descargar)$/.exec(path);
+  const route = /^pruebas\/(libro|cuadernos)\/(estado|iniciar|descargar|recuperar)$/.exec(path);
   if (!route) return json({error:'not_found'},404);
   const [,kind,action] = route;
   const offer = offers[kind];
   const name = '__Host-ll-prueba-'+kind+'=';
+  if(action==='recuperar' && req.method==='POST'){
+    const grant=await redeem(req,env,offer,'preview',SITE,digest);
+    if(!grant || !/^[0-9a-f]{64}$/.test(grant.id))return json({error:'link'},403);
+    const ref=grant.id;
+    if(await env.PACKS.get('qa:issued:'+ref)!==offer.sku ||
+       await env.PACKS.get('qa:paid:'+ref)!==offer.sku)return json({error:'link'},403);
+    const token=crypto.randomUUID();
+    const browserRef=await refFor(kind,token,digest);
+    await env.PACKS.put('qa:restore:'+browserRef,ref,{expiration:grant.expires});
+    return json({ok:true},200,{'Set-Cookie':name+token+'; Path=/; Max-Age='+(grant.expires-Math.floor(Date.now()/1000))+'; HttpOnly; Secure; SameSite=Lax'});
+  }
   if (action==='iniciar' && req.method==='POST') {
     if (req.headers.get('Origin')!==SITE || req.headers.get('Content-Type')!=='application/json' ||
         Number(req.headers.get('Content-Length'))>512) return json({error:'origin'},403);
@@ -88,6 +80,7 @@ export async function preview(req, env, path, helpers) {
     await archive(env,offer,digest);
     const token = crypto.randomUUID();
     const ref = await refFor(kind,token,digest);
+    if(env.PACK_TEST_RECIPIENT)await env.PACKS.put('qa:expires:'+ref,String(Math.floor(Date.now()/1000)+ttl),{expirationTtl:ttl});
     await env.PACKS.put('qa:issued:'+ref,offer.sku,{expirationTtl:ttl});
     return json({url:offer.url+'?client_reference_id='+ref},200,{
       'Set-Cookie':name+token+'; Path=/; Max-Age='+ttl+'; HttpOnly; Secure; SameSite=Lax'
@@ -97,7 +90,8 @@ export async function preview(req, env, path, helpers) {
   const token = (req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(name))?.slice(name.length);
   let state = 'none';
   if (/^[0-9a-f-]{36}$/.test(token||'')) {
-    const ref = await refFor(kind,token,digest);
+    const browserRef = await refFor(kind,token,digest);
+    const ref=await env.PACKS.get('qa:restore:'+browserRef) || browserRef;
     const [issued,paid] = await Promise.all(['issued','paid'].map(k=>env.PACKS.get('qa:'+k+':'+ref)));
     if (issued===offer.sku) state = paid===offer.sku ? 'paid' : 'pending';
   }

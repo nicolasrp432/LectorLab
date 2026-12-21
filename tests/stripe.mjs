@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import {packs} from '../worker/packs.js';
 import worker from '../worker/index.js';
 
 const site='https://lectorlab.nicolasrp432.workers.dev';
@@ -9,33 +10,56 @@ const price='price_fixture';
 const id='cs_test_1234567890abcdefgh';
 const target='https://checkout.stripe.com/c/pay/fixture';
 const session={id,mode:'payment',metadata:{sku:'despues-de-leer-128',price},livemode:false,amount_total:990,
-  currency:'eur',status:'complete',payment_status:'paid',created:123,
+  currency:'eur',status:'complete',payment_status:'paid',created:Math.floor(Date.now()/1000),customer_details:{email:'lector@example.org'},
   line_items:{has_more:false,data:[{price:{id:price},quantity:1}]},
   payment_intent:{status:'succeeded',amount_received:990,currency:'eur',livemode:false,
     latest_charge:{paid:true,captured:true,disputed:false,amount_refunded:0,refunded:false}}};
-function setup(t,live=false){
+function setup(t,live=false,kind='libro'){
   const mode=live?'live':'test';
   const map=new Map();
   const env={STRIPE_SECRET_KEY:'rk_'+mode+'_example00000000',STRIPE_PRICE_ID:price,PACK_SALES:mode,
     STRIPE_WEBHOOK_SECRET:'whsec_'+'example00000000',PACKS:{get:async k=>map.get(k),put:async(k,v)=>map.set(k,v)}};
   const s=structuredClone(session);
+  const item=packs[kind];
+  env.STRIPE_NOTEBOOKS_PRICE_ID='price_notebooks';
+  env.PACK_LINK_SECRET=crypto.randomUUID();
+  env.PACK_FROM='tienda@example.org';
+  env.RESEND_API_KEY='re_'+crypto.randomUUID();
+  if(live)env.PACK_SALES='live-v2';
+  s.metadata.sku=item.sku;
+  s.metadata.price=s.line_items.data[0].price.id=kind==='libro'?price:env.STRIPE_NOTEBOOKS_PRICE_ID;
+  s.amount_total=s.payment_intent.amount_received=item.amount;
   s.id=s.id.replace('test',mode);
   s.livemode=s.payment_intent.livemode=live;
-  const calls=[];
+  const calls=[],mail=[];
   t.mock.method(globalThis,'fetch',async(url,opts)=>{
     calls.push({url,opts});
+    if(url==='https://api.resend.com/emails'){
+      mail.push({body:JSON.parse(opts.body),key:opts.headers['Idempotency-Key']});
+      return env.failMail?new Response(null,{status:503}):Response.json({id:'msg_fixture'});
+    }
     assert.ok(url.startsWith('https://api.stripe.com/v1/'));
-    if(url.endsWith('/prices/'+price))return Response.json({id:price,active:true,unit_amount:990,
+    if(url.endsWith('/prices/'+s.metadata.price))return Response.json({id:s.metadata.price,active:true,unit_amount:item.amount,
       currency:'eur',livemode:live,type:'one_time',tax_behavior:'inclusive'});
     if(opts.method==='POST')return Response.json({...s,status:'open',payment_status:'unpaid',url:target});
     assert.ok(url.includes('latest_charge')&&url.includes('line_items'));
     return Response.json(s);
   });
   const call=(path,options={})=>worker.fetch(new Request(site+'/api/pack/'+path,options),env);
-  const cookie='__Host-ll-'+mode+'='+s.id;
-  const start=(cookie,origin=site)=>call('iniciar',{method:'POST',headers:{origin,cookie,'Content-Type':'application/json'},
+  const prefix=kind==='libro'?'':'cuadernos/';
+  const name='__Host-ll-'+mode+(kind==='libro'?'':'-'+kind);
+  const cookie=name+'='+s.id;
+  const start=(cookie,origin=site)=>call(prefix+'iniciar',{method:'POST',headers:{origin,cookie,'Content-Type':'application/json'},
     body:JSON.stringify({mode,amount:1,price:'price_attack',success_url:'https://example.org/'})});
-  return {env,s,call,cookie,start,calls,map};
+  const event=(type='checkout.session.completed')=>{
+    const stamp=Math.floor(Date.now()/1000);
+    const raw=JSON.stringify({type,livemode:live,data:{object:s}});
+    const signature=createHmac('sha256',env.STRIPE_WEBHOOK_SECRET).update(stamp+'.'+raw).digest('hex');
+    return call('webhook',{method:'POST',body:raw,headers:{'Stripe-Signature':'t='+stamp+',v1='+signature}});
+  };
+  const recover=(token,path=prefix,origin=site)=>call(path+'recuperar',{method:'POST',
+    headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({token})});
+  return {env,s,call,cookie,start,calls,map,event,mail,recover,prefix,name};
 }
 
 test('closed by default, no user-controlled redirects or URL grants',async t=>{
@@ -56,7 +80,7 @@ test('checkout uses a server price, automatic tax, browser-bound retry and HTTPS
   assert.match(r.headers.get('set-cookie'),/Secure; HttpOnly; SameSite=Lax/);
   const {opts}=calls.at(-1);
   assert.equal(opts.body.get('line_items[0][price]'),price);
-  assert.equal(opts.body.get('allowed_payment_method_types[0]'),'card');
+  assert.ok(opts.body.get('integration_identifier').startsWith('lectorlab_packs_'));
   assert.equal(opts.body.get('automatic_tax[enabled]'),'true');
   assert.ok(opts.body.get('success_url').startsWith(site+'/'));
   await start(attempt);
@@ -102,20 +126,90 @@ test('signature binds the raw body, rejects stale events, handles duplicates',as
   assert.ok(!JSON.stringify([...map]).includes(id));
 });
 test('missing or corrupt private archive prevents checkout and delivery',async t=>{
-  const {call,start,cookie,map,calls}=setup(t,true);
+  const {call,start,cookie,map,calls,env}=setup(t,true);
+  const key=env.RESEND_API_KEY; delete env.RESEND_API_KEY;
   const status=await call('estado');
   assert.equal((await status.json()).mode,'closed');
-  map.set('despues-de-leer-128-v1.zip',new Uint8Array(100).buffer);
+  env.RESEND_API_KEY=key;
+  map.set(packs.libro.file+'.b64.0','AAAA');
   assert.equal((await start('__Host-ll-live-attempt='+crypto.randomUUID())).status,503);
   assert.equal((await call('descargar',{headers:{cookie}})).status,503);
   assert.ok(!calls.some(c=>c.opts.method==='POST'));
 });
-test('private pack integrity and download', {skip:!process.env.PACK_FILE},async t=>{
-  const {call,map,cookie}=setup(t,true);
-  const zip=await readFile(process.env.PACK_FILE);
-  map.set('despues-de-leer-128-v1.zip',zip);
-  const r=await call('descargar',{headers:{cookie}});
-  assert.equal(r.status,200);
-  assert.equal(r.headers.get('Content-Type'),'application/zip');
-  assert.ok(zip.equals(Buffer.from(await r.arrayBuffer())));
-});
+for(const [kind,item] of Object.entries(packs)){
+  test(kind+': gated opening, fulfillment without return, retries, recovery and revocation',async t=>{
+    const {call,start,env,s,mail,map,event,recover,cookie,prefix}=setup(t,true,kind);
+    const headers={cookie};
+    env.PACK_SALES='live';
+    assert.equal((await (await call(prefix+'estado')).json()).mode,'closed');
+    env.PACK_SALES='live-v2';
+    const attempt=(await call(prefix+'estado')).headers.get('set-cookie').split(';')[0];
+    assert.equal((await start(attempt)).status,503,'no private file, no charge');
+    assert.equal((await (await call(prefix+'estado',{headers})).json()).mail,'pending');
+    assert.equal(mail.length,0);
+    s.payment_status='unpaid';
+    assert.equal((await event()).status,503);
+    assert.equal(mail.length,0);
+    s.payment_status='paid';
+    const actual=s.customer_details.email;
+    delete s.customer_details.email;
+    assert.equal((await event()).status,503);
+    assert.equal(mail.length,0);
+    s.customer_details.email=actual;
+    env.failMail=true;
+    assert.equal((await event()).status,503);
+    env.failMail=false;
+    assert.equal((await event('checkout.session.async_payment_succeeded')).status,200);
+    assert.equal((await event()).status,200);
+    assert.equal(mail.length,2);
+    assert.deepEqual(mail[0],mail[1]);
+    const {body}=mail[1];
+    assert.deepEqual(body.to,[actual]);
+    assert.ok(body.subject.includes(item.title));
+    assert.ok(body.text.includes('/tienda/'+item.slug+'/#entrega='));
+    assert.ok(!body.html.includes(s.id));
+    const token=body.text.match(/#entrega=([a-f0-9]{64})/)[1];
+    assert.ok(body.html.includes(token));
+    assert.ok(!JSON.stringify([...map]).includes(token));
+    assert.ok(!JSON.stringify([...map]).includes(actual));
+    assert.equal((await recover('0'.repeat(64))).status,403);
+    assert.equal((await recover(token,prefix?'':'cuadernos/')).status,403);
+    assert.equal((await recover(token,prefix,'https://example.net')).status,403);
+    env.PACK_SALES='closed';
+    const grant=await recover(token);
+    assert.equal(grant.status,200);
+    assert.ok(grant.headers.get('set-cookie').startsWith(cookie+';'));
+    assert.equal((await (await call(prefix+'estado',{headers})).json()).mail,'accepted');
+    s.payment_intent.latest_charge.disputed=true;
+    assert.equal((await recover(token)).status,403);
+    s.payment_intent.latest_charge.disputed=false;
+    s.payment_intent.latest_charge.refunded=true;
+    assert.equal((await recover(token)).status,403);
+    s.payment_intent.latest_charge.refunded=false;
+    s.created-=31*86400;
+    assert.equal((await recover(token)).status,403);
+    assert.equal((await call(prefix+'descargar',{headers})).status,403);
+  });
+  test(kind+': checkout, new device and byte-for-byte private download',{skip:!process.env.PACK_DIR},async t=>{
+    const {call,start,map,mail,event,recover,calls,prefix,env}=setup(t,true,kind);
+    const zip=await readFile(process.env.PACK_DIR+'/'+item.file);
+    const encoded=zip.toString('base64');
+    const size=Math.ceil(encoded.length/(4*item.chunks))*4;
+    for(let i=0;i<item.chunks;i++)
+      map.set(item.file+'.b64'+(item.chunks>1?'.'+i:''),encoded.slice(i*size,(i+1)*size));
+    const attempt=(await call(prefix+'estado')).headers.get('set-cookie').split(';')[0];
+    assert.equal((await start(attempt)).status,200);
+    const body=calls.at(-1).opts.body;
+    assert.equal(body.get('metadata[sku]'),item.sku);
+    assert.equal(body.get('line_items[0][price]'),prefix?env.STRIPE_NOTEBOOKS_PRICE_ID:price);
+    assert.equal(body.get('success_url'),site+'/tienda/'+item.slug+'/?pago=volver#kit');
+    assert.equal((await event()).status,200);
+    const grant=await recover(mail[0].body.text.match(/#entrega=(\w+)/)[1]);
+    const headers={cookie:grant.headers.get('set-cookie').split(';')[0]};
+    const r=await call(prefix+'descargar',{headers});
+    assert.equal(r.status,200);
+    assert.equal(r.headers.get('Content-Type'),'application/zip');
+    assert.ok(zip.equals(Buffer.from(await r.arrayBuffer())));
+    assert.equal((await call((prefix?'':'cuadernos/')+'descargar',{headers})).status,403);
+  });
+}
