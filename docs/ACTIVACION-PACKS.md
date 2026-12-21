@@ -18,10 +18,10 @@ La web está preparada para Stripe Checkout y el envío de enlaces por Resend. D
 
 ## Dominio de la tienda y correo
 
-- Con la venta cerrada, conecta el dominio al Worker de LectorLab y comprueba el certificado HTTPS en la portada y en ambas fichas. Conserva el acceso por `workers.dev` para los enlaces y eventos del entorno de pruebas.
-- Una vez activo, fija `STORE_ORIGIN` en [origins.js](../src/data/origins.js) con el origen exacto sin barra final. La web, los retornos de Stripe y los enlaces de entrega comparten ese valor. Conserva `PREVIEW_ORIGIN` mientras Stripe de prueba vuelva al dominio anterior. Publica el cambio y comprueba que las fichas muestran la venta cerrada.
-- En Resend, registra el dominio de envío. Copia los valores de DKIM, SPF y MX de rebotes que muestre su panel. Respeta los nombres de host indicados, conserva el correo entrante existente y deja el seguimiento de clics desactivado. Comprueba el estado verificado antes de asociar el remitente y la clave de envío. La autenticación del dominio no crea un buzón de soporte.
-- Confirma que el destino real de Stripe usa el mismo dominio que la tienda y que los pedidos de prueba siguen llegando a la ruta privada. Las cookies son propias de cada dominio.
+- Con la venta cerrada, conecta `lectorlab.space` al Worker de LectorLab y comprueba el certificado HTTPS en la portada y en ambas fichas. Conserva el acceso por `workers.dev` para los enlaces y eventos del entorno de pruebas.
+- Antes de publicar, confirma que `STORE_ORIGIN` en [origins.js](../src/data/origins.js) coincide con `https://lectorlab.space`. La web, los retornos de Stripe y los enlaces de entrega comparten ese valor. Conserva `PREVIEW_ORIGIN` mientras Stripe de prueba vuelva al dominio anterior. Publica el cambio y comprueba que las fichas muestran la venta cerrada.
+- Tras confirmar la titularidad, verifica `lectorlab.space` en Resend para usar `pedidos@lectorlab.space` como remitente propuesto. Copia los valores de DKIM, SPF y MX de rebotes que muestre su panel. Respeta los nombres de host indicados, conserva el correo entrante existente y deja el seguimiento de clics desactivado. Comprueba el estado verificado antes de asociar el remitente y la clave de envío. La autenticación del dominio no crea un buzón de soporte.
+- Confirma que el destino real de Stripe es `https://lectorlab.space/api/pack/webhook` y que los pedidos de prueba siguen llegando a la ruta privada. Las cookies son propias de cada dominio.
 
 ## Ensayo completo sin cobrar
 
