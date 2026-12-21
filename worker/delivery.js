@@ -48,28 +48,48 @@ export function message(order,token){
   return {subject,html,text};
 }
 
+// Emit only fixed stage names and provider status codes. Never log the order,
+// credentials, URLs, exception text or response bodies.
 export async function deliver(env,order,digest){
+  let stage='receipt_lookup';
+  try {
+    await sendPack(env,order,digest,value=>{stage=value});
+  } catch (error) {
+    console.warn('pack_delivery_failed',stage);
+    throw error;
+  }
+}
+
+async function sendPack(env,order,digest,progress){
   const {mode,ref,offer,id,expires}=order;
   const key=deliveryKey(mode,ref);
   if(await env.PACKS.get(key))return;
   const to=mode==='live'?order.email:env.PACK_TEST_RECIPIENT;
+  progress('configuration');
   if(!mailReady(env) || !address(to) || !Number.isSafeInteger(expires) || expires<=now()+60)
     throw Error('delivery_unavailable');
+  progress('link_signature');
   const token=await linkToken(env,order);
   const grant='access:'+await digest(encoder.encode(token));
+  progress('access_grant');
   const options={expiration:expires};
   if(!await env.PACKS.get(grant)){
     await env.PACKS.put(grant,JSON.stringify({mode,sku:offer.sku,id,expires}),options);
   }
+  progress('email_template');
+  const body=JSON.stringify({from:'LectorLab <'+env.PACK_FROM+'>',to:[to],...message(order,token)});
+  progress('resend_request');
   const response=await fetch('https://api.resend.com/emails',{
     method:'POST',redirect:'error',signal:AbortSignal.timeout(6000),
     headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json',
-      'Idempotency-Key':'lectorlab/'+mode+'/'+ref},
-    body:JSON.stringify({from:'LectorLab <'+env.PACK_FROM+'>',to:[to],...message(order,token)})
+      'User-Agent':'LectorLab/1.0','Idempotency-Key':'lectorlab/'+mode+'/'+ref},
+    body
   });
+  progress('resend_http_'+response.status);
   if(!response.ok)throw Error('mail_provider');
   const result=await response.json();
   if(!result.id)throw Error('mail_response');
+  progress('receipt_write');
   await env.PACKS.put(key,JSON.stringify({providerId:result.id,sku:offer.sku}),options);
 }
 
