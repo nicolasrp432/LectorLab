@@ -1,8 +1,8 @@
 import { preview } from './preview.js';
 import { packs, archive } from './packs.js';
 import { deliver, mailReady, redeem, deliveryKey } from './delivery.js';
+import { STORE_ORIGIN as SITE, PREVIEW_ORIGIN } from '../src/data/origins.js';
 
-const SITE = 'https://lectorlab.nicolasrp432.workers.dev';
 const lifetime = 30 * 86400;
 const now = () => Math.floor(Date.now()/1000);
 const enc = new TextEncoder();
@@ -158,7 +158,7 @@ async function webhook(req,env) {
 }
 
 async function handle(req,env,path) {
-  if(path.startsWith('pruebas/')) return preview(req,env,path,{SITE,json,digest,headers,signed,validId});
+  if(path.startsWith('pruebas/')) return preview(req,env,path,{SITE:PREVIEW_ORIGIN,json,digest,headers,signed,validId});
   if(path==='webhook' && req.method==='POST')return webhook(req,env);
   const route=/^(?:(cuadernos)\/)?(estado|iniciar|descargar|recuperar)$/.exec(path);
   if(!route)return json({error:'not_found'},404);
@@ -210,7 +210,8 @@ export default {
   async fetch(req,env) {
     const url=new URL(req.url);
     if(!url.pathname.startsWith('/api/pack/'))return env.ASSETS.fetch(req);
-    if(url.origin!==SITE)return json({mode:'closed',state:'none'},url.pathname.endsWith('/estado')?200:403);
+    const expected=url.pathname.startsWith('/api/pack/pruebas/') ? PREVIEW_ORIGIN : SITE;
+    if(url.origin!==expected)return json({mode:'closed',state:'none'},url.pathname.endsWith('/estado')?200:403);
     try{return await handle(req,env,url.pathname.slice('/api/pack/'.length));}
     catch{return json({error:'temporarily_unavailable'},503);}
   }
