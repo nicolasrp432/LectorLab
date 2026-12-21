@@ -940,27 +940,14 @@ try {
   assert.ok(await page.locator('.dusk-hi').isVisible());
   await page.keyboard.press('Escape');
   assert.ok(await page.locator('.dusk-hi').isHidden());
-  const flightState = () => page.evaluate(() => ({
-    transform: document.querySelector('#rocket').getAttribute('transform'),
-    trail: parseFloat(getComputedStyle(document.querySelector('#rocket-path')).strokeDashoffset),
-  }));
-  await page.evaluate(() => {
-    const r = document.querySelector('.rocket-stage').getBoundingClientRect();
-    scrollTo({top: scrollY + r.top - innerHeight * .75 + 2, behavior:'instant'});
-  });
-  await page.waitForTimeout(900);
-  const launch = await flightState();
-  await page.evaluate(() => {
-    const r = document.querySelector('.rocket-stage').getBoundingClientRect();
-    scrollTo({top: scrollY + r.bottom - innerHeight * .4 + 2, behavior:'instant'});
-  });
-  await page.waitForTimeout(900);
-  const landing = await flightState();
-  assert.notEqual(landing.transform,launch.transform,'Rocket moves with scroll');
-  assert.ok(landing.trail < launch.trail && landing.trail < 1,'Flight path follows rocket');
-  await page.locator('#cohete').screenshot({path:'tmp/qa/rocket-story.png'});
+  await page.locator('#cohete').click();
+  await page.waitForURL(base+'/#inicio');
+  await page.locator('.home-colophon summary').click();
+  assert.ok(await page.locator('.home-colophon dl').isVisible());
+  await page.locator('.home-colophon summary').click();
+  assert.ok(await page.locator('.home-colophon dl').isHidden());
   await page.locator('#motion-toggle').click();
-  assert.equal(await page.locator('#rocket').evaluate(el=>getComputedStyle(el).opacity),'1','Static rocket remains visible');
+  assert.ok(await page.locator('#cohete').isVisible());
   assert.equal(await page.locator('.night-frame').evaluate(el=>getComputedStyle(el).position),'relative');
   await page.locator('#motion-toggle').click();
   await page.evaluate(()=>{
@@ -975,12 +962,12 @@ try {
     await page.locator('.night-lines [data-scene="'+n+'"]:visible').click();
     await page.waitForSelector('.night-frame[data-scene="'+n+'"]');
   }
-  console.log('PASS: rocket, Peter greeting, scroll, choices, replay and static fallback.');
-  await page.locator('.path-card').first().hover();
+  console.log('PASS: compact footer, Peter greeting, scroll, choices, replay and static fallback.');
+  await page.locator('.chapter-index nav a span').first().hover();
   await page.waitForTimeout(350);
-  assert.notEqual(await page.locator('.path-card').first().evaluate(el=>getComputedStyle(el).transform),'none');
+  assert.notEqual(await page.locator('.chapter-index nav a span').first().evaluate(el=>getComputedStyle(el).transform),'none');
   await page.locator('#motion-toggle').click();
-  assert.equal(await page.locator('.path-card').first().evaluate(el=>getComputedStyle(el).transform),'none');
+  assert.equal(await page.locator('.chapter-index nav a span').first().evaluate(el=>getComputedStyle(el).transform),'none');
   await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
   await page.locator('img').evaluateAll(images => Promise.all(images.map(async img => { img.loading='eager'; await img.decode(); })));
   await page.screenshot({path:'tmp/qa/desktop-full.png',fullPage:true});
@@ -1133,8 +1120,12 @@ try {
   assert.ok(await staticPage.locator('.voy-play').isHidden());
   assert.ok(await staticPage.locator('#hero-cta').isVisible());
   assert.equal(await staticPage.locator('[data-story-step]').count(),3);
-  assert.equal(await staticPage.locator('#rocket').evaluate(el=>getComputedStyle(el).opacity),'1');
-  assert.equal(await staticPage.locator('.curated-grid a[href^="https:"]').count(),3);
+  assert.ok(await staticPage.locator('#cohete[href="#inicio"]').isVisible());
+  assert.equal(await staticPage.locator('body > footer').count(),1);
+  assert.deepEqual(await staticPage.locator('.chapter-index nav a').evaluateAll(as=>as.map(a=>a.search)),
+    ['?objetivo=comunicar','?objetivo=foco-y-habitos','?objetivo=vender']);
+  await staticPage.locator('.home-colophon summary').click();
+  assert.ok(await staticPage.locator('.home-colophon dl').isVisible());
   await staticPage.goto(base+'/tienda/despues-de-leer/');
   assert.ok(await staticPage.locator('#adelanto a[download]').isVisible());
   assert.ok(await staticPage.locator('.ddl-controls').isHidden());

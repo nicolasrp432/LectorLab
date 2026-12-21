@@ -506,34 +506,6 @@ html[data-motion="on"] .reveal.is-in {
   color: var(--ink);
 }
 
-/* ------------------------------------------------------------------
-   COHETE
-   ------------------------------------------------------------------ */
-.rocket-section {
-  background: var(--ink);
-  color: var(--paper);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 60px;
-  align-items: center;
-  padding-top: 110px;
-  padding-bottom: 110px;
-  overflow: clip;
-}
-.rocket-copy h2 {
-  font-size: clamp(54px, 6.6vw, 104px);
-  line-height: 0.92;
-}
-.rocket-copy h2 em {
-  color: var(--lime);
-  font-size: 1.15em;
-}
-.rocket-copy > p:not(.eyebrow) {
-  color: #c4c4b9;
-  max-width: 480px;
-  font-size: 17px;
-  line-height: 1.7;
-}
 .text-link--light {
   border-color: var(--lime);
   color: var(--lime);
@@ -541,65 +513,6 @@ html[data-motion="on"] .reveal.is-in {
 .text-link--light:hover {
   color: var(--paper);
 }
-.rocket-stage {
-  position: relative;
-  aspect-ratio: 1;
-  max-width: 600px;
-  width: 100%;
-  justify-self: center;
-}
-.rocket-svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.moon {
-  fill: var(--lime);
-}
-.moon-crater {
-  fill: #b9dd2c;
-}
-.rocket-path {
-  fill: none;
-  stroke: #52534d;
-  stroke-width: 2;
-  stroke-dasharray: 8 10;
-}
-html[data-motion="on"] .rocket-path {
-  stroke: var(--paper);
-  stroke-dasharray: 900;
-  stroke-dashoffset: 900;
-  opacity: 0.55;
-}
-.stars circle {
-  fill: var(--paper);
-  opacity: 0.6;
-}
-.rocket {
-  transform: translate(330px, 280px) rotate(35deg);
-}
-html[data-motion="on"] .rocket {
-  opacity: 0;
-}
-.rocket-body {
-  fill: var(--paper);
-  stroke: var(--ink);
-  stroke-width: 1.5;
-}
-.rocket-window {
-  fill: var(--lime);
-  stroke: var(--ink);
-  stroke-width: 2;
-}
-.rocket-fin {
-  fill: var(--red);
-  stroke: var(--ink);
-  stroke-width: 1.5;
-}
-.rocket-flame {
-  fill: var(--lime);
-}
-
 /* ------------------------------------------------------------------
    LLAVE MAESTRA / CURSO (FONDO OSCURO Y ELEGANTE)
    ------------------------------------------------------------------ */
@@ -1683,7 +1596,6 @@ html[data-motion="off"] .spine:hover {
   .site-footer-v2 {
     grid-template-columns: 1fr 1fr;
   }
-  .rocket-section,
   .master-section {
     gap: 40px;
   }
@@ -1692,7 +1604,6 @@ html[data-motion="off"] .spine:hover {
 @media (max-width: 860px) {
   .hero-v2 .hero-layout,
   .page-hero-grid,
-  .rocket-section,
   .master-section,
   .lab-teaser,
   .course-band,
@@ -1711,9 +1622,6 @@ html[data-motion="off"] .spine:hover {
   .hero-peter-badge {
     max-width: 100%;
     margin-top: 24px;
-  }
-  .rocket-stage {
-    max-width: 420px;
   }
   .master-visual {
     order: -1;
@@ -1774,10 +1682,6 @@ html[data-motion="off"] .spine:hover {
   .shop-teaser {
     padding-top: 60px;
     padding-bottom: 60px;
-  }
-  .rocket-section {
-    padding-top: 70px;
-    padding-bottom: 70px;
   }
   .course-scene {
     min-height: 400px;
