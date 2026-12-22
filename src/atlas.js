@@ -58,43 +58,60 @@ export function setupAtlas(motion) {
     const next = wrap(index);
     if (!instant && next===current) return;
     const dir = wrap(next-current)<=size/2 ? 1 : -1;
-    const old = current;
     current = next;
-    sequence?.progress(1).kill();
+    // Keep every layer at its current position on rapid clicks, including reversals.
+    sequence?.kill();
     const item = items[next], card = cards[next];
-    items.forEach(el=>{el.hidden = el!==item;});
-    root.style.setProperty('--at-bg',item.dataset.bg);
-    root.style.setProperty('--foil',item.dataset.foil);
-    root.dataset.index = next;
-    refresh();
-    find('.at-live').textContent = item.dataset.name+' · '+item.querySelector('.at-label').innerText;
     const moving = !instant && !motion.stopped;
     const tl = sequence = gsap.timeline();
-    cards.forEach((el,i)=>{
-      const front = i===next, side = i===wrap(next-1)?-1:i===wrap(next+1)?1:0;
-      const pose = {rotation:front?2:side*8,scale:front?1:.94,xPercent:side*7,yPercent:front?0:-2,
-        rotationY:0, opacity:front||side?1:0};
+    const colors = {'--at-bg':item.dataset.bg,'--foil':item.dataset.foil};
+    if (moving) tl.to(root,{...colors,duration:.64,ease:'sine.inOut'},0);
+    else gsap.set(root,colors);
+    root.dataset.index = next;
+    refresh();
+    find('.at-live').textContent = item.dataset.name+' · '+item.querySelector('.at-label').textContent;
+    items.forEach((el,i)=>{
+      const front = i===next;
       el.setAttribute('aria-hidden',String(!front));
-      el.style.zIndex = front?4:i===old?3:side?2:1;
-      if (!moving) gsap.set(el,pose);
-      else if (front) tl.fromTo(el,{rotation:dir*9,rotationY:dir*18,xPercent:dir*25,yPercent:3,scale:.91,opacity:0},
-        {...pose,duration:.72,ease:'power3.out'},0);
-      else tl.to(el,{...pose,duration:.55,ease:'power3.out'},0);
+      const target = {autoAlpha:front?1:0,x:front?0:-dir*14};
+      if (!moving) gsap.set(el,target);
+      else {
+        if (front && !gsap.getProperty(el,'opacity')) gsap.set(el,{x:dir*14});
+        tl.to(el,{...target,duration:front ? .36 : .2,ease:'sine.inOut'},front ? .16 : 0);
+      }
     });
-    if (!moving) {
-      gsap.set(item.children,{clearProps:'opacity,transform'});
-      return;
-    }
+    // The deck tilts as a unit. The postcards never intersect in 3D space.
+    cards.forEach((el,i)=>{
+      const front = i===next;
+      el.setAttribute('aria-hidden',String(!front));
+      const target = {opacity:front?1:0,rotation:front?2:-dir*3,scale:front?1:.97,xPercent:front?0:-dir*6};
+      if (!moving) {
+        gsap.set(el,{...target,zIndex:front?3:1});
+      } else if (front) {
+        if (!gsap.getProperty(el,'opacity')) {
+          gsap.set(el,{rotation:dir*6,scale:.965,xPercent:dir*10});
+        }
+        // Only lift the incoming layer when it is still transparent.
+        if (gsap.getProperty(el,'opacity')<.01) {
+          const order = [...cards].sort((a,b)=>a.style.zIndex-b.style.zIndex);
+          order.forEach((other,j)=>other.style.zIndex=j+1);
+          el.style.zIndex=size+1;
+        }
+        tl.to(el,{...target,duration:.56,ease:'power2.inOut'},0);
+      } else {
+        tl.to(el,{xPercent:target.xPercent,rotation:target.rotation,scale:target.scale,duration:.54,ease:'sine.inOut'},0);
+        tl.to(el,{opacity:0,duration:.23,ease:'sine.inOut'},.33);
+      }
+    });
+    // Restore any interrupted accent animation before reusing a postcard.
+    gsap.set(root.querySelectorAll('.at-guide'),{y:0});
+    if (!moving) return;
     const path = card.querySelector('.at-trail path');
     const dot = card.querySelector('.at-trail circle');
     const length = path.getTotalLength();
     dot.setAttribute('opacity','1');
     const progress = {value:0};
-    tl.fromTo(item.children,{opacity:0,y:14},{opacity:1,y:0,duration:.48,stagger:.07,ease:'power3.out',clearProps:'opacity,transform'},0)
-      .fromTo(card.querySelector('.at-guide'),{scale:.68,y:15},{scale:1,y:0,duration:.64,ease:'back.out(2)'},.14)
-      .fromTo(card.querySelector('.ll-eyes'),{x:-dir*6},{x:0,duration:.65,ease:'power2.inOut'},.24)
-      .fromTo(card.querySelector('.ll-eyes'),{scaleY:1},{scaleY:.05,transformOrigin:'50% 50%',duration:.075,yoyo:true,repeat:1},.87)
-      .fromTo(card.querySelector('.at-medal'),{scale:1.55,rotation:20,opacity:0},{scale:1,rotation:-9,opacity:1,duration:.48,ease:'back.out(2)'},.32)
+    tl.to(card.querySelector('.at-guide'),{y:-4,duration:.26,yoyo:true,repeat:1,ease:'sine.inOut'},.32)
       .to(progress,{value:1,duration:1.12,ease:'power2.inOut',onUpdate(){
         const pt=path.getPointAtLength(length*progress.value);
         dot.setAttribute('cx',pt.x);

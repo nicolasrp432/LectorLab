@@ -44,14 +44,15 @@ export function studio(){
     </div>
     <div class="studio-copy">
       <div id="studio-0">
-        <p class="studio-kicker">Libro ilustrado · 128 páginas</p>
+        <p class="studio-kicker">Pack digital · ${kit.price}</p>
         <h1>Después<br> <em>de leer</em></h1>
-        <p>¿Cuánto recuerdas de lo que lees? Haz la prueba con Peter y descubre cómo llevar una idea del libro a tu día a día.</p>
+        <p>Cierra el libro. ¿Podrías explicar una idea sin mirar? <strong>Haz la prueba con Peter.</strong></p>
         <a id="ddl-play" class="studio-film" href="${kit.video.src}">
           <span class="studio-frame"><img src="${kit.video.thumbnail}" width="320" height="180" alt="" decoding="async" fetchpriority="low"></span>
-          <span>Ver el vídeo con Peter<small>El cordón azul · 1:27</small></span>
+          <span class="film-label">Ver el vídeo con Peter<small>1:27</small></span>
         </a>
-        <div class="ddl-actions"><a class="btn btn-lime" data-browse href="#adelanto">${icon(0)} Hojear gratis</a>${pack}</div>
+        <p class="studio-includes">Libro ilustrado, acceso a <strong>LectorApp Premium</strong> y módulos de la <strong>Academia de Lectura</strong>.</p>
+        <div class="ddl-actions"><a class="btn btn-lime" href="#kit">Ver el pack · ${kit.price} →</a><a class="studio-price" data-browse href="#adelanto">${icon(0)} Hojear gratis</a></div>
         <small>${kit.samplePages.length} páginas sin registro · <a href="${kit.sample}" download>Descargar PDF ↓</a></small>
       </div>
       <div id="studio-1" hidden>

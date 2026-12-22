@@ -5,6 +5,11 @@ import { checkoutBox, esc, layout } from "./ui.mjs";
 const { sample, contents, samplePages } = kit;
 const sampleLabel = `Descargar muestra · PDF de ${samplePages.length} páginas`;
 
+const pillars = [
+  { title: "Libro ilustrado · 128 páginas", detail: "Sigue a Inés en el teatro y resuelve 12 retos. Empieza por una pregunta que puedas usar en tu próxima reunión." },
+  ...kit.training
+];
+
 function packContents() {
   return contents.map(({ title, format, detail }, index) => `
     <details>
@@ -48,7 +53,7 @@ const reading = `
   <p>Encuentras un consejo. Empieza por una persona y algo que le cuesta hacer. Cierras el libro y lo intentas sin mirar.</p>
   <blockquote>«Cada viernes, Ana pierde dos horas cuadrando turnos. Hice un calendario para que vea los huecos de un vistazo».</blockquote>
   <p>Cuéntaselo esta tarde a alguien y pregúntale qué problema cree que resuelves. Si te habla de los turnos de Ana, la frase ha llegado. Si solo recuerda el calendario, ya sabes qué ajustar.</p>
-  <p>En las 128 páginas de <em>Después de leer</em> encontrarás doce retos como este. Por ${kit.price}, el pack incluye el cuaderno de siete días, 36 tarjetas interactivas, lecturas para LectorApp y archivos para Mi laboratorio y Anki.</p>`;
+  <p>En las 128 páginas de <em>Después de leer</em> encontrarás doce retos como este. El pack incluye el libro, el acceso a LectorApp Premium y los módulos de la Academia de Lectura. También tendrás un cuaderno para probar una idea durante siete días y 36 tarjetas para practicar.</p>`;
 
 function player() {
   const { poster, src, mobile, captions } = kit.video;
@@ -63,8 +68,8 @@ function player() {
     </video>
     <p role="status" hidden>No se pudo reproducir el vídeo. <a href="${mobile}" target="_blank" rel="noopener">Abrir en otra pestaña</a></p>
     <footer>
-      <a href="#kit">Ver el pack</a>
-      <a class="btn btn-lime" href="#adelanto">Hojear gratis →</a>
+      <a href="#adelanto">Hojear gratis</a>
+      <a class="btn btn-lime" href="#kit">Ver el pack · ${kit.price} →</a>
     </footer>
   </dialog>`;
 }
@@ -117,19 +122,19 @@ function dialogs() {
     <div data-view="cart" data-title="Tu pack digital" hidden>
       <p>Simulación de compra. No se piden datos ni se realiza ningún cargo.</p>
       <p><strong>Después de leer · Edición ampliada</strong></p>
-      <ul class="ddl-order">${contents.map(item => `<li>${esc(item.title)}</li>`).join("")}</ul>
+      <ul class="ddl-order">${[contents[0], ...kit.training, ...contents.slice(1)].map(item => `<li>${esc(item.title)}</li>`).join("")}</ul>
       <button class="btn btn-lime" data-panel="offer">Simular compra · ${kit.price}</button>
     </div>
     <div data-view="offer" data-title="Tu pack en la simulación" hidden>
       <p>Compra simulada. Puedes acceder a la muestra y al laboratorio sin añadir nada más.</p>
       <a href="${sample}" class="text-link" download>${sampleLabel}</a>
-      <h3>¿Te gustaría practicar con guía?</h3>
-      <p>Amplía tu pack con la formación audiovisual <a href="${productUrl(course)}">${esc(course.title)}</a> y el libro en papel. Ambos están en preparación.</p>
+      <h3>¿También lo quieres en papel?</h3>
+      <p>Los módulos de la Academia ya están incluidos. Esta simulación añade el curso independiente <a href="${productUrl(course)}">${esc(course.title)}</a> y el libro en papel. Ambos están en preparación.</p>
       <button class="btn btn-lime" data-panel="extra">Simular ampliación · +${course.price}</button>
       <button class="text-link" data-panel="base">Seguir solo con mi pack</button>
     </div>
     ${["base", "extra"].map((id) => `<div data-view="${id}" data-title="Tu biblioteca" hidden>
-      <p>${id === "base" ? "Pack digital" : "Pack, formación y edición física"} · Total simulado de ${id === "base" ? kit.price : kit.bundlePrice}.</p>
+      <p>${id === "base" ? "Pack digital" : "Pack, curso adicional y edición física"} · Total simulado de ${id === "base" ? kit.price : kit.bundlePrice}.</p>
       <p>No hay cobros, envíos ni inscripciones. En la demostración puedes usar el laboratorio y la muestra gratuita.</p>
       <a href="${kit.lab}" class="text-link">Probar el caso de Inés ↗</a>
       <a href="${kit.week}" class="btn">Empezar mi semana</a>
@@ -143,20 +148,30 @@ export function kitPage() {
   const body = `${studio()}
   ${player()}
   <section class="ddl-grid ddl-dark section-pad" id="kit">
-    <div class="ddl-books" aria-hidden="true">
+    <div class="ddl-offer">
+      <p class="eyebrow">EL PACK DIGITAL</p>
+      <h2>Que puedas <em>contarlo</em> mañana.</h2>
+      <div class="ddl-books" aria-hidden="true">
       <img class="ddl-workbook" src="/assets/cuadernos/portada-alba.svg" width="368" height="544" alt="" loading="lazy">
       <img src="${kit.image}" alt="" width="660" height="990" loading="lazy">
+      </div>
     </div>
-    <div>
-      <p class="eyebrow">EDICIÓN DIGITAL · PAGO ÚNICO</p>
-      <h2>El pack <em>completo</em></h2>
-
-      <div class="ddl-contents">${packContents()}</div>
-      <p class="ddl-price">${kit.price} <small>Pack completo · Sin suscripción</small></p>
+    <div class="ddl-purchase">
+      <h3>Todo lo que incluye</h3>
+      <ol class="ddl-pillars">
+        ${pillars.map(({title,detail}, i) => `<li><span aria-hidden="true">0${i+1}</span><div><h4>${esc(title)}</h4><p>${esc(detail)}</p></div></li>`).join('')}
+      </ol>
+      <p class="ddl-bonus">Además, un cuaderno de 7 días y 36 tarjetas interactivas.</p>
+      <p class="ddl-price">${kit.price} <small>Un solo pago por todo el pack</small></p>
       ${checkoutBox("libro",kit.price)}
+      <a class="btn btn-lime ddl-try" href="#adelanto" data-browse>Leer 12 páginas gratis →</a>
       <button class="btn btn-lime" id="ddl-demo" data-panel="cart" hidden>Probar compra simulada</button>
     </div>
   </section>
+  <details class="ddl-files ddl-dark section-pad">
+    <summary>¿Qué archivos puedo descargar con el pack?</summary>
+    <div class="ddl-contents">${packContents()}</div>
+  </details>
   ${sampleViewer()}
   <details class="ddl-reader section-pad" id="capitulo">
     <summary>Capítulo 1 <em>El margen de las ocho</em></summary>
@@ -169,22 +184,24 @@ export function kitPage() {
   <section class="ddl-grid ddl-faq section-pad" id="preguntas">
     <div><p class="eyebrow">PREGUNTAS FRECUENTES</p><h2>Antes de <em>empezar</em></h2></div>
     <div>
+      <details><summary>¿Qué incluye el precio de ${kit.price}?</summary><p>El libro digital <em>Después de leer</em>, el acceso a LectorApp Premium y los módulos de la Academia de Lectura. El cuaderno de siete días y las 36 tarjetas también están incluidos. La edición en papel queda fuera del pack.</p></details>
+      <details><summary>¿Qué voy a practicar en la Academia?</summary><p>En las clases aprenderás a adaptar el ritmo al texto. Por ejemplo, pasa rápido por una escena conocida, frena en la idea clave, cierra el libro y explícasela a alguien sin releerla. Luego puedes entrenar con los retos de LectorApp.</p></details>
       <details><summary>¿Necesito estar leyendo un libro?</summary><p>Puedes trabajar con los ejemplos del propio libro o elegir ese libro que tienes a medias.</p></details>
       <details><summary>¿Cuánto tiempo me llevará?</summary><p>Reserva unos diez minutos al día para el cuaderno. La lectura va a tu ritmo. Algunas pruebas se hacen fuera de ese tiempo, por ejemplo, en una reunión.</p></details>
-      <details><summary>¿Necesito LectorApp para practicar?</summary><p>El libro, el cuaderno y las tarjetas funcionan sin cuenta. Las tarjetas se abren en el navegador incluso sin conexión. En <a href="/#lectorapp">LectorApp</a> entrenas memoria, atención y ritmo. En el <a href="${kit.lab}">laboratorio de lectura</a> puedes practicar gratis el primer caso y abrir cualquiera de los 12 TXT del pack. En la web, el archivo JSON se importa en <a href="/laboratorio/mesa/">Mi laboratorio</a>.</p></details>
-      <details><summary>¿Qué incluye el precio de ${kit.price}?</summary><p>Todo el pack digital en un solo pago. La formación audiovisual y el libro físico serán una ampliación opcional. Puedes <a href="#muestra">probar un ejercicio gratis</a> antes de decidir.</p></details>
+      <details><summary>¿Puedo usar el libro sin conexión?</summary><p>Sí. Una vez descargados, puedes usar el libro, el cuaderno y las tarjetas sin conexión. El acceso a <a href="/#lectorapp">LectorApp Premium</a> y las clases de la Academia son la parte online del pack. En el <a href="${kit.lab}">laboratorio de lectura</a> puedes practicar gratis el primer caso y abrir cualquiera de los 12 TXT del pack. En la web, el archivo JSON se importa en <a href="/laboratorio/mesa/">Mi laboratorio</a>.</p></details>
+
       <details><summary>¿Es el mismo pack de cuadernos de la tienda?</summary><p>Este pack empieza por un libro original de LectorLab y propone una semana de práctica. <a href="${productUrl(notebooks)}">${notebooks.title}</a> incluye dos cuadernos independientes para trabajar con tus propios libros.</p></details>
-      <details><summary>¿Qué puedo usar hoy?</summary><p>El primer capítulo, el ejercicio y el laboratorio son gratuitos. Consulta la disponibilidad del <a href="#kit">pack digital</a> en esta página. La formación y el libro impreso aún no están a la venta.</p></details>
+      <details><summary>¿Qué puedo usar hoy?</summary><p>Puedes <a href="#adelanto">hojear 12 páginas</a> sin registrarte, <a href="#muestra">hacer la prueba de un minuto</a> o <a href="/#lectorapp">explorar los cinco mundos</a> de LectorApp.</p></details>
     </div>
   </section>
-  <section class="ddl-end section-pad"><h2>Una idea. <em>Esta semana.</em></h2>
+  <section class="ddl-end section-pad"><h2>¿Qué idea quieres <em>poner a prueba?</em></h2>
     <div class="ddl-sample-links">
       <a class="btn" href="#kit">Ver el pack · ${kit.price} <span aria-hidden="true">↑</span></a>
       <a class="text-link" href="${kit.week}">Empezar siete días gratis en el laboratorio</a>
     </div>
   </section>`;
   return { path: url.slice(1) + "index.html", html: layout({
-    title: `Después de leer · 128 páginas y pack digital por ${kit.price} — LectorLab`, description: kit.short,
+    title: `Después de leer · Libro, LectorApp Premium y Academia de Lectura — LectorLab`, description: kit.short,
     path: url, active: "kit", page: "kit", entry: "/src/kit.js", body, after: dialogs(),
   }) };
 }

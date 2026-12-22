@@ -56,6 +56,48 @@ body[data-page="kit"] { --ddl-coral: #b92c20; }
 @media (max-width: 800px), (max-height: 740px) {
   .studio-film { margin-bottom: 15px; gap: 11px; padding-right: 13px; }
 }
+.studio-copy .studio-includes {
+  max-width: 41ch; margin: 0 0 22px; color: #eee7d6;
+  font: 440 clamp(15px,1.14vw,18px)/1.45 var(--sans); text-wrap: pretty;
+}
+.studio-includes strong { color: #fff3da; font-weight: 650; }
+#studio-0 h1+p strong {font-weight:550;color:var(--gold)}
+.film-label small { font-variant-numeric: tabular-nums; }
+@media (max-width: 800px) and (min-height:526px), (max-width:649px) {
+  #escritorio .studio-art {height:clamp(196px,min(69vw,31svh),350px)}
+  #escritorio .studio-window {width:130%;right:0}
+  #escritorio .studio-peter {width:min(42vw,24svh);left:27%;bottom:16%}
+  #escritorio .studio-props {width:min(29vw,16svh);bottom:17%}
+  #escritorio[data-view="1"] .studio-props {width:min(34vw,21svh)}
+  #escritorio .studio-copy {padding-top:18px}
+  #escritorio .studio-kicker {margin-bottom:8px}
+  #escritorio h1+p {margin:10px auto 15px;max-width:36ch;text-wrap:balance}
+  #escritorio .studio-film {
+    width:min(100%,480px);position:relative;display:block;padding:0;
+    margin:0 auto 15px;border-color:#ffc98680;overflow:hidden;
+    background:#061d1a;box-shadow:0 10px 24px #020f0c44;
+  }
+  .studio-frame {display:block;width:100%}
+  .studio-frame img {border-radius:0}
+  .studio-frame::before {width:clamp(50px,14vw,68px);box-shadow:0 4px 18px #041e194d,0 0 0 5px #fff3;z-index:1}
+  .studio-frame::after {border-width:10px 0 10px 16px;margin-left:2px;z-index:2}
+  .studio-frame::before,.studio-frame::after {left:20%;top:46%}
+  .studio-film .film-label {
+    display:flex;align-items:center;justify-content:space-between;position:absolute;inset:auto 0 0;
+    padding:36px 14px 12px;color:#fff;font-size:clamp(14px,4vw,18px);
+    background:linear-gradient(transparent,#051a17f0);
+  }
+  .studio-copy .film-label small {margin:0;background:#051a17c9;color:#fff;padding:3px 7px;border-radius:4px}
+  .studio-copy .studio-includes {max-width:39ch;margin:0 auto 16px;text-wrap:balance}
+  #escritorio .ddl-actions {gap:5px 16px}
+  #escritorio .ddl-actions a {font-size:clamp(13px,3.8vw,16px)}
+  #escritorio .studio-price svg {display:none}
+}
+@media (max-width: 650px) {
+  dialog#ddl-cinema {width:100vw;max-width:100vw;border-inline:0;border-radius:0}
+  #ddl-cinema footer {gap:8px;padding:12px}
+  #ddl-cinema footer .btn {padding:12px;font-size:14px}
+}
 #ddl-cinema {
   width: min(96vw, 1180px, max(460px, (100dvh - 156px) * 16 / 9));
   max-width: 100vw; max-height: 97dvh; margin: auto; padding: 0;
@@ -122,7 +164,32 @@ body:has(#ddl-cinema[open]) { overflow: hidden; }
 .ddl-grid summary::after, .ddl-reader summary::after { content: "+"; margin-left: auto; font-size: 26px; }
 .ddl-grid details[open] summary::after, .ddl-reader[open] summary::after { content: "−"; }
 .ddl-grid details p:not(.eyebrow) { font-size: 16px; margin: 10px 0; max-width: 55ch; }
-.ddl-contents details { padding-block: 9px; }
+.ddl-purchase h3 {font:600 clamp(25px,2.1vw,36px)/1.13 var(--display);letter-spacing:-.03em;margin:0 0 18px}
+.ddl-pillars {list-style:none;padding:0;margin:0}
+.ddl-pillars li {border-top:1px solid var(--line);display:flex;align-items:baseline;gap:16px;padding:16px 0}
+.ddl-pillars li>span {font:italic 22px/1 var(--serif);color:#ffd194;font-variant-numeric:tabular-nums}
+.ddl-pillars h4 {font:600 clamp(19px,1.55vw,26px)/1.2 var(--display);margin:0;letter-spacing:-.02em}
+#kit .ddl-pillars p,#kit .ddl-bonus {margin:6px 0 0;font:430 clamp(15px,1.1vw,18px)/1.48 var(--sans);max-width:49ch}
+#kit .ddl-bonus {color:#ffd194;border-top:1px solid var(--line);padding-top:15px}
+#kit .ddl-price {margin:20px 0 6px;font-weight:600;gap:14px}
+#kit .ddl-offer h2 {max-width:14ch;text-wrap:balance}
+#kit .ddl-books {width:min(89%,440px)}
+#kit .ddl-try {min-height:48px}
+#kit:has(#ddl-pay[hidden],#ddl-pay button:not([hidden]):is(#ddl-buy,#ddl-retry),#ddl-download:not([hidden])) .ddl-try {display:none}
+.ddl-files {background:#0b211e;border-top:1px solid #fff5cd38;padding-block:20px}
+.ddl-files>summary {font-weight:600;line-height:1.35;cursor:pointer;padding:12px 0}
+.ddl-files .ddl-contents {max-width:900px;margin-top:12px}
+.ddl-contents details {padding-block:9px;border-top:1px solid var(--line)}
+.ddl-contents summary {display:flex;align-items:center;cursor:pointer;min-height:44px}
+.ddl-contents summary::after {content:"+";margin-left:auto;font-size:22px}
+.ddl-contents details[open] summary::after {content:"−"}
+.ddl-contents details p {color:var(--muted);max-width:65ch;line-height:1.55}
+@media (max-width:800px) {
+  #kit .ddl-offer h2 {margin-bottom:0;font-size:clamp(36px,9vw,54px);max-width:17ch}
+  #kit .ddl-books {display:none}
+  #kit .ddl-pillars li {gap:12px;padding:14px 0}
+  #kit .ddl-purchase h3 {font-size:21px;margin-bottom:12px;color:#ffd194}
+}
 .ddl-contents summary { gap: 12px; }
 .ddl-contents summary small { color: var(--lime); font-size: 12px; font-weight: 500; }
 .ddl-order { padding-left: 1.2em; line-height: 1.7; }

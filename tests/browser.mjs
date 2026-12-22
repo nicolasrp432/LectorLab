@@ -738,6 +738,10 @@ try {
   assert.ok((await readFile(await (await noteDownload).path(),'utf8')).includes(myQuestion));
   await switches.nth(0).click();
   console.log('PASS: studio, sample, three example cards, keyboard, notebook and local download.');
+  for (const section of ['#studio-0', '#kit']) {
+    const offerText = await page.locator(section).innerText();
+    for (const {title} of kit.training) assert.ok(offerText.includes(title));
+  }
   assert.equal(await page.locator('#ddl-video').getAttribute('src'), null);
   await page.locator('#ddl-play').click();
   assert.ok(await page.locator('#ddl-cinema').isVisible());
@@ -854,7 +858,7 @@ try {
   for(const plan of ['extra','base']){
     if (plan==='base') await page.keyboard.press('Escape');
     await page.locator('#ddl-demo').click();
-    assert.deepEqual(await page.locator('.ddl-order li').allTextContents(),kit.contents.map(item=>item.title));
+    assert.deepEqual(await page.locator('.ddl-order li').allTextContents(),[kit.contents[0],...kit.training,...kit.contents.slice(1)].map(item=>item.title));
     await page.locator('[data-panel="offer"]').click();
     await page.locator('[data-panel="'+plan+'"]').click();
     const view=page.locator('[data-view="'+plan+'"]');

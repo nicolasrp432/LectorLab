@@ -2,7 +2,7 @@ import { kit, notebooks, getProduct, productUrl } from '../../src/data/catalog.j
 import { esc } from './ui.mjs';
 
 const objects = [
-  [kit, 'El libro', 'Pack digital · LectorLab', 'Una historia, una decisión y una idea que probar. Incluye el libro ilustrado, el cuaderno y 36 tarjetas interactivas.', 'Ver el pack y la muestra'],
+  [kit, 'El libro', 'Pack digital · LectorLab', kit.short, 'Ver el pack y la muestra'],
   [notebooks, 'Cuadernos', 'Cuadernos digitales · LectorLab', 'Dos cuadernos para leer con una pregunta y volver a tus notas. Puedes probar el laboratorio gratis.', 'Explorar los cuadernos'],
   [getProduct('luz-escritorio'), 'Lámpara', 'Luz de escritorio · Relaxdays', 'La pantalla verde y el interruptor de cadena recuerdan a las bibliotecas de antes. Comprueba las medidas y el tipo de bombilla en la tienda.'],
   [getProduct('e-reader'), 'Lector digital', 'Lectura digital · Amazon', 'Un lector de tinta electrónica de 16 GB para llevar tus libros de viaje. Revisa las características de esta edición antes de elegir.'],

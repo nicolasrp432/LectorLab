@@ -22,14 +22,28 @@
 .atlas button:focus-visible,.atlas a:focus-visible {outline:3px solid var(--foil);outline-offset:4px}
 .at-story {padding:40px 0;z-index:1;min-width:0}
 .at-copy article {margin-bottom:26px}
+.at-active .at-copy {display:grid;grid-template-columns:minmax(0,1fr)}
+.at-active .at-copy article {grid-area:1/1;align-self:center;min-width:0}
+.at-active .at-copy article[aria-hidden=true] {pointer-events:none}
+.at-active .at-deck:before,.at-active .at-deck:after {
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:5px;
+  box-shadow:0 10px 24px #080f193d;transform:translate(-7%,-2%) rotate(-8deg) scale(.94);
+  background:linear-gradient(#fff7e6 0 0) bottom / 100% 20% no-repeat,
+    url(/assets/costa-lectorapp.webp) center 20% / cover;
+  border:clamp(7px,1vw,14px) solid #fff7e6;
+}
+.at-active .at-deck:after {
+  transform:translate(7%,-2%) rotate(8deg) scale(.94);
+  background-image:linear-gradient(#fff7e6 0 0),url(/assets/atlas/mundo-3.webp);
+}
 .at-label,.at-number,.at-card figcaption span,.at-quote b {
   font:650 clamp(11px,1vw,13px)/1.4 var(--sans);letter-spacing:.13em;text-transform:uppercase}
 .at-label {display:flex;gap:13px;align-items:center;margin:0 0 20px;color:var(--foil)}
 .at-label span {width:36px;border-top:1px solid}
 .at-copy h3 {font:560 clamp(43px,6.6vw,95px)/1.09 var(--display);letter-spacing:-.05em;margin:0 0 28px}
 .at-copy h3 em {font:430 italic 1em/1.05 var(--serif);letter-spacing:-.06em}
-.atlas[data-index="2"] h3 {font-size:clamp(38px,5.25vw,75px)}
-.atlas[data-index="3"] h3 {font-size:clamp(40px,5.7vw,80px)}
+.at-copy article:nth-child(3) h3 {font-size:clamp(38px,5.25vw,75px)}
+.at-copy article:nth-child(4) h3 {font-size:clamp(40px,5.7vw,80px)}
 .at-quote {display:flex;align-items:center;gap:clamp(12px,1.6vw,24px);max-width:530px;padding-right:15px}
 .at-peter {position:relative;flex:none;width:clamp(85px,8.6vw,124px);aspect-ratio:.86;border-radius:46% 46% 36% 36%;overflow:hidden;
   background:radial-gradient(circle at 50% 70%,#ffe8ba 0 55%,transparent 56%)}
@@ -43,7 +57,7 @@
 .at-actions a span {font-size:21px}
 .at-stage {position:relative;perspective:1200px;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab;min-width:0;padding:clamp(48px,5.3vw,84px) 0}
 .at-stage:active {cursor:grabbing}
-.at-deck {position:relative;width:81%;margin:auto;aspect-ratio:1.235;transform-style:preserve-3d}
+.at-deck {position:relative;width:81%;margin:auto;aspect-ratio:1.235;isolation:isolate;transform-style:flat}
 .at-card {position:absolute;inset:0;display:grid;grid-template-rows:1fr 20%;margin:0;padding:2.4% 2.4% 0;
   background:#fff7e6;color:var(--ink-at);border-radius:5px;box-shadow:0 18px 36px #080f193d,0 1px 5px #08161e36;pointer-events:none}
 .at-card:after {content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(119deg,transparent 32%,#fff5cd26 45%,transparent 58%)}
@@ -169,7 +183,7 @@ html:has(#at-window[open]) {overflow:hidden}
   .ll-atlas-link {display:flex;margin:-8px 0 6px}
 }
 @media (prefers-reduced-motion:no-preference){
-  html[data-motion=on] .atlas {transition:background-color .65s ease}
+  html[data-motion=on] .at-stops button span {transition:outline-color .3s ease}
   html[data-motion=on] .at-stops img {transition:transform .35s,opacity .35s}
   html[data-motion=on] .at-stops button:hover img {transform:translateY(-3px) rotate(7deg)}
 }
