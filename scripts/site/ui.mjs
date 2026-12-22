@@ -292,5 +292,14 @@ export function checkoutBox(kind,price) {
     <a class="btn btn-lime" id="ddl-download" hidden>Descargar mi pack ↓</a>
     <button type="button" class="btn btn-lime" id="ddl-retry" hidden>Comprobar de nuevo</button>
     <button type="button" id="ddl-repeat" hidden>Iniciar otra prueba</button>
+    <div id="ddl-mail" hidden style="max-width:44ch;margin-top:18px;font-size:14px;line-height:1.55">
+      <button type="button" id="ddl-resend" hidden style="font:inherit;color:inherit;text-decoration:underline;cursor:pointer;background:none;border:0;padding:6px 0">Reenviar enlace al correo de compra</button>
+      <div id="ddl-feedback" hidden style="border-top:1px solid currentColor;margin-top:12px;padding-top:12px">
+        <p id="ddl-explain"></p>
+        <button type="button" id="ddl-review" style="font:inherit;color:inherit;text-decoration:underline;cursor:pointer;background:none;border:0;padding:6px 0"></button>
+      </div>
+      <span role="status" id="ddl-notice"></span>
+    </div>
+    <p id="ddl-help" hidden style="font-size:14px;margin-top:16px">¿Necesitas ayuda con tu pedido? <a style="color:inherit;text-decoration:underline" href="mailto:pedidos@lectorlab.space">Escríbenos</a></p>
   </div>`;
 }
