@@ -1,3 +1,4 @@
+@import "./skill-map.css";
 @import "./jackets.css";
 /* Sala de lectura */
 .library{--gold:#ffcf8c;isolation:isolate;position:relative;overflow:hidden;color:#fff7e7;background:#120d09;line-height:1.28}

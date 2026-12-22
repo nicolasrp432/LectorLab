@@ -1,3 +1,4 @@
+import { skillPage, skillMap } from "./skill-worlds.mjs";
 import { passport } from "./passport.mjs";
 import { cabinet } from "./cabinet.mjs";
 import { library, jacket } from './library.mjs';
@@ -11,7 +12,7 @@ import { home } from "./home.mjs";
  * `path` es el archivo de salida relativo a la raíz del proyecto.
  */
 import { skills, course, notebooks, kit, books, gadgets, productUrl, getProduct, getSkill, isAffiliate } from "../../src/data/catalog.js";
-import { checkoutBox, esc, icon, layout, courseBox, productCard, skillCard, skillChip, notebookBox } from "./ui.mjs";
+import { checkoutBox, esc, layout, courseBox, productCard, notebookBox } from "./ui.mjs";
 
 const affiliateNote = () =>
   isAffiliate()
@@ -28,9 +29,7 @@ const courseCta = (id = "course-cta") =>
 /* ================================================================== */
 function skillsHub() {
   const body = `${library()}
-      <section class="skills-section section-pad">
-        <div class="skill-grid">${skills.map((s) => skillCard(s, { heading: "h2" })).join("")}</div>
-      </section>
+      ${skillMap()}
       ${courseBand()}`;
   return {
     path: "habilidades/index.html",
@@ -65,92 +64,6 @@ function courseBand() {
 function shelfCard(id) {
   const item = getProduct(id);
   return productCard(item, {artwork: item.image ? null : jacket(item)});
-}
-
-function skillPage(s, idx) {
-  const prev = skills[(idx - 1 + skills.length) % skills.length];
-  const next = skills[(idx + 1) % skills.length];
-  const bookCards = s.books.map(shelfCard).join("");
-  const gadgetCards = s.gadgets.map((id) => productCard(getProduct(id))).join("");
-  const body = `
-      <section class="page-hero skill-hero skill-hero--${s.color} section-pad">
-        <nav class="crumbs" aria-label="Migas"><a href="/">Inicio</a><span>/</span><a href="/habilidades/?objetivo=${s.slug}">Biblioteca</a><span>/</span><span aria-current="page">${esc(s.name)}</span></nav>
-        <div class="page-hero-grid">
-          <div>
-            <p class="eyebrow">HABILIDAD ${s.num} · ${esc(s.tag)}</p>
-            <h1 class="page-title">${esc(s.name)}.<br /><em>${esc(s.hook)}</em></h1>
-            <p class="page-lead">${esc(s.intro)}</p>
-            <div class="hero-actions">
-              <a class="btn" href="#libros">Ver los libros <span aria-hidden="true">↓</span></a>
-              <a class="text-link" href="#ejercicio">Ejercicio de hoy ↗</a>
-            </div>
-          </div>
-          <div class="skill-token-wrap">
-            <div class="skill-scene-3d" id="skill-scene" role="group" data-skill-icon="${s.icon}" data-skill-color="${s.color}" aria-label="Tótem 3D interactivo de ${esc(s.name)}">
-              <div class="skill-scene-fallback skill-token skill-token--${s.color}" data-tilt>
-                <span class="skill-token-num">${s.num}</span>
-                ${icon(s.icon, "skill-token-icon")}
-                <span class="skill-token-name">${esc(s.name.toUpperCase())}</span>
-              </div>
-            </div>
-            <p class="viewer-hint" aria-hidden="true">Arrastra el tótem para girarlo ↻</p>
-            <figure class="peter-quote">
-              <img src="/assets/peter-reading-cutout.webp" alt="Peter comenta esta habilidad" width="850" height="1062" loading="lazy" />
-              <blockquote>«${esc(s.peter)}»</blockquote>
-              <figcaption>— Peter</figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      <section class="why section-pad">
-        <div class="section-top"><p class="eyebrow">POR QUÉ SE APRENDE LEYENDO</p><span class="section-index">[ LO QUE TE LLEVAS ]</span></div>
-        <ol class="why-list">${s.why.map((w, i) => `<li><span>0${i + 1}</span><p>${esc(w)}</p></li>`).join("")}</ol>
-      </section>
-
-      <section class="shelf-section section-pad" id="libros">
-        <div class="section-heading">
-          <h2>La estantería<br /><em>de ${esc(s.name.toLowerCase())}.</em></h2>
-          <p>Elegidos por lo que enseñan, no por lo que venden. Empieza por el primero.</p>
-        </div>
-        <div class="product-grid">${bookCards}</div>
-        <p class="fine shop-disclaimer">${esc(affiliateNote())}</p>
-      </section>
-
-      <section class="exercise section-pad" id="ejercicio">
-        <p class="eyebrow">PRUÉBALO HOY · 10 MINUTOS</p>
-        <p class="exercise-text">${esc(s.exercise)}</p>
-        <a class="text-link" href="/laboratorio/">Llévalo al laboratorio ↗</a>
-      </section>
-
-      ${
-        gadgetCards
-          ? `<section class="gadget-section section-pad">
-        <div class="section-heading"><h2>Para leer<br /><em>con menos fricción.</em></h2><p>Herramientas sencillas que hacen más fácil sentarse a leer y practicar.</p></div>
-        <div class="product-grid product-grid--gadgets">${gadgetCards}</div>
-      </section>`
-          : ""
-      }
-
-      ${s.slug === "leer-mejor" ? "" : courseBand()}
-
-      <nav class="skill-pager section-pad" aria-label="Otras habilidades">
-        <a href="/habilidades/${prev.slug}/" class="pager-link"><span class="eyebrow">← ANTERIOR</span><strong>${esc(prev.name)}</strong></a>
-        <a href="/habilidades/" class="pager-all">Todas las habilidades</a>
-        <a href="/habilidades/${next.slug}/" class="pager-link pager-next"><span class="eyebrow">SIGUIENTE →</span><strong>${esc(next.name)}</strong></a>
-      </nav>`;
-  return {
-    path: `habilidades/${s.slug}/index.html`,
-    html: layout({
-      title: `${s.name}: libros y ejercicios para aprender — LectorLab`,
-      description: `${s.short} Libros recomendados, por qué leerlos y un ejercicio para empezar hoy.`,
-      path: `/habilidades/${s.slug}/`,
-      entry: "/src/site.js",
-      active: "skills",
-      page: "skill",
-      body,
-    }),
-  };
 }
 
 /* ================================================================== */
