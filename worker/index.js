@@ -1,3 +1,4 @@
+import { bookReady, checkReceiver, grantBook, revokeBook } from './book.js';
 import { preview } from './preview.js';
 import { filmSizes, serveFilm } from './film.js';
 import { packs, archive } from './packs.js';
@@ -21,7 +22,7 @@ function configuration(env, kind) {
   // Closing sales never cancels fulfillment or an existing customer's access.
   const otherPrice = kind==='libro' ? env.STRIPE_NOTEBOOKS_PRICE_ID : env.STRIPE_PRICE_ID;
   const enabled = live
-    ? env.PACK_SALES==='live-v2' && mailReady(env) && price!==otherPrice && /^price_[A-Za-z0-9]+$/.test(otherPrice || '')
+    ? env.PACK_SALES==='live-v2' && (kind!=='libro'||bookReady(env)) && mailReady(env) && price!==otherPrice && /^price_[A-Za-z0-9]+$/.test(otherPrice || '')
     : env.PACK_SALES==='test';
   return {mode,live,kind,price,offer:packs[kind],cookie:'__Host-ll-'+mode+(kind==='libro'?'':'-'+kind),
     enabled:enabled && /^whsec_[A-Za-z0-9]{12,}$/.test(env.STRIPE_WEBHOOK_SECRET || '')};
@@ -79,7 +80,7 @@ async function verify(env,cfg,id) {
   const order={sku:cfg.offer.sku,amount:cfg.offer.amount,currency:'eur',created:s.created,mode:cfg.mode};
   // Deterministic writes make simultaneous redirects and Stripe retries harmless.
   // Download access still works during a transient KV write failure. Webhooks retry.
-  return {state:'paid', orderKey:'order:'+ref,order,ref,expires,email:s.customer_details?.email};
+  return {state:'paid', orderKey:'order:'+ref,order,ref,expires,chargeId:charge.id,email:s.customer_details?.email};
 }
 
 async function record(env,check) {
@@ -170,6 +171,7 @@ async function create(req,env,cfg,id) {
   if(price?.id!==cfg.price || !price.active || price.type!=='one_time' || price.currency!=='eur' ||
       price.unit_amount!==cfg.offer.amount || price.tax_behavior!=='inclusive' || price.livemode!==cfg.live)throw Error('price');
   if(cfg.live)await archive(env,cfg.offer,digest);
+  if(cfg.live && cfg.kind==='libro')await checkReceiver(env);
   const page=SITE+'/tienda/'+cfg.offer.slug+'/';
   const s=await stripe(env,'checkout/sessions',{
     mode:'payment',locale:'es','automatic_tax[enabled]':'true','adaptive_pricing[enabled]':'false',
@@ -204,6 +206,11 @@ async function webhook(req,env) {
   const raw=await req.text();
   if(!await signed(raw,req.headers.get('Stripe-Signature'),env.STRIPE_WEBHOOK_SECRET))return json({error:'signature'},400);
   const event=JSON.parse(raw);
+  if(['charge.refunded','charge.dispute.created'].includes(event.type)){
+    if(configuration(env,'libro')?.live)await revokeBook(env,digest,event,stripe);
+    else if(event.livemode===true)return json({error:'configuration'},503);
+    return json({received:true});
+  }
   if(!['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type))return json({received:true});
   const s=event.data?.object;
   const kind=Object.keys(packs).find(k=>packs[k].sku===s?.metadata?.sku);
@@ -216,7 +223,11 @@ async function webhook(req,env) {
   if(check.state==='paid'){
     await record(env,check);
     if(cfg.live){
-      await deliver(env,privateOrder(check,cfg,s.id),digest);
+      // Neither channel should suppress the other. A failure lets Stripe retry.
+      const jobs=[deliver(env,privateOrder(check,cfg,s.id),digest)];
+      if(kind==='libro')jobs.push(grantBook(env,digest,check));
+      const results=await Promise.allSettled(jobs);
+      if(results.some(r=>r.status==='rejected'))return json({error:'fulfillment'},503);
       if(now()<noticeTime(check.expires,'expiry'))await enqueue(env,check,cfg,s.id,'expiry');
     }
   }
@@ -259,6 +270,9 @@ async function handle(req,env,path) {
         const {file,size,hash}=cfg.offer;
         result.archive={file,size,hash};
         result.expires=check.expires;
+        if(cfg.kind==='libro'){
+          result.book=await grantBook(env,digest,check).then(()=> 'ready',()=> 'pending');
+        }
         result.mail=await env.PACKS.get(deliveryKey('live',check.ref)).catch(()=>null) ? 'accepted' : 'pending';
         if(result.mail==='accepted'&&now()<noticeTime(check.expires,'review')){
           result.review=await env.PACKS.get('optout:'+check.ref)?'cancelled':

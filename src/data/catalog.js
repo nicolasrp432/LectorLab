@@ -225,7 +225,7 @@ export const kit = {
   title: "Después de leer", author: "LectorLab",
   price: "9,90 €", bundlePrice: "58,90 €", status: "Pago único", checkoutUrl: "",
   image: "/assets/despues-de-leer/portada.webp",
-  short: "Recuerda lo que lees y llévalo a la práctica. El pack incluye el libro ilustrado, acceso a LectorApp Premium y los módulos de la Academia de Lectura.",
+  short: "Recuerda lo que lees y llévalo a la práctica. El pack incluye el libro ilustrado, 30 días de LectorApp Premium y los módulos de la Academia de Lectura.",
   sample: "/downloads/despues-de-leer-muestra.pdf",
   lab: "/laboratorio/despues-de-leer/",
   samplePages: [
@@ -236,7 +236,7 @@ export const kit = {
     "Ahora te toca abrir la puerta.",
   ],
   training: [
-    { title: "LectorApp Premium", detail: "Entrena tu atención, tu ritmo y tu memoria. Lee un fragmento, ocúltalo y comprueba qué detalles puedes recuperar." },
+    { title: "LectorApp Premium", detail: "30 días desde que lo actives, sin renovación automática. Entrena la atención, el ritmo y la memoria con tu propia cuenta." },
     { title: "Academia de Lectura", detail: "En los módulos prácticos aprenderás cuándo acelerar, dónde frenar y cómo explicar lo leído con tus propias palabras, sin mirar." },
   ],
   contents: [

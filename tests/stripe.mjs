@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import {packs} from '../worker/packs.js';
 import worker from '../worker/index.js';
@@ -12,7 +12,7 @@ const session={id,mode:'payment',metadata:{sku:'despues-de-leer-128',price},live
   currency:'eur',status:'complete',payment_status:'paid',created:Math.floor(Date.now()/1000),customer_details:{email:'lector@example.org'},
   line_items:{has_more:false,data:[{price:{id:price},quantity:1}]},
   payment_intent:{status:'succeeded',amount_received:990,currency:'eur',livemode:false,
-    latest_charge:{paid:true,captured:true,disputed:false,amount_refunded:0,refunded:false}}};
+    latest_charge:{id:'ch_x123456789012345',paid:true,captured:true,disputed:false,amount_refunded:0,refunded:false}}};
 function setup(t,live=false,kind='libro'){
   const mode=live?'live':'test';
   const map=new Map();
@@ -27,7 +27,11 @@ function setup(t,live=false,kind='libro'){
   env.PACK_LINK_SECRET=crypto.randomUUID();
   env.PACK_FROM='tienda@example.org';
   env.RESEND_API_KEY='re_'+crypto.randomUUID();
-  if(live)env.PACK_SALES='live-v2';
+  if(live){
+    env.PACK_SALES='live-v2';
+    env.LECTORLAB_BOOK_SECRET=crypto.randomUUID();
+    env.LECTORLAB_BOOK_MODE='live';
+  }
   s.metadata.sku=item.sku;
   s.metadata.price=s.line_items.data[0].price.id=kind==='libro'?price:env.STRIPE_NOTEBOOKS_PRICE_ID;
   s.amount_total=s.payment_intent.amount_received=item.amount;
@@ -38,6 +42,15 @@ function setup(t,live=false,kind='libro'){
     calls.push({url,opts});
     if (env.redirectHost && new URL(url).hostname===env.redirectHost)
       return Response.redirect('https://example.org/untrusted',307);
+    if(url==='https://bxrofvzuvjxefpjcplof.supabase.co/functions/v1/lectorlab-book'){
+      const payload=JSON.parse(opts.body);
+      const ts=opts.headers['x-lectorlab-time'];
+      assert.equal(createHmac('sha256',env.LECTORLAB_BOOK_SECRET).update(ts+'.'+opts.body).digest('hex'),
+        opts.headers['x-lectorlab-signature']);
+      return new Response(null,{status:env.failBook?503:payload.probe?400:204});
+    }
+    if(url.endsWith('/charges/'+s.payment_intent.latest_charge.id))
+      return Response.json({...s.payment_intent.latest_charge,metadata:s.metadata,livemode:live});
     if(url==='https://api.resend.com/emails'){
       mail.push({body:JSON.parse(opts.body),key:opts.headers['Idempotency-Key']});
       return env.failMail?new Response(null,{status:503}):Response.json({id:'msg_fixture'});
@@ -55,9 +68,9 @@ function setup(t,live=false,kind='libro'){
   const cookie=name+'='+s.id;
   const start=(cookie,origin=site)=>call(prefix+'iniciar',{method:'POST',headers:{origin,cookie,'Content-Type':'application/json'},
     body:JSON.stringify({mode,amount:1,price:'price_attack',success_url:'https://example.org/'})});
-  const event=(type='checkout.session.completed')=>{
+  const event=(type='checkout.session.completed',object=s)=>{
     const stamp=Math.floor(Date.now()/1000);
-    const raw=JSON.stringify({type,livemode:live,data:{object:s}});
+    const raw=JSON.stringify({type,livemode:live,data:{object}});
     const signature=createHmac('sha256',env.STRIPE_WEBHOOK_SECRET).update(stamp+'.'+raw).digest('hex');
     return call('webhook',{method:'POST',body:raw,headers:{'Stripe-Signature':'t='+stamp+',v1='+signature}});
   };
@@ -207,6 +220,8 @@ for(const [kind,item] of Object.entries(packs)){
     const attempt=(await call(prefix+'estado')).headers.get('set-cookie').split(';')[0];
     assert.equal((await start(attempt)).status,200);
     const body=calls.at(-1).opts.body;
+    assert.equal(body.get('mode'),'payment');
+    assert.equal(body.get('payment_intent_data[metadata][sku]'),item.sku);
     assert.equal(body.get('metadata[sku]'),item.sku);
     assert.equal(body.get('line_items[0][price]'),prefix?env.STRIPE_NOTEBOOKS_PRICE_ID:price);
     assert.equal(body.get('success_url'),site+'/tienda/'+item.slug+'/?pago=volver#kit');
@@ -226,7 +241,8 @@ test('Workers: do not follow redirects with credentials or confirm an undelivere
   for(const host of ['api.stripe.com','api.resend.com']){
     env.redirectHost=host;
     assert.equal((await event()).status,503);
-    assert.equal(new URL(calls.at(-1).url).hostname,host);
+    assert.ok(calls.some(c=>new URL(c.url).hostname===host));
+    assert.ok(!calls.some(c=>new URL(c.url).hostname==='example.org'));
     assert.equal(mail.length,0);
   }
   delete env.redirectHost;
@@ -329,3 +345,68 @@ for(const kind of Object.keys(packs)){
     assert.equal(mail.length,1);
   });
 }
+
+const bookMessages=calls=>calls.filter(c=>c.url.endsWith('/lectorlab-book')).map(c=>JSON.parse(c.opts.body));
+const hash=value=>createHash('sha256').update(value).digest('hex');
+test('book: scoped LIVE-only voucher, hashed address and charge, duplicate callbacks',async t=>{
+  const {s,calls,event,mail,call,cookie,env}=setup(t,true);
+  s.customer_details.email='Reader@Example.org';
+  assert.equal((await event()).status,200);
+  assert.equal((await event('checkout.session.async_payment_succeeded')).status,200);
+  const state=await (await call('estado',{headers:{cookie}})).json();
+  assert.equal(state.book,'ready');
+  assert.deepEqual(bookMessages(calls),[{mode:'live',product:packs.libro.sku,revoked:false,
+    charge:hash(s.payment_intent.latest_charge.id),buyer:hash('reader@example.org')}]);
+  assert.equal(mail.length,1);
+  for(const part of [mail[0].body.html,mail[0].body.text]){
+    assert.match(part,/lectorapp.space\/cuenta/);
+    assert.match(part,/lectorapp.space\/academia/);
+    assert.match(part,/sin renovación automática/);
+  }
+  env.LECTORLAB_BOOK_MODE='test';
+  assert.equal((await (await call('estado')).json()).mode,'closed');
+  assert.equal((await (await call('cuadernos/estado')).json()).mode,'live');
+});
+test('book: failed handoff retries separately without resending the email',async t=>{
+  const {env,event,calls,mail,call,cookie}=setup(t,true);
+  env.failBook=true;
+  assert.equal((await event()).status,503);
+  assert.equal(mail.length,1);
+  assert.equal((await (await call('estado',{headers:{cookie}})).json()).book,'pending');
+  env.failBook=false;
+  assert.equal((await event()).status,200);
+  assert.equal(mail.length,1);
+  assert.equal(bookMessages(calls).length,3);
+  assert.deepEqual(bookMessages(calls)[0],bookMessages(calls)[2]);
+});
+test('book: refunds and disputes refer to the paid charge and carry no buyer',async t=>{
+  const {s,event,calls,env}=setup(t,true);
+  const ch=s.payment_intent.latest_charge;
+  await event('charge.refunded',{...ch,livemode:true,metadata:{sku:'other'},amount_refunded:1});
+  assert.equal(bookMessages(calls).length,0);
+  assert.equal((await event('charge.refunded',{...ch,livemode:true,metadata:s.metadata,amount_refunded:1})).status,200);
+  assert.equal((await event('charge.dispute.created',{charge:ch.id})).status,200);
+  assert.equal(bookMessages(calls).length,2);
+  for(const msg of bookMessages(calls))assert.deepEqual(msg,{mode:'live',product:packs.libro.sku,
+    charge:hash(ch.id),buyer:null,revoked:true});
+  env.failBook=true;
+  assert.equal((await event('charge.dispute.created',{charge:ch.id})).status,503);
+});
+test('notebooks never issue book access or send activation links',async t=>{
+  const {s,event,calls,mail}=setup(t,true,'cuadernos');
+  await event();
+  await event('charge.dispute.created',{charge:s.payment_intent.latest_charge.id});
+  assert.equal(bookMessages(calls).length,0);
+  assert.doesNotMatch(mail[0].body.text+mail[0].body.html,/lectorapp.space/);
+});
+test('no voucher for unpaid, refunded, wrong price or wrong quantity',async t=>{
+  const {s,event,calls}=setup(t,true);
+  for(const mutate of [s=>s.payment_status='unpaid',s=>s.payment_intent.latest_charge.refunded=true,
+    s=>s.line_items.data[0].price.id='price_invalid',s=>s.line_items.data[0].quantity=2]){
+    const backup=structuredClone(s);
+    mutate(s);
+    await event();
+    Object.assign(s,backup);
+  }
+  assert.equal(bookMessages(calls).length,0);
+});
