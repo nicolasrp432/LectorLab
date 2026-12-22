@@ -48,8 +48,8 @@ export const icon = (name, cls = "icon") =>
 /* Layout                                                              */
 /* ------------------------------------------------------------------ */
 const star = '<svg class="brand-star" viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><path d="M16 1v30M1 16h30M5.4 5.4l21.2 21.2M26.6 5.4 5.4 26.6" stroke="currentColor" stroke-width="4.3"/></svg>';
-export function header(active) {
-  return navigation(active, star, productUrl(kit));
+export function header(active, page) {
+  return navigation(active, star, productUrl(kit), page === "notebooks" ? notebooks : kit);
 }
 
 function homeFooter() {
@@ -157,7 +157,7 @@ export function layout({ title, description, path, body, entry, active = "", pag
   <body data-page="${page}">
     <a class="skip" href="#contenido">Saltar al contenido</a>
     <div class="reading-progress" aria-hidden="true"></div>
-    ${header(active)}
+    ${header(active, page)}
     <main id="contenido">
 ${body}
     </main>
@@ -214,16 +214,18 @@ export function productCard(item, { heading = "h3", artwork } = {}) {
   const typeLabel = { kit: "EDICIÓN DE LABORATORIO", book: "LIBRO", gadget: "ACCESORIO", course: "CURSO", notebook: "CUADERNOS" }[item.type];
   const href = productUrl(item);
   const external = !href.startsWith("/");
-  const internalLabels = { course: "Ver el curso", notebook: "Ver los cuadernos", kit: "Ver el pack y la muestra" };
+  const packKind = item === kit ? "libro" : item === notebooks ? "cuadernos" : null;
   const media = artwork || (
     ["book", "kit"].includes(item.type)
       ? bookCover(item)
       : item.type === "gadget"
         ? `<img src="${item.image}" alt="" width="800" height="800" loading="lazy" decoding="async" />`
         : item.type === "notebook" ? notebookBox() : courseBox());
-  const cta =
-    !external
-      ? `<a class="btn btn-small" href="${href}">${internalLabels[item.type]} <span aria-hidden="true">↗</span></a>`
+  const cta = packKind
+    ? `<a class="btn btn-small" data-buy="${packKind}" href="${href}#kit">Comprar · ${esc(item.price)} ↗</a>
+       <a class="pack-more" href="${href}">${item === kit ? 'Ver libro y muestra' : 'Ver los cuadernos'}</a>`
+    : !external
+      ? `<a class="btn btn-small" href="${href}">Ver el curso <span aria-hidden="true">↗</span></a>`
       : `<a class="btn btn-small" href="${esc(href)}" target="_blank" rel="${isAffiliate() && !item.buyUrl ? "sponsored " : ""}noopener noreferrer">${item.buyUrl ? "Ver en " + esc(item.retailer) : "Buscar en Amazon"} <span aria-hidden="true">↗</span><span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>`;
   return `<article class="product-card product-card--${item.type}" data-product="${esc(item.id)}" data-type="${item.type === "kit" ? "book" : item.type}" data-skills="${itemSkills.join(" ")}" data-tilt>
       <div class="product-media">${media}</div>
@@ -233,7 +235,7 @@ export function productCard(item, { heading = "h3", artwork } = {}) {
         <${heading} class="product-title">${esc(item.title)}</${heading}>
         ${item.author ? `<p class="product-author">${esc(item.author)}</p>` : ""}
         <p class="product-note">${esc(item.note || item.short || "")}</p>
-        ${item.price ? `<p class="card-price">${esc(item.price)} <small>${esc(item.status)}${item.type === "kit" ? " · digital" : " · venta no abierta"}</small></p>` : ""}
+        ${item.price ? `<p class="card-price">${esc(item.price)} <small>${packKind ? "Pago único · digital" : esc(item.status)+" · venta no abierta"}</small></p>` : ""}
         <div class="product-foot">${cta}${external ? affiliateFlag(item) : ""}</div>
       </div>
     </article>`;
@@ -277,14 +279,16 @@ export function ownProduct(item) {
       <h3>${isCourse ? 'Lectura <em>estratégica</em>' : 'Lee y hazlo <em>tuyo</em>'}</h3>
       <p>${isCourse ? 'Elige qué leer despacio y pon a prueba lo que recuerdas con un libro tuyo.' : 'Una pregunta para antes de leer y una prueba para después. El segundo cuaderno te ayuda a retomar el hábito.'}</p>
       <div class="own-price"><strong>${esc(item.price)}</strong><span>${isCourse ? 'Precio previsto<br>Venta aún no abierta' : 'Pack digital<br>Pago único'}</span></div>
-      <a class="text-link" href="${productUrl(item)}">${isCourse ? "Descubre el temario" : "Explora los cuadernos"} ↗</a>
+      ${isCourse ? `<a class="text-link" href="${productUrl(item)}">Descubre el temario ↗</a>` :
+        `<a class="btn btn-small" data-buy="cuadernos" href="${productUrl(item)}#kit">Comprar · ${esc(item.price)} ↗</a>`}
     </div>
   </article>`;
 }
 
 export function checkoutBox(kind,price) {
   return `<div id="ddl-pay" data-kind="${kind}" data-price="${esc(price)}">
-    <p id="ddl-status" role="status">Venta aún no abierta</p>
+    <p id="ddl-status" role="status">Comprobando disponibilidad…</p>
+    <noscript>Activa JavaScript para pagar con Stripe.</noscript>
     <label id="ddl-private" hidden>Código privado de pruebas
       <input id="ddl-code" type="password" maxlength="32" autocomplete="off" spellcheck="false">
     </label>

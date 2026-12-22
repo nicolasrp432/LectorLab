@@ -1,10 +1,76 @@
 const query = new URLSearchParams(location.search);
 const area = document.querySelector('#ddl-pay');
+const shortcuts = [...document.querySelectorAll('a[data-buy]')];
+const demo = query.get('demo') === '1' || query.get('prueba') === 'stripe';
+const packBase = kind => kind === 'cuadernos' ? '/api/pack/cuadernos/' : '/api/pack/';
+
+async function request(base, endpoint, options = {}) {
+  const response = await fetch(base + endpoint, {
+    cache:'no-store', credentials:'same-origin', redirect:'error', ...options
+  });
+  if (!response.ok) throw Error(response.status===403 ? 'private' : 'checkout');
+  return response.json();
+}
+async function openStripe(base, payload, testing = false) {
+  const result = await request(base, 'iniciar', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+  });
+  const url = new URL(result.url);
+  if (testing ? url.origin!=='https://buy.stripe.com' || !url.pathname.startsWith('/test_') :
+      url.origin!=='https://checkout.stripe.com') throw Error('redirect');
+  location.assign(url.href);
+  leaving = true;
+}
+
+// Use ordinary links as a fallback. Only a deliberate primary click starts checkout.
+let pending, leaving = false;
+function restoreLink() {
+  if (!pending) return;
+  const {link, nodes} = pending;
+  pending = null;
+  link.replaceChildren(...nodes);
+  link.removeAttribute('aria-busy');
+}
+window.addEventListener('pageshow', () => { leaving = false; restoreLink(); });
+function connect(link, start) {
+  link.addEventListener('click', async event => {
+    if (event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+    event.preventDefault();
+    if (pending || leaving) return;
+    pending = {link, nodes:[...link.childNodes]};
+    link.setAttribute('aria-busy','true');
+    link.textContent = 'Abriendo Stripe…';
+    try {
+      await start();
+    } finally {
+      if (!leaving) restoreLink();
+    }
+  });
+}
+
+if (!area && !demo) {
+  for (const link of shortcuts) {
+    const base = packBase(link.dataset.buy);
+    connect(link, async () => {
+      // Reuse a previous session. Paid or unresolved orders go to their status page.
+      try {
+        const {mode, state} = await request(base, 'estado');
+        if (mode === 'live' && ['none','open','expired'].includes(state)) {
+          await openStripe(base, {mode});
+          return;
+        }
+      } catch { /* The product page offers recovery and support. */ }
+      location.assign(link.pathname + '#kit');
+      leaving = true;
+    });
+  }
+}
 if (area && query.get('demo') !== '1') setupCheckout();
 else if (area) area.hidden = true;
 
 function setupCheckout() {
   const {kind,price} = area.dataset;
+  for (const link of shortcuts) link.dataset.original = link.textContent;
   const access = document.getElementById('book-access');
   const status = area.querySelector('#ddl-status');
   const buy = area.querySelector('#ddl-buy');
@@ -21,13 +87,19 @@ function setupCheckout() {
   const delivery = location.hash.startsWith('#entrega=');
   let token = delivery ? location.hash.slice('#entrega='.length) : null;
   if (delivery) history.replaceState(history.state,'',location.pathname+location.search+'#kit');
-  const base = testing ? '/api/pack/pruebas/'+kind+'/' : kind==='cuadernos' ? '/api/pack/cuadernos/' : '/api/pack/';
+  const base = testing ? '/api/pack/pruebas/'+kind+'/' : packBase(kind);
   let mode, timer, archive, fetching = false, verifying = false, checks = 0;
   function show(message, action, again=false) {
     mailBox.hidden=true;
     if(access)access.hidden=true;
     help.hidden=testing||message==='Venta aún no abierta';
     status.textContent = message;
+    for (const link of shortcuts) {
+      const label = action === download ? 'Ver mi compra ↓' : action === retry ? 'Ver estado ↓' :
+        action !== buy || testing ? 'Ver el pack ↓' : link.dataset.original;
+      if (pending?.link === link) pending.nodes = [document.createTextNode(label)];
+      else if (label !== link.textContent) link.textContent = label;
+    }
     for (const el of [buy, download, retry]) el.hidden = el !== action;
     gate.hidden = !testing || action !== buy;
     repeat.hidden = !testing || !again;
@@ -58,13 +130,7 @@ function setupCheckout() {
   }
   resend.addEventListener('click',()=>mailAction('resend'));
   review.addEventListener('click',()=>mailAction(review.dataset.action));
-  async function api(endpoint, options = {}) {
-    const response = await fetch(base + endpoint, {
-      cache:'no-store', credentials:'same-origin', redirect:'error', ...options
-    });
-    if (!response.ok) throw Error(response.status===403 ? 'private' : 'checkout');
-    return response.json();
-  }
+  const api = (endpoint, options) => request(base, endpoint, options);
   function startTest() {
     clearTimeout(timer);
     buy.textContent = 'Probar Stripe · '+price;
@@ -182,8 +248,8 @@ function setupCheckout() {
       repeat.hidden = !testing;
     }
   });
-  buy.addEventListener('click', async () => {
-    if (buy.disabled || buy.hidden) return;
+  async function startPurchase() {
+    if (buy.disabled || buy.hidden || leaving) return;
     if (testing && !code.value.trim()) {
       status.textContent='Introduce el código privado de pruebas.';
       code.focus();
@@ -192,13 +258,9 @@ function setupCheckout() {
     buy.disabled = true;
     status.textContent = 'Abriendo Stripe…';
     try {
-      const body = JSON.stringify(testing ? {code:code.value.trim()} : {mode});
+      const payload = testing ? {code:code.value.trim()} : {mode};
       code.value = '';
-      const result = await api('iniciar', {method:'POST', headers:{'Content-Type':'application/json'},body});
-      const url = new URL(result.url);
-      if (testing ? url.origin!=='https://buy.stripe.com' || !url.pathname.startsWith('/test_') :
-          url.origin!=='https://checkout.stripe.com') throw Error('redirect');
-      location.assign(url.href);
+      await openStripe(base, payload, testing);
     } catch (error) {
       buy.disabled = false;
       if (testing && error.message==='private') {
@@ -206,10 +268,25 @@ function setupCheckout() {
         code.focus();
       } else show('No se pudo abrir Stripe. Comprueba tu conexión y que las cookies estén activas.', retry);
     }
-  });
+  }
+  buy.addEventListener('click', startPurchase);
   code.addEventListener('keydown', e=>{ if (e.key==='Enter') buy.click(); });
   repeat.addEventListener('click', ()=>{ startTest(); code.focus(); });
   retry.addEventListener('click', check);
   window.addEventListener('pageshow', event => { if (event.persisted) check(); });
-  check().then(()=>{ if ((testing || delivery || returned) && location.hash==='#kit') area.scrollIntoView({block:'center',behavior:'instant'}); });
+  const ready = check();
+  if (!demo) for (const link of shortcuts) {
+    if (link.dataset.buy !== kind) continue;
+    connect(link, async () => {
+      await ready;
+      if (!buy.hidden && !buy.disabled && mode === 'live') {
+        await startPurchase();
+        if (!buy.hidden) return;
+      }
+      area.tabIndex = -1;
+      area.focus({preventScroll:true});
+      area.scrollIntoView({block:'center'});
+    });
+  }
+  ready.then(()=>{ if ((testing || delivery || returned) && location.hash==='#kit') area.scrollIntoView({block:'center',behavior:'instant'}); });
 }

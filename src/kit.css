@@ -44,14 +44,14 @@ body[data-page="kit"] { --ddl-coral: #b92c20; }
   border: 1px solid #fff8e94d; border-radius: 14px; background: #051e1acc;
   font: 620 clamp(15px,1.15vw,18px)/1.2 var(--sans); text-decoration: none;
 }
-.studio-film:is(:hover,:focus-visible) { border-color: var(--lime); }
+.studio-film:is(:hover,:focus-visible) { border-color: #ffda98; }
 .studio-copy .studio-film small { color: var(--gold); margin-top: 4px; font-size: 13px; }
 .studio-frame { position: relative; width: clamp(95px,8.5vw,135px); flex-shrink: 0; }
 .studio-frame img { display: block; width: 100%; height: auto; border-radius: 9px; }
 .studio-frame::before, .studio-frame::after {
   content: ""; position: absolute; top: 50%; left: 21%; transform: translate(-50%,-50%);
 }
-.studio-frame::before { width: 30px; aspect-ratio: 1; background: var(--lime); border-radius: 50%; }
+.studio-frame::before { width: 30px; aspect-ratio: 1; background: #fff5dd; border-radius: 50%; }
 .studio-frame::after { margin-left: 1px; border: 6px solid transparent; border-right: 0; border-left: 9px solid #102b20; }
 @media (max-width: 800px), (max-height: 740px) {
   .studio-film { margin-bottom: 15px; gap: 11px; padding-right: 13px; }
@@ -174,8 +174,15 @@ body:has(#ddl-cinema[open]) { overflow: hidden; }
 #kit .ddl-price {margin:20px 0 6px;font-weight:600;gap:14px}
 #kit .ddl-offer h2 {max-width:14ch;text-wrap:balance}
 #kit .ddl-books {width:min(89%,440px)}
-#kit .ddl-try {min-height:48px}
-#kit:has(#ddl-pay[hidden],#ddl-pay button:not([hidden]):is(#ddl-buy,#ddl-retry),#ddl-download:not([hidden])) .ddl-try {display:none}
+#kit .ddl-try {
+  display:inline-flex;align-items:center;min-height:44px;color:inherit;
+  font:500 14px/1.4 var(--sans);text-decoration:underline;text-underline-offset:4px;
+}
+#kit:has(#ddl-download:not([hidden])) .ddl-try {display:none}
+.studio-copy .btn.studio-secondary {background:transparent;color:inherit;border:1px solid #fff7}
+.studio-copy .btn.studio-secondary:hover {background:#fff1}
+.ddl-sample .ddl-sample-links .text-link[download] {font-size:14px;gap:6px}
+
 .ddl-files {background:#0b211e;border-top:1px solid #fff5cd38;padding-block:20px}
 .ddl-files>summary {font-weight:600;line-height:1.35;cursor:pointer;padding:12px 0}
 .ddl-files .ddl-contents {max-width:900px;margin-top:12px}
@@ -231,7 +238,7 @@ body:has(#ddl-cinema[open]) { overflow: hidden; }
   line-height: 1;
 }
 .ddl-controls button:disabled { opacity: .4; cursor: default; }
-.ddl-controls button:enabled:hover { background: var(--lime); }
+.ddl-controls button:enabled:hover { background: #e4dcc7; }
 .ddl-controls span { text-align: center; min-width: 6ch; font-size: 14px; font-variant-numeric: tabular-nums; }
 .ddl-reader p a { font: inherit; margin: 0; text-decoration: underline; }
 .ddl-faq { align-items: start; border-top: 1px solid var(--line); }

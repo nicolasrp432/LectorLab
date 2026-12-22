@@ -7,7 +7,7 @@ const icons = [
   'M5 3h15v18H5zM3 7h4M3 12h4M3 17h4M10 8h6M10 12h4',
 ];
 const icon = i => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[i]}"/></svg>`;
-const pack = `<a class="studio-price" href="#kit">Ver el pack · ${kit.price}</a>`;
+const pack = `<a class="btn btn-lime" data-buy="libro" href="#kit">Comprar · ${kit.price} ↗</a>`;
 
 export function studio(){
   const titles = ['Libro','Tarjetas','Cuaderno'];
@@ -46,20 +46,20 @@ export function studio(){
       <div id="studio-0">
         <p class="studio-kicker">Pack digital · ${kit.price}</p>
         <h1>Después<br> <em>de leer</em></h1>
-        <p>Cierra el libro. ¿Podrías explicar una idea sin mirar? <strong>Haz la prueba con Peter.</strong></p>
+        <p>Cierra el libro. ¿Podrías explicar una idea sin mirar? <strong>Peter te enseña cómo.</strong></p>
         <a id="ddl-play" class="studio-film" href="${kit.video.src}">
           <span class="studio-frame"><img src="${kit.video.thumbnail}" width="320" height="180" alt="" decoding="async" fetchpriority="low"></span>
           <span class="film-label">Ver el vídeo con Peter<small>1:27</small></span>
         </a>
-        <p class="studio-includes">Libro ilustrado, acceso a <strong>LectorApp Premium</strong> y módulos de la <strong>Academia de Lectura</strong>.</p>
-        <div class="ddl-actions"><a class="btn btn-lime" href="#kit">Ver el pack · ${kit.price} →</a><a class="studio-price" data-browse href="#adelanto">${icon(0)} Hojear gratis</a></div>
+        <p class="studio-includes">Libro ilustrado, 30 días de <strong>LectorApp Premium</strong> y módulos de la <strong>Academia de Lectura</strong>.</p>
+        <div class="ddl-actions">${pack}<a class="studio-price" data-browse href="#adelanto">${icon(0)} Ver muestra</a></div>
         <small>${kit.samplePages.length} páginas sin registro · <a href="${kit.sample}" download>Descargar PDF ↓</a></small>
       </div>
       <div id="studio-1" hidden>
         <p class="studio-kicker">36 tarjetas · Prueba tres ejemplos</p>
         <h2>Cierra el libro.<br> <em>¿Qué queda?</em></h2>
         <p>Vuelve al teatro de Inés. Intenta responder de memoria y gira la tarjeta para comprobarlo.</p>
-        <div class="ddl-actions"><button type="button" class="btn btn-lime" id="studio-next">Ver respuesta</button>
+        <div class="ddl-actions"><button type="button" class="btn studio-secondary" id="studio-next">Ver respuesta</button>
         <button type="button" class="studio-price" id="studio-skip">Siguiente tarjeta →</button></div>
         <small id="studio-count" role="status"></small>
       </div>
@@ -69,7 +69,7 @@ export function studio(){
         <form id="studio-note">
           <label for="studio-question">¿Qué necesitas averiguar antes de decidir esta semana?</label>
           <textarea id="studio-question" required maxlength="250" rows="2" placeholder="¿Qué podría retrasar nuestra entrega del viernes?"></textarea>
-          <div class="ddl-actions"><button type="submit" class="btn btn-lime">Guardar nota ↓</button>${pack}</div>
+          <div class="ddl-actions"><button type="submit" class="btn studio-secondary">Guardar nota ↓</button>${pack}</div>
           <small role="status">Descarga un TXT en tu dispositivo.</small>
         </form>
       </div>

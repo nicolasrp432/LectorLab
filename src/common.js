@@ -1,3 +1,4 @@
+import "./checkout.js";
 import { setupNavigation } from './navigation.js';
 /**
  * Comportamiento común a todas las páginas:

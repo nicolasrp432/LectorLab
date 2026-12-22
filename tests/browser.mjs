@@ -1,3 +1,4 @@
+import { testPurchaseActions } from "./purchase-actions.mjs";
 import { testSkills } from "./skills.mjs";
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -36,6 +37,7 @@ page.on('pageerror',e=>errors.push(e.message));
 page.on('response',r=>{if(r.status()>=400) failures.push(`${r.status()} ${r.url()}`);});
 await mkdir('tmp/qa',{recursive:true});
 try {
+  await testPurchaseActions(browser, base);
   for(const width of (process.env.QA_SKIP_LAYOUT ? [] : [1440,768,390,320])) {
     await page.setViewportSize({width,height:900});
     // Reduced motion makes geometry assertions deterministic; animated path is tested below.
@@ -515,7 +517,8 @@ try {
   await page.setViewportSize({width:1440,height:1000});
   await page.emulateMedia({reducedMotion:'reduce'});
   console.log('PASS: swipe, ten hinged strips, orientation change and return to the pier.');
-  await page.locator('#hero-cta').click();
+  assert.equal(await page.locator('#hero-cta').getAttribute('data-buy'),'libro');
+  await page.locator('#reto').scrollIntoViewIfNeeded();
   for (const [label,feedback] of [['La caja','Era el cordón.'],['El cordón','¡Sí, el cordón!']]) {
     await page.locator('#ll-start button:first-child').click();
     assert.ok(await page.locator('#ll-scene').isHidden());
@@ -715,7 +718,7 @@ try {
   assert.equal(await page.locator('[data-filter-type="course"]').getAttribute('aria-pressed'),'true');
   console.log('PASS: product filters, empty state, reset, course visibility and URL reload.');
   await page.goto(base+'/tienda/?tipo=book',{waitUntil:'networkidle'});
-  await page.locator('.product-card--kit .btn').click();
+  await page.locator('.product-card--kit .pack-more').click();
   await page.waitForURL(base+'/tienda/despues-de-leer/');
   assert.ok(await page.locator('#ddl-demo').isHidden());
   // The new studio uses only material from the public sample.

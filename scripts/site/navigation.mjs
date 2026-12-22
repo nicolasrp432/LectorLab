@@ -20,7 +20,7 @@ const icons = {
   lab:'<path d="M8 3h8m-6 0v7L4 19q-1 2 1 2h14q2 0 1-2l-6-9V3M8 14h8"/>',
   app:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><circle cx="17.5" cy="17.5" r="3.5"/>',
 };
-export function navigation(active,star,book){
+export function navigation(active,star,book,pack){
   const current = key=>key===active?' aria-current="page"':'';
   const shortcuts = [
     ['home','/','Inicio'],['story','/#historia','Método'],['kit',book,'El libro'],
@@ -33,7 +33,7 @@ export function navigation(active,star,book){
     <div class="port-bar">
       <a class="brand" href="/" aria-label="LectorLab, inicio">lectorlab${star}</a>
       <nav class="port-direct" aria-label="Principal">${links(primary)}</nav>
-      <a class="port-try" href="/#reto" id="header-cta">Probar gratis ${win}</a>
+      <a class="port-try" data-buy="${pack.type==='kit'?'libro':'cuadernos'}" href="/tienda/${pack.slug}/#kit" id="header-cta">Comprar ${pack.type==='kit'?'libro':'cuadernos'} ${win}</a>
       <a class="port-pass" href="/pasaporte/"${current('passport')} aria-label="Mi pasaporte">${svg(passport)}
         <span>Pasaporte</span> <b hidden></b>
       </a>

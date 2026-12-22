@@ -26,9 +26,9 @@ export function home() {
       <div>
         <p class="eyebrow">03 / EL ESCRITORIO DE PETER</p>
         <h3>Después <em>de leer</em></h3>
-        <p>Abre el primer capítulo, gira una tarjeta y llévate una pregunta para esta semana.</p>
+        <p>El libro ilustrado, 36 tarjetas y un cuaderno para tu primera semana. Incluye 30 días de Premium y la Academia de Lectura.</p>
         <div class="book-invite-links">
-          <a class="btn" href="${productUrl(kit)}">Explorar el libro <span aria-hidden="true">↗</span></a>
+          <a class="btn" data-buy="libro" href="${productUrl(kit)}#kit">Comprar · ${kit.price} <span aria-hidden="true">↗</span></a>
           <a class="text-link" href="${kit.sample}" download>Muestra gratis · PDF ↓</a>
         </div>
       </div>

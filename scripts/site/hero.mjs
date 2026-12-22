@@ -66,8 +66,8 @@ export function reader(inStudio = false) {
       </div>
       <button type="button" class="dusk-zoom" aria-pressed="false">Ampliar</button>
       <a href="${inStudio ? '' : product}#capitulo" class="dusk-text">Leer en texto</a>
-      <a class="dusk-sail" href="${destination}" hidden>${invitation}</a>
-      <a class="dusk-detail" href="${inStudio ? '#kit' : product}">${inStudio ? 'Ver el pack' : 'Ver el libro ↗'}</a>
+      <a class="dusk-sail" data-buy="libro" href="${inStudio ? '' : product}#kit" hidden>Comprar · ${kit.price} ↗</a>
+      <a class="dusk-detail" data-buy="libro" href="${inStudio ? '' : product}#kit">Comprar · ${kit.price} ↗</a>
     </div>
   </dialog>`;
 }
@@ -78,7 +78,7 @@ export function coverScene(){
     <div class="chapter-copy">
       <div class="hero-prelude">${star} Lectura activa</div>
       <h1 id="hero-title"><span>Que se note</span> <em>lo que lees.</em></h1>
-      <p class="chapter-lead">Aprende a recordar lo que lees y a usarlo en tu día a día con <i>Después de leer</i> y los retos de LectorApp.</p>
+      <p class="chapter-lead">Lleva una idea del libro a tu día a día. <i>Después de leer</i> incluye 30 días de LectorApp Premium y la Academia de Lectura.</p>
       <div class="return-card" hidden>
         <a class="return-main">
           <span class="return-cover" aria-hidden="true"></span>
@@ -89,8 +89,8 @@ export function coverScene(){
         </a>
       </div>
       <div class="hero-actions">
-        <a class="btn" href="#reto" id="hero-cta">Probar un reto gratis ${arrow}</a>
-        <a class="dusk-sample" data-browse href="${product}#adelanto">${bookIcon} Hojear el libro</a>
+        <a class="btn" data-buy="libro" href="${product}#kit" id="hero-cta">Comprar · ${kit.price} ${arrow}</a>
+        <a class="dusk-sample" data-browse href="${product}#adelanto">${bookIcon} Ver muestra</a>
       </div>
       <button type="button" class="ll-saved" hidden>Ver mi sello del faro</button>
     </div>

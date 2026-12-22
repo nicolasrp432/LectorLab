@@ -132,3 +132,16 @@ body[data-page="404"] .not-found .btn {background:#f1d7a2;color:#123e34}
 #ddl-repeat{display:block;color:inherit;background:transparent;border:0;text-decoration:underline;text-underline-offset:4px;padding:12px 0;font:inherit;font-size:.88rem;cursor:pointer}
 #kit{scroll-margin-top:100px}
 .notebook-hero #ddl-pay .btn{background:#113f36;color:#fff7dc}
+
+/* Purchase links share a primary color, including the last page of the sample. */
+body .product-foot .btn[data-buy],body .cab-info .cab-buy[data-buy],
+body .own-notebook .btn[data-buy],body .notebook-hero #ddl-pay #ddl-buy,
+body .dusk-controls a[data-buy] {
+  background:var(--lime);color:#11251f;border-color:transparent;
+}
+body .product-foot .btn[data-buy]:hover,body .cab-info .cab-buy[data-buy]:hover,
+body .own-notebook .btn[data-buy]:hover,body .notebook-hero #ddl-pay #ddl-buy:hover,
+body .dusk-controls a[data-buy]:hover {background:#e5ff83;color:#11251f}
+.pack-more {display:inline-flex;align-items:center;min-height:44px;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.notebook-details [data-buy] {margin-top:24px}
+a[data-buy][aria-busy] {cursor:progress;opacity:.85}
