@@ -19,17 +19,23 @@ async function linkToken(env,order){
   return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 }
 
-export function message(order,token){
+export function message(order,token,type='purchase'){
   const {offer,site,expires,mode}=order;
   const test=mode==='preview';
   const link=site+'/tienda/'+offer.slug+'/'+(test?'?prueba=stripe':'')+'#entrega='+token;
   const title=offer.title;
-  const subject=(test?'[Prueba] ':'')+'Tu pack de LectorLab · '+title;
+  const label=type==='expiry'?'Tu enlace de descarga caduca pronto':type==='resend'?'Tu enlace de descarga':'Tu pack de LectorLab';
+  const subject=(test?'[Prueba] ':'')+label+' · '+title;
   const date=new Intl.DateTimeFormat('es-ES',{dateStyle:'long',timeStyle:'short',timeZone:'Europe/Madrid'}).format(expires*1000);
-  const intro=test?'Prueba privada de entrega. No se ha realizado ningún cargo.':'Gracias por tu compra. Tu pack está listo.';
+  const total=(offer.amount/100).toFixed(2).replace('.',',')+' €';
+  const intro=test?'Prueba privada de entrega. No se ha realizado ningún cargo.':
+    type==='expiry'?'Todavía puedes guardar una copia de tu pack. Si ya lo tienes, no necesitas hacer nada.':
+    type==='resend'?'Aquí tienes de nuevo el acceso a tu compra. No se ha realizado otro cargo.':
+    'Gracias por tu compra. Hemos recibido tu pago de '+total+'. Tu pack está listo.';
   const notice='Enlace privado hasta el '+date+' (hora de Madrid). Puedes usarlo también en otro dispositivo. No lo compartas.';
-  const steps='Descarga el ZIP, abre la carpeta de descargas y descomprímelo antes de abrir los archivos.';
-  const text=[subject,intro,offer.description,'Abrir mi pack → '+link,steps,notice,'Para empezar',offer.first,'LectorLab'].join('\n\n');
+  const steps='Tu enlace es tu acceso. Ábrelo sin contraseña, descarga el ZIP y descomprímelo. Los archivos que guardes son tuyos aunque el enlace caduque.';
+  const help='¿Te falta algún archivo o necesitas ayuda? Responde a este correo y cuéntanos qué ocurrió. No envíes datos de tu tarjeta.';
+  const text=[subject,intro,offer.description,'Abrir mi pack → '+link,steps,notice,'Para empezar',offer.first,help,'LectorLab'].join('\n\n');
   const html=`<!doctype html><html lang="es"><body style="margin:0;background:#f4efe4;color:#12352c;font:16px/1.55 Arial,sans-serif">
   <div style="max-width:530px;margin:auto;padding:24px 12px">
     <div style="background:#0a211f;padding:30px 26px;color:#fff4db;border-radius:16px 16px 0 0">
@@ -43,6 +49,7 @@ export function message(order,token){
       <p>${steps}</p>
       <p style="font-size:14px;color:#445953">${notice}</p>
       <div style="border-top:1px solid #d5c6a9;padding-top:16px"><strong>Para empezar</strong><br>${offer.first}</div>
+      <p style="font-size:14px;color:#445953">${help}</p>
     </div>
   </div></body></html>`;
   return {subject,html,text};
@@ -77,12 +84,17 @@ async function sendPack(env,order,digest,progress){
     await env.PACKS.put(grant,JSON.stringify({mode,sku:offer.sku,id,expires}),options);
   }
   progress('email_template');
-  const body=JSON.stringify({from:'LectorLab <'+env.PACK_FROM+'>',to:[to],...message(order,token)});
+  await sendEmail(env,to,message(order,token),'lectorlab/'+mode+'/'+ref,key,offer,options,progress);
+}
+
+async function sendEmail(env,to,content,idempotency,key,offer,options,progress=()=>{}){
+  if(!mailReady(env)||!address(to))throw Error('delivery_unavailable');
+  const body=JSON.stringify({from:'LectorLab <'+env.PACK_FROM+'>',reply_to:env.PACK_FROM,to:[to],...content});
   progress('resend_request');
   const response=await fetch('https://api.resend.com/emails',{
     method:'POST',redirect:'manual',signal:AbortSignal.timeout(6000),
     headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json',
-      'User-Agent':'LectorLab/1.0','Idempotency-Key':'lectorlab/'+mode+'/'+ref},
+      'User-Agent':'LectorLab/1.0','Idempotency-Key':idempotency},
     body
   });
   progress('resend_http_'+response.status);
@@ -91,6 +103,27 @@ async function sendPack(env,order,digest,progress){
   if(!result.id)throw Error('mail_response');
   progress('receipt_write');
   await env.PACKS.put(key,JSON.stringify({providerId:result.id,sku:offer.sku}),options);
+}
+
+// Only an authenticated, rechecked purchase can trigger another message.
+export async function notification(env,order,type,slot='once'){
+  const {offer,ref,expires,email}=order;
+  const key=['notice',type,ref,slot].join(':');
+  if(order.mode!=='live'||expires<=now()+60||await env.PACKS.get(key))return false;
+  let content;
+  if(type==='resend'||type==='expiry'){
+    const token=await linkToken(env,order);
+    content=message(order,token,type);
+  }else if(type==='review'){
+    const question=offer.slug==='despues-de-leer'?'¿Qué idea del libro llevaste a la práctica?':'¿Qué cambió en tu lectura al usar los cuadernos?';
+    const subject='¿Cómo te fue con «'+offer.title+'»?';
+    const parts=['Hace una semana elegiste «'+offer.title+'». Nos gustaría saber cómo te fue.',question,
+      'Responde a este correo con dos o tres líneas. Cuéntanos también qué mejorarías. Tu reseña será privada y solo la publicaremos si nos das permiso.',
+      'Gracias por ayudarnos a mejorar. Este es el único correo de reseña que pediste para este pack.'];
+    content={subject,text:[...parts,'LectorLab'].join('\n\n'),html:'<div lang="es" style="max-width:530px;margin:auto;background:#fffaf0;color:#12352c;padding:28px;font:16px/1.6 Arial,sans-serif"><b>LectorLab ✳</b><h1 style="font:italic 32px Georgia,serif">'+subject+'</h1>'+parts.map(p=>'<p>'+p+'</p>').join('')+'</div>'};
+  }else throw Error('notice_type');
+  await sendEmail(env,email,content,'lectorlab/'+key,key,offer,{expiration:expires});
+  return true;
 }
 
 export async function redeem(req,env,offer,mode,site,digest){
