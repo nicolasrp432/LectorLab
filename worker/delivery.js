@@ -35,7 +35,10 @@ export function message(order,token,type='purchase'){
   const notice='Enlace privado hasta el '+date+' (hora de Madrid). Puedes usarlo también en otro dispositivo. No lo compartas.';
   const steps='Tu enlace es tu acceso. Ábrelo sin contraseña, descarga el ZIP y descomprímelo. Los archivos que guardes son tuyos aunque el enlace caduque.';
   const help='¿Te falta algún archivo o necesitas ayuda? Responde a este correo y cuéntanos qué ocurrió. No envíes datos de tu tarjeta.';
-  const text=[subject,intro,offer.description,'Abrir mi pack → '+link,steps,notice,'Para empezar',offer.first,help,'LectorLab'].join('\n\n');
+  const book=mode==='live' && offer.sku==='despues-de-leer-128' && type!=='expiry';
+  const instructions='Entra o crea tu cuenta en LectorApp con el mismo correo de compra. Verifícalo y pulsa «Activar mis 30 días». El plazo empieza al activar el beneficio y termina sin renovación automática. Si ya tienes Premium, podrás activarlo cuando termine tu acceso actual.';
+  const access=book?[instructions,'Activar mis 30 días → https://lectorapp.space/cuenta','Entrar en la Academia de Lectura → https://lectorapp.space/academia']:[];
+  const text=[subject,intro,offer.description,'Abrir mi pack → '+link,steps,notice,...access,'Para empezar',offer.first,help,'LectorLab'].join('\n\n');
   const html=`<!doctype html><html lang="es"><body style="margin:0;background:#f4efe4;color:#12352c;font:16px/1.55 Arial,sans-serif">
   <div style="max-width:530px;margin:auto;padding:24px 12px">
     <div style="background:#0a211f;padding:30px 26px;color:#fff4db;border-radius:16px 16px 0 0">
@@ -48,6 +51,12 @@ export function message(order,token,type='purchase'){
       <a href="${link}" style="display:inline-block;background:#163e33;border-radius:9px;padding:14px 20px;color:#fffaf0;font-weight:bold;text-decoration:none">Abrir mi pack →</a>
       <p>${steps}</p>
       <p style="font-size:14px;color:#445953">${notice}</p>
+      ${book?`<div style="margin:22px 0;padding:18px;background:#e6ecd9;border-radius:12px">
+        <strong>LectorApp Premium · 30 días incluidos</strong>
+        <p>${instructions}</p>
+        <p><a style="color:#12352c;font-weight:bold" href="https://lectorapp.space/cuenta">Activar mis 30 días →</a></p>
+        <a style="color:#12352c" href="https://lectorapp.space/academia">Entrar en la Academia de Lectura →</a>
+      </div>`:''}
       <div style="border-top:1px solid #d5c6a9;padding-top:16px"><strong>Para empezar</strong><br>${offer.first}</div>
       <p style="font-size:14px;color:#445953">${help}</p>
     </div>

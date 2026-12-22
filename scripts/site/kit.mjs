@@ -53,7 +53,7 @@ const reading = `
   <p>Encuentras un consejo. Empieza por una persona y algo que le cuesta hacer. Cierras el libro y lo intentas sin mirar.</p>
   <blockquote>«Cada viernes, Ana pierde dos horas cuadrando turnos. Hice un calendario para que vea los huecos de un vistazo».</blockquote>
   <p>Cuéntaselo esta tarde a alguien y pregúntale qué problema cree que resuelves. Si te habla de los turnos de Ana, la frase ha llegado. Si solo recuerda el calendario, ya sabes qué ajustar.</p>
-  <p>En las 128 páginas de <em>Después de leer</em> encontrarás doce retos como este. El pack incluye el libro, el acceso a LectorApp Premium y los módulos de la Academia de Lectura. También tendrás un cuaderno para probar una idea durante siete días y 36 tarjetas para practicar.</p>`;
+  <p>En las 128 páginas de <em>Después de leer</em> encontrarás doce retos como este. El pack incluye el libro, 30 días de LectorApp Premium y los módulos de la Academia de Lectura. También tendrás un cuaderno para probar una idea durante siete días y 36 tarjetas para practicar.</p>`;
 
 function player() {
   const { poster, src, mobile, captions } = kit.video;
@@ -163,7 +163,13 @@ export function kitPage() {
       </ol>
       <p class="ddl-bonus">Además, un cuaderno de 7 días y 36 tarjetas interactivas.</p>
       <p class="ddl-price">${kit.price} <small>Un solo pago por todo el pack</small></p>
+      <p class="ddl-bonus">Usa el correo de tu cuenta de LectorApp al pagar. También puedes crearla después con esa misma dirección.</p>
       ${checkoutBox("libro",kit.price)}
+      <div id="book-access" hidden>
+        <p role="status"></p>
+        <a class="btn btn-lime" href="https://lectorapp.space/cuenta" rel="noreferrer">Ir a mi cuenta de LectorApp ↗</a>
+        <p><a class="text-link" href="https://lectorapp.space/academia" rel="noreferrer">Abrir la Academia de Lectura ↗</a></p>
+      </div>
       <a class="btn btn-lime ddl-try" href="#adelanto" data-browse>Leer 12 páginas gratis →</a>
       <button class="btn btn-lime" id="ddl-demo" data-panel="cart" hidden>Probar compra simulada</button>
     </div>
@@ -184,7 +190,8 @@ export function kitPage() {
   <section class="ddl-grid ddl-faq section-pad" id="preguntas">
     <div><p class="eyebrow">PREGUNTAS FRECUENTES</p><h2>Antes de <em>empezar</em></h2></div>
     <div>
-      <details><summary>¿Qué incluye el precio de ${kit.price}?</summary><p>El libro digital <em>Después de leer</em>, el acceso a LectorApp Premium y los módulos de la Academia de Lectura. El cuaderno de siete días y las 36 tarjetas también están incluidos. La edición en papel queda fuera del pack.</p></details>
+      <details><summary>¿Qué incluye el precio de ${kit.price}?</summary><p>El libro digital <em>Después de leer</em>, 30 días de LectorApp Premium y los módulos de la Academia de Lectura. El cuaderno de siete días y las 36 tarjetas también están incluidos. La edición en papel queda fuera del pack.</p></details>
+      <details><summary>¿Cómo activo los 30 días de Premium?</summary><p>Tras el pago, entra en <a href="https://lectorapp.space/cuenta">tu cuenta de LectorApp</a> con el correo que usaste al comprar. Si aún no tienes cuenta, créala y verifica esa dirección. Pulsa «Activar mis 30 días». El plazo empieza entonces y termina sin renovación automática. Si ya tienes Premium, el beneficio te espera hasta que termine tu acceso actual. Abre la <a href="https://lectorapp.space/academia">Academia de Lectura</a> para empezar las clases.</p></details>
       <details><summary>¿Qué voy a practicar en la Academia?</summary><p>En las clases aprenderás a adaptar el ritmo al texto. Por ejemplo, pasa rápido por una escena conocida, frena en la idea clave, cierra el libro y explícasela a alguien sin releerla. Luego puedes entrenar con los retos de LectorApp.</p></details>
       <details><summary>¿Necesito estar leyendo un libro?</summary><p>Puedes trabajar con los ejemplos del propio libro o elegir ese libro que tienes a medias.</p></details>
       <details><summary>¿Cuánto tiempo me llevará?</summary><p>Reserva unos diez minutos al día para el cuaderno. La lectura va a tu ritmo. Algunas pruebas se hacen fuera de ese tiempo, por ejemplo, en una reunión.</p></details>

@@ -5,6 +5,7 @@ else if (area) area.hidden = true;
 
 function setupCheckout() {
   const {kind,price} = area.dataset;
+  const access = document.getElementById('book-access');
   const status = area.querySelector('#ddl-status');
   const buy = area.querySelector('#ddl-buy');
   const download = area.querySelector('#ddl-download');
@@ -24,6 +25,7 @@ function setupCheckout() {
   let mode, timer, archive, fetching = false, verifying = false, checks = 0;
   function show(message, action, again=false) {
     mailBox.hidden=true;
+    if(access)access.hidden=true;
     help.hidden=testing||message==='Venta aún no abierta';
     status.textContent = message;
     for (const el of [buy, download, retry]) el.hidden = el !== action;
@@ -98,7 +100,7 @@ function setupCheckout() {
         download.href = base+'descargar';
         const receipt = !testing && result.paidMode === 'test';
         download.textContent = receipt ? 'Descargar comprobante de prueba' : 'Descargar mi pack ↓';
-        const until=result.expires ? ' Acceso hasta el '+new Date(result.expires*1000).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})+'.' : '';
+        const until=result.expires ? ' Descarga disponible hasta el '+new Date(result.expires*1000).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})+'.' : '';
         const deliveryInfo=result.mail==='accepted' ? 'Hemos enviado el enlace al correo de compra.' :
           checks>=4 ? 'El correo se está retrasando. Guarda tu copia aquí sin volver a pagar.' : 'Estamos preparando el correo con tu enlace.';
         show(testing ? 'Stripe ha confirmado la prueba. Sin cargo real. Guarda el ZIP y descomprímelo para empezar. Tu acceso dura 24 horas desde el inicio de la prueba.' :
@@ -108,7 +110,13 @@ function setupCheckout() {
           mailBox.hidden=resend.hidden=false;
           reviewState(result.review);
         }
-        if(!testing && !receipt && result.mail==='pending' && checks++<4)timer=setTimeout(check,6000);
+        if(access && !testing && result.paidMode==='live' && result.book){
+          access.hidden=false;
+          access.querySelector('p').textContent=result.book==='ready'
+            ? 'Verifica el correo de compra en LectorApp y pulsa «Activar mis 30 días». Sin renovación automática. Si ya tienes Premium, podrás canjearlo al terminar tu acceso actual.'
+            : 'Estamos preparando tu acceso a LectorApp. Puedes descargar el libro ya. Actualiza tu cuenta en unos minutos o escribe a pedidos@lectorlab.space. No vuelvas a pagar.';
+        }
+        if(!testing && !receipt && (result.mail==='pending'||result.book==='pending') && checks++<4)timer=setTimeout(check,6000);
       } else if (delivery || (!testing && (returned==='volver' || result.state==='pending'))) {
         if(checks++ < 12){
           show('Estamos comprobando tu compra. No vuelvas a pagar. Si ya tienes el correo, abre el enlace desde allí.',retry);
