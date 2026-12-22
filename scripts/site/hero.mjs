@@ -89,7 +89,7 @@ export function coverScene(){
         </a>
       </div>
       <div class="hero-actions">
-        <a class="btn" data-buy="libro" href="${product}#kit" id="hero-cta">Comprar · ${kit.price} ${arrow}</a>
+        <a class="btn" data-buy="libro" href="${product}#kit" id="hero-cta">Comprar libro · ${kit.price} ${arrow}</a>
         <a class="dusk-sample" data-browse href="${product}#adelanto">${bookIcon} Ver muestra</a>
       </div>
       <button type="button" class="ll-saved" hidden>Ver mi sello del faro</button>

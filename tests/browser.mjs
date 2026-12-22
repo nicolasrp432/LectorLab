@@ -134,6 +134,8 @@ try {
     await guest.goto(base+'/',{waitUntil:'networkidle'});
     assert.match(await guest.locator('#hero-title').innerText(),/verte otra vez/);
     assert.equal(await resume.getAttribute('data-resume'),'5');
+    assert.equal(await guest.locator('#hero-cta').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(215, 255, 63)');
+    assert.equal(await guest.locator('.dusk-sample').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
     await resume.click();
     assert.equal(await guest.locator('.dusk-count').innerText(),'5 de 12');
     await guest.keyboard.press('Escape');

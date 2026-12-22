@@ -37,11 +37,10 @@
 .return-mark .ll-seal{width:100%;height:auto;max-width:76px;transform:rotate(9deg);filter:none}
 .return-mark .club-stamp{max-width:57px;transform:rotate(8deg)}
 .return-stub b{font:670 12px/1.35 var(--sans)}
-.return-card+.hero-actions{margin-top:12px}
-.return-card:not([hidden])+.hero-actions #hero-cta{padding:0;min-height:44px;background:transparent;color:#fff4db;font:590 15px/1.2 var(--sans)}
+.chapter-copy .return-card:not([hidden])+.hero-actions{margin-top:14px}
+.return-card:not([hidden])+.hero-actions #hero-cta{padding:11px 15px;min-height:44px;font:650 15px/1.2 var(--sans)}
 .return-card:not([hidden])+.hero-actions #hero-cta svg{display:none}
 .return-card:not([hidden])+.hero-actions .dusk-sample{min-height:44px;font-size:15px}
-.return-card:not([hidden])+.hero-actions #hero-cta:hover{color:#ffd394}
 .return-hello{position:absolute;bottom:100%;left:55%;translate:-50%;width:max-content;transform-origin:65% 100%;
  padding:13px 21px;color:#0c342c;border-radius:18px;background:#fff6e2;box-shadow:0 5px 20px #0003;
  font:590 clamp(16px,1.4vw,23px)/1.18 var(--display);letter-spacing:-.02em;pointer-events:none;opacity:0}
@@ -71,7 +70,7 @@ html[data-motion=on] :is(.return-go svg,.return-stub b,.return-main,.return-stub
  .return-copy strong{font-size:clamp(18px,4.9vw,22px)}
  .return-go b{font-size:13px}
  .return-stub b{font-size:11px}
- .return-card+.hero-actions{margin-top:7px}
+ .chapter-copy .return-card:not([hidden])+.hero-actions{margin-top:12px}
  .return-hello{bottom:97%;font-size:14px;padding:10px 16px}
 }
 @media(max-width:380px){
@@ -95,7 +94,7 @@ html[data-motion=on] :is(.return-go svg,.return-stub b,.return-main,.return-stub
  .return-copy{gap:2px}
  .return-stub{padding:4px 0}
  .return-mark{width:41px}
- .return-card+.hero-actions{margin-top:1px}
+ .chapter-copy .return-card:not([hidden])+.hero-actions{margin-top:7px}
  .return-card:not([hidden])+.hero-actions :is(#hero-cta,.dusk-sample){font-size:12px}
 }
 .return-detail{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
