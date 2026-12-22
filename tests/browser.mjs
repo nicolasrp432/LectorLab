@@ -323,7 +323,7 @@ try {
     assert.ok(await face.isHidden());
     await speak.tap();
     await p.locator('.post-page[data-reading=body]').waitFor();
-    assert.deepEqual(requested,[base+'/assets/voz/puerto.mp3']);
+    assert.deepEqual(requested,[base+'/assets/voz/puerto.mp3?v=christian-1']);
     assert.equal(await p.locator('.post .snd-toggle').getAttribute('aria-pressed'),'false');
     await speak.tap();
     await p.locator('.post .p-voice[data-state=paused]').waitFor();
