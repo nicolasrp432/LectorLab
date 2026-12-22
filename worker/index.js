@@ -1,4 +1,5 @@
 import { preview } from './preview.js';
+import { serveFilm } from './film.js';
 import { packs, archive } from './packs.js';
 import { deliver, mailReady, redeem, deliveryKey, notification } from './delivery.js';
 import { STORE_ORIGIN as SITE, PREVIEW_ORIGIN } from '../src/data/origins.js';
@@ -282,6 +283,8 @@ export default {
   async scheduled(_event,env){await dueNotices(env);},
   async fetch(req,env) {
     const url=new URL(req.url);
+    if (/^\/assets\/despues-de-leer\/el-cordon-azul-(480|720)\.mp4$/.test(url.pathname))
+      return serveFilm(req,env.ASSETS);
     if(!url.pathname.startsWith('/api/pack/'))return env.ASSETS.fetch(req);
     const expected=url.pathname.startsWith('/api/pack/pruebas/') ? PREVIEW_ORIGIN : SITE;
     if(url.origin!==expected)return json({mode:'closed',state:'none'},url.pathname.endsWith('/estado')?200:403);

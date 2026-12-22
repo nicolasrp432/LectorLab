@@ -9,7 +9,11 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/pack/*"],
+    "run_worker_first": [
+      "/api/pack/*",
+      "/assets/despues-de-leer/el-cordon-azul-480.mp4",
+      "/assets/despues-de-leer/el-cordon-azul-720.mp4"
+    ],
     "not_found_handling": "404-page"
   }
 }
