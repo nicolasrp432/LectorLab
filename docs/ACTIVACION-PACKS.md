@@ -47,6 +47,19 @@ Para pausar las nuevas compras, vuelve a `PACK_SALES=closed`. No retires los sec
 
 ## Entregas y soporte
 
+El remitente y la dirección de respuesta son `pedidos@lectorlab.space`. Resend gestiona el envío. El reenvío entrante se configura en Cloudflare Email Routing para esa dirección exacta. Para probarlo, utiliza un remitente distinto de la bandeja de destino. Al contestar desde Gmail revisa el campo «De» para evitar exponer una dirección personal.
+
+| Momento | Mensaje y condiciones |
+|---|---|
+| Pago confirmado | Agradecimiento, nombre del pack, importe, acceso privado, instrucciones, primer ejercicio y soporte. El enlace da acceso al ZIP durante 30 días sin crear cuenta ni contraseña. |
+| A petición del comprador | La ficha con sesión pagada permite un reenvío por día UTC al correo original. El plazo del acceso no se amplía. |
+| Siete días desde el pago | Una petición privada de reseña por respuesta al correo, solo si se pidió desde la ficha pagada. Allí también se cancela antes del envío. No se publica automáticamente. |
+| Tres días antes de caducar | Un aviso con el mismo enlace si el servidor aún no ha servido el ZIP. |
+
+El disparador horario de `wrangler.jsonc` revisa hasta ocho tareas por ejecución, vuelve a comprobar el pago en Stripe y descarta las tareas con dos días de retraso. Las tareas solo guardan la referencia de sesión, el tipo de pack y la fecha. Comprueba los errores `notice_retry` en Cloudflare y la cola `follow:` si aumenta el volumen. El correo inicial viaja por el webhook, independientemente de este disparador. Las pruebas privadas nunca generan seguimiento.
+
+Si un comprador pierde el acceso en todos los dispositivos, solicita que escriba desde la dirección de compra. Verifica el pedido antes de ayudarle. Nunca solicites contraseñas ni datos completos de tarjeta.
+
 - El Worker verifica el evento y vuelve a consultar el pedido en Stripe. Comprueba el importe, la moneda, el producto, la cantidad y el estado del cargo. El envío funciona aunque el comprador no vuelva a la web.
 - La ficha ofrece una descarga inmediata y el enlace del correo permite abrir el mismo pack en otro dispositivo durante 30 días. Quien tenga el enlace podrá acceder durante su vigencia. No lo compartas. Una devolución o disputa bloquea las nuevas descargas.
 - Si falla el proveedor, el Worker devuelve un error transitorio y Stripe puede reintentar el evento. Ante una incidencia, revisa primero el historial de [eventos de Stripe](https://dashboard.stripe.com/webhooks) y los envíos del proveedor. Corrige el origen del error antes de reenviar el evento original. No solicites otro pago.

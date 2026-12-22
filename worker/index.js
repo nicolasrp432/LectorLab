@@ -1,9 +1,10 @@
 import { preview } from './preview.js';
 import { packs, archive } from './packs.js';
-import { deliver, mailReady, redeem, deliveryKey } from './delivery.js';
+import { deliver, mailReady, redeem, deliveryKey, notification } from './delivery.js';
 import { STORE_ORIGIN as SITE, PREVIEW_ORIGIN } from '../src/data/origins.js';
 
 const lifetime = 30 * 86400;
+const day = 86400;
 const now = () => Math.floor(Date.now()/1000);
 const enc = new TextEncoder();
 const headers = {'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'no-referrer'};
@@ -84,6 +85,69 @@ async function record(env,check) {
   if (!await env.PACKS.get(check.orderKey))await env.PACKS.put(check.orderKey,JSON.stringify(check.order));
 }
 
+const privateOrder=(check,cfg,id)=>({...check,offer:cfg.offer,id,site:SITE,mode:'live'});
+const noticeTime=(expires,type)=>expires-(type==='review'?23:3)*day;
+const jobKey=(check,type)=>'follow:'+noticeTime(check.expires,type)+':'+type+':'+check.ref;
+async function enqueue(env,check,cfg,id,type){
+  const key=jobKey(check,type);
+  if(!await env.PACKS.get(key)){
+    await env.PACKS.put(key,JSON.stringify({id,kind:cfg.kind,requested:now()}),{expiration:check.expires});
+  }
+}
+
+// Sorted, time-prefixed keys keep future orders out of the Stripe request budget.
+// The job contains no customer address. Recheck payment and consent at send time.
+async function dueNotices(env){
+  if(!env.PACKS||!mailReady(env)||!configuration(env,'libro')?.live)return;
+  const {keys}=await env.PACKS.list({prefix:'follow:',limit:8});
+  let failures=0;
+  for(const {name} of keys){
+    const [,time,type,ref]=name.split(':');
+    if(Number(time)>now())break;
+    try {
+      const job=JSON.parse(await env.PACKS.get(name));
+      if(!job)continue;
+      const cfg=configuration(env,job.kind);
+      if(!cfg?.live||!validId(job.id,cfg))throw Error('configuration');
+      const check=await verify(env,cfg,job.id);
+      if(check.state==='paid'&&check.ref===ref&&jobKey(check,type)===name&&
+        now()-Number(time)<2*day&&await env.PACKS.get(deliveryKey('live',ref))&&
+        !(type==='expiry'&&await env.PACKS.get('saved:'+ref))&&
+        !(type==='review'&&await env.PACKS.get('optout:'+ref))){
+        await notification(env,privateOrder(check,cfg,job.id),type);
+      }
+      await env.PACKS.delete(name);
+    }catch{
+      failures++;
+      if(now()-Number(time)>=2*day)await env.PACKS.delete(name);
+    }
+  }
+  if(failures)throw Error('notice_retry');
+}
+
+async function manageMail(req,env,cfg,id){
+  if(!cfg?.live||!id||req.headers.get('Origin')!==SITE||
+    req.headers.get('Content-Type')!=='application/json'||Number(req.headers.get('Content-Length'))>128)
+    return json({error:'private'},403);
+  const action=(await req.json().catch(()=>null))?.action;
+  if(!['resend','review','cancel'].includes(action))return json({error:'action'},400);
+  const check=await verify(env,cfg,id);
+  if(check.state!=='paid'||!await env.PACKS.get(deliveryKey('live',check.ref)))return json({error:'private'},403);
+  if(action==='resend'){
+    const sent=await notification(env,privateOrder(check,cfg,id),'resend',Math.floor(now()/day));
+    return json({sent});
+  }
+  if(action==='cancel'){
+    await env.PACKS.put('optout:'+check.ref,'1',{expiration:check.expires});
+    await env.PACKS.delete(jobKey(check,'review'));
+    return json({review:'cancelled'});
+  }
+  if(now()>=noticeTime(check.expires,'review')||await env.PACKS.get('optout:'+check.ref))
+    return json({error:'closed'},409);
+  await enqueue(env,check,cfg,id,'review');
+  return json({review:'requested'});
+}
+
 function attemptCookie(req,cfg) {
   const name=cfg.cookie+'-attempt=';
   const token=(req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(name))?.slice(name.length);
@@ -151,7 +215,8 @@ async function webhook(req,env) {
   if(check.state==='paid'){
     await record(env,check);
     if(cfg.live){
-      await deliver(env,{...check,offer:cfg.offer,id:s.id,site:SITE,mode:'live'},digest);
+      await deliver(env,privateOrder(check,cfg,s.id),digest);
+      if(now()<noticeTime(check.expires,'expiry'))await enqueue(env,check,cfg,s.id,'expiry');
     }
   }
   return json({received:true});
@@ -160,7 +225,7 @@ async function webhook(req,env) {
 async function handle(req,env,path) {
   if(path.startsWith('pruebas/')) return preview(req,env,path,{SITE:PREVIEW_ORIGIN,json,digest,headers,signed,validId});
   if(path==='webhook' && req.method==='POST')return webhook(req,env);
-  const route=/^(?:(cuadernos)\/)?(estado|iniciar|descargar|recuperar)$/.exec(path);
+  const route=/^(?:(cuadernos)\/)?(estado|iniciar|descargar|recuperar|correo)$/.exec(path);
   if(!route)return json({error:'not_found'},404);
   const cfg=configuration(env,route[1]||'libro');
   path=route[2];
@@ -175,6 +240,7 @@ async function handle(req,env,path) {
     return json({ok:true},200,{'Set-Cookie':cfg.cookie+'='+grant.id+'; Path=/; Max-Age='+age+'; Secure; HttpOnly; SameSite=Lax'});
   }
   const id=cfg && getId(req,cfg);
+  if(path==='correo' && req.method==='POST')return manageMail(req,env,cfg,id);
   if(path==='iniciar' && req.method==='POST')return create(req,env,cfg,id);
   if(req.method!=='GET')return json({error:'method'},405);
   if(path==='estado'){
@@ -193,13 +259,19 @@ async function handle(req,env,path) {
         result.archive={file,size,hash};
         result.expires=check.expires;
         result.mail=await env.PACKS.get(deliveryKey('live',check.ref)).catch(()=>null) ? 'accepted' : 'pending';
+        if(result.mail==='accepted'&&now()<noticeTime(check.expires,'review')){
+          result.review=await env.PACKS.get('optout:'+check.ref)?'cancelled':
+            await env.PACKS.get(jobKey(check,'review'))?'requested':'available';
+        }
       }
     }
     return json(result,200,extra);
   }
   if(path==='descargar'){
-    if(!id || (await verify(env,cfg,id)).state!=='paid')return json({error:'payment_required'},403);
+    const check=id&&await verify(env,cfg,id);
+    if(check?.state!=='paid')return json({error:'payment_required'},403);
     const file=cfg.live?await archive(env,cfg.offer,digest):'LectorLab · Pago de prueba confirmado. No se ha cobrado dinero. El contenido de pago permanece protegido.';
+    if(cfg.live)await env.PACKS.put('saved:'+check.ref,'1',{expiration:check.expires}).catch(()=>{});
     return new Response(file,{headers:{...headers,
       'Content-Type':cfg.live?'application/zip':'text/plain; charset=utf-8',
       'Content-Disposition':'attachment; filename="'+(cfg.live?cfg.offer.file:'LectorLab-prueba.txt')+'"'}});
@@ -207,6 +279,7 @@ async function handle(req,env,path) {
   return json({error:'not_found'},404);
 }
 export default {
+  async scheduled(_event,env){await dueNotices(env);},
   async fetch(req,env) {
     const url=new URL(req.url);
     if(!url.pathname.startsWith('/api/pack/'))return env.ASSETS.fetch(req);

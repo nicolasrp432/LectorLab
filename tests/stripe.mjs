@@ -17,7 +17,10 @@ function setup(t,live=false,kind='libro'){
   const mode=live?'live':'test';
   const map=new Map();
   const env={STRIPE_SECRET_KEY:'rk_'+mode+'_example00000000',STRIPE_PRICE_ID:price,PACK_SALES:mode,
-    STRIPE_WEBHOOK_SECRET:'whsec_'+'example00000000',PACKS:{get:async k=>map.get(k),put:async(k,v)=>map.set(k,v)}};
+    STRIPE_WEBHOOK_SECRET:'whsec_'+'example00000000',PACKS:{
+      get:async k=>map.get(k)??null,put:async(k,v)=>map.set(k,v),delete:async k=>map.delete(k),
+      list:async({prefix,limit})=>({keys:[...map.keys()].filter(k=>k.startsWith(prefix)).sort().slice(0,limit).map(name=>({name}))})
+    }};
   const s=structuredClone(session);
   const item=packs[kind];
   env.STRIPE_NOTEBOOKS_PRICE_ID='price_notebooks';
@@ -60,7 +63,10 @@ function setup(t,live=false,kind='libro'){
   };
   const recover=(token,path=prefix,origin=site)=>call(path+'recuperar',{method:'POST',
     headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({token})});
-  return {env,s,call,cookie,start,calls,map,event,mail,recover,prefix,name};
+  const manage=(action,owner=cookie,origin=site)=>call(prefix+'correo',{method:'POST',
+    headers:{origin,cookie:owner,'Content-Type':'application/json'},
+    body:JSON.stringify({action,email:'other@example.org'})});
+  return {env,s,call,cookie,start,calls,map,event,mail,recover,prefix,name,manage};
 }
 
 test('closed by default, no user-controlled redirects or URL grants',async t=>{
@@ -244,3 +250,82 @@ test('store and private rehearsal only accept their own exact HTTPS origin',asyn
   }
   assert.equal(calls.length,0);
 });
+
+for(const kind of Object.keys(packs)){
+  test(kind+': resend only to paid owner, no URL or email in response, no duplicate',async t=>{
+    const {manage,event,mail,s,env,cookie}=setup(t,true,kind);
+    assert.equal((await manage('resend')).status,403);
+    await event();
+    assert.equal((await manage('resend','')).status,403);
+    assert.equal((await manage('resend',cookie,'https://example.net')).status,403);
+    assert.equal((await manage('other')).status,400);
+    assert.deepEqual(await (await manage('resend')).json(),{sent:true});
+    assert.deepEqual(await (await manage('resend')).json(),{sent:false});
+    assert.equal(mail.length,2);
+    const [initial,repeat]=mail.map(x=>x.body);
+    assert.equal(initial.reply_to,env.PACK_FROM);
+    assert.match(initial.text,/sin contraseña/);
+    assert.ok(initial.text.includes((packs[kind].amount/100).toFixed(2).replace('.',',')+' €'));
+    assert.equal(repeat.to[0],s.customer_details.email);
+    assert.equal(initial.text.match(/#entrega=\w+/)[0],repeat.text.match(/#entrega=\w+/)[0]);
+    assert.doesNotMatch(repeat.html,/Gracias por tu compra/);
+    s.payment_intent.latest_charge.refunded=true;
+    assert.equal((await manage('review')).status,403);
+    assert.equal((await manage('resend')).status,403);
+  });
+  test(kind+': one requested review after seven days, retry, reminder only without download',async t=>{
+    const {manage,event,mail,s,env,map}=setup(t,true,kind);
+    let elapsed=0;
+    t.mock.method(Date,'now',()=>1000*(s.created+elapsed*86400));
+    const jump=n=>{elapsed=n};
+    await event();await event();
+    assert.equal([...map.keys()].filter(k=>k.startsWith('follow:')).length,1);
+    assert.equal((await manage('review')).status,200);
+    await manage('review');
+    assert.equal([...map.keys()].filter(k=>k.startsWith('follow:')).length,2);
+    assert.ok(!JSON.stringify([...map]).includes(s.customer_details.email));
+    jump(6);await worker.scheduled({},env);assert.equal(mail.length,1);
+    jump(7);env.failMail=true;
+    await assert.rejects(worker.scheduled({},env),/notice_retry/);
+    env.failMail=false;
+    await worker.scheduled({},env);await worker.scheduled({},env);
+    assert.equal(mail.length,3);
+    assert.deepEqual(mail[1],mail[2]);
+    assert.match(mail[2].body.text,/reseña será privada/);
+    assert.doesNotMatch(mail[2].body.html,/#entrega=|cs_live_/);
+    assert.equal(mail[2].body.reply_to,env.PACK_FROM);
+    assert.equal((await manage('review')).status,409);
+    jump(27);await worker.scheduled({},env);await worker.scheduled({},env);
+    assert.equal(mail.length,4);
+    assert.match(mail[3].body.subject,/caduca pronto/);
+    assert.equal(mail[0].body.text.match(/#entrega=\w+/)[0],mail[3].body.text.match(/#entrega=\w+/)[0]);
+  });
+  test(kind+': opt-out and saved file suppress follow-ups',async t=>{
+    const {manage,event,mail,s,env,map}=setup(t,true,kind);
+    await event();await manage('review');
+    const review=[...map].find(([k])=>k.includes(':review:'));
+    assert.equal((await manage('cancel')).status,200);
+    map.set(...review); // delayed KV replica
+    const receipt=[...map.keys()].find(k=>k.startsWith('delivered:live:'));
+    map.set('saved:'+receipt.split(':')[2],'1');
+    let elapsed=0;
+    t.mock.method(Date,'now',()=>1000*(s.created+elapsed*86400));
+    for(const d of [7,27]){
+      elapsed=d;
+      await worker.scheduled({},env);
+    }
+    assert.equal(mail.length,1);
+  });
+  test(kind+': no scheduled mail after refund or dispute',async t=>{
+    const {manage,event,mail,s,env}=setup(t,true,kind);
+    await event();await manage('review');
+    s.payment_intent.latest_charge[kind==='libro'?'refunded':'disputed']=true;
+    let elapsed=0;
+    t.mock.method(Date,'now',()=>1000*(s.created+elapsed*86400));
+    for(const d of [7,27]){
+      elapsed=d;
+      await worker.scheduled({},env);
+    }
+    assert.equal(mail.length,1);
+  });
+}

@@ -3,6 +3,7 @@
   "name": "lectorlab",
   "compatibility_date": "2026-10-19",
   "main": "worker/index.js",
+  "triggers": { "crons": ["17 * * * *"] },
   "observability": { "enabled": true },
   "kv_namespaces": [{ "binding": "PACKS" }],
   "assets": {

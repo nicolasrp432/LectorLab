@@ -12,6 +12,9 @@ function setupCheckout() {
   const repeat = area.querySelector('#ddl-repeat');
   const gate = area.querySelector('#ddl-private');
   const code = area.querySelector('#ddl-code');
+  const mailBox=area.querySelector('#ddl-mail'),resend=area.querySelector('#ddl-resend');
+  const feedback=area.querySelector('#ddl-feedback'),review=area.querySelector('#ddl-review');
+  const note=area.querySelector('#ddl-notice'),help=area.querySelector('#ddl-help');
   const returned = query.get('pago');
   const testing = query.get('prueba') === 'stripe';
   const delivery = location.hash.startsWith('#entrega=');
@@ -20,11 +23,39 @@ function setupCheckout() {
   const base = testing ? '/api/pack/pruebas/'+kind+'/' : kind==='cuadernos' ? '/api/pack/cuadernos/' : '/api/pack/';
   let mode, timer, archive, fetching = false, verifying = false, checks = 0;
   function show(message, action, again=false) {
+    mailBox.hidden=true;
+    help.hidden=testing||message==='Venta aún no abierta';
     status.textContent = message;
     for (const el of [buy, download, retry]) el.hidden = el !== action;
     gate.hidden = !testing || action !== buy;
     repeat.hidden = !testing || !again;
   }
+  function reviewState(value){
+    feedback.hidden=!['requested','available'].includes(value);
+    const active=value==='requested';
+    review.dataset.action=active?'cancel':'review';
+    review.textContent=active?'Cancelar el correo de reseña':'Sí, recuérdamelo por correo';
+    area.querySelector('#ddl-explain').textContent=active?
+      'Te pediremos una reseña siete días después de tu compra. Puedes cancelarla aquí.':
+      '¿Te gustaría contarnos cómo te fue? Si quieres, te enviaremos un único correo siete días después de tu compra. Tu opinión será privada.';
+  }
+  async function mailAction(action){
+    resend.disabled=review.disabled=true;
+    note.textContent='Guardando…';
+    try {
+      const state=await api('correo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});
+      if(action==='resend'){
+        note.textContent=state.sent?'Enlace enviado. Revisa también la carpeta de spam.':'Ya pediste el reenvío de hoy. Si no lo encuentras, escríbenos.';
+        resend.hidden=true;
+      }else{
+        reviewState(state.review);
+        note.textContent=state.review==='cancelled'?'Hemos cancelado el recordatorio.':'Recordatorio guardado.';
+      }
+    }catch{note.textContent='No hemos podido confirmarlo. Inténtalo más tarde o escríbenos.';}
+    finally{resend.disabled=review.disabled=false;}
+  }
+  resend.addEventListener('click',()=>mailAction('resend'));
+  review.addEventListener('click',()=>mailAction(review.dataset.action));
   async function api(endpoint, options = {}) {
     const response = await fetch(base + endpoint, {
       cache:'no-store', credentials:'same-origin', redirect:'error', ...options
@@ -73,6 +104,10 @@ function setupCheckout() {
         show(testing ? 'Stripe ha confirmado la prueba. Sin cargo real. Guarda el ZIP y descomprímelo para empezar. Tu acceso dura 24 horas desde el inicio de la prueba.' :
           receipt ? 'Prueba confirmada. El comprobante no incluye el pack.' :
           'Pago confirmado. '+deliveryInfo+' Descarga el ZIP y descomprímelo.'+until, download, true);
+        if(!testing&&result.paidMode==='live'&&result.mail==='accepted'){
+          mailBox.hidden=resend.hidden=false;
+          reviewState(result.review);
+        }
         if(!testing && !receipt && result.mail==='pending' && checks++<4)timer=setTimeout(check,6000);
       } else if (delivery || (!testing && (returned==='volver' || result.state==='pending'))) {
         if(checks++ < 12){
