@@ -1,9 +1,17 @@
+// The ASSETS binding can omit Content-Length even when the edge later sends it.
+// tests/film.mjs checks the fallback sizes against the deployed sources.
+export const filmSizes = new Map([
+  ['/assets/despues-de-leer/el-cordon-azul-480.mp4', 7051945],
+  ['/assets/despues-de-leer/el-cordon-azul-720.mp4', 9956221]
+]);
+
 // Static assets can ignore Range. Stream the requested interval without buffering the film.
 export async function serveFilm(request, assets) {
   const response = await assets.fetch(request);
   if (response.status !== 200 || !['HEAD', 'GET'].includes(request.method)) return response;
-  const size = Number(response.headers.get('Content-Length'));
-  if (!size || response.headers.has('Content-Encoding')) return response;
+  const size = Number(response.headers.get('Content-Length')) || filmSizes.get(new URL(request.url).pathname);
+  const encoding = response.headers.get('Content-Encoding');
+  if (!size || (encoding && encoding !== 'identity')) return response;
   const headers = new Headers(response.headers);
   headers.set('Accept-Ranges', 'bytes');
   const range = /^bytes=(\d*)-(\d*)$/i.exec(request.headers.get('Range') || '');

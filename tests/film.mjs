@@ -1,6 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker/index.js';
+import { filmSizes } from '../worker/film.js';
+import { stat } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { Readable } from 'node:stream';
+
+test('El visor puede saltar al final de ambos vídeos aunque el origen no indique su tamaño', async () => {
+  for (const [path, size] of filmSizes) {
+    const file = 'public' + path;
+    assert.equal((await stat(file)).size, size);
+    const assets = {fetch: () => new Response(Readable.toWeb(createReadStream(file)))};
+    const req = new Request('https://lectorlab.space' + path, {headers: {range: 'bytes=-512'}});
+    const response = await worker.fetch(req, {ASSETS: assets});
+    assert.equal(response.status, 206);
+    assert.equal((await response.arrayBuffer()).byteLength, 512);
+  }
+});
 
 const url = 'https://lectorlab.space/assets/despues-de-leer/el-cordon-azul-480.mp4';
 const ASSETS = {fetch() {
