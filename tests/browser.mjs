@@ -1,3 +1,4 @@
+import { testSkills } from "./skills.mjs";
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
@@ -391,6 +392,7 @@ try {
   await tour.close();
   console.log('PASS: navigation map, Escape, tap, lighthouse, cross-tab passport and Back.');
 
+  await testSkills(page,base);
   // Library recommendations, the shared title in two goals, and saved books.
   await page.goto(base+'/habilidades/',{waitUntil:'networkidle'});
   assert.equal(await page.locator('.lib-volume').count(),18);
