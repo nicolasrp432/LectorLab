@@ -139,6 +139,29 @@ try {
       data.set(key,'AAAA'+saved.slice(4));
       assert.equal((await api(kind+'/descargar',{headers})).status,503);
       data.set(key,saved);
+      // Isolated UI contract for the paid state. No external traffic or mail.
+      assert.ok(await page.locator('#ddl-mail').isHidden());
+      const actions=[];
+      await page.route('**/api/pack/**',async route=>{
+        const request=route.request();
+        if(request.url().endsWith('/estado'))return route.fulfill({json:{
+          state:'paid',paidMode:'live',mode:'live',mail:'accepted',review:'available'
+        }});
+        assert.ok(request.url().endsWith('/correo'));
+        const {action}=request.postDataJSON();
+        actions.push(action);
+        return route.fulfill({json:action==='resend'?{sent:true}:{review:action==='review'?'requested':'cancelled'}});
+      });
+      await page.goto(offer.split('?')[0]+'#kit');
+      await page.locator('#ddl-resend').waitFor({timeout:5000});
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await page.locator('#ddl-resend').click();
+      await page.getByText('Enlace enviado.',{exact:false}).waitFor({timeout:3500});
+      await page.locator('#ddl-review').click();
+      await page.getByText('Cancelar el correo de reseña').click({timeout:3500});
+      await page.locator('#ddl-feedback').waitFor({state:'hidden',timeout:3500});
+      assert.deepEqual(actions,['resend','review','cancel']);
+      await page.unroute('**/api/pack/**');
       console.log('PASS',width,kind,p.size);
     }
     assert.deepEqual(errors,[]);
