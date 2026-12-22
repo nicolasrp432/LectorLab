@@ -3,7 +3,7 @@ import { speaker } from './faces.js';
 import cues from './data/voice.json';
 import './voice.css';
 
-// Rendered locally in Spanish. One file per book, with offsets in milliseconds.
+// Peter's Spanish narration. One file per book, with offsets in milliseconds.
 // The browser asks for the book only. Progress and the chosen ending stay here.
 const Context=window.AudioContext||window.webkitAudioContext;
 const time=seconds=>'0:'+String(Math.ceil(seconds)).padStart(2,'0');
@@ -77,7 +77,7 @@ async function start(button,book,clips,label,length){
   try{
     const audio=job.audio=new Context();
     const [buffer]=await Promise.all([
-      fetch('/assets/voz/'+book+'.mp3',{signal:job.cancel.signal}).then(response=>{
+      fetch('/assets/voz/'+book+'.mp3?v=christian-1',{signal:job.cancel.signal}).then(response=>{
         if(!response.ok)throw Error('voice');
         return response.arrayBuffer();
       }).then(bytes=>audio.decodeAudioData(bytes)),

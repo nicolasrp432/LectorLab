@@ -260,7 +260,9 @@ La mezcla se genera en el dispositivo con Web Audio. El motor se carga al activa
 
 Peter habla de tú, como un amigo que se sienta a leer contigo junto al mar. Su voz es joven y cálida, con curiosidad y una sonrisa discreta. Empieza por una imagen concreta. Deja respirar la última pregunta. Cuando el lector vuelve, Peter le reserva un sitio. Cuando consigue un sello, recuerda la acción que lo hizo posible. Nunca regaña al lector por haberse ausentado.
 
-La voz es sintética y se mantiene igual en móvil y escritorio. Para esta edición se ha usado Kokoro 82M v1.0 en español de España con una mezcla de estilos em_alex (69 %), em_santa (26 %) y ef_dora (5 %). Velocidades de referencia de 0,936 para las historias, 0,966 para la biblioteca y 0,948 para el resto. Mantener el tono cercano al grabar nuevas frases y revisar nombres propios y números de página.
+La voz interactiva de Peter es Christian (ElevenLabs, español de Colombia, modelo Eleven v4). Saluda con una sonrisa y celebra los sellos con entusiasmo. Cuenta las cartas con calma, pregunta con curiosidad y recomienda libros como en una conversación. Evita exagerar la entonación. Revisa los nombres propios y los números de página.
+
+Para las actualizaciones, graba solo las frases nuevas. Reutiliza las invitaciones y felicitaciones comunes a varias posdatas. Comprueba los cortes en las pausas, escucha las uniones y actualiza la versión de los MP3 en la URL de reproducción y en su prueba de navegador junto con el índice. La síntesis se hace durante la producción de los audios. Escucharlos en la web no consume créditos de ElevenLabs.
 
 «Escuchar a Peter» aparece al saludarlo en el muelle, al abrir una carta, en la ficha de cada libro y al recoger un sello del club. El lector decide cuándo escuchar y cuándo parar. Nunca iniciar la voz al cargar una página, abrir el sobre o pasar el puntero. Bajar el ambiente durante la narración y devolverlo gradualmente al terminar. Mantener la lectura en silencio disponible en todo momento.
 
