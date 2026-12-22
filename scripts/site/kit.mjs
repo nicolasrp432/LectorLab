@@ -28,7 +28,8 @@ function sampleViewer() {
       <button class="text-link" type="button" id="ddl-transcript" data-panel="intro" hidden>Leer la presentación de Peter →</button>
       <noscript><details><summary>Leer la presentación de Peter</summary>${reading}</details></noscript>
       <div class="ddl-sample-links">
-        <a href="${sample}" class="btn" download>Descargar muestra gratis <span aria-hidden="true">↓</span></a>
+        <a href="#kit" class="btn btn-lime" data-buy="libro">Comprar · ${kit.price} ↗</a>
+        <a href="${sample}" class="text-link" download>Descargar muestra <span aria-hidden="true">↓</span></a>
         <a class="text-link" href="${kit.lab}">Practicar con Inés ↗</a>
         <a class="text-link" href="#capitulo" id="ddl-read">Leer en texto</a>
       </div>
@@ -69,7 +70,7 @@ function player() {
     <p role="status" hidden>No se pudo reproducir el vídeo. <a href="${mobile}" target="_blank" rel="noopener">Abrir en otra pestaña</a></p>
     <footer>
       <a href="#adelanto">Hojear gratis</a>
-      <a class="btn btn-lime" href="#kit">Ver el pack · ${kit.price} →</a>
+      <a class="btn btn-lime" data-buy="libro" href="#kit">Comprar · ${kit.price} ↗</a>
     </footer>
   </dialog>`;
 }
@@ -104,7 +105,7 @@ function exercise() {
         <button class="btn" id="ddl-export">Guardar mi prueba</button>
         <button class="text-link" data-next="1">Editar mi frase</button>
         <p class="ddl-small">Puedes importar tu archivo JSON en <a href="/laboratorio/mesa/">Mi laboratorio</a>. La página no guarda ni envía tu respuesta.</p>
-        <a class="text-link" href="#kit">Ver el pack · ${kit.price}</a>
+        <a class="btn btn-lime" data-buy="libro" href="#kit">Comprar · ${kit.price} ↗</a>
       </div>
     </div>
   </section>`;
@@ -117,7 +118,8 @@ function dialogs() {
     <div data-view="intro" data-title="El método, con Peter" hidden>
       <span class="p-scene p-lago"><img class="p-back" loading="lazy" src="/assets/planos/lago.webp" alt=""><img class="p-actor" loading="lazy" src="/assets/planos/lago-peter.webp" alt="Peter cruza el lago en un libro abierto"></span>
       ${reading}
-      <a class="btn btn-lime" href="#muestra">Probar el ejercicio</a>
+      <a class="btn btn-lime" data-buy="libro" href="#kit">Comprar · ${kit.price} ↗</a>
+      <a class="text-link" href="#muestra">Probar el ejercicio</a>
     </div>
     <div data-view="cart" data-title="Tu pack digital" hidden>
       <p>Simulación de compra. No se piden datos ni se realiza ningún cargo.</p>
@@ -170,7 +172,7 @@ export function kitPage() {
         <a class="btn btn-lime" href="https://lectorapp.space/cuenta" rel="noreferrer">Ir a mi cuenta de LectorApp ↗</a>
         <p><a class="text-link" href="https://lectorapp.space/academia" rel="noreferrer">Abrir la Academia de Lectura ↗</a></p>
       </div>
-      <a class="btn btn-lime ddl-try" href="#adelanto" data-browse>Leer 12 páginas gratis →</a>
+      <a class="ddl-try" href="#adelanto" data-browse>Leer 12 páginas gratis →</a>
       <button class="btn btn-lime" id="ddl-demo" data-panel="cart" hidden>Probar compra simulada</button>
     </div>
   </section>
@@ -182,7 +184,8 @@ export function kitPage() {
   <details class="ddl-reader section-pad" id="capitulo">
     <summary>Capítulo 1 <em>El margen de las ocho</em></summary>
     <article>${firstChapter}
-      <a href="${sample}" class="btn" download>${sampleLabel}</a>
+      <a href="#kit" class="btn btn-lime" data-buy="libro">Comprar · ${kit.price} ↗</a>
+        <a href="${sample}" class="text-link" download>${sampleLabel}</a>
       <a class="text-link" href="${kit.week}">Empezar mi semana</a>
     </article>
   </details>
@@ -203,7 +206,7 @@ export function kitPage() {
   </section>
   <section class="ddl-end section-pad"><h2>¿Qué idea quieres <em>poner a prueba?</em></h2>
     <div class="ddl-sample-links">
-      <a class="btn" href="#kit">Ver el pack · ${kit.price} <span aria-hidden="true">↑</span></a>
+      <a class="btn btn-lime" data-buy="libro" href="#kit">Comprar · ${kit.price} ↗</a>
       <a class="text-link" href="${kit.week}">Empezar siete días gratis en el laboratorio</a>
     </div>
   </section>`;

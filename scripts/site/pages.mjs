@@ -359,7 +359,7 @@ export function allPages() {
 function notebooksPage() {
   const body = `<section class="page-hero notebook-hero section-pad">
     <nav class="crumbs" aria-label="Migas"><a href="/">Inicio</a><span>/</span><a href="/tienda/">Tienda</a><span>/</span><span aria-current="page">Cuadernos</span></nav>
-    <div class="page-hero-grid"><div><p class="eyebrow">TALLER DE LECTURA · DOS CUADERNOS</p><h1 class="page-title">Lee y hazlo<br><em>tuyo.</em></h1><p class="page-lead">${esc(notebooks.short)}</p><div id="kit" class="price"><strong>${esc(notebooks.price)}</strong><p>${esc(notebooks.priceNote)}</p></div>${checkoutBox("cuadernos",notebooks.price)}<a class="btn" href="/laboratorio/">Prueba el laboratorio gratis ↗</a></div><div class="notebook-display">${notebookBox()}</div></div>
+    <div class="page-hero-grid"><div><p class="eyebrow">TALLER DE LECTURA · DOS CUADERNOS</p><h1 class="page-title">Lee y hazlo<br><em>tuyo.</em></h1><p class="page-lead">${esc(notebooks.short)}</p><div id="kit" class="price"><strong>${esc(notebooks.price)}</strong><p>${esc(notebooks.priceNote)}</p></div>${checkoutBox("cuadernos",notebooks.price)}<a class="text-link" href="/laboratorio/">Probar una página gratis ↗</a></div><div class="notebook-display">${notebookBox()}</div></div>
   </section><section class="section-pad notebook-includes"><div class="section-heading"><h2>Dos cuadernos.<br><em>Tu propia forma de leer.</em></h2><p>Son 33 páginas de práctica entre los dos. Imprime en A5 o escribe en el PDF rellenable en A4.</p></div><div class="module-list">${notebooks.includes.map(([t,d],i)=>`<article class="module"><span class="module-num">0${i+1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></article>`).join('')}</div><div class="notebook-details">
       <h3>Prueba una página</h3>
       <p>Cierra el libro. Anota una idea que recuerdes sin mirar. Después busca la frase que la sostiene. ¿Qué habías añadido tú?</p>
@@ -367,6 +367,7 @@ function notebooksPage() {
       <details><summary>¿Qué necesito para usar los cuadernos?</summary><p>Un libro tuyo y un lápiz o un visor de PDF compatible con formularios. Para guardar una copia digital, descarga el PDF antes de rellenarlo.</p></details>
       <details><summary>¿Qué diferencia hay con Después de leer?</summary><p>Estos dos cuadernos funcionan con cualquier lectura. El <a href="${productUrl(kit)}#kit">cuaderno de siete días</a> acompaña al libro Después de leer y forma parte de otra edición.</p></details>
       <details><summary>¿Se guardan mis notas?</summary><p>El laboratorio gratuito guarda tus notas en este navegador si lo eliges. Exporta una copia para llevarlas a otro dispositivo. Los libros, el curso audiovisual y la tutoría quedan fuera del pack.</p></details>
+      <a class="btn btn-lime" href="#kit" data-buy="cuadernos">Comprar · ${esc(notebooks.price)} ↗</a>
     </div></section>`;
   return {path:"tienda/cuadernos-lectorlab/index.html",html:layout({title:"Cuadernos LectorLab — Lee y hazlo tuyo",description:notebooks.short,path:"/tienda/cuadernos-lectorlab/",body,entry:"/src/site.js",page:"notebooks",active:"shop"})};
 }
