@@ -24,7 +24,7 @@ La portada conserva la historia de Peter, el despegue y las habilidades. El libr
 
 - La ruta pública `/tienda/despues-de-leer/` sirve también como destino directo de las campañas. Incluye la presentación, el pack digital de 9,90 €, un visor de las doce páginas gratuitas, una prueba de recuerdo con exportación para Mi laboratorio y la semana de práctica en `/laboratorio/?ruta=despues-de-leer#laboratorio`.
 - El enlace de revisión `/tienda/despues-de-leer/?demo=1#kit` muestra el simulador de compra y la ampliación opcional. Es público para quien conozca la URL. No cobra, recoge datos ni concede acceso a material de pago. El único PDF del kit publicado es una muestra.
-- El precio de la ampliación es provisional. La configuración de `kit` en `src/data/catalog.js` permite añadir más adelante el vídeo MP4 y subtítulos WebVTT en español mediante `video.src` y `video.captions`. Mientras tanto se abre la versión escrita.
+- El precio de la ampliación es provisional. El vídeo de Peter usa `kit.video` en `src/data/catalog.js`: miniatura en portada, MP4 a demanda (480p en móvil o con ahorro de datos, 720p en escritorio) y subtítulos WebVTT en español.
 - La ficha de la edición de laboratorio se alimenta de `kit.contents`. Las imágenes `muestra-1.webp` a `muestra-12.webp` reproducen exclusivamente el PDF gratuito. Mantener el enlace estable en `kit.sample`.
 - El contenido y la estructura están en `scripts/site/kit.mjs`. Los estilos y las interacciones propios se cargan solo en esa página desde `src/kit.css` y `src/kit.js`. Los archivos completos deben quedar fuera de `public/` y del repositorio público.
 

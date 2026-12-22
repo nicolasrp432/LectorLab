@@ -263,7 +263,13 @@ export const kit = {
   ],
   skills: ["leer-mejor", "comunicar", "hablar-en-publico", "foco-y-habitos"],
   week: "/laboratorio/?ruta=despues-de-leer#laboratorio",
-  video: { src: "", captions: "", poster: "/assets/despues-de-leer/peter.webp" },
+  video: {
+    src: "/assets/despues-de-leer/el-cordon-azul-720.mp4",
+    mobile: "/assets/despues-de-leer/el-cordon-azul-480.mp4",
+    captions: "/assets/despues-de-leer/el-cordon-azul.vtt",
+    poster: "/assets/despues-de-leer/el-cordon-azul.webp",
+    thumbnail: "/assets/despues-de-leer/peter-muelle.webp",
+  },
 };
 
 export const notebooks = {

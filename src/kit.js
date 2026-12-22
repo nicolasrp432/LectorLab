@@ -25,24 +25,44 @@ if (new URLSearchParams(location.search).get("demo") === "1") {
   document.querySelector("#ddl-demo").hidden = false;
 }
 
-const video = document.querySelector("#ddl-video");
-const play = document.querySelector("#ddl-play");
-if (video?.querySelector("source")) {
-  document.querySelector("#ddl-transcript").hidden = false;
-  function fallback() {
-    video.hidden = true;
-    play.hidden = false;
-    showPanel("intro");
-  }
-  play.addEventListener("click", () => {
-    video.hidden = false;
-    play.hidden = true;
-    video.play().catch(fallback);
+const cinema = document.querySelector('#ddl-cinema');
+const video = cinema.querySelector('video');
+const play = document.querySelector('#ddl-play');
+const failure = cinema.querySelector('[role="status"]');
+document.querySelector('#ddl-transcript').hidden = false;
+
+if (typeof cinema.showModal === 'function') {
+  play.setAttribute('aria-haspopup', 'dialog');
+  play.setAttribute('aria-controls', cinema.id);
+  play.addEventListener('click', event => {
+    if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey || event.button) return;
+    event.preventDefault();
+    cinema.showModal();
+    failure.hidden = true;
+    // Assign URLs only on demand: some browsers fetch posters even for closed dialogs.
+    if (!video.hasAttribute('src') || video.error) {
+      const small = matchMedia('(max-width: 760px)').matches || navigator.connection?.saveData;
+      const track = video.querySelector('track');
+      track.src = track.dataset.src;
+      video.poster = video.dataset.poster;
+      video.src = small ? video.dataset.mobile : video.dataset.src;
+    }
+    video.play().catch(error => {
+      if (cinema.open && error.name !== 'AbortError' && error.name !== 'NotAllowedError') failure.hidden = false;
+    });
   });
-  video.addEventListener("error", fallback);
-  document.querySelector("#ddl-transcript").addEventListener("click", () => video.pause());
-} else {
-  play.hidden = false;
+  video.addEventListener('error', () => { failure.hidden = false; });
+  cinema.addEventListener('close', () => video.pause());
+  cinema.querySelector('button').onclick = () => cinema.close();
+  cinema.addEventListener('click', event => {
+    if (event.target === cinema) cinema.close();
+  });
+  cinema.querySelector('a[href="#kit"]').onclick = () => cinema.close();
+  cinema.querySelector('a[href="#adelanto"]').onclick = event => {
+    event.preventDefault();
+    cinema.close();
+    document.querySelector('.studio-book').click();
+  };
 }
 
 // Sin JavaScript la portada sigue siendo un enlace al PDF completo de muestra.

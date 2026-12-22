@@ -20,7 +20,8 @@ function sampleViewer() {
       <p class="eyebrow">MUESTRA GRATUITA · ${samplePages.length} PÁGINAS</p>
       <h2 id="sample-heading">Abre el <em>primer capítulo.</em></h2>
       <p>Inés tiene cinco minutos antes de una reunión y una nota que ya no entiende. ¿Qué pregunta le ayudaría a descubrir el problema antes de que suba el telón?</p>
-      ${player()}
+      <button class="text-link" type="button" id="ddl-transcript" data-panel="intro" hidden>Leer la presentación de Peter →</button>
+      <noscript><details><summary>Leer la presentación de Peter</summary>${reading}</details></noscript>
       <div class="ddl-sample-links">
         <a href="${sample}" class="btn" download>Descargar muestra gratis <span aria-hidden="true">↓</span></a>
         <a class="text-link" href="${kit.lab}">Practicar con Inés ↗</a>
@@ -50,22 +51,22 @@ const reading = `
   <p>En las 128 páginas de <em>Después de leer</em> encontrarás doce retos como este. Por ${kit.price}, el pack incluye el cuaderno de siete días, 36 tarjetas interactivas, lecturas para LectorApp y archivos para Mi laboratorio y Anki.</p>`;
 
 function player() {
-  const { poster, src, captions } = kit.video;
-  if (!src) return `<button class="text-link" type="button" id="ddl-play" data-panel="intro" hidden>Leer la presentación de Peter →</button>
-    <noscript><details><summary>Leer la presentación de Peter</summary>${reading}</details></noscript>`;
-  return `<div class="ddl-media">
-    <button id="ddl-play" aria-label="${src ? "Reproducir el vídeo" : "Leer la presentación de Peter"}">
-      <img src="${poster}" alt="Peter cruza un lago a bordo de un libro abierto" width="1440" height="810" fetchpriority="high">
-      <span class="ddl-play-icon" aria-hidden="true"><svg width="26" height="28" viewBox="0 0 26 28"><path d="M5 4Q5 1 8 3L24 13Q26 14 24 16L8 26Q5 28 5 24Z" fill="currentColor"/></svg></span>
-      <span class="ddl-caption">El método, con Peter <small>${src ? "Ver vídeo" : "Versión escrita"}</small></span>
-    </button>
-    <video id="ddl-video" aria-label="El método, con Peter" controls playsinline preload="none" poster="${poster}" hidden>
-      ${src ? `<source src="${esc(src)}" type="video/mp4">` : ""}
-      ${captions ? `<track kind="captions" src="${esc(captions)}" srclang="es" label="Español">` : ""}
+  const { poster, src, mobile, captions } = kit.video;
+  return `<dialog id="ddl-cinema" aria-labelledby="ddl-film-title">
+    <header>
+      <span id="ddl-film-title">El cordón azul <small>1:27</small></span>
+      <button type="button" aria-label="Cerrar vídeo" autofocus>×</button>
+    </header>
+    <video id="ddl-video" aria-label="Después de leer, con Peter" controls playsinline preload="none"
+      width="1280" height="720" data-poster="${poster}" data-src="${src}" data-mobile="${mobile}">
+      <track kind="captions" data-src="${captions}" srclang="es" label="Español">
     </video>
-    <button class="text-link" data-panel="intro" id="ddl-transcript" hidden>Leer la presentación</button>
-    <noscript><details><summary>Leer la presentación</summary>${reading}</details></noscript>
-  </div>`;
+    <p role="status" hidden>No se pudo reproducir el vídeo. <a href="${mobile}" target="_blank" rel="noopener">Abrir en otra pestaña</a></p>
+    <footer>
+      <a href="#kit">Ver el pack</a>
+      <a class="btn btn-lime" href="#adelanto">Hojear gratis →</a>
+    </footer>
+  </dialog>`;
 }
 
 function exercise() {
@@ -140,6 +141,7 @@ function dialogs() {
 export function kitPage() {
   const url = productUrl(kit);
   const body = `${studio()}
+  ${player()}
   <section class="ddl-grid ddl-dark section-pad" id="kit">
     <div class="ddl-books" aria-hidden="true">
       <img class="ddl-workbook" src="/assets/cuadernos/portada-alba.svg" width="368" height="544" alt="" loading="lazy">

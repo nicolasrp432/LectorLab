@@ -46,7 +46,11 @@ export function studio(){
       <div id="studio-0">
         <p class="studio-kicker">Libro ilustrado · 128 páginas</p>
         <h1>Después<br> <em>de leer</em></h1>
-        <p>Inés tiene cinco minutos antes de su reunión y una nota que ya no entiende. ¿Qué le preguntarías al libro?</p>
+        <p>¿Cuánto recuerdas de lo que lees? Haz la prueba con Peter y descubre cómo llevar una idea del libro a tu día a día.</p>
+        <a id="ddl-play" class="studio-film" href="${kit.video.src}">
+          <span class="studio-frame"><img src="${kit.video.thumbnail}" width="320" height="180" alt="" decoding="async" fetchpriority="low"></span>
+          <span>Ver el vídeo con Peter<small>El cordón azul · 1:27</small></span>
+        </a>
         <div class="ddl-actions"><a class="btn btn-lime" data-browse href="#adelanto">${icon(0)} Hojear gratis</a>${pack}</div>
         <small>${kit.samplePages.length} páginas sin registro · <a href="${kit.sample}" download>Descargar PDF ↓</a></small>
       </div>

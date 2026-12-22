@@ -10,7 +10,7 @@ import { club } from '../src/data/club.js';
 import { allPages } from '../scripts/site/pages.mjs';
 
 const root = resolve('dist');
-const mime = {'.html':'text/html', '.css':'text/css', '.js':'application/javascript', '.webp':'image/webp', '.svg':'image/svg+xml', '.woff2':'font/woff2', '.ttf':'font/ttf', '.pdf':'application/pdf'};
+const mime = {'.mp4':'video/mp4', '.vtt':'text/vtt', '.html':'text/html', '.css':'text/css', '.js':'application/javascript', '.webp':'image/webp', '.svg':'image/svg+xml', '.woff2':'font/woff2', '.ttf':'font/ttf', '.pdf':'application/pdf'};
 const server=createServer(async(req,res)=>{
   try {
     if(req.url.startsWith('/api/pack/')){
@@ -738,7 +738,13 @@ try {
   assert.ok((await readFile(await (await noteDownload).path(),'utf8')).includes(myQuestion));
   await switches.nth(0).click();
   console.log('PASS: studio, sample, three example cards, keyboard, notebook and local download.');
+  assert.equal(await page.locator('#ddl-video').getAttribute('src'), null);
   await page.locator('#ddl-play').click();
+  assert.ok(await page.locator('#ddl-cinema').isVisible());
+  assert.match(await page.locator('#ddl-video').getAttribute('src'), /el-cordon-azul-(480|720)\.mp4$/);
+  await page.keyboard.press('Escape');
+  await page.locator('#ddl-cinema').waitFor({state:'hidden'});
+  await page.locator('#ddl-transcript').click();
   assert.ok(await page.locator('#ddl-dialog [data-view="intro"]').isVisible());
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.ddl-contents details').count(),kit.contents.length);
