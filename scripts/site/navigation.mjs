@@ -13,6 +13,7 @@ const passport = '<rect x="4" y="2" width="16" height="20" rx="3"/><circle cx="1
 const svg = shape=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shape}</svg>`;
 const win = svg('<path d="M6 18 18 6M7 6h11v11"/>');
 const icons = {
+  academy:'<path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v7"/>',
   home:'<path d="m3 11 9-8 9 8v10h-6v-7H9v7H3z"/>',
   story:'<path d="M4 5h12m-12 7h9m-9 7h6m4-1 2 2 5-6"/>',
   kit:'<path d="M6 18a2 2 0 0 0 0 4h13V2H6a2 2 0 0 0-2 2v16m2-2h13M10 3v8l2-2 2 2V3"/>',
@@ -24,9 +25,9 @@ export function navigation(active,star,book,pack){
   const current = key=>key===active?' aria-current="page"':'';
   const shortcuts = [
     ['home','/','Inicio'],['story','/#historia','Método'],['kit',book,'El libro'],
-    ['club','/habilidades/#club','Club de lectura'],['lab','/laboratorio/','Laboratorio'],['app','/#lectorapp','LectorApp']
+    ['club','/habilidades/#club','Club de lectura'],['lab','/laboratorio/','Laboratorio'],['app','/#lectorapp','LectorApp'],['academy','/academia/','Academia']
   ];
-  const primary = [shortcuts[1],shortcuts[2],['skills','/habilidades/','Biblioteca'],
+  const primary = [shortcuts[6],shortcuts[2],['skills','/habilidades/','Biblioteca'],
     ['shop','/tienda/','Tienda'],['app','/#viaje','LectorApp']];
   const links = (items,illustrate=false)=>items.map(([key,url,label])=>`<a href="${url}" data-stop="${key}"${current(key)}>${illustrate?svg(icons[key]):''}${label}</a>`).join('');
   return `<header class="site-header port" data-seals="${Object.keys(club).join(' ')}">

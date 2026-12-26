@@ -1,3 +1,4 @@
+import { academyReady, serveAcademy } from './academy.js';
 import { bookReady, checkReceiver, grantBook, revokeBook } from './book.js';
 import { preview } from './preview.js';
 import { filmSizes, serveFilm } from './film.js';
@@ -237,6 +238,15 @@ async function webhook(req,env) {
 async function handle(req,env,path) {
   if(path.startsWith('pruebas/')) return preview(req,env,path,{SITE:PREVIEW_ORIGIN,json,digest,headers,signed,validId});
   if(path==='webhook' && req.method==='POST')return webhook(req,env);
+  const lesson = /^academia\/(aula|archivo)$/.exec(path);
+  if (lesson) {
+    if (req.method !== 'GET') return json({error:'method'},405);
+    const cfg = configuration(env,'libro');
+    const id = cfg?.live && getId(req,cfg);
+    if (!id || (await verify(env,cfg,id)).state !== 'paid')
+      return json({error:'payment_required'},403);
+    return serveAcademy(lesson[1],env,{headers,digest,json});
+  }
   const route=/^(?:(cuadernos)\/)?(estado|iniciar|descargar|recuperar|correo)$/.exec(path);
   if(!route)return json({error:'not_found'},404);
   const cfg=configuration(env,route[1]||'libro');
@@ -264,6 +274,9 @@ async function handle(req,env,path) {
       extra['Set-Cookie']=cfg.cookie+'-attempt='+crypto.randomUUID()+'; Path=/; Max-Age=86400; Secure; HttpOnly; SameSite=Lax';
     }
     const result={mode:ready?cfg.mode:'closed',state:check.state};
+    if (cfg?.kind==='libro' && cfg.live && env.ACADEMY_EDITION==='criterio-v1') {
+      result.academy=await academyReady(env).catch(()=>false);
+    }
     if(check.state==='paid'){
       result.paidMode=cfg.mode;
       if(cfg.live){

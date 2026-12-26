@@ -59,6 +59,7 @@ function homeFooter() {
       <nav aria-label="Enlaces de LectorLab">
         <a href="${kit.lab}">Laboratorio gratis</a>
         <a href="/tienda/">Tienda</a>
+        <a href="/academia/">Academia</a>
         <a href="/pasaporte/">Mi pasaporte</a>
       </nav>
       <a id="cohete" href="#inicio" aria-label="Volver arriba">
@@ -102,6 +103,7 @@ function footer() {
         <li><a href="/tienda/?tipo=gadget">Accesorios de lectura</a></li>
       </ul></nav>
       <nav class="footer-col" aria-label="LectorLab"><p class="eyebrow">LECTORLAB</p><ul>
+        <li><a href="/academia/">Academia de lectura</a></li>
         <li><a href="/pasaporte/">Mi pasaporte</a></li>
         <li><a href="/#lectorapp">LectorApp</a></li>
         <li><a href="/laboratorio/">Laboratorio gratis</a></li>

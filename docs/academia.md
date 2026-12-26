@@ -1,0 +1,15 @@
+# Academia de LectorLab
+
+La página pública /academia/ presenta la ruta escrita, el ejercicio gratuito, los cuadernos y el pago del pack existente. La ficha del curso audiovisual sigue independiente. No hay un precio nuevo ni cambios en la activación de LectorApp.
+
+El material de pago se mantiene fuera de Git y de public/. La ruta utiliza el acceso del pack Después de leer durante los 30 días de descarga desde el pago. El ZIP permite seguir sin conexión. El plazo de Premium comienza al activar el beneficio en LectorApp. El HTML guarda datos locales y permite exportar una copia. Los PDF tienen su propio almacenamiento. No se sincronizan entre dispositivos.
+
+## Preparar una edición privada
+
+1. Guarda LectorLab-Academia-interactiva.html y LectorLab-10-cuadernos.zip juntos fuera del repositorio. Usa las dos descargas originales sin volver a comprimir.
+2. Desde la raíz, ejecuta `node scripts/academy-assets.mjs /ruta/privada`. Comprueba los dos archivos y la política del script sin subir nada.
+3. Ejecuta `npm run check`, `npm test` y `npm run build`. En el entorno de despliegue autorizado, confirma que Wrangler apunta al binding PACKS correcto. Para cargar los dos recursos privados usa `node scripts/academy-assets.mjs /ruta/privada --publish`. El último registro confirma la edición.
+4. Activa ACADEMY_EDITION con valor criterio-v1 en el Worker solo después de comprobar el pack y el periodo de acceso comercial. Sin la variable y el registro, la web indica que la ruta está en preparación. Retirar la variable desactiva la ruta privada sin afectar a los pedidos.
+5. Comprueba con un pedido autorizado la continuidad desde el correo, la apertura de una clase por su día, la copia sin conexión y el cierre de acceso al vencer el plazo. El servidor comprueba cada compra con Stripe.
+
+La edición actual permite leer y practicar sin vídeos. Para próximas versiones usa el número de día como identificador de clase. Una edición con vídeos alojados fuera requiere revisar el origen permitido por la política de contenido, la protección de los medios y las sumas de los dos recursos.

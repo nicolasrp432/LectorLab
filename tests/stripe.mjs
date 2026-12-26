@@ -410,3 +410,50 @@ test('no voucher for unpaid, refunded, wrong price or wrong quantity',async t=>{
   }
   assert.equal(bookMessages(calls).length,0);
 });
+
+test('academy: trial receipts, missing cookies and unrelated products cannot open lessons', async t=>{
+  const {call,cookie}=setup(t);
+  for(const path of ['academia/aula','academia/archivo']){
+    assert.equal((await call(path)).status,403);
+    assert.equal((await call(path,{headers:{cookie}})).status,403);
+    assert.equal((await call(path,{method:'POST'})).status,405);
+    assert.equal((await call('cuadernos/'+path,{headers:{cookie}})).status,404);
+  }
+});
+test('academy: explicit release, integrity and revocation on every access', async t=>{
+  const {call,cookie,env,s,map}=setup(t,true);
+  const {academyAssets}=await import('../worker/academy-assets.js');
+  const {academyKey,releaseKey}=await import('../worker/academy.js');
+  const get=path=>call(path,{headers:{cookie}});
+  assert.equal((await get('academia/aula')).status,404);
+  env.ACADEMY_EDITION='criterio-v1';
+  assert.equal((await (await get('estado')).json()).academy,false);
+  map.set(releaseKey,academyAssets.aula.hash);
+  assert.equal((await (await get('estado')).json()).academy,true);
+  assert.equal((await get('academia/aula')).status,503);
+  for(const [name,entry] of Object.entries(academyAssets)){
+    const bytes=Buffer.from('fixture '+name);
+    const original={...entry};
+    try {
+      Object.assign(entry,{size:bytes.length,hash:createHash('sha256').update(bytes).digest('hex')});
+      map.set(releaseKey,academyAssets.aula.hash);
+      map.set(academyKey(entry),bytes);
+      const response=await get('academia/'+name);
+      assert.equal(response.status,200);
+      assert.equal(response.headers.get('Cache-Control'),'private, no-store');
+      assert.match(response.headers.get('Content-Disposition'),name==='aula'?/^inline/:/^attachment/);
+      assert.equal(await response.text(),bytes.toString());
+      map.set(academyKey(entry),Buffer.alloc(bytes.length));
+      assert.equal((await get('academia/'+name)).status,503);
+    }finally{Object.assign(entry,original)}
+  }
+  map.set(releaseKey,academyAssets.aula.hash);
+  const charge=s.payment_intent.latest_charge;
+  for(const field of ['refunded','disputed']){
+    charge[field]=true;
+    assert.equal((await get('academia/aula')).status,403);
+    charge[field]=false;
+  }
+  charge.created=1;
+  assert.equal((await get('academia/archivo')).status,403);
+});

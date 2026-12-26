@@ -169,8 +169,9 @@ export function kitPage() {
       ${checkoutBox("libro",kit.price)}
       <div id="book-access" hidden>
         <p role="status"></p>
+        <a class="btn btn-lime" href="/academia/#acceso">Ir a la Academia de LectorLab →</a>
         <a class="btn btn-lime" href="https://lectorapp.space/cuenta" rel="noreferrer">Ir a mi cuenta de LectorApp ↗</a>
-        <p><a class="text-link" href="https://lectorapp.space/academia" rel="noreferrer">Abrir la Academia de Lectura ↗</a></p>
+        <p><a class="text-link" href="https://lectorapp.space/academia" rel="noreferrer">Continuar en LectorApp ↗</a></p>
       </div>
       <a class="ddl-try" href="#adelanto" data-browse>Leer 12 páginas gratis →</a>
       <button class="btn btn-lime" id="ddl-demo" data-panel="cart" hidden>Probar compra simulada</button>

@@ -1,3 +1,4 @@
+import { academy } from "./academy.mjs";
 import { skillPage, skillMap } from "./skill-worlds.mjs";
 import { passport } from "./passport.mjs";
 import { cabinet } from "./cabinet.mjs";
@@ -150,7 +151,7 @@ function coursePage() {
             <p class="page-lead">Trae un libro y una pregunta. En seis módulos aprenderás a decidir dónde detenerte, qué recordar y cómo probar una idea.</p>
             <ul class="check-list">${course.promises.map((p, i) => `<li><span>0${i + 1}</span> ${esc(p)}</li>`).join("")}</ul>
             <div class="price"><strong>${esc(priceLabel())}</strong><p>${course.checkoutUrl ? "Pago único. Acceso a tu ritmo." : "Precio previsto. Curso en producción, aún sin venta."}</p></div>
-            <div class="hero-actions">${courseCta()}</div>
+            <div class="hero-actions">${courseCta()}<a class="text-link" href="/academia/">Conoce la ruta interactiva de la Academia →</a></div>
           </div>
           <div class="course-viewer-wrap">
             <div class="course-scene course-scene--large" id="course-scene" aria-hidden="true">${courseBox()}</div>
@@ -353,7 +354,7 @@ function notFound() {
 }
 
 export function allPages() {
-  return [home(), passport(), kitPage(), notebooksPage(), skillsHub(), ...skills.map(skillPage), shop(), coursePage(), lab(), readingLab(), labPlatform(), affiliates(), notFound()];
+  return [home(), academy(), passport(), kitPage(), notebooksPage(), skillsHub(), ...skills.map(skillPage), shop(), coursePage(), lab(), readingLab(), labPlatform(), affiliates(), notFound()];
 }
 
 function notebooksPage() {

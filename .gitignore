@@ -12,6 +12,7 @@ __pycache__/
 
 # Páginas generadas por scripts/generate-pages.mjs (editar las plantillas en scripts/site/)
 /404.html
+/academia/
 /habilidades/
 /tienda/
 /laboratorio/

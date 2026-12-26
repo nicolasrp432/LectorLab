@@ -92,6 +92,7 @@ function setupCheckout() {
   function show(message, action, again=false) {
     mailBox.hidden=true;
     if(access)access.hidden=true;
+    if(action !== download) document.querySelectorAll('[data-lesson-access]').forEach(el=>{el.hidden=true;});
     help.hidden=testing||message==='Venta aún no abierta';
     status.textContent = message;
     for (const link of shortcuts) {
@@ -161,6 +162,15 @@ function setupCheckout() {
       }
       const result = await api('estado');
       mode = result.mode;
+      // This only updates the UI. Every resource checks the purchase on the server.
+      if (document.body.dataset.page === 'academy') {
+        document.querySelectorAll('[data-lesson-access]').forEach(el => {
+          el.hidden = testing || result.paidMode !== 'live' || result.academy !== true;
+        });
+        document.querySelector('[data-release]').textContent = !testing && result.academy
+          ? 'Ruta incluida en el pack. Durante los 30 días siguientes a la compra puedes abrir el aula web y guardar sus archivos para seguir sin conexión.'
+          : 'La nueva ruta interactiva está en preparación. El pack actual incluye los módulos de LectorApp. Si ya tienes acceso, continúa allí sin repetir el pago.';
+      }
       if (result.state === 'paid') {
         archive = result.archive;
         download.href = base+'descargar';
