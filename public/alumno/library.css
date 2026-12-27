@@ -1,0 +1,117 @@
+@font-face{font-family:Space;src:url(/fonts/SpaceGrotesk.ttf);font-weight:300 700;font-display:swap}
+.lib button,.lib input,.lib select,#book-modal input{min-width:0}
+.lib :is(select,input:not([type=checkbox])),#book-modal input:not([type=checkbox]){background:white;border:1px solid #becbc1;font:460 16px/1.45 var(--sans);border-radius:11px;width:100%;padding:12px;margin-top:6px;max-width:100%;color:var(--ink)}
+.lib label,#book-modal label{display:block;font-weight:600;margin:18px 0 0}
+.lib textarea,#book-modal textarea{min-height:0;height:auto;resize:vertical}
+.libStats,.libTools,.readingNow,.bookActions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.libStats{border-block:1px solid var(--line);padding:10px 0;gap:22px;color:var(--soft);font-size:15px}
+.libStats b{color:var(--ink);font-size:19px}
+.libStats button,.readingNow button,.backline button{background:transparent;padding:0;border:none}
+.libStats .appLink{margin-left:auto;background:#e4ede5;color:#164b3c;padding:9px 16px;border-radius:22px}
+.libTools{display:grid;grid-template-columns:1fr minmax(185px,24%) auto;margin:24px 0}
+.libTools :is(#findTitle,#bookFilter){margin:0;font-size:15px}
+.libTools button{min-height:48px}
+#appStatus{margin:8px 0;color:var(--soft);font-size:14px}
+#appStatus:empty{display:none}
+.emptyLibrary{position:relative;isolation:isolate;border-radius:26px;overflow:hidden;padding:clamp(28px,5vw,68px);margin-top:24px;background:linear-gradient(100deg,#092820f9 6%,#102d23de 37%,#102d2340 90%),url(/assets/planos/lago.webp) center 55%/cover}
+.emptyLibrary>div{max-width:53%}
+.emptyLibrary small{color:#ffbf98}
+.emptyLibrary h2{color:#fffcf5;font-size:clamp(34px,4vw,55px);max-width:15ch}
+.emptyLibrary p{color:#fffcf5;max-width:42ch}
+.emptyLibrary img{position:absolute;bottom:-6%;right:5%;height:100%;width:45%;object-fit:contain;object-position:bottom;z-index:-1}
+.volumes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:22px}
+.titleTile{display:flex;overflow:hidden;flex-direction:column;padding:0;text-align:left;background:#fffefa;border:1px solid var(--line);border-radius:20px;justify-content:flex-start;align-items:stretch;gap:0;box-shadow:0 6px 15px #172f2806}
+.titleTile:hover{transform:translateY(-2px);box-shadow:0 10px 20px #172f2810}
+.bookArt{display:grid;place-items:center;padding:26px;background:linear-gradient(145deg,#e1e9de,#edf1eb 73%,#d1d9cb)}
+.titleTile:nth-child(3n+2) .bookArt{background:linear-gradient(145deg,#f3e5d7,#eee8df 73%,#e0caba)}
+.titleTile:nth-child(3n) .bookArt{background:linear-gradient(145deg,#d9e3e5,#edf1f0 73%,#cbd7d6)}
+.binding{display:flex;position:relative;isolation:isolate;overflow:hidden;flex-direction:column;justify-content:space-between;width:144px;max-width:100%;aspect-ratio:2/3;padding:0;color:#fff8df;text-align:left;font:510 21px/1.08 var(--serif);letter-spacing:-.035em;background:#1a493e;border-radius:3px 7px 7px 3px;box-shadow:inset 0 0 0 1px #0001,2px 3px 0 #fffff2,3px 4px 0 #bbaa8c,7px 12px 18px #24170940;container-type:inline-size}
+.binding:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0003,transparent 3%,#ffffff24 5%,#0002 7%,transparent 10%);z-index:2}
+.binding img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.binding span,.binding small,.bookMeta>span,.bookMeta strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.binding span{font-size:20cqw;-webkit-line-clamp:4}
+.binding small{font-size:9cqw;color:inherit;letter-spacing:.08em;margin:0}
+.binding i{display:block;position:absolute;bottom:25%;right:-16%;width:70%;aspect-ratio:1;border-radius:50%;border:1px solid #ffd096;box-shadow:0 0 0 6px #ffffff18,0 0 0 13px #ffffff18,0 0 0 20px #ffffff18;z-index:-1}
+.tone1{background:#863d25}.tone2{background:#334962}.tone3{background:#673e51}.tone4{background:#504935}
+
+.binding{box-sizing:border-box}
+
+.binding span{margin:16% 9% 0 14%;font-size:14cqw}
+.binding small{margin:0 9% 13% 14%;font-size:6.6cqw}
+.bookMeta{display:grid;padding:20px;width:100%;gap:6px}
+.bookMeta strong{font:500 24px/1.1 var(--serif);letter-spacing:-.03em}
+.bookMeta>span{font-size:14px;color:var(--soft);font-weight:440}
+.bookMeta .sourceTag{font-size:12px;font-weight:620;margin-top:5px}
+.meter{height:5px;width:100%;background:#e8e9df;border-radius:6px;margin:9px 0;display:block}
+.meter i{background:#36765d;display:block;height:100%;border-radius:6px}
+.volumes.list{grid-template-columns:1fr;gap:12px}
+.list .titleTile{display:grid;grid-template-columns:120px 1fr}
+.list .bookArt{padding:20px}
+.list .bookMeta{align-content:center}
+.readingNow{flex-wrap:nowrap;justify-content:space-between;gap:16px}
+.readingNow>div{flex:1;min-width:0}
+.readingNow h3{margin-top:8px}
+.readingNow p{font-size:14px}
+.readingNow .binding{width:30%}
+.readingDesk{display:grid;grid-template-columns:minmax(275px,1fr) minmax(0,2.1fr);gap:28px;align-items:start}
+.spine{display:block;position:static;min-width:0}
+.spine .binding{margin:4px auto 28px;width:140px}
+.spine h2{margin:7px 0;font-size:28px}
+.spine button{display:inline-flex;border:1px solid var(--line);text-align:center;margin:0}
+.bookActions{flex-wrap:nowrap;margin:14px 0;gap:6px}
+.appActions button{background:var(--sage);font-size:14px}
+.appCard{padding:15px;background:#e7efe8;border-radius:14px;margin:15px 0}
+.pageTabs{display:grid;grid-template-columns:repeat(4,1fr);padding:5px;border:1px solid var(--line);background:#e8ece4;border-radius:16px;gap:2px;margin-bottom:16px}
+.pageTabs button{background:transparent;border:0;padding:8px 2px;color:var(--soft)}
+.pageTabs .chosen{background:white;color:var(--green);box-shadow:0 1px 5px #13251419}
+.leafPage{padding:clamp(20px,3vw,38px)}
+.leafPage h3{font-size:28px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+#pace,.reference,.quiet{margin:16px 0;padding:16px;background:var(--sage);border-radius:12px;font-size:15px;color:var(--green)}
+.excerpt{border-top:1px solid var(--line);padding:20px 0}
+.excerpt p,.reference{white-space:pre-wrap}
+.excerpt button,.linkedLesson{background:none;border:none;padding:6px 12px 6px 0;color:var(--green)}
+.linkedLesson,.leafPage>.primary,#book-modal .primary{margin-top:18px}
+#book-modal [role=alert]{color:#923e1a}
+#book-modal{max-height:88dvh}
+#book-modal h2{font-size:32px}
+#book-modal .copyOpt{font-size:14px;font-weight:440}
+@media(min-width:861px) and (max-width:1240px){#net span,.tabs svg{display:none}#top .tabs button{padding-inline:7px}}
+@media(min-width:1241px){#top .tabs button{padding-inline:9px}}
+@media(max-width:860px){
+ #dock button{font-size:10px;letter-spacing:-.045em;min-width:0}
+ .readingDesk{display:block}.spine{display:grid;grid-template-columns:92px 1fr;gap:18px;margin-bottom:18px}
+ .spine .binding{margin:4px 0}.spine h2{font-size:23px}
+ .spine small{margin-top:0}.spine label{margin:7px 0 0}
+ .spine .bookActions{margin:8px 0 0}.appActions{grid-column:1/-1}.appActions:empty,.appActions:not(:has(button)){display:none}
+ .libStats{gap:10px 16px;flex-wrap:wrap}.libStats .appLink{margin-left:0}
+ .libTools{grid-template-columns:1fr auto;gap:10px}.libTools #findTitle{grid-column:1/-1}
+ .emptyLibrary>div{max-width:76%}.emptyLibrary img{right:-6%;width:49%;bottom:-1%}
+ .emptyLibrary p{font-size:15px}.emptyLibrary .cta{padding:12px;font-size:13px}
+}
+@media(max-width:600px){
+ .lib .welcome{flex-wrap:wrap;gap:12px}.lib .welcome h1{font-size:32px}
+ .lib .welcome .primary{padding:10px 12px;font-size:13px}
+ .libStats{font-size:13px;padding:8px 0;gap:4px 12px}.libStats b{font-size:16px}
+ .libStats button{font-size:13px}.libStats .appLink{width:100%}
+ .volumes.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .bookArt{padding:19px}.bookArt .binding{width:100px}
+ .bookMeta{padding:14px;gap:5px}.bookMeta strong{font-size:19px}.bookMeta>span{font-size:13px}.bookMeta small{font-size:10px;letter-spacing:.06em}
+ .spine{padding:15px;gap:14px;grid-template-columns:75px minmax(0,1fr)}
+ .spine button,.pageTabs button{font-size:12px}.spine .bookActions button{padding:4px}
+ .spine select{padding:8px}.pair{gap:9px}.leafPage label{font-size:14px}
+ .leafPage h3,.leafPage .bar h3{font-size:22px}.leafPage .primary{font-size:13px;padding-inline:12px}
+ .lib .pair input{padding:9px 6px;width:100%;min-width:0;font-size:15px}
+ .emptyLibrary{padding:23px 20px 122px}.emptyLibrary>div{max-width:100%}
+ .emptyLibrary img{height:152px;bottom:-3px;right:0}.emptyLibrary .cta{margin-top:12px}
+ .lib .backline{margin:0 0 10px}.lib .backline button{font-size:13px}
+ .readingNow{order:1}
+}
+@media(max-width:374px){#dock button{font-size:9px}.pageTabs button{font-size:11px}.leafPage{padding:15px}.lib .pair{display:block}}
+
+
+.spine .autoOpt{font:500 14px/1.45 var(--sans);margin-bottom:14px}
+.leafPage .bar button.primary{background:var(--green);color:white;padding:10px 14px}
+@media(max-width:600px){.leafPage .bar button.primary{padding:9px 10px}.volumes.grid:has(.titleTile:only-child){grid-template-columns:1fr}.grid .titleTile:only-child{display:grid;grid-template-columns:115px 1fr}.grid .titleTile:only-child .bookArt{padding:17px}}
+.openApp{display:block;color:var(--green);font-size:14px;padding-block:10px}
+#book-modal select{display:block;width:100%;margin-top:7px}#body [data-lib=attach]{background:var(--green);color:white;margin-block:8px}\n

@@ -18,6 +18,9 @@ await mkdir(dest,{recursive:true});
 for(const [src,file] of [
  ['scripts/academy-pilot/handler.js','api/aula.js'],
  ['scripts/academy-pilot/login.html','public/index.html'],
+ ['scripts/academy-pilot/identity.js','lib/identity.js'],
+ ['scripts/academy-pilot/account.js','account.js'],
+ ['scripts/academy-pilot/compile.mjs','compile.mjs'],
  ['worker/student.js','lib/student.js'],
  ...['alumno','assets/mark.svg','assets/peter-reading-cutout.webp','assets/planos/lago.webp','fonts/SpaceGrotesk.ttf','fonts/SpaceGrotesk-OFL.txt','fonts/Fraunces-OFL.txt','fonts/fraunces-latin-full-normal.woff2'].map(n=>['public/'+n,'public/'+n])
 ]){
@@ -26,4 +29,4 @@ for(const [src,file] of [
  await cp(src,path,{recursive:true});
 }
 await writeFile(resolve(dest,'lib/book.js'),'export const edition='+JSON.stringify(edition)+';');
-await writeFile(resolve(dest,'package.json'),JSON.stringify({name:'lectorlab-piloto',private:true,type:'module',dependencies:{'@vercel/blob':'latest'}}));
+await writeFile(resolve(dest,'package.json'),JSON.stringify({name:'lectorlab-piloto',private:true,type:'module',scripts:{build:'node compile.mjs'},dependencies:{'@vercel/blob':'latest','@supabase/supabase-js':'2.105.4','esbuild':'0.25.12'}}));

@@ -39,12 +39,14 @@ function studentSync(endpoint,renderChanged,status){
   persist();needsRender=true;paint();
  }
  function paint(){
-  if(!needsRender||slot||document.activeElement?.matches('input,textarea,select')||$('settings').open)return;
+  if(document.querySelector?.('dialog[open]')||!needsRender||slot||document.activeElement?.matches('input,textarea,select')||$('settings').open)return;
   needsRender=false;renderChanged();
  }
  async function request(body){
-  const res=await fetch(endpoint,{cache:'no-store',credentials:'same-origin',...(body?{
-   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:JSON.stringify(body).length<24000
+  const token=await window.lectorAccount?.token();
+  const auth=token?{Authorization:'Bearer '+token}:{};
+  const res=await fetch(token?endpoint+'&scope=app':endpoint,{headers:auth,cache:'no-store',credentials:'same-origin',...(body?{
+   method:'POST',headers:{...auth,'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:JSON.stringify(body).length<24000
   }:{})});
   if([401,403].includes(res.status))throw Error('session');
   if(res.status===422||res.status===413)throw Error('size');
@@ -53,7 +55,7 @@ function studentSync(endpoint,renderChanged,status){
   return {r,collision:res.status===409};
  }
  function fail(e){
-  if(e.message==='session'){stopped=true;status('Abre tu enlace de nuevo','warn')}
+  if(e.message==='session'){stopped=true;status(window.lectorAccount?.uid?'Sesión caducada · vuelve a entrar':'Abre tu enlace de nuevo','warn')}
   else if(e.message==='size')status('Sin guardar · exporta tus notas','warn');
   else status(pending?'Cambios pendientes':'Sin conexión','warn');
  }

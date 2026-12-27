@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import {get,put} from '@vercel/blob';
 import {classroom,validState,studentHeaders,classHeaders} from '../lib/student.js';
+import {appOwner} from '../lib/identity.js';
 import {edition} from '../lib/book.js';
 const digest=s=>createHash('sha256').update(s).digest('hex');
 const cookie='__Host-llpilot';
@@ -34,13 +35,21 @@ export default async function handle(req,res){
   return res.status(200).end(html);
  }
  if(action!=='sync'||!['GET','POST'].includes(req.method))return json(405,{error:'method'});
- const owner=digest('piloto:'+key).slice(0,32), path='academy/v1/'+owner+'.json';
+ let owner=digest('piloto:'+key).slice(0,32);
+ if(req.query.scope==='app'){
+   try{
+    const uid=await appOwner(req.headers.authorization,process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
+    if(!uid)return json(401,{error:'account'});
+    owner=digest('lectorapp:v1:'+uid).slice(0,32);
+   }catch{return json(503,{error:'identity'})}
+ }
+ const path='academy/v1/'+owner+'.json';
  try {
   const {tag,version,data}=await snapshot(path);
   if(req.method==='GET')return json(200,{owner,version,data});
   if(req.body?.owner!==owner)return json(403,{error:'account'});
   if(req.body.version!==version)return json(409,{owner,version,data});
-  if(!validState(req.body.data))return json(422,{error:'input'});
+  if(!validState(req.body.data,3400000))return json(422,{error:'input'});
   const next={version:version+1,data:req.body.data};
   if(version&&!tag)return json(503,{error:'consistency'});
   await put(path,JSON.stringify(next),{access:'private',contentType:'application/json',addRandomSuffix:false,...(tag?{allowOverwrite:true,ifMatch:tag}:{allowOverwrite:false})});

@@ -2,6 +2,7 @@
  const pilot=document.body.dataset.host==='piloto';
  const requested=Number(location.hash.replace('#dia-',''));
  const paths={
+ library:'M3 4h4v16H3zM10 4h3v16h-3zM15 5l4-1 3 15-4 1z',
  home:'M3 10 12 3l9 7v11h-7v-7h-4v7H3z',
  course:'M2 5q5-2 10 1 5-3 10-1v15q-5-2-10-1-5-1-10 1zM12 6v13',
  books:'M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 3v18M2 7h4M2 12h4M2 17h4M13 8h4',
@@ -16,7 +17,7 @@
  pin:'M5 3h14v18l-7-5-7 5z'
  };
  const icon=(name,size=20)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
- const links=[['home','Mi espacio'],['course','Formación'],['books','Cuadernos'],['repeat','Repasos'],['progress','Progreso']];
+ const links=[['home','Mi espacio'],['library','Biblioteca'],['course','Formación'],['books','Cuadernos'],['repeat','Repasos'],['progress','Progreso']];
  const buttons=links.map(([k,t])=>'<button data-view="'+k+'">'+icon(k)+'<span>'+t+'</span></button>').join('');
  const today=()=>{const t=new Date();return [t.getFullYear(),fmt(t.getMonth()+1),fmt(t.getDate())].join('-')};
  const date=(s,offset=0)=>{
@@ -52,7 +53,7 @@
  }
  function profile(){
   const inp=(k,s,placeholder,max)=>'<label>'+s+'<input autocomplete="off" type="text" data-key="'+k+'" maxlength="'+max+'" value="'+E(data[k])+'" placeholder="'+placeholder+'"></label>';
-  $('person').innerHTML=inp('reader','¿Cómo te llamamos?','Tu nombre',38)+inp('reading','Mi libro actual','Título y autor',120)+inp('question','Mi pregunta de lectura','¿Qué quiero resolver con este libro?',220)+'<button class="primary" data-close>Listo '+icon('check',16)+'</button><hr>';
+  $('person').innerHTML=(account?.uid?'':inp('reader','¿Cómo te llamamos?','Tu nombre',38))+library.accountCard()+'<button class="primary" data-close>Listo '+icon('check',16)+'</button><hr>';
   $('settings').showModal()
  }
  function reviews(){
@@ -63,11 +64,11 @@
     date:date(anchor,delta),done:!!data[keyOf(6,q)+'ready']||([14,16,20][j]&&data['done'+[14,16,20][j]]&&score('mem'+[14,16,20][j])!=='—'),go:'data-volume="6" data-leaf="'+q+'"'}
   });
   if(data.reviewDate)daysList.push({title:'Control del relato B',delta:7,date:date(data.reviewDate,7),done:!!data.done28,go:'data-day="28"'});
-  return daysList.sort((a,b)=>Number(a.done)-Number(b.done)||(+a.date||Infinity)-(+b.date||Infinity))
+  return daysList.concat(library.schedule()).sort((a,b)=>Number(a.done)-Number(b.done)||(+a.date||Infinity)-(+b.date||Infinity))
  }
  function reviewItem(r){
   const due=r.date&&r.date<=date(today());
-  return '<button class="reviewRow" '+r.go+'><span class="dateBox '+(r.done?'complete':due?'due':'')+'">'+(r.done?icon('check'):('+'+r.delta+'d'))+'</span><span><b>'+r.title+'</b><small>'+(r.done?'Completado':r.date?((due?'Pendiente · ':'')+clock(r.date)):'Sin programar')+'</small></span>'+icon('arrow',17)+'</button>'
+  return '<button class="reviewRow" '+r.go+'><span class="dateBox '+(r.done?'complete':due?'due':'')+'">'+(r.done?icon('check'):(r.book?icon('library'):('+'+r.delta+'d')))+'</span><span><b>'+E(r.title)+'</b><small>'+(r.done?'Completado':r.date?((due?'Pendiente · ':'')+clock(r.date)):'Sin programar')+'</small></span>'+icon('arrow',17)+'</button>'
  }
  const heading=(title,link,name)=>'<div class="bar"><h3>'+title+'</h3>'+(link?'<button data-view="'+link+'">'+name+icon('arrow',16)+'</button>':'')+'</div>';
  function shelf(b){
@@ -88,7 +89,7 @@
   '<section class="section">'+heading('Mis cuadernos','books','Ver los 10')+'<div class="journals">'+relevant.slice(0,3).map(shelf).join('')+'</div></section>'+
   '<section class="section">'+heading('Mi formación','course','Ver ruta')+unit(n?wrapDay(n)-1:6,true)+'</section></div>'+
   '<div class="side"><section class="sheet">'+heading('Mi progreso','progress','Detalles')+'<div class="stats"><div class="ring" style="--pct:'+pct+'%"><strong>'+pct+'%</strong></div><div><b>'+completed+' de 22</b><p>Sesiones completadas</p><small>21 clases y un control</small></div></div><div class="segments">'+modules.map((m,i)=>'<i><u style="width:'+([1,2,3].filter(k=>data['done'+(3*i+k)]).length*100/3)+'%"></u></i>').join('')+'</div><div class="caption">'+modules.filter((m,i)=>[1,2,3].every(k=>data['done'+(3*i+k)])).length+' de 7 módulos completos</div></section>'+
-  '<section class="sheet bookNow"><div><p class="eyeline">Libro actual</p><h3>'+E(data.reading||'¿Qué estás leyendo?')+'</h3><p>'+E(data.question||'Elige una pregunta que quieras resolver.')+'</p><button data-profile>'+icon('pen',15)+(data.reading?'Editar lectura':'Añadir libro')+'</button></div><img src="/assets/peter-reading-cutout.webp" alt="Peter"></section>'+
+  library.now()+
   '<section class="sheet">'+heading('Repasos','repeat','Ver todos')+(suggested?'<p>'+suggested+' pendientes para hoy</p>':'')+(pending.length?pending.slice(0,2).map(reviewItem).join(''):'<p>Has terminado los repasos programados.</p>')+(!data.wb_6_1_date?'<button class="plan" data-view="repeat">Programar mis repasos '+icon('arrow',15)+'</button>':'')+'</section></div></div>'
  }
  function unit(m,open=false){
@@ -115,11 +116,12 @@
   $('classroom').hidden=!old;$('home').hidden=old;
   document.body.dataset.view=which;highlight();
   if(old){$('classroom').dataset.mode=which;return}
-  $('home').innerHTML=({home:overview,repeat:reviewPage,course:fullCourse,books:catalog})[which]();
+  $('home').innerHTML=({library:library.render,home:overview,repeat:reviewPage,course:fullCourse,books:catalog})[which]();
  }
  window.panel=panel;
  function visit(which){
   if(!guard())return;
+  if(which==='library')library.reset();
   if(which==='progress')go(0);
   else if(which==='lesson')go(choose()||1);
   else panel(which);
@@ -132,6 +134,8 @@
   else panel(page);
   scrollTo(0,y)
  }
+ const library=readingLibrary({today,date,clock,icon,show:()=>{panel('library');scrollTo(0,0)},repaint,reviewItem,finish:()=>sync.finish()});
+ const account=window.lectorAccount;
  const sync=studentSync(pilot?'/api/aula?action=sync':'/api/pack/academia/estado',repaint,status);
  document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -139,9 +143,10 @@
   if(b.dataset.act==='library')visit('books');
   if(b.hasAttribute('data-profile'))profile();
   if(b.hasAttribute('data-close'))$('settings').close();
-  if(b.id==='net'){status('Sincronizando…','busy');await sync.refresh()}
+  if(b.id==='net'){status('Sincronizando…','busy');await sync.refresh();await library.pull(true)}
   if(b.id==='logout'){
    if(!await sync.finish()){alert('Espera a que se guarden tus cambios o descarga tu copia.');return}
+   if(account?.uid)await account.leave();
    if(pilot){
     try{const r=await fetch('/api/aula?action=logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error();location.replace('/')}
     catch{alert('No se pudo cerrar la sesión. Revisa tu conexión.');location.reload()}
@@ -169,13 +174,24 @@
   if(['done13','done21','n13_1'].includes(k)||k.startsWith('wb_6_'))save();
   if($('agendaList')&&['wb_6_1_date','reviewDate'].includes(k))$('agendaList').innerHTML=reviews().map(reviewItem).join('')
  });
- sync.start().then(()=>{
+ Promise.resolve().then(async()=>{
+  if(pilot&&!account)throw Error('config');
+  await account?.init();
+  await sync.start();
+  await library.start();
+
   $('busy').hidden=true;$('student').hidden=false;header();
   current=days.includes(data.last)?data.last:1;
-  panel('home');if(days.includes(requested))go(requested);
+  panel(location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')||account?.uid?'library':'home');if(days.includes(requested))go(requested);
+  library.pull();
+  addEventListener('focus',()=>library.pull());
   scrollTo(0,0)
  }).catch(()=>{
   $('busy').innerHTML='<h2>No pudimos abrir tus notas.</h2><p>Revisa la conexión y vuelve a entrar con tu enlace de acceso.</p><button class="primary">Reintentar</button>';
   $('busy').querySelector('button').onclick=()=>location.reload();
+  if(account){
+   const out=document.createElement('button');out.textContent='Salir de LectorApp y abrir la invitación';
+   out.onclick=async()=>{await account.leave();location.reload()};$('busy').append(out);
+  }
  });
 })();

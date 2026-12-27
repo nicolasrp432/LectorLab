@@ -4,13 +4,13 @@
 <script>
 const form=document.querySelector('form'), msg=document.querySelector('p');
 const code=location.hash.slice(1);
-if(code)history.replaceState(null,'','/');
+if(code)history.replaceState(null,'','/'+location.search);
 async function enter(invite){
  form.hidden=true;msg.textContent='Abriendo tu espacio…';
  try{
  const res=await fetch('/api/aula?action=login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite})});
  if(!res.ok)throw Error();
- location.replace('/api/aula')
+ location.replace('/api/aula'+(location.search==='?biblioteca=1'?'#biblioteca':''))
  }catch{form.hidden=false;msg.textContent='No pudimos abrir la sesión. Revisa tu enlace de invitación y vuelve a intentarlo.'}
 }
 form.onsubmit=e=>{e.preventDefault();enter(form.querySelector('input').value.trim())};

@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {runInNewContext} from 'node:vm';
+import {validState} from '../worker/student.js';
+import {appOwner,origin} from '../scripts/academy-pilot/identity.js';
+const source=await readFile(new URL('../public/alumno/library.js',import.meta.url),'utf8');
+
+test('login checks a confirmed user with the identity server, rejects anonymous users and malformed tokens',async()=>{
+ const auth='Bearer '+('a'.repeat(36)),uid=crypto.randomUUID();
+ const ask=user=>async(url,params)=>{
+  assert.equal(url,origin+'/auth/v1/user');assert.equal(params.headers.authorization,auth);
+  return Response.json(user)
+ };
+ assert.equal(await appOwner('bad','key',()=>assert.fail()),null);
+ assert.equal(await appOwner(auth,'key',ask({id:uid})),null);
+ assert.equal(await appOwner(auth,'key',ask({id:uid,is_anonymous:true,email_confirmed_at:'today'})),null);
+ assert.equal(await appOwner(auth,'key',ask({id:uid,email_confirmed_at:'today'})),uid);
+ assert.equal(await appOwner(auth,'key',()=>Response.json({},{status:401})),null);
+ await assert.rejects(appOwner(auth,'key',()=>Response.json({},{status:503})));
+});
+
+function model(data={},account=null){
+ const events={},ui={},ctx={window:{lectorAccount:account},data,sessionStorage:{getItem:()=>null},location:{hash:''},crypto,TextEncoder,
+  document:{addEventListener:(k,fn)=>events[k]=fn,createElement:()=>({}),body:{append(){}},querySelector:()=>null},
+  $:k=>ui[k]??={},E:s=>String(s??''),slot:null,save(){},guard:()=>true,confirm:()=>true,
+  today:()=> '2026-12-27',date:(v,n=0)=>{if(!v)return null;const t=new Date(v+'T12:00:00');t.setDate(t.getDate()+n);return t},
+  fmt:x=>String(x).padStart(2,'0')
+ };
+ runInNewContext(source+';this.lib=readingLibrary({today,date,show(){},icon:()=>"",repaint(){}})',ctx);
+ const click=(lib,id='')=>events.click({target:{closest:()=>({dataset:{lib,id}})}});
+ return {ctx,events,ui,click,lib:ctx.lib}
+}
+test('legacy book migrates once and imports reject malformed keys and oversized payloads',async()=>{
+ const state={reading:'El viaje',question:'¿Dónde?'};
+ const {lib}=model(state);
+ await lib.start();await lib.start();
+ assert.equal(state.bk_legacy01_title,'El viaje');
+ assert.equal(state.bk_legacy01_question,'¿Dónde?');
+ assert.equal(validState(state),true);assert.equal(validState({...state,role:'admin'}),false);
+ assert.equal(validState({...state,bk_legacy01_summary:'x'.repeat(650000)}),false)
+});
+test('review cards are independent and an unsuccessful attempt returns tomorrow',()=>{
+ const token='c'.repeat(32),state={bk_book01_title:'Uno',bk_book02_title:'Dos'};
+ for(const id of ['book01','book02']){
+  state['bk_'+id+'_ask_'+token]='¿Qué aprendí?';state['bk_'+id+'_due_'+token]='2026-12-27';
+ }
+ const {lib,click,ui}=model(state);
+ assert.equal(lib.schedule().length,2);
+ ui.answerTry={value:'Respuesta'};click('try','book01:'+token);click('again');
+ assert.equal(state['bk_book01_due_'+token],'2026-12-28');
+ assert.equal(state['bk_book02_due_'+token],'2026-12-27');
+ click('try','book02:'+token);click('pass');
+ assert.equal(state['bk_book02_due_'+token],'2026-12-29');
+ assert.equal(validState(state),true);
+ state.bk_book01_state='Archivado';assert.equal(lib.schedule().length,1)
+});
+test('app imports progress, then preserves unshared changes when the remote book changes',async()=>{
+ const state={},row={id:'remote1',title:'Libro',author:'A',progress:0.2};
+ const {lib}=model(state,{uid:'user',name:'Ana',list:async()=>[row]});
+ await lib.start();await lib.pull(true);
+ const k=Object.keys(state).find(k=>k.endsWith('_title')).slice(0,-5);
+ assert.equal(state.reader,'Ana');assert.equal(state[k+'remote'],row.id);
+ state[k+'total']='200';state[k+'summary']='Reflexión privada';row.progress=.55;
+ await lib.pull(true);assert.equal(state[k+'page'],'110');
+ state[k+'progress']='0.7';row.progress=.8;
+ await lib.pull(true);assert.equal(state[k+'progress'],'0.7');
+ assert.equal(state[k+'summary'],'Reflexión privada');assert.equal(validState(state),true)
+});
+test('only opt-in manual book changes send progress, without text, answers or notes',async()=>{
+ const row={id:'remote1',title:'Libro',author:'A',progress:.2},state={};let write;
+ const {lib,click,events}=model(state,{uid:'user',name:'Ana',list:async()=>[row],write:async(id,change,previous)=>{
+  write={id,change,previous};return {...row,...change}
+ }});
+ await lib.start();await lib.pull(true);
+ const k=Object.keys(state).find(k=>k.endsWith('_title')).slice(0,-5);
+ state[k+'summary']='Privado';state[k+'total']='300';state[k+'progress']='0.5';
+ click('open',k.split('_')[1]);const event={target:{dataset:{key:k+'page'}}};
+ events.change(event);assert.equal(write,undefined);
+ state[k+'auto']=true;events.change(event);await new Promise(r=>setImmediate(r));
+ assert.equal(write.id,row.id);assert.equal(JSON.stringify(write.change),'{"progress":0.5}');
+ assert.equal(write.previous.progress,.2);assert.equal(validState(state),true);
+});
+

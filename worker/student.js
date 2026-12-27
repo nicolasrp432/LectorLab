@@ -3,7 +3,10 @@ export function classroom(edition, pilot=false){
  const script = edition.split('<script>')[1].split('</script>')[0]
    .replace(/^try\{data=JSON.parse\(localStorage.*$/m,'')
    .replace(/^function save\(\).*$/m,'function save(){window.queueSave?.()}')
-   .replace('(?:wb_', '(?:reader|reading|question|startDate|reviewDate|wb_')
+   .replace('(?:wb_', '(?:reader|reading|question|startDate|reviewDate|focusBook|bk_[a-z0-9]{6,40}_[A-Za-z0-9_]{1,60}|wb_')
+   .replace("if(q.tip)view+=", "if(q.fields.length)view+='<button data-lib=attach>Guardar en un libro</button>';if(q.tip)view+=")
+   .replace("writeNotes(lines);download", "writeNotes(lines);window.bookLines?.(lines);download")
+   .replace('data=v.data;go(', "data=v.data;window.migrateBook?.();save();go(")
    .replace('en el navegador. ¿Importarla?', 'sincronizadas. ¿Importarla?')
    .replace('current=n;if(n)data.last=n;', "window.panel?.(n?'lesson':'progress');opened=null;current=n;if(n)data.last=n;")
    .replace('opened=[i,j];nav();',"window.panel?.('work');opened=[i,j];nav();")
@@ -16,7 +19,7 @@ export function classroom(edition, pilot=false){
  return `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <title>Mi espacio · Academia de LectorLab</title>
  <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
- <link rel="icon" href="/assets/mark.svg"><style>${styles}</style><link rel="stylesheet" href="/alumno/aula.css">
+ <link rel="icon" href="/assets/mark.svg"><style>${styles}</style><link rel="stylesheet" href="/alumno/aula.css"><link rel="stylesheet" href="/alumno/library.css">
  <body data-host="${pilot?'piloto':'tienda'}">
  <div id="top"></div><div id="busy" role="status">Abriendo tu espacio…</div>
  <div id="student" hidden>
@@ -33,15 +36,15 @@ export function classroom(edition, pilot=false){
  </dialog></div>
  <div id="dock"></div><div id="notice" role="status" hidden></div></div>
  <div id="msg" role="status" hidden></div><script>${script}</script>
- <script src="/alumno/sync.js"></script><script src="/alumno/aula.js"></script></body></html>`;
+ <script src="/alumno/sync.js"></script>${pilot?'<script src="/alumno/account.js"></script>':''}<script src="/alumno/library.js"></script><script src="/alumno/aula.js"></script></body></html>`;
 }
 
-export function validState(data){
- return data && typeof data==='object' && !Array.isArray(data) && Object.keys(data).length<1800 &&
-  Object.entries(data).every(([key,v])=>/^(?:reader|reading|question|startDate|reviewDate|wb_\d{1,2}_\d_(?:[rc]\d|date|history|ready)|extra[0-4]|last|n\d{1,2}_\d|(?:done|mem)\d{1,2}|[A-D]\d|(?:ended|free|time|score|guess|first|invalid)[A-D]|plan|acted|reviewed|case28|sawB|pred14)$/.test(key) &&
+export function validState(data,limit=650000){
+ return data && typeof data==='object' && !Array.isArray(data) && Object.keys(data).length<38000 &&
+  Object.entries(data).every(([key,v])=>/^(?:reader|reading|question|startDate|reviewDate|focusBook|bk_[a-z0-9]{6,40}_[A-Za-z0-9_]{1,60}|wb_\d{1,2}_\d_(?:[rc]\d|date|history|ready)|extra[0-4]|last|n\d{1,2}_\d|(?:done|mem)\d{1,2}|[A-D]\d|(?:ended|free|time|score|guess|first|invalid)[A-D]|plan|acted|reviewed|case28|sawB|pred14)$/.test(key) &&
   ['string','boolean','number'].includes(typeof v) && (key!=='last'||Number.isInteger(v)&&((v>0&&v<=21)||v===28)) &&
   (!key.startsWith('time')||v===''||typeof v==='number')) &&
-  new TextEncoder().encode(JSON.stringify(data)).length<=650000;
+  new TextEncoder().encode(JSON.stringify(data)).length<=limit;
 }
 export const studentHeaders={
  'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
@@ -51,5 +54,5 @@ export async function classHeaders(text){
  const raw=text.split('<script>')[1].split('</script>')[0];
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
  const tag=btoa(String.fromCharCode(...new Uint8Array(hash)));
- return {...studentHeaders,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'self' 'sha256-"+tag+"'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"};
+ return {...studentHeaders,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'self' 'sha256-"+tag+"'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://bxrofvzuvjxefpjcplof.supabase.co https://covers.openlibrary.org; connect-src 'self' https://bxrofvzuvjxefpjcplof.supabase.co; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"};
 }

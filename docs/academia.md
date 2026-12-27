@@ -23,3 +23,19 @@ La migración student-v1 registra StudentState en el Worker. Cada pedido tiene u
 Antes de publicar en la tienda se debe comprobar el binding, las condiciones de conservación y el acceso del comprador. La invitación del piloto en Vercel utiliza su propio almacén privado y no recibe pedidos, datos de Stripe ni credenciales de LectorApp.
 
 Para reproducir el piloto desde la raíz usa `node scripts/academy-pilot/build.mjs /ruta/privada/LectorLab-Academia-interactiva.html /ruta/externa/piloto`. La carpeta resultante incluye el contenido completo. Se despliega desde una carpeta privada en el proyecto piloto, sin publicar la carpeta lib como contenido estático. La única raíz de recursos públicos es public/. Cada invitación privada de 32 caracteres aleatorios en base64url identifica un perfil. En AULA_INVITES solo se conservan los resúmenes SHA-256 de las invitaciones, separados por comas. La sesión dura 14 días. Al retirar una invitación hay que desplegar de nuevo la configuración. Los originales, los códigos y las respuestas nunca se suben al repositorio.
+
+## Biblioteca personal
+
+La vista Biblioteca abre una ficha por libro. Las claves bk_ se guardan por campo para reconciliar apuntes independientes. Se conservan las respuestas antiguas del curso. La primera lectura de la fase anterior se convierte en una ficha una sola vez. Las fichas de cuadernos con respuestas escritas permiten copiar esas respuestas a un libro sin vaciar el original. Archivar oculta el libro e interrumpe sus avisos. Recuperarlo conserva sus fechas.
+
+El primer repaso se propone para mañana. Los intervalos posteriores son 2, 4 y 23 días desde el último acierto, equivalentes a los días 1, 3, 7 y 30 sin retrasos. Una dificultad retrasa el siguiente intento hasta mañana. Una práctica anticipada no cambia el calendario.
+
+### Piloto de LectorApp
+
+La sesión de invitación sigue separada de la sesión de cuenta. El inicio con correo y contraseña de LectorApp usa el cliente oficial en el navegador. La sesión dura en esa pestaña. En la primera conexión, el lector puede copiar el espacio de la invitación solo si la cuenta está vacía. La copia de origen no se elimina. Se debe mantener el enlace en privado.
+
+La función del piloto comprueba la invitación y valida el usuario confirmado en Auth en cada petición de cuenta. Solo entonces selecciona la ruta privada de Blob derivada del identificador verificado. El perfil se lee desde profiles. El catálogo obtiene de library_items los libros de ese usuario con kind book. No se lee el texto del ejemplar. Los cambios de título, autor y avance se comparan antes de escribir. Una actualización concurrente impide sustituir la otra versión. La subida de avance automático se habilita expresamente por libro. Las portadas añadidas en la Academia permanecen en la ficha privada. Las portadas públicas compatibles de LectorApp se muestran por referencia. Las fichas nuevas enviadas a LectorApp tienen el prefijo ll_ y no contienen un ejemplar digital. La rama feat/biblioteca-academia de AppLectorJournal las distingue de los libros con texto y enlaza su ficha. No publicar la integración general sin esa adaptación del lector.
+
+El piloto usa la variable EXPO_PUBLIC_SUPABASE_ANON_KEY del cliente público de LectorApp, la lista AULA_INVITES y el almacén privado anterior. Compilar la carpeta de salida con npm run build para generar account.js. Nunca introducir una clave de servicio. El límite del estado del piloto es de 3,4 MB, incluidas las miniaturas. La variante de tienda continúa vinculada al pedido y no activa la conexión al perfil del piloto.
+
+Pruebas de biblioteca con node --test tests/library.mjs y regresión con npm test. La validación con una cuenta real debe incluir dos dispositivos, avance en ambas direcciones y cierre de sesión.
