@@ -1,3 +1,4 @@
+import { classroom, classHeaders } from './student.js';
 import { academyAssets, academyScript } from './academy-assets.js';
 
 export const academyKey = asset => 'academy:v1:' + asset.hash;
@@ -18,6 +19,10 @@ export async function serveAcademy(resource, env, {headers, digest, json}) {
     return json({error:'not_available'},503);
   }
   const html = resource === 'aula';
+  if (html && env.STUDENT_STATE) {
+    const page=classroom(new TextDecoder().decode(bytes));
+    return new Response(page,{headers:await classHeaders(page)});
+  }
   return new Response(bytes, {headers:{
     ...headers,
     'X-Robots-Tag':'noindex, nofollow',

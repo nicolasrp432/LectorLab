@@ -1,0 +1,26 @@
+import {validState,studentHeaders} from './student.js';
+
+const reply=(body,status=200)=>Response.json(body,{status,headers:studentHeaders});
+
+// Each verified order has a distinct Durable Object. A single transaction compares
+// the previous revision and commits the new state. No customer identifiers are stored.
+export class StudentState {
+  constructor(ctx){this.storage=ctx.storage}
+  async fetch(req){
+    const owner=req.headers.get('x-reader');
+    if(!owner)return reply({error:'access'},403);
+    const input=req.method==='POST'?await req.json().catch(()=>null):null;
+    if(req.method==='POST'){
+      if(!input||input.owner!==owner)return reply({error:'account'},403);
+      if(!validState(input.data))return reply({error:'input'},422);
+    }else if(req.method!=='GET')return reply({error:'method'},405);
+    const result=await this.storage.transaction(async txn=>{
+      const row=(await txn.get('profile'))||{version:0,data:{}};
+      if(!input)return {body:row};
+      if(row.version!==input.version)return {body:row,status:409};
+      await txn.put('profile',{version:row.version+1,data:input.data});
+      return {body:{version:row.version+1}};
+    });
+    return reply({owner,...result.body},result.status);
+  }
+}

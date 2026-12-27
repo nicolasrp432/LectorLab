@@ -168,7 +168,7 @@ function setupCheckout() {
           el.hidden = testing || result.paidMode !== 'live' || result.academy !== true;
         });
         document.querySelector('[data-release]').textContent = !testing && result.academy
-          ? 'Ruta incluida en el pack. Durante los 30 días siguientes a la compra puedes abrir el aula web y guardar sus archivos para seguir sin conexión.'
+          ? 'Durante 30 días desde la compra, usa el enlace del pedido para sincronizar tu espacio. Descarga una copia para seguir después sin conexión.'
           : 'La nueva ruta interactiva está en preparación. El pack actual incluye los módulos de LectorApp. Si ya tienes acceso, continúa allí sin repetir el pago.';
       }
       if (result.state === 'paid') {

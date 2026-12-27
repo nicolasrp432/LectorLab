@@ -3,9 +3,19 @@
   "name": "lectorlab",
   "compatibility_date": "2026-10-19",
   "main": "worker/index.js",
-  "triggers": { "crons": ["17 * * * *"] },
-  "observability": { "enabled": true },
-  "kv_namespaces": [{ "binding": "PACKS" }],
+  "triggers": {
+    "crons": [
+      "17 * * * *"
+    ]
+  },
+  "observability": {
+    "enabled": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "PACKS"
+    }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
@@ -15,5 +25,21 @@
       "/assets/despues-de-leer/el-cordon-azul-720.mp4"
     ],
     "not_found_handling": "404-page"
-  }
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "STUDENT_STATE",
+        "class_name": "StudentState"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "student-v1",
+      "new_sqlite_classes": [
+        "StudentState"
+      ]
+    }
+  ]
 }

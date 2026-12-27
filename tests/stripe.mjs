@@ -457,3 +457,64 @@ test('academy: explicit release, integrity and revocation on every access', asyn
   charge.created=1;
   assert.equal((await get('academia/archivo')).status,403);
 });
+
+test('student: private sync rejects stale edits, cross-owner writes and revoked orders', async t=>{
+  const {StudentState}=await import('../worker/student-state.js');
+  const {releaseKey}=await import('../worker/academy.js');
+  const {academyAssets}=await import('../worker/academy-assets.js');
+  const {call,env,map,cookie,s}=setup(t,true);
+  env.ACADEMY_EDITION='criterio-v1';
+  map.set(releaseKey,academyAssets.aula.hash);
+  const local=new Map();
+  const instance=new StudentState({storage:{transaction:fn=>fn({get:k=>local.get(k),put:(k,v)=>local.set(k,v)})}});
+  env.STUDENT_STATE={idFromName:s=>s,get:()=>({fetch:(url,opts)=>instance.fetch(new Request(url,opts))})};
+  const get=()=>call('academia/estado',{headers:{cookie}});
+  const post=(payload,origin=site)=>call('academia/estado',{method:'POST',
+    headers:{cookie,origin,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  assert.equal((await call('academia/estado')).status,403);
+  const {owner,version}=await (await get()).json();
+  assert.equal(owner.length,64);
+  const row={owner,version,data:{reader:'Nora',wb_6_1_date:'2026-12-27',done1:true,wb_4_2_r3:'Prueba'}};
+  assert.equal((await post(row,'https://example.org')).status,403);
+  assert.equal((await post({...row,owner:'otro'})).status,403);
+  assert.equal((await post({...row,data:{role:'admin'}})).status,422);
+  assert.equal((await post(row)).status,200);
+  assert.equal((await post(row)).status,409);
+  assert.deepEqual((await (await get()).json()).data,row.data);
+  s.payment_intent.latest_charge.refunded=true;
+  assert.equal((await get()).status,403);
+  assert.equal((await post(row)).status,403);
+});
+
+test('student: client reconciles devices and replays unsent changes after reconnecting', async ()=>{
+  const {runInNewContext}=await import('node:vm');
+  const js=await readFile(new URL('../public/alumno/sync.js',import.meta.url),'utf8');
+  let row={owner:'test',version:0,data:{}},offline=false;
+  const device=(m=new Map())=>{
+    const context={
+      window:{},localStorage:{getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)},
+      document:{body:{dataset:{}},addEventListener(){}},addEventListener(){},setTimeout(){},setInterval(){},clearTimeout(){},
+      slot:null,$:()=>({open:false}),data:{},confirm:()=>false,
+      async fetch(_,options){
+        if(offline)throw Error('offline');
+        if(!options.body)return Response.json(row);
+        const change=JSON.parse(options.body);
+        if(change.version!==row.version)return Response.json(row,{status:409});
+        row={...change,version:row.version+1};return Response.json(row)
+      }
+    };
+    runInNewContext(js+';this.sync=studentSync("/",()=>{},s=>this.status=s)',context);
+    return context;
+  };
+  const draft=new Map(),one=device(),two=device(draft);
+  await one.sync.start();await two.sync.start();
+  one.data.done1=true;two.data.wb_6_1_date='2026-12-27';
+  await one.sync.refresh();await two.sync.refresh();await two.sync.refresh();
+  assert.equal(row.data.done1,true);assert.equal(row.data.wb_6_1_date,'2026-12-27');
+  offline=true;two.data.wb_6_2_r0='un intento pendiente';two.window.queueSave();
+  await two.sync.refresh();assert.equal(two.status,'Cambios pendientes');
+  offline=false;const restored=device(draft);await restored.sync.start();await restored.sync.refresh();
+  assert.equal(row.data.wb_6_2_r0,'un intento pendiente');assert.equal(draft.size,0);
+  one.data.wb_6_2_r0='otra respuesta';await one.sync.refresh();
+  assert.equal(one.data.wb_6_2_r0,row.data.wb_6_2_r0);
+});

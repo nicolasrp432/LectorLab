@@ -43,13 +43,13 @@ export function academy(){
     </section>
     <section class="ac-books" id="cuadernos"><div class="ac-wrap"><p class="ac-over">Material de trabajo</p>
       <h2>Tu mesa <em>de lectura.</em></h2>
-      <p>Escribe en el aula o utiliza los PDF rellenables. Tus respuestas del aula se guardan en este navegador. Exporta una copia para cambiar de dispositivo.</p>
+      <p>Escribe en el aula o utiliza los PDF rellenables. El espacio personal sincroniza tus fichas, progreso y repasos con el enlace del pedido. Los PDF y la edición descargada guardan sus respuestas por separado.</p>
       <ol>${academyGuide.books.map(([name,days],i)=>`<li><span>${two(i+1)}</span> ${esc(name)}<small>Desde el día ${days[0]}</small></li>`).join('')}</ol>
     </div></section>
     <section class="ac-wrap ac-split" id="acceso">
       <div><p class="ac-over">Mi acceso</p><h2>Después<br><em>de leer.</em></h2>
         <p data-release>Esta ruta está en preparación. Comprueba los contenidos disponibles antes de comprar.</p>
-        <div hidden data-lesson-access class="ac-links"><a class="ac-btn" href="/api/pack/academia/aula">Continuar mi clase →</a>
+        <div hidden data-lesson-access class="ac-links"><a class="ac-btn" href="/api/pack/academia/aula">Abrir mi espacio →</a>
           <a href="/api/pack/academia/archivo">Guardar el aula y los diez PDF ↓</a></div>
         <p>Si ya compraste el libro, abre el enlace privado de tu correo en este navegador y vuelve aquí. <a href="https://lectorapp.space/academia">Abrir LectorApp ↗</a></p>
       </div>

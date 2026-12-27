@@ -1,0 +1,29 @@
+// Prepare a separate Vercel pilot outside the site repository.
+// Supply AULA_INVITES (comma-separated SHA-256 digests of random invitation codes)
+// and connect a private Vercel Blob store to the pilot project.
+import {readFile,mkdir,writeFile,cp} from 'node:fs/promises';
+import {resolve,dirname,sep} from 'node:path';
+import {createHash} from 'node:crypto';
+import {academyAssets} from '../../worker/academy-assets.js';
+
+const [source,directory]=process.argv.slice(2);
+if(!source||!directory)throw Error('Indica el HTML privado y una carpeta de salida externa.');
+const dest=resolve(directory);
+if((dest+sep).startsWith(process.cwd()+sep))throw Error('Utiliza una carpeta fuera de Git.');
+const raw=await readFile(source);
+if(createHash('sha256').update(raw).digest('hex')!==academyAssets.aula.hash)throw Error('Edición incorrecta');
+const text=raw.toString('utf8').replace(/data:font\/ttf;base64,[a-zA-Z0-9+/=]+/g,'/fonts/SpaceGrotesk.ttf');
+const edition=text.slice(0,text.indexOf('<header>'))+text.slice(text.indexOf('<script>'));
+await mkdir(dest,{recursive:true});
+for(const [src,file] of [
+ ['scripts/academy-pilot/handler.js','api/aula.js'],
+ ['scripts/academy-pilot/login.html','public/index.html'],
+ ['worker/student.js','lib/student.js'],
+ ...['alumno','assets/mark.svg','assets/peter-reading-cutout.webp','assets/planos/lago.webp','fonts/SpaceGrotesk.ttf','fonts/SpaceGrotesk-OFL.txt','fonts/Fraunces-OFL.txt','fonts/fraunces-latin-full-normal.woff2'].map(n=>['public/'+n,'public/'+n])
+]){
+ const path=resolve(dest,file);
+ await mkdir(dirname(path),{recursive:true});
+ await cp(src,path,{recursive:true});
+}
+await writeFile(resolve(dest,'lib/book.js'),'export const edition='+JSON.stringify(edition)+';');
+await writeFile(resolve(dest,'package.json'),JSON.stringify({name:'lectorlab-piloto',private:true,type:'module',dependencies:{'@vercel/blob':'latest'}}));

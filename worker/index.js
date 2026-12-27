@@ -1,3 +1,4 @@
+export { StudentState } from './student-state.js';
 import { academyReady, serveAcademy } from './academy.js';
 import { bookReady, checkReceiver, grantBook, revokeBook } from './book.js';
 import { preview } from './preview.js';
@@ -238,13 +239,25 @@ async function webhook(req,env) {
 async function handle(req,env,path) {
   if(path.startsWith('pruebas/')) return preview(req,env,path,{SITE:PREVIEW_ORIGIN,json,digest,headers,signed,validId});
   if(path==='webhook' && req.method==='POST')return webhook(req,env);
-  const lesson = /^academia\/(aula|archivo)$/.exec(path);
+  const lesson = /^academia\/(aula|archivo|estado)$/.exec(path);
   if (lesson) {
-    if (req.method !== 'GET') return json({error:'method'},405);
+    const sync = lesson[1]==='estado';
+    if (req.method!=='GET' && !(sync && req.method==='POST')) return json({error:'method'},405);
+    if (req.method==='POST' && (req.headers.get('Origin')!==SITE ||
+        req.headers.get('Content-Type')!=='application/json'))return json({error:'origin'},403);
     const cfg = configuration(env,'libro');
     const id = cfg?.live && getId(req,cfg);
-    if (!id || (await verify(env,cfg,id)).state !== 'paid')
-      return json({error:'payment_required'},403);
+    const check = id && await verify(env,cfg,id);
+    if (check?.state!=='paid')return json({error:'payment_required'},403);
+    if (sync) {
+      if (!env.STUDENT_STATE || !await academyReady(env))return json({error:'closed'},404);
+      const owner = await digest(enc.encode('alumno:v1:'+check.ref));
+      const stub = env.STUDENT_STATE.get(env.STUDENT_STATE.idFromName(owner));
+      return stub.fetch('https://student.internal/state',{
+        method:req.method,headers:{'x-reader':owner,'Content-Type':'application/json'},
+        body:req.method==='POST'?await req.text():undefined
+      });
+    }
     return serveAcademy(lesson[1],env,{headers,digest,json});
   }
   const route=/^(?:(cuadernos)\/)?(estado|iniciar|descargar|recuperar|correo)$/.exec(path);

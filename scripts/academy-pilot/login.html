@@ -1,0 +1,18 @@
+<!doctype html><html lang="es"><meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Acceso · Academia de LectorLab</title>
+<style>@font-face{font-family:Space;src:url(/fonts/SpaceGrotesk.ttf)}body{margin:0;color:#16382d;background:#f8f6f0;font:16px/1.5 Space,sans-serif;display:grid;place-items:center;min-height:100svh}main{max-width:470px;margin:20px;border:1px solid #d5dacd;overflow:hidden;border-radius:26px;background:white}img{width:100%;height:220px;object-fit:cover}section{padding:30px}h1{font:36px Georgia;margin:14px 0}small{letter-spacing:.1em;color:#506455}button,input{box-sizing:border-box;font:inherit;width:100%;border-radius:14px;padding:13px;border:1px solid #638679}button{background:#183c30;color:white;margin-top:12px;cursor:pointer}</style>
+<main><img src="/assets/planos/lago.webp" alt=""><section><small>LECTORLAB &nbsp; / &nbsp; ACADEMIA</small><h1>Tu espacio de lectura</h1><p id="message">Abre tu invitación privada en cada dispositivo o escribe aquí el código de acceso.</p><form><input type="password" maxlength="64" required aria-label="Código de acceso" placeholder="Código de acceso" autocomplete="off"><button>Entrar en mi espacio →</button></form></section></main>
+<script>
+const form=document.querySelector('form'), msg=document.querySelector('p');
+const code=location.hash.slice(1);
+if(code)history.replaceState(null,'','/');
+async function enter(invite){
+ form.hidden=true;msg.textContent='Abriendo tu espacio…';
+ try{
+ const res=await fetch('/api/aula?action=login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite})});
+ if(!res.ok)throw Error();
+ location.replace('/api/aula')
+ }catch{form.hidden=false;msg.textContent='No pudimos abrir la sesión. Revisa tu enlace de invitación y vuelve a intentarlo.'}
+}
+form.onsubmit=e=>{e.preventDefault();enter(form.querySelector('input').value.trim())};
+if(code)enter(code);
+</script></html>
