@@ -69,6 +69,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
  const plans=()=>report().find(b=>b.id===chosen);
  const str=(s,max=145)=>s.length>max?s.slice(0,max-1)+'…':s;
  const duration=ms=>ms<60000?Math.floor(ms/1000)+' s':ms<3600000?Math.floor(ms/60000)+' min':Math.floor(ms/3600000)+' h '+Math.floor(ms/60000)%60+' min';
+ const finishedBook=id=>val(id,'state')==='Terminado'||Number(val(id,'progress'))===1;
  const readRun=id=>{
   const raw=val(id,'readingRun');if(!raw)return null;
   const run=retentionJSON(raw);
@@ -95,7 +96,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   return `<section class="rlStats"><div><small>Lectura · Últimos 7 días</small><strong>${duration(s.last7)}</strong><span>${s.week.length} sesiones · ${s.days} días activos</span></div>
   <div class="rlWeek">${days.map(d=>`<span title="${E(clock(date(d)))} · ${duration(time(d))}" aria-label="${E(clock(date(d)))} · ${duration(time(d))}"><i style="height:${4+Math.round(30*time(d)/max)}px" class="${time(d)?'lit':''}"></i>${date(d).toLocaleDateString('es',{weekday:'narrow'})}</span>`).join('')}</div>
   ${action('open',nm('Leer ahora','timer'),'',scope.length===1?scope[0].id:'')}</section>
-  ${s.rows.length?`<details class="rlHistory"><summary>Historial de lectura · ${duration(s.total)}</summary>${s.rows.sort((a,b)=>b.day.localeCompare(a.day)||b.end-a.end).map(r=>`<p><b>${E(clock(date(r.day)))} · ${duration(r.ms)}</b> · ${E(val(r.id,'title'))}${r.page?' · pág. '+E(r.page):''}</p>`).join('')}</details>`:''}`
+  ${s.rows.length?`<details class="rlHistory"><summary>Historial de lectura · ${duration(s.total)}</summary>${s.rows.sort((a,b)=>b.day.localeCompare(a.day)||b.end-a.end).map(r=>`<p><b>${E(clock(date(r.day)))} · ${duration(r.ms)}</b> · ${E(val(r.id,'title'))}${r.reread?' · Relectura':''}${r.page?' · pág. '+E(r.page):''}</p>`).join('')}</details>`:''}`
  }
  function timer(run,book){
   const m=run?.minutes??minutes,now=Date.now(),state=run&&readingTime(run,now),rest=run?.phase==='rest',done=state?.finished;
@@ -106,7 +107,12 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   lastPhase=run?run.token+run.phase+round+done:'';
   const pause=round%4===0?15:m===50?10:5;
   const prompt=run&&(book.aim||(!book.explained&&book.unclear?.label));
-  const page=Number(val(book.id,'page'))||0;
+  const reread=finishedBook(book.id),page=Number(val(book.id,reread?'revisitPage':'page'))||0;
+  let tip=page?(reread?'Relectura · Página ':'Continúa en la página ')+page:reread?'Vuelve a un pasaje que quieras usar hoy.':'Busca una idea que puedas explicar.';
+  if(!run&&book.ready.length&&!book.tested)tip=action('recall','Antes de leer · Repasar sin mirar →','rlText');
+  else if(done)tip=rest?'Vuelve al libro cuando estés listo.':'Marca dónde te quedaste y descansa la vista.';
+  else if(rest)tip='Deja el libro y estira los hombros.';
+  else if(prompt)tip=E(str(prompt,115));
   return `<section class="rlTimer" aria-label="Temporizador">
    <div class="rlTools"><span>${icon('timer',17)} ${m?m===25||m===50?'Pomodoro':'Cuenta atrás':'Cronómetro'}</span><div>
     ${action('sound',beep?'Aviso activo':'Sin sonido','rlText')}
@@ -114,8 +120,8 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
    ${!run?`<div class="rlModes">${mode(25,'25 / 5')+mode(50,'50 / 10')+mode(0,'Libre')+action('custom',m&&![25,50].includes(m)?m+' min':icon('pen',17)+' Ajustar')}</div>`:''}
    <div class="rlDial" style="--sweep:${state?state.part*360:0}deg"><div><small role="status">${label}</small><strong id="rlTime" class="${face>=3600000?'long':''}" role="timer">${readingDuration(face)}</strong>
    <span>${run?m?'Bloque '+round:'Tiempo de lectura':m?m+' min de lectura · '+pause+' de pausa':'Hasta 12 horas'}</span></div></div>
-   <div class="rlTip">${!run&&book.ready.length&&!book.tested?action('recall','Antes de leer · Repasar sin mirar →','rlText'):!rest&&!done&&prompt?E(str(prompt,115)):done?rest?'Vuelve al libro cuando estés listo.':'Marca dónde te quedaste y descansa la vista.':rest?'Deja el libro y estira los hombros.':page?'Continúa en la página '+page+'. Lee hasta encontrar un ejemplo.':'Abre el libro y busca una idea que puedas explicar.'}</div>
-   <div class="rlButtons">${!run?action('start',nm('Empezar a leer','course'),'rlMain'):done?action(rest?'next':'rest',rest?'Siguiente bloque →':'Descansar '+pause+' min','rlMain'):action(run.start?'pause':'resume',run.start?'Pausar':'Continuar','rlMain')}
+   <div class="rlTip">${tip}</div>
+   <div class="rlButtons">${!run?action('start',nm(reread?'Empezar relectura':'Empezar a leer','course'),'rlMain'):done?action(rest?'next':'rest',rest?'Siguiente bloque →':'Descansar '+pause+' min','rlMain'):action(run.start?'pause':'resume',run.start?'Pausar':'Continuar','rlMain')}
    ${run?action('finish','Terminar','rlGhost'):''}</div>
    ${run?`<div class="rlFoot"><span id="rlTotal">Leído · ${readingDuration(state.reading)}</span>${rest&&!done?action('next','Saltar pausa','rlText'):action('cancel','Descartar','rlText')}</div>`:''}
   </section>`
@@ -127,7 +133,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   const {id,ready,tested,explained,unclear,applied,attempt}=book;
   const card=ready[0],target=attempt[index%attempt.length];
   const aim=book.aim;
-  const question=val(id,'question')||(!explained&&unclear?.label)||'¿Qué quieres entender al terminar este bloque?';
+  const question=val(id,'question')||(!explained&&unclear?.label)||(finishedBook(id)?'¿Qué idea de este libro te gustaría recuperar hoy?':'¿Qué quieres entender al terminar este bloque?');
   const memoryDone=!!tested||!card&&!!aim;
   const complete=book.progress;
   const direction=unclear&&!explained?'Vuelve al párrafo que te costó. Marca la frase que aclara la duda.':tested?.weak?'Relee la explicación y localiza qué parte te faltó.':target&&!applied?'Busca un pasaje que te ayude con el reto de hoy y marca la página.':'Marca un pasaje que responda a tu pregunta y busca un ejemplo.';
@@ -199,27 +205,28 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   if(measured.reading<1000){alert('Todavía no llevas un segundo de lectura.');return}
   const stopped={...run,start:0,spent:measured.elapsed};
   write(id,stopped);
-  const total=Number(val(id,'total'))||0;
+  const total=Number(val(id,'total'))||0,reread=finishedBook(id),marker=reread?'revisitPage':'page';
   dialog('Cierra tu lectura',`<p>${E(val(id,'title'))} · <b>${readingDuration(measured.reading)}</b> de lectura</p>
-  <label>Última página leída (opcional)<input name="page" type="number" inputmode="numeric" min="1" max="${total||99999}" placeholder="${E(val(id,'page')||'Ej. 42')}"></label>
+  <label>${reread?'Página de relectura · Conservas el 100 %':'Última página leída (opcional)'}<input name="page" type="number" inputmode="numeric" min="1" max="${total||99999}" placeholder="${E(val(id,marker)||'Ej. 42')}"></label>
   <label>Una idea para recordar (opcional)<textarea name="note" rows="3" maxlength="1200" placeholder="Se guardará en tus apuntes"></textarea></label>
   <p>Solo se suma el tiempo de lectura. Si cierras sin guardar, el reloj quedará en pausa.</p>`,'Guardar sesión',a=>{
    const liveRun=readRun(id);
    if(!liveRun||JSON.stringify(liveRun)!==JSON.stringify(stopped)||measured.reading>86400000)throw Error('La sesión cambió. Vuelve a abrirla.');
    const page=a.page?Number(a.page):0;
+   if(reread!==finishedBook(id))throw Error('Cambió el estado del libro. Reabre el cierre de sesión.');
    if(page&&(!Number.isInteger(page)||page<1||page>(total||99999)))throw Error('Comprueba la página.');
-   if(page&&page<Number(val(id,'page'))&&!confirm('Esa página es anterior a la guardada. ¿Actualizar el marcador?'))return false;
+   if(page&&!reread&&page<Number(val(id,marker))&&!confirm('Esa página es anterior a la guardada. ¿Actualizar el marcador?'))return false;
    const note=a.note.trim(),day=today();
    if(note){
     put(id,'note_'+run.token,note);put(id,'ref_'+run.token,'Lectura'+(page?' · pág. '+page:''));put(id,'when_'+run.token,day)
    }
    if(page){
-    put(id,'page',page);if(total)put(id,'progress',page/total)
+    put(id,marker,page);if(!reread&&total)put(id,'progress',page/total)
    }
    if(val(id,'state')==='Pendiente'){put(id,'state','Leyendo');if(!val(id,'start'))put(id,'start',day)}
-   put(id,'session_'+run.token,JSON.stringify({day,end:Date.now(),ms:measured.reading,minutes:run.minutes,page,round:run.round}));
+   put(id,'session_'+run.token,JSON.stringify({day,end:Date.now(),ms:measured.reading,minutes:run.minutes,page,reread,round:run.round}));
    put(id,'touched',day);quiet=false;write(id,null);
-   if(page&&total)advance(id);
+   if(!reread&&page&&total)advance(id);
    document.querySelector('.rlPath')?.scrollIntoView({block:'nearest'})
   })
  }

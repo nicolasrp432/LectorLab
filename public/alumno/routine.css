@@ -149,3 +149,17 @@
  .rlModes button{min-height:42px}
 }
 @media(max-width:378px){.rlTop h1{font-size:22px}.rlTop button{padding:5px}.rlBook strong{font-size:16px}}
+@media(max-width:600px){
+ .rlBook strong{display:-webkit-box;-webkit-line-clamp:2}
+ .rlRoom:not(.rlQuiet) .rlDial{width:min(65%,21vh,210px);margin:13px auto}
+ .rlRoom:not(.rlQuiet) .rlTip{margin-bottom:10px}
+ .rlBook{padding:9px 12px}
+ .rlBook>div{min-width:0}
+}
+@media(max-width:600px) and (max-height:765px){
+ .rlTop small,.rlBook small,.rlBook>div>span{display:none}
+ .rlRoom:not(.rlQuiet) .rlDial{width:clamp(142px,19vh,160px)}
+ .rlRoom:not(.rlQuiet) .rlTimer{padding-top:8px}
+ .rlModes{margin-top:5px}
+ .rlDial span{font-size:9px}
+}

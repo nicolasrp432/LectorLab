@@ -111,3 +111,10 @@ test('a fourth focus round has a 15 minute break. An overdue break adds no readi
   if(i<4){a.advance(5*60000);a.click('next')}
  }
 });
+test('rereading does not overwrite the original page or completed progress',async()=>{
+ const s={...initial(),bk_book01_state:'Terminado',bk_book01_page:'180',bk_book01_progress:'1'};
+ const a=app(s);a.click('open','book01');assert.match(a.html(),/Empezar relectura/);
+ a.click('start');a.advance(10000);a.click('finish');await a.submit({page:'26',note:''});
+ assert.equal(s.bk_book01_page,'180');assert.equal(s.bk_book01_progress,'1');assert.equal(s.bk_book01_revisitPage,'26');
+ assert.match(a.html(),/Relectura · Página 26/);assert.ok(validState(s))
+});

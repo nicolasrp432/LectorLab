@@ -99,3 +99,4 @@ Los modos 25/5 y 50/10 ofrecen 15 minutos de descanso cada cuatro bloques. Tambi
 
 Validar con `node --test tests/library.mjs tests/retention.mjs tests/routine.mjs` y el empaquetado privado.
 
+Los libros terminados conservan su avance con un marcador de relectura independiente (revisitPage).
