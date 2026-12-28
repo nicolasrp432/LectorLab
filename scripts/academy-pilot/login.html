@@ -3,14 +3,15 @@
 <main><img src="/assets/planos/lago.webp" alt=""><section><small>LECTORLAB &nbsp; / &nbsp; ACADEMIA</small><h1>Tu espacio de lectura</h1><p id="message">Abre tu invitación privada en cada dispositivo o escribe aquí el código de acceso.</p><form><input type="password" maxlength="64" required aria-label="Código de acceso" placeholder="Código de acceso" autocomplete="off"><button>Entrar en mi espacio →</button></form></section></main>
 <script>
 const form=document.querySelector('form'), msg=document.querySelector('p');
-const code=location.hash.slice(1);
+const dest=/^#(?:ficha-ll_[a-f0-9]{32}|biblioteca|progreso|dia-\d{1,2})$/.test(location.hash)?location.hash:'';
+const code=dest?'':location.hash.slice(1);
 if(code)history.replaceState(null,'','/'+location.search);
 async function enter(invite){
  form.hidden=true;msg.textContent='Abriendo tu espacio…';
  try{
  const res=await fetch('/api/aula?action=login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite})});
  if(!res.ok)throw Error();
- location.replace('/api/aula'+(location.search==='?biblioteca=1'?'#biblioteca':''))
+ location.replace('/api/aula'+(dest||(location.search==='?biblioteca=1'?'#biblioteca':'')))
  }catch{form.hidden=false;msg.textContent='No pudimos abrir la sesión. Revisa tu enlace de invitación y vuelve a intentarlo.'}
 }
 form.onsubmit=e=>{e.preventDefault();enter(form.querySelector('input').value.trim())};

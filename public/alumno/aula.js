@@ -111,6 +111,7 @@
   return '<p class="eyeline">Biblioteca personal · 52 fichas</p><h1>Mis cuadernos</h1><p>Abre un cuaderno para recuperar tus respuestas o empezar una ficha nueva.</p><div class="journals many">'+books.map(shelf).join('')+'</div>'
  }
  function panel(which){
+  if(which!=='lesson')$('body').querySelector('video')?.pause();
   page=which;
   const old=['lesson','work','progress'].includes(which);
   $('classroom').hidden=!old;$('home').hidden=old;
@@ -182,7 +183,7 @@
 
   $('busy').hidden=true;$('student').hidden=false;header();
   current=days.includes(data.last)?data.last:1;
-  panel(location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')||account?.uid?'library':'home');if(days.includes(requested))go(requested);
+  panel(location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')||account?.uid?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
   library.pull();
   addEventListener('focus',()=>library.pull());
   scrollTo(0,0)

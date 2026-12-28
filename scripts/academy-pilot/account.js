@@ -33,6 +33,24 @@ const account={
   await client.auth.signOut({scope:'local'}).catch(()=>{});
   sessionStorage.removeItem(storageKey);
  },
+ async stats(){
+  await this.token();
+  const uid=this.uid;
+  const {data:profile,error}=await client.from('profiles').select('xp,level').eq('id',uid).maybeSingle();
+  if(error||!profile)throw Error('profile');
+  const times=[];
+  let last=Date.now()-31*86400000;
+  for(;;){
+   const result=await client.from('training_events').select('finished_ms').eq('user_id',uid)
+    .gt('finished_ms',last).order('finished_ms').limit(500);
+   if(result.error)return {profile,times:null};
+   if(!result.data.length)break;
+   times.push(...result.data.map(row=>Number(row.finished_ms)));
+   if(times.at(-1)<=last)throw Error('date');
+   last=times.at(-1);
+  }
+  return {profile,times};
+ },
  async list(){
   await this.token();
   const result=[];

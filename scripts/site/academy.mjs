@@ -24,7 +24,7 @@ export function academy(){
       <div><p class="ac-over">Academia de lectura &nbsp; / &nbsp; Ruta 01</p>
         <h1>Leer con<br><em>criterio.</em></h1>
         <p>Trae un libro y una decisión pendiente. Encuentra la página que te ayuda, explica la idea sin mirar y ponla a prueba esta semana.</p>
-        <div class="ac-actions"><a class="ac-btn" href="#acceso">Mi acceso ↓</a><a href="#practica">Probar un ejercicio</a></div>
+        <div class="ac-actions"><a class="ac-btn" href="#acceso">Mi acceso ↓</a><a href="#practica">Probar un ejercicio</a><a href="https://lectorlab-aula-piloto.vercel.app/api/aula#biblioteca">Entrar con invitación ↗</a></div>
       </div>
       <img src="/assets/peter-reading-cutout.webp" alt="Peter leyendo un libro" width="370" height="463" fetchpriority="high">
     </div></section>
@@ -38,7 +38,7 @@ export function academy(){
     </section>
     <section id="modulos" class="ac-wrap ac-split"><div><p class="ac-over">El recorrido</p><h2>Una pregunta<br><em>por vez.</em></h2>
       <p>Practica entre 12 y 22 minutos por sesión. La primera lectura marca tu punto de partida. En la última trabajas con un texto nuevo.</p>
-      <p>Edición interactiva con clases escritas y ejercicios. Los vídeos se producirán por separado.</p></div>
+      <p>Incluye clases escritas, ejercicios e introducciones visuales de 12 segundos. Las videoclases completas están en preparación.</p></div>
       <div>${outline}<div id="control"><h3>Una semana después</h3><ol>${lesson([28,'La prueba sin pistas',10])}</ol></div></div>
     </section>
     <section class="ac-books" id="cuadernos"><div class="ac-wrap"><p class="ac-over">Material de trabajo</p>

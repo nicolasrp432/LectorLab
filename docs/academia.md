@@ -45,3 +45,12 @@ Pruebas de biblioteca con node --test tests/library.mjs y regresión con npm tes
 En Biblioteca, con una cuenta conectada, abrir Opciones de biblioteca → Importar libros. El formato lectorlab.books.v1 contiene books, una lista de fichas con identificador de origen, title, author, state, total, page, note, questions (pares de pregunta y respuesta) y los campos optativos del resumen. Usar una copia privada y excluir plantillas. Ningún libro o apunte de una persona debe guardarse en el repositorio ni en el despliegue.
 
 La vista previa se calcula a partir de una lectura comprobada del almacenamiento del alumno y de la lista de libros de la cuenta autenticada. La confirmación contrasta de nuevo las dos versiones. Se añaden al catálogo únicamente metadatos de lectura, sin copiar el texto del libro, las respuestas ni la página de Notion. Un título ambiguo o con autor distinto interrumpe el proceso para revisión. Los identificadores son estables por cuenta y los datos previos prevalecen. Si falla el segundo guardado, se puede volver a importar el mismo archivo. Una comprobación posterior lee ambos almacenes antes de indicar que se ha verificado el resultado. Cuando falta el total de páginas, la Academia conserva la última página sin estimar un porcentaje.
+
+## Panel y reproducción
+
+La vista #progreso lee XP y nivel del perfil y cuenta los registros de training_events del propietario por día local. Los días activos corresponden al intervalo elegido. Las pruebas de comprensión y ritmo del curso conservan su propio criterio de validez. Los repasos puntuados siguen el calendario. Las tarjetas libres y la comparación de extractos trabajan en el navegador y no escriben respuestas sin intervención del lector.
+
+Hay 22 introducciones visuales mudas. Se regeneran con Python 3.10+ y FFmpeg mediante `python3 scripts/academy-pilot/intros.py`. Solo contienen consignas originales de muestra. Cuando se publiquen las clases completas, se necesitará un origen protegido para la entrega de vídeo, subtítulos y la actualización de la duración del reproductor. No colocar contenido premium en public.
+
+La ruta de invitación tiene su propio despliegue. El acceso desde LectorApp necesita la invitación en ese navegador y la sesión de la cuenta en esa pestaña. La integración con el pack de pago es independiente.
+

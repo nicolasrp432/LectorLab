@@ -10,7 +10,8 @@ function combineEdits(before,local,remote){
 }
 function studentSync(endpoint,renderChanged,status){
  let owner='',version=0,base={},delay,inFlight=false,queued=false,stopped=false,needsRender=false;
- let pending=false;
+ let pending=false,attempts=0,stage='';
+ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const cacheKey=()=> 'll.criterio.draft.'+owner;
  const changed=()=>Object.keys({...base,...data}).some(k=>base[k]!==data[k]);
  const persist=()=>{
@@ -43,14 +44,17 @@ function studentSync(endpoint,renderChanged,status){
   needsRender=false;renderChanged();
  }
  async function request(body){
+  stage='cuenta';
   const token=await window.lectorAccount?.token();
   const auth=token?{Authorization:'Bearer '+token}:{};
-  const res=await fetch(token?endpoint+'&scope=app':endpoint,{headers:auth,cache:'no-store',credentials:'same-origin',...(body?{
+  stage=body?'guardado':'lectura';
+  const url=token?endpoint+'&scope=app&read='+Date.now():endpoint;
+  const res=await fetch(url,{headers:auth,...(typeof AbortSignal==='undefined'?{}:{signal:AbortSignal.timeout(14000)}),cache:'no-store',credentials:'same-origin',...(body?{
    method:'POST',headers:{...auth,'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:JSON.stringify(body).length<24000
   }:{})});
   if([401,403].includes(res.status))throw Error('session');
   if(res.status===422||res.status===413)throw Error('size');
-  if(!res.ok&&res.status!==409)throw Error('connection');
+  if(!res.ok&&res.status!==409)throw Error('http '+res.status);
   const r=await res.json();
   return {r,collision:res.status===409};
  }
@@ -58,6 +62,7 @@ function studentSync(endpoint,renderChanged,status){
   if(e.message==='session'){stopped=true;status(window.lectorAccount?.uid?'Sesión caducada · vuelve a entrar':'Abre tu enlace de nuevo','warn')}
   else if(e.message==='size')status('Sin guardar · exporta tus notas','warn');
   else status(pending?'Cambios pendientes':'Sin conexión','warn');
+  if(window.lectorAccount?.uid&&!stopped&&e.message!=='size')status('Reintentar · '+stage+' '+(e.message.startsWith('http')?e.message.slice(5):''),'warn');
  }
  async function run(refresh=false){
   if(stopped||!owner)return;
@@ -67,7 +72,15 @@ function studentSync(endpoint,renderChanged,status){
    if(changed()){
     const snapshot={...data};
     const {r,collision}=await request({owner,version,data:snapshot});
-    if(collision){receive(r.retry?(await request()).r:r)}
+    if(collision){
+     const latest=r.retry?(await request()).r:r;
+     if(latest.version===version){
+      attempts++;status('Comprobando versión '+version+' · '+(r.retry?'copia':'sesión'),'warn');
+      if(attempts<3){clearTimeout(delay);delay=setTimeout(()=>run(true),1200*attempts)}
+      return
+     }
+     attempts=0;receive(latest)
+    }
     else{
      if(r.owner!==owner)throw Error('session');
      base=snapshot;version=r.version;persist();
@@ -100,7 +113,8 @@ function studentSync(endpoint,renderChanged,status){
   setInterval(()=>{if(!document.hidden){paint();run(true)}},document.body.dataset.host==='piloto'?18000:90000);
  }
  return {start,refresh:()=>run(true),async verified(){
-  if(inFlight||stopped)throw Error('Espera a que termine la sincronización.');
+  for(let i=0;inFlight&&i<80;i++)await pause(150);
+  if(inFlight||stopped)throw Error('Pendiente de '+stage+'. Reintenta en unos segundos.');
   clearTimeout(delay);await run(true);
   if(changed()||stopped)throw Error('Hay cambios pendientes. Vuelve a intentarlo.');
   const {r}=await request();

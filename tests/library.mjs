@@ -125,3 +125,35 @@ test('anonymous import, author ambiguity and invalid pagination never overwrite 
  await assert.rejects(importer(invalid,{},[],'a',dateOf));
  assert.equal(Object.keys(old).length,2)
 });
+
+test('only non-archived material enables free practice and comparisons',()=>{
+ const state={bk_book01_title:'Uno',bk_book02_title:'Dos',bk_book02_state:'Archivado'};
+ const {lib}=model(state);
+ assert.doesNotMatch(lib.render(),/data-lib="cards"/);
+ state.bk_book01_summary='Recordar con ejemplos';
+ state.bk_book02_summary='Explicar con ejemplos';
+ assert.match(lib.render(),/data-lib="cards"/);
+ assert.doesNotMatch(lib.render(),/data-lib="compare"/);
+ state.bk_book02_state='Terminado';
+ assert.match(lib.render(),/data-lib="compare"/)
+});
+
+test('activity sums local calendar days and keeps zero days visible',async()=>{
+ const code=await readFile(new URL('../public/alumno/studio.js',import.meta.url),'utf8');
+ const training={lastElementChild:{}},ui={training,activeDays:{},body:{}};
+ const now=Date.now(),before=new Date();before.setDate(before.getDate()-12);
+ const ctx={window:{lectorAccount:{uid:'demo',stats:async()=>({profile:{xp:150,level:2},times:[now,now,before.getTime()]})}},
+  data:{done1:true},days:[1,2],books:[],modules:[],valid:()=>false,score:()=>'—',dashboard(){},E:String,$:k=>ui[k]};
+ runInNewContext(code,ctx);
+ ctx.window.showProgress();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.match(training.innerHTML,/150/);
+ assert.match(training.lastElementChild.innerHTML,/2 ejercicios/);
+ assert.match(training.lastElementChild.innerHTML,/0 ejercicios/);
+ assert.equal(ui.activeDays.textContent,'1');
+ training.lastElementChild.onclick({target:{closest:()=>({dataset:{period:'30'}})}});
+ assert.equal(ui.activeDays.textContent,'2');
+ assert.match(training.lastElementChild.innerHTML,/3 ejercicios/);
+ assert.match(ui.body.innerHTML,/1 de 2/);
+});
+

@@ -8,6 +8,9 @@ export function classroom(edition, pilot=false){
    .replace("writeNotes(lines);download", "writeNotes(lines);window.bookLines?.(lines);download")
    .replace('data=v.data;go(', "data=v.data;window.migrateBook?.();save();go(")
    .replace('en el navegador. ¿Importarla?', 'sincronizadas. ¿Importarla?')
+   .replace("if(!current){dashboard();return}", "if(!current){window.showProgress();return}")
+   .replace("$('body').innerHTML=body+related(n);", "$('body').innerHTML=body+related(n);window.mountLesson(n);")
+   .replace("if(k.startsWith('done'))nav()", "if(k.startsWith('done')){nav();window.lessonRoute(current)}")
    .replace('current=n;if(n)data.last=n;', "window.panel?.(n?'lesson':'progress');opened=null;current=n;if(n)data.last=n;")
    .replace('opened=[i,j];nav();',"window.panel?.('work');opened=[i,j];nav();")
    .replace('opened=null;nav();',"window.panel?.('books');opened=null;nav();")
@@ -19,7 +22,7 @@ export function classroom(edition, pilot=false){
  return `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <title>Mi espacio · Academia de LectorLab</title>
  <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
- <link rel="icon" href="/assets/mark.svg"><style>${styles}</style><link rel="stylesheet" href="/alumno/aula.css"><link rel="stylesheet" href="/alumno/library.css">
+ <link rel="icon" href="/assets/mark.svg"><style>${styles}</style><link rel="stylesheet" href="/alumno/aula.css"><link rel="stylesheet" href="/alumno/library.css"><link rel="stylesheet" href="/alumno/studio.css">
  <body data-host="${pilot?'piloto':'tienda'}">
  <div id="top"></div><div id="busy" role="status">Abriendo tu espacio…</div>
  <div id="student" hidden>
@@ -36,7 +39,7 @@ export function classroom(edition, pilot=false){
  </dialog></div>
  <div id="dock"></div><div id="notice" role="status" hidden></div></div>
  <div id="msg" role="status" hidden></div><script>${script}</script>
- <script src="/alumno/sync.js"></script>${pilot?'<script src="/alumno/account.js"></script>':''}<script src="/alumno/transfer.js"></script><script src="/alumno/library.js"></script><script src="/alumno/aula.js"></script></body></html>`;
+ <script src="/alumno/sync.js"></script>${pilot?'<script src="/alumno/account.js"></script>':''}<script src="/alumno/transfer.js"></script><script src="/alumno/library.js"></script><script src="/alumno/studio.js"></script><script src="/alumno/aula.js"></script></body></html>`;
 }
 
 export function validState(data,limit=650000){
@@ -54,5 +57,5 @@ export async function classHeaders(text){
  const raw=text.split('<script>')[1].split('</script>')[0];
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
  const tag=btoa(String.fromCharCode(...new Uint8Array(hash)));
- return {...studentHeaders,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'self' 'sha256-"+tag+"'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://bxrofvzuvjxefpjcplof.supabase.co https://covers.openlibrary.org; connect-src 'self' https://bxrofvzuvjxefpjcplof.supabase.co; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"};
+ return {...studentHeaders,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'self' 'sha256-"+tag+"'; style-src 'self' 'unsafe-inline'; media-src 'self'; font-src 'self' data:; img-src 'self' data: https://bxrofvzuvjxefpjcplof.supabase.co https://covers.openlibrary.org; connect-src 'self' https://bxrofvzuvjxefpjcplof.supabase.co; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"};
 }

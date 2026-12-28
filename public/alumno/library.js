@@ -106,7 +106,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   <p id="appStatus" role="status">${E(appState)}</p>
   ${all.length?`<div class="libTools"><div class="libSearch">${ico('search')}<input id="findTitle" type="search" aria-label="Buscar en la biblioteca" placeholder="Título, autor o apunte" value="${E(query)}"></div><div class="libFilter">${ico('filter')}<select id="bookFilter" aria-label="Estado de lectura">${['Todos',...states].map(st=>`<option value="${st}" ${filter===st?'selected':''}>${st}</option>`).join('')}</select></div>
   <div class="viewOptions">${compact('style','Portadas','grid','grid',view==='grid')}${compact('style','Lista','list','list',view==='list')}</div></div>`:''}
-  <div id="titles">${results()}</div></div>`;
+  ${studyStrip()}<div id="titles">${results()}</div></div>`;
  }
  const input=(f,title,hint='',type='text',extra='')=>`<label>${title}<input type="${type}" data-key="${key(current,f)}" placeholder="${E(hint)}" value="${E(get(f))}" ${extra}></label>`;
  const area=(f,title,hint='',rows=3)=>`<label>${title}<textarea rows="${rows}" maxlength="30000" data-key="${key(current,f)}" placeholder="${E(hint)}">${E(get(f))}</textarea></label>`;
@@ -176,7 +176,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   <div class="shelfProgress">${meter(current)}<b id="bookPercent">${amount(current)}</b></div>
   ${options('state','Estado',states)}</div></aside>
   <div class="pages"><p id="appStatus" role="status">${E(appState)}</p><div class="pageTabs">${tabs.map((t,i)=>btn('tab',t,i,i===tab?'chosen':'')).join('')}</div>
-  <section class="sheet leafPage">${[plan,notes,summary,practice][tab]()}</section></div></div></div>`;
+  ${studyStrip(current)}<section class="sheet leafPage">${[plan,notes,summary,practice][tab]()}</section></div></div></div>`;
  }
  const render=()=>ids().includes(current)?detail():shelf();
  function editor(id){
@@ -329,7 +329,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   })
  }
  async function start(){
-  if(jump&&!account?.uid)status('Para abrir tu ficha, conecta tu cuenta de LectorApp.');
+  if(jump&&account&&!account.uid){status('Conecta LectorApp para abrir tu ficha.');setTimeout(login,0)}
   if(account?.uid){
    if(sessionStorage.getItem('ll.copyFromInvitation')===account.uid){
     sessionStorage.removeItem('ll.copyFromInvitation');
@@ -405,8 +405,104 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   });
  }
 
+ // Build practice material on this device. Nothing is sent to an external model.
+ const studyIds=()=>ids().filter(id=>val(id,'state')!=='Archivado');
+ const source=id=>[val(id,'take'),val(id,'summary'),...entries(id,'note').map(n=>val(id,'note_'+n))].filter(Boolean).join('\n');
+ function studyStrip(book){
+  const pool=book?[book]:studyIds(),ready=pool.filter(id=>source(id)||entries(id,'ask').length);
+  if(!ready.length)return '';
+  return `<div class="labStrip">${btn('cards',ico('repeat')+'Tarjetas',book||'')}${studyIds().filter(id=>source(id)).length>1&&(!book||source(book))?btn('compare',ico('library')+'Conectar ideas',book||''):''}</div>`
+ }
+ function cards(book){
+  const pool=book?[book]:studyIds(),deck=[];
+  for(const id of pool){
+   const push=(q,a)=>{if(a.trim()&&!deck.some(c=>c.id===id&&c.a===a))deck.push({id,q,a})};
+   for(const n of entries(id,'ask'))push(val(id,'ask_'+n),val(id,'answer_'+n));
+   push('¿Qué idea te llevaste de este libro?',val(id,'take')||val(id,'summary'));
+   entries(id,'note').forEach((n,i)=>{
+    const text=val(id,'note_'+n),ref=val(id,'ref_'+n);
+    const line=text.split(/\n+|(?<=[.!?])\s+/).find(t=>t.length>36&&t.length<220&&!/https?:|@/.test(t));
+    const term=line?.match(/\p{L}{6,}/gu)?.sort((a,b)=>b.length-a.length)[0];
+    const hint=term?'Completa la idea · '+line.replaceAll(term,'______'):'¿Qué recuerdas de '+(ref&&!ref.startsWith('Notion')?ref:'tu apunte '+(i+1))+'?';
+    push(hint,term?line+'\n\n'+text.replace(line,'').trim():text)
+   })
+  }
+  if(!deck.length)return;
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  const total=deck.length;
+  let remembered=0;
+  modal.showModal();
+  function draw(){
+   const card=deck.shift();
+   modal.innerHTML=`<button class="x" aria-label="Cerrar" data-lib="close">×</button><small>Práctica libre · ${total-deck.length} / ${total}</small>`;
+   if(!card){
+    modal.insertAdjacentHTML('beforeend',`<h2>${remembered} de ${total} recordadas</h2><p>Tu calendario de repasos sigue igual.</p>${btn('close','Terminar','','primary')}`);return
+   }
+   const {id,q,a}=card;
+   modal.insertAdjacentHTML('beforeend',`<h2>${E(val(id,'title'))}</h2><button class="flash"><span>${E(q)}</span><small>Ver respuesta ↻</small></button>
+    <div class="statHead" hidden><button class="retry">Otra vez</button><button class="ok primary">La recordé ✓</button></div><p><button class="skip">Saltar →</button></p>`);
+   const flash=modal.querySelector('.flash');
+   flash.focus();
+   flash.onclick=()=>{
+    const back=flash.classList.toggle('on');
+    flash.innerHTML=back?`<small>Tu apunte · Volver ↻</small>${E(a)}`:`<span>${E(q)}</span><small>Ver respuesta ↻</small>`;
+    flash.scrollTop=0;flash.nextElementSibling.hidden=!back;
+   };
+   modal.querySelector('.retry').onclick=()=>{deck.push(card);draw()};
+   modal.querySelector('.ok').onclick=()=>{remembered++;draw()};
+   modal.querySelector('.skip').onclick=draw;
+   modal.scrollTop=0;
+  }
+  draw()
+ }
+ function compare(book){
+  const stop=new Set('siempre sobre cuando ahora todos todas hasta entre donde desde porque estan hacer mucho puede persona personas tienen tienes podemos mismo tener ejemplo tener tambien veces mejor nuestra nuestro puedes estas hacia entonces tanto parte libro autor pagina notas apuntes resumen lectura ideas aprender titulo quiero respuesta pregunta notion informacion personal clave ejemplo importante capitulo libros fecha estado nuevo primera antes forma manera accion despues poder mismo misma otros otras tiene tiempo quien cada nunca deberia siendo hacer cosas hacer cualquier valoraciones valoracion revisitar original texto'.split(' '));
+  const sources=studyIds().map(id=>({id,raw:source(id)})).filter(s=>s.raw);
+  const index=new Map(),pairs=[];
+  for(const s of sources){
+   s.words=new Map();
+   for(const [w] of s.raw.matchAll(/\p{L}{5,}/gu)){
+    const k=normalize(w);
+    if(stop.has(k))continue;
+    if(!s.words.has(k))index.set(k,(index.get(k)||0)+1);
+    s.words.set(k,{w,count:(s.words.get(k)?.count||0)+1})
+   }
+  }
+  for(const [i,a] of sources.entries())for(const b of sources.slice(i+1)){
+   if(book&&book!==a.id&&book!==b.id)continue;
+   const matches=[...a.words.keys()].filter(k=>b.words.has(k)).map(k=>({k,rank:(1+Math.min(a.words.get(k).count,b.words.get(k).count))/index.get(k)})).sort((x,y)=>y.rank-x.rank);
+   pairs.push({a,b,k:matches[0]?.k,rank:matches[0]?.rank||0})
+  }
+  if(!pairs.length)return;
+  pairs.sort((a,b)=>b.rank-a.rank);
+  let page=0;
+  modal.showModal();
+  function draw(){
+   const {a,b,k}=pairs[page];
+   const excerpt=s=>{
+    const lines=s.raw.split(/\n+|(?<=[.!?])\s+/);
+    const line=lines.find(l=>k&&normalize(l).includes(k))||lines[0];
+    const start=Math.max(0,normalize(line).indexOf(k)-100);
+    return `<div class="compare"><button>${E(val(s.id,'title'))} ↗</button><p class="pairNote">${start?'…':''}${E(line.slice(start,start+360))}${line.length>start+360?'…':''}</p></div>`
+   };
+   modal.innerHTML=`<button class="x" aria-label="Cerrar" data-lib="close">×</button><small>Conectar ideas · ${page+1} / ${pairs.length}</small><h2>${k?'En común · '+E(a.words.get(k).w.toLowerCase()):'Dos perspectivas'}</h2>${excerpt(a)+excerpt(b)}<p>¿En qué situación aplicarías una idea y descartarías la otra?</p>
+   <div class="statHead">${pairs.length>1?'<button class="morePair">Otro par →</button>':''}<button class="primary">Crear repaso</button></div>`;
+   modal.querySelectorAll('.compare button').forEach((el,i)=>el.onclick=()=>{modal.close();change(1,i?b.id:a.id)});
+   const next=modal.querySelector('.morePair');
+   if(next)next.onclick=()=>{page=(page+1)%pairs.length;draw()};
+   modal.querySelector('.primary').onclick=()=>{
+    modal.close();current=book||a.id;
+    const other=current===a.id?b.id:a.id;
+    change(3,current);
+    question('','¿Cómo se relaciona '+val(current,'title')+' con '+val(other,'title')+(k?' en torno a «'+a.words.get(k).w.toLowerCase()+'»':'')+'?')
+   };
+   modal.scrollTop=0
+  }
+  draw()
+ }
+
  const actions={
-  import:importBooks,
+  cards,compare,import:importBooks,
   attach,
   new:()=>editor(''),edit:()=>editor(current),open:id=>change(val(id,'state')==='Terminado'?2:0,id),
   account:()=>document.querySelector('[data-profile]').click(),

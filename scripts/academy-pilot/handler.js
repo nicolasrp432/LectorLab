@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {get,put} from '@vercel/blob';
+import {get,put,head} from '@vercel/blob';
 import {classroom,validState,studentHeaders,classHeaders} from '../lib/student.js';
 import {appOwner} from '../lib/identity.js';
 import {edition} from '../lib/book.js';
@@ -45,17 +45,20 @@ export default async function handle(req,res){
  }
  const path='academy/v1/'+owner+'.json';
  try {
+  const metadata=req.method==='POST'&&req.body?.version>0?await head(path):null;
   const {tag,version,data}=await snapshot(path);
   if(req.method==='GET')return json(200,{owner,version,data});
   if(req.body?.owner!==owner)return json(403,{error:'account'});
   if(req.body.version!==version)return json(409,{owner,version,data});
   if(!validState(req.body.data,3400000))return json(422,{error:'input'});
   const next={version:version+1,data:req.body.data};
-  if(version&&!tag)return json(503,{error:'consistency'});
-  await put(path,JSON.stringify(next),{access:'private',contentType:'application/json',addRandomSuffix:false,...(tag?{allowOverwrite:true,ifMatch:tag}:{allowOverwrite:false})});
+  if(version&&(!metadata?.etag||!tag))return json(503,{error:'consistency'});
+  const canon=s=>String(s).replace(/^W\//,'').replaceAll('"','');
+  if(tag&&canon(tag)!==canon(metadata.etag)){console.warn('etag mismatch');return json(409,{retry:true})}
+  await put(path,JSON.stringify(next),{access:'private',contentType:'application/json',addRandomSuffix:false,...(tag?{allowOverwrite:true,ifMatch:metadata.etag}:{allowOverwrite:false})});
   return json(200,{owner,version:next.version});
  }catch(err){
-  if(/Precondition|already exists/i.test(err.name+' '+err.message))return json(409,{retry:true});
+  if(/Precondition|already exists/i.test(err.name+' '+err.message)){console.warn('conflicto al guardar',err.name,/already exists/i.test(err.message)?'exists':'precondition');return json(409,{retry:true})}
   console.error('aula',err.name);return json(503,{error:'sync'})
  }
 }

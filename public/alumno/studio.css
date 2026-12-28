@@ -1,0 +1,80 @@
+#classroom[data-mode=progress] #body{max-width:none}
+.statHead,.courseStat,.metrics,.steps,.skill{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.statHead h1{margin:0}
+.statHead a,.statHead span,.statHead b,.statHead button{font-size:14px}
+.insights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0}
+.statBox{padding:clamp(18px,2.2vw,32px);border:1px solid var(--line);border-radius:24px;background:white;font-variant-numeric:tabular-nums}
+.deep{background:radial-gradient(ellipse at top right,#347158,transparent 70%),#112f29;color:#f6f2de;position:relative}
+.deep small,.deep h2,.deep button{color:inherit}
+.courseStat{justify-content:flex-start;gap:7%;margin:24px 0}
+.courseStat h2{margin:0;font:500 clamp(26px,3vw,46px)/1.2 var(--serif)}
+.wheel{display:grid;place-items:center;width:34%;max-width:146px;aspect-ratio:1;border-radius:100%;background:conic-gradient(#d5f182 var(--pct),#ffffff22 0);font:500 clamp(24px,3vw,42px)/1 var(--serif)}
+.wheel strong{aspect-ratio:1;display:grid;place-items:center;background:#173c31;border-radius:inherit;width:85%}
+.steps{gap:6px}
+.steps button,.under,button.skill,.activity button{background:none;border:none;padding:0}
+.steps button{display:grid;flex:1;font-size:12px}
+.steps span{display:flex;gap:2px}
+.steps i{height:8px;flex:1;border-radius:2px;background:#ffffff33}
+.steps i.lit,.steps button:hover i{background:#d5f182}
+.under{text-decoration:underline;text-underline-offset:4px}
+.metrics{margin:18px 0 24px;align-items:start}
+.metrics div{display:grid;flex:1;gap:4px}
+.metrics strong{font:500 clamp(31px,3vw,44px)/1.1 var(--serif);letter-spacing:-.04em}
+.metrics span,.activity span{font-size:13px;color:var(--soft)}
+button.skill{width:100%;border-radius:0;border-bottom:1px solid var(--line);min-height:53px;font-size:15px}
+.skill:last-child{border:0}
+.skill b{color:var(--green)}
+button.skill:hover{background:var(--paper)}
+.activity .statHead button{border-radius:10px;font-size:12px;min-height:36px;padding:4px 9px}
+.activity [aria-pressed=true]{background:var(--sage)}
+.columns{display:flex;gap:4px;height:80px;margin:9px 0;background:repeating-linear-gradient(0deg,#edf0e9 0 1px,transparent 1px 25px)}
+.columns button{flex:1;align-items:end;min-width:0;height:100%}
+.columns i{background:#398467;width:80%;max-width:38px;border-radius:6px 6px 0 0;box-shadow:0 2px #b4c6ba}
+.columns button:hover i,.columns button:focus i{background:#cf7548;box-shadow:0 3px #cf7548}
+#classroom[data-mode=lesson] .tools{display:none}
+#classroom[data-mode=lesson] main{padding-top:0;grid-template-columns:minmax(210px,25%) minmax(0,1fr)}
+#classroom[data-mode=lesson] #body{margin-top:0}
+#route details{border:none;background:none;border-bottom:1px solid var(--line);padding:10px 0;margin:0;border-radius:0}
+#route summary{padding:8px 0;font:600 14px/1.35 var(--sans)}
+#route button{font-size:13px;margin:5px 0}
+#route progress{margin-bottom:15px;accent-color:var(--green)}
+.theater{position:relative;overflow:hidden;border-radius:22px;aspect-ratio:16/9;background:#12382e;margin:12px auto;box-shadow:0 8px 22px #12382e15}
+.theater video{width:100%;height:100%;display:block;object-fit:cover}
+button.playCover{position:absolute;inset:0;width:100%;height:100%;padding:6%;border:none;border-radius:0;text-align:left;display:flex;flex-direction:column;justify-content:center;align-items:start;background:linear-gradient(90deg,#0d2928ee,#0d29282a);color:white;gap:6%}
+.playCover strong{font:500 clamp(24px,4vw,54px)/1.05 var(--serif);max-width:80%;text-wrap:balance;letter-spacing:-.035em}
+.playCover span{letter-spacing:.13em;font-size:clamp(10px,1vw,13px)}
+.playCover i{width:clamp(44px,5vw,68px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#d5f182;color:#19392f;font:20px/1 var(--sans);transition:transform .2s}
+.playCover:hover i{transform:scale(1.07)}
+.sessionLine{margin:14px 0}
+#body .sessionLine+ h2{font-size:1.75rem}
+.labStrip{display:flex;gap:10px;align-items:center;margin:14px 0}
+.labStrip button{padding:14px 18px;border-radius:17px;border:none;gap:10px;background:#e6ede1;color:var(--green);min-height:58px}
+.labStrip button:first-child{background:#164b3c;color:white}
+.labStrip button:hover{box-shadow:0 3px 12px #164b3c25}
+#book-modal .flash{border:0;border-radius:18px;padding:22px;background:#153e32;color:#fff9e9;display:grid;align-content:center;gap:16px;justify-items:start;text-align:left;width:100%;min-height:225px;margin:10px 0 18px;font:500 24px/1.25 var(--serif)}
+#book-modal .flash small{color:#dcf4ac;font:600 12px/1.4 var(--sans)}
+#book-modal .flash.on{background:#f2efe4;color:var(--ink);font:450 17px/1.5 var(--sans);white-space:pre-wrap;max-height:42vh;overflow:auto;align-content:start}
+#book-modal .flash.on small{color:var(--green)}
+#book-modal .pairNote{white-space:pre-wrap;overflow:auto;max-height:17vh;margin:5px 0 16px}
+#book-modal .compare{padding:16px;background:var(--sage);border-radius:15px;margin:14px 0}
+#book-modal .compare button{padding:0 8px;text-align:left;background:none;border:none;justify-content:start}
+@media(max-width:850px){
+.insights{grid-template-columns:1fr}
+#classroom[data-mode=lesson] .tools{display:flex;margin-bottom:12px}
+#classroom[data-mode=lesson] .tools button,#classroom[data-mode=lesson] #route{display:none}
+#classroom[data-mode=lesson] main{display:block}
+.theater{border-radius:15px}
+.labStrip button{flex:1;padding:10px 6px;font-size:13px;gap:5px}
+.sessionLine b,.sessionLine button{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.playCover:hover i{transform:none}}
+button.playCover{background:linear-gradient(90deg,#0d2928ef,#0d29283b),url(/assets/planos/lago.webp) center/cover}
+.statHead a{color:var(--green);text-underline-offset:4px}
+.steps button{justify-items:stretch}
+#book-modal .flash{max-height:48vh;overflow:auto;overflow-wrap:anywhere}
+#book-modal .flash span{font-size:clamp(18px,4vw,23px)}
+@media(max-width:500px){
+ .playCover strong{max-width:100%;font-size:clamp(19px,6vw,27px)}
+ .steps{gap:4px}
+ .statBox .metrics span{font-size:12px}
+}
