@@ -36,7 +36,7 @@ export function classroom(edition, pilot=false){
  </dialog></div>
  <div id="dock"></div><div id="notice" role="status" hidden></div></div>
  <div id="msg" role="status" hidden></div><script>${script}</script>
- <script src="/alumno/sync.js"></script>${pilot?'<script src="/alumno/account.js"></script>':''}<script src="/alumno/library.js"></script><script src="/alumno/aula.js"></script></body></html>`;
+ <script src="/alumno/sync.js"></script>${pilot?'<script src="/alumno/account.js"></script>':''}<script src="/alumno/transfer.js"></script><script src="/alumno/library.js"></script><script src="/alumno/aula.js"></script></body></html>`;
 }
 
 export function validState(data,limit=650000){

@@ -39,3 +39,9 @@ La función del piloto comprueba la invitación y valida el usuario confirmado e
 El piloto usa la variable EXPO_PUBLIC_SUPABASE_ANON_KEY del cliente público de LectorApp, la lista AULA_INVITES y el almacén privado anterior. Compilar la carpeta de salida con npm run build para generar account.js. Nunca introducir una clave de servicio. El límite del estado del piloto es de 3,4 MB, incluidas las miniaturas. La variante de tienda continúa vinculada al pedido y no activa la conexión al perfil del piloto.
 
 Pruebas de biblioteca con node --test tests/library.mjs y regresión con npm test. La validación con una cuenta real debe incluir dos dispositivos, avance en ambas direcciones y cierre de sesión.
+
+## Migración de libros
+
+En Biblioteca, con una cuenta conectada, abrir Opciones de biblioteca → Importar libros. El formato lectorlab.books.v1 contiene books, una lista de fichas con identificador de origen, title, author, state, total, page, note, questions (pares de pregunta y respuesta) y los campos optativos del resumen. Usar una copia privada y excluir plantillas. Ningún libro o apunte de una persona debe guardarse en el repositorio ni en el despliegue.
+
+La vista previa se calcula a partir de una lectura comprobada del almacenamiento del alumno y de la lista de libros de la cuenta autenticada. La confirmación contrasta de nuevo las dos versiones. Se añaden al catálogo únicamente metadatos de lectura, sin copiar el texto del libro, las respuestas ni la página de Notion. Un título ambiguo o con autor distinto interrumpe el proceso para revisión. Los identificadores son estables por cuenta y los datos previos prevalecen. Si falla el segundo guardado, se puede volver a importar el mismo archivo. Una comprobación posterior lee ambos almacenes antes de indicar que se ha verificado el resultado. Cuando falta el total de páginas, la Academia conserva la última página sin estimar un porcentaje.

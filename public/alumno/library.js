@@ -1,5 +1,5 @@
 // Keys are flat so two devices may update different notes independently.
-function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,finish}){
+function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,finish}){
  const account=window.lectorAccount;
  const jump=location.hash.match(/^#ficha-(ll_[a-f0-9]{32})$/)?.[1];
  function openLinked(){
@@ -29,7 +29,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,finish}){
  let jumped=false,current='',tab=0,query='',filter='Todos',view='grid',attempt='',busy=false,appState='',lastPull=0;
  const get=f=>val(current,f);
  const btn=(act,label,value='',cl='')=>`<button type="button" class="${cl}" data-lib="${act}" data-id="${E(value)}">${label}</button>`;
- const change=(act,target='')=>{current=target;tab=act;attempt='';show()};
+ const change=(act,target='')=>{if(appState.startsWith('Importación verificada'))appState='';current=target;tab=act;attempt='';show()};
  const reset=()=>{current='';attempt='';query='';filter='Todos'};
  const modal=document.createElement('dialog');modal.id='book-modal';document.body.append(modal);
  function dialog(title,form,submit,handler){
@@ -38,7 +38,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,finish}){
   modal.querySelector('form').onsubmit=async e=>{
    e.preventDefault();const button=e.submitter||modal.querySelector('.primary'),form=e.currentTarget;
    const args=Object.fromEntries(new FormData(form));button.disabled=true;
-   try{await handler(args);modal.close()}
+   try{if(await handler(args)!==false)modal.close()}
    catch(err){form.querySelector('[role=alert]').textContent=err.message||'Vuelve a intentarlo.'}
    finally{button.disabled=false}
   };
@@ -67,9 +67,24 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,finish}){
   if(!account)return '';
   return `<div class="appCard"><b>${account.uid?'LectorApp · '+E(account.name):'Conecta tu perfil de LectorApp'}</b><p>${account.uid?'Tus apuntes están vinculados a tu cuenta. '+E(appState):'Recupera los libros y el avance de tu cuenta.'}</p>${account.uid?btn('leave','Salir de LectorApp'):btn('login','Conectar LectorApp')}</div>`;
  }
+ const glyphs={
+ plus:'M12 5v14M5 12h14', search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5',
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ list:'M4 5h2v2H4zM10 6h10M4 11h2v2H4zM10 12h10M4 17h2v2H4zM10 18h10',
+ back:'m10 5-7 7 7 7M3 12h18',dots:'M4 12h.2M12 12h.2M20 12h.2',
+ download:'M4 17v4h16v-4M12 3v12m-5-5 5 5 5-5',
+ upload:'M4 17v4h16v-4M12 16V3m-5 5 5-5 5 5',
+ filter:'M3 6h8m4 0h6M3 18h3m4 0h11M11 4v4h4V4zM6 16v4h4v-4z',
+ notes:'M4 3h16v15l-4 3H4zM8 8h8M8 12h5M15 21v-5h5'
+ };
+ const ico=name=>glyphs[name]?`<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name==='dots'?3.4:1.75}" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[name]}"/></svg>`:icon(name,18);
+ const compact=(act,label,img,v='',on=false)=>`<button type="button" class="sq${on?' chosen':''}" aria-label="${label}" title="${label}" data-lib="${act}" data-id="${v}">${ico(img)}</button>`;
+ const more=(label,inside)=>`<details class="more"><summary aria-label="${label}" title="${label}">${ico('dots')}</summary><div class="fly">${inside}</div></details>`;
+ const fold=(title,inside,open=false)=>`<details class="fold" ${open?'open':''}><summary>${title}${ico('down')}</summary><div>${inside}</div></details>`;
+ const amount=id=>val(id,'page')&&!val(id,'total')?'Pág. '+number(val(id,'page')):pct(id)+' %';
  function tile(id){
-  const notes=entries(id,'note').length;
-  return btn('open',`<span class="bookArt">${picture(id)}</span><span class="bookMeta"><small>${E(val(id,'state'))} · ${pct(id)} %</small><strong>${E(val(id,'title'))}</strong><span>${E(val(id,'author'))}</span>${meter(id)}<span>${E(val(id,'take')||val(id,'question')||val(id,'area')||'Prepara tu plan')}</span><span class="sourceTag">${notes} apunte${notes===1?'':'s'} ${val(id,'remote')?' · LectorApp':''}</span></span>`,id,'titleTile')
+  const n=entries(id,'note').length,state=val(id,'state'),done=state==='Terminado';
+  return btn('open',`<span class="bookArt">${picture(id)}${done?'<span class="finishMark">'+ico('check')+'</span>':''}</span><span class="bookMeta"><strong>${E(val(id,'title'))}</strong><span>${E(val(id,'author'))}</span><span class="numbers">${E(state)}${n?`<span aria-label="${n} apunte${n===1?'':'s'}">${ico('notes')} ${n}</span>`:''}${state==='Leyendo'||state==='En pausa'?'<b>'+amount(id)+'</b>':''}</span>${state==='Leyendo'&&(!val(id,'page')||val(id,'total'))?meter(id):''}</span>`,id,'titleTile')
  }
  function matches(){
   const term=normalize(query);
@@ -81,13 +96,16 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,finish}){
   return list.length?`<div class="volumes ${view}">${list.map(tile).join('')}</div>`:`<p class="sheet">No hay coincidencias. ${btn('reset','Ver mis libros')}</p>`;
  }
  function shelf(){
-  const all=ids(),count=st=>all.filter(i=>val(i,'state')===st).length;
+  const all=ids(),count=all.filter(i=>val(i,'state')!=='Archivado').length;
   const due=schedule().filter(r=>r.date<=date(today())).length;
-  return `<div class="lib"><div class="welcome"><div><small>Mis lecturas · ${all.length-count('Archivado')} libro${all.length-count('Archivado')===1?'':'s'}</small><h1>Mi biblioteca</h1></div>${btn('new','＋ Añadir libro','','primary')}</div>
-  <div class="libStats"><span><b>${count('Leyendo')}</b> en lectura</span><span><b>${count('Terminado')}</b> terminados</span><button data-view="repeat">${icon('repeat',17)} ${due} repaso${due===1?'':'s'} hoy</button>
-  ${account?btn(account.uid?'account':'login',icon('cloud',18)+(account.uid?'LectorApp · '+E(account.name):'Conectar LectorApp'),'','appLink'):''}</div>
-  <div id="appStatus" role="status">${E(appState)}</div>
-  ${all.length?`<div class="libTools"><input id="findTitle" type="search" aria-label="Buscar en la biblioteca" placeholder="Buscar por título, autor, idea o apunte…" value="${E(query)}"><select id="bookFilter" aria-label="Estado de lectura">${['Todos',...states].map(st=>`<option value="${st}" ${filter===st?'selected':''}>${st==='Todos'?'Todos los estados':st}</option>`).join('')}</select>${btn('style',view==='grid'?'Lista':'Portadas')}</div>`:''}
+  const controls=account?.uid?btn('account',ico('cloud')+E(account.name))+btn('import',ico('upload')+'Importar libros'):btn('account',ico('pen')+'Mi perfil');
+  return `<div class="lib"><div class="libHead"><div><h1>Biblioteca <sup>${count}</sup></h1></div><div class="headButtons">
+  ${due?`<button class="dueNow" data-view="repeat">${ico('repeat')} ${due} hoy</button>`:''}
+  ${all.length?btn('new',ico('plus')+'Añadir','','primary'):account&&!account.uid?btn('login',ico('cloud')+'Conectar LectorApp','','appLink'):''}${account?.uid||all.length?more('Opciones de biblioteca',controls):''}</div></div>
+  ${all.length&&account&&!account.uid?btn('login',icon('cloud',16)+'Conectar LectorApp','','appLink'):''}
+  <p id="appStatus" role="status">${E(appState)}</p>
+  ${all.length?`<div class="libTools"><div class="libSearch">${ico('search')}<input id="findTitle" type="search" aria-label="Buscar en la biblioteca" placeholder="Título, autor o apunte" value="${E(query)}"></div><div class="libFilter">${ico('filter')}<select id="bookFilter" aria-label="Estado de lectura">${['Todos',...states].map(st=>`<option value="${st}" ${filter===st?'selected':''}>${st}</option>`).join('')}</select></div>
+  <div class="viewOptions">${compact('style','Portadas','grid','grid',view==='grid')}${compact('style','Lista','list','list',view==='list')}</div></div>`:''}
   <div id="titles">${results()}</div></div>`;
  }
  const input=(f,title,hint='',type='text',extra='')=>`<label>${title}<input type="${type}" data-key="${key(current,f)}" placeholder="${E(hint)}" value="${E(get(f))}" ${extra}></label>`;
@@ -95,7 +113,8 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,finish}){
  const options=(f,label,list)=>`<label>${label}<select data-key="${key(current,f)}">${list.map(x=>`<option ${get(f)===x?'selected':''}>${x}</option>`).join('')}</select></label>`;
  function pace(){
   const total=number(get('total')),page=number(get('page')),end=date(get('end')),start=date(get('start'));
-  if(!total||!end)return 'Indica las páginas y tu fecha objetivo para calcular un ritmo diario.';
+  if(get('state')==='Terminado')return 'Lectura terminada.';
+  if(!total||!end)return total?'Elige la fecha objetivo para calcular tu ritmo.':end?'Añade el total de páginas para calcular tu ritmo.':'Añade el total y la fecha objetivo para calcular tu ritmo.';
   if(page>total)return 'Revisa la página actual. Supera la extensión del libro.';
   if(page===total||get('state')==='Terminado')return 'Lectura terminada. Escribe lo que recuerdas antes de volver a tus notas.';
   const days=Math.round((end-Math.max(date(today()),start||0))/86400000)+1;
@@ -105,29 +124,24 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,finish}){
  }
  const course=(i,txt)=>`<button class="linkedLesson" data-volume="${i}">${icon('books',17)} ${txt} ${icon('arrow',15)}</button>`;
  function plan(){
-  return `<h3>Antes de abrir el libro</h3>${area('intent','¿Para qué lo lees ahora?','Quiero preparar una conversación que llevo semanas evitando.',2)}
-  ${input('question','¿Qué quieres poder responder?','¿Cómo empiezo sin poner a la otra persona a la defensiva?')}
-  ${input('proof','¿Cómo sabrás si te sirvió?','Probaré una apertura distinta en la próxima reunión.')}
-  <div class="pair">${input('start','Empiezo el','','date')}${input('end','Quiero terminar el','','date')}</div>
-  <div class="pair">${input('total','Páginas del libro','240','number','min="1" max="99999"')}${input('page','Última página leída','0','number','min="0" max="99999"')}</div>
-  <p id="pace">${pace()}</p>${input('routine','¿Cuándo y dónde leerás?','Después del café, 20 minutos en el sofá.')}
-  ${input('area','Tema o etiquetas','Comunicación, trabajo, escucha') }
-  ${course(3,'Preparar mis preguntas antes de leer')} ${course(2,'Abrir el calendario del hábito')}`;
+  return `<h3>Mi plan</h3><div class="pair">${input('page','Página actual','0','number','min="0" max="99999"')}${input('total','Total de páginas','240','number','min="1" max="99999"')}</div>
+  <div class="pair">${input('start','Inicio','','date')}${input('end','Fecha objetivo','','date')}</div>
+  <p id="pace">${pace()}</p>
+  ${input('question','¿Qué quiero resolver?','Una pregunta para guiar mi lectura')}
+  ${fold('Intención y hábito',area('intent','¿Por qué ahora?','',2)+input('proof','¿Qué me indicará que me sirvió?')+input('routine','¿Cuándo y dónde voy a leer?')+input('area','Temas','Trabajo, escucha…'),!!get('intent')&&!get('page'))}
+  ${fold('Cuadernos relacionados',course(3,'Antes de abrir un libro')+course(2,'Calendario de lectura'))}`;
  }
  function notes(){
-  return `<div class="bar"><h3>Mis apuntes</h3>${btn('note','＋ Apunte','','primary')}</div><p>Guarda lo que quieres volver a encontrar y anota dónde lo leíste.</p>`+
-   (entries(current,'note').map(n=>`<div class="excerpt"><small>${E(get('ref_'+n))} · ${E(get('when_'+n))}</small><p>${E(get('note_'+n))}</p><div>${btn('convert','Crear pregunta',n)}${btn('editNote','Editar',n)}${btn('delNote','Eliminar',n)}</div></div>`).join('')||'<p class="quiet">Puedes empezar por una idea, una cita o una duda.</p>')+
-   course(6,'Abrir el mapa de memoria');
+  return `<div class="bar"><h3>Apuntes</h3>${btn('note',ico('plus')+'Apunte','','primary')}</div>`+
+   (entries(current,'note').map(n=>`<div class="excerpt"><div class="bar"><small>${E(get('ref_'+n))} · ${E(get('when_'+n))}</small>${more('Opciones del apunte',btn('editNote',ico('pen')+'Editar',n)+btn('convert',ico('repeat')+'Crear pregunta',n)+btn('delNote','Eliminar apunte',n))}</div><p>${E(get('note_'+n))}</p></div>`).join('')||'<p class="quiet">Añade una idea, una cita o una duda.</p>');
  }
  function summary(){
-  return `<h3>Lo que me llevo</h3><p>${E(get('question')||'Cierra el libro. ¿Qué explicarías a alguien que no lo ha leído?')}</p>
-  ${input('take','Aprendizaje clave en una frase','Lo que cambió mi manera de pensar…')}
-  ${area('summary','Resumen en mis palabras','Explica la idea, un ejemplo y dónde dejaría de funcionar.',7)}
-  ${area('action','Una idea que voy a aplicar','En mi próxima reunión voy a…',2)}
-  ${area('result','¿Qué pasó al probarla?','Lo que observé y qué cambiaría.',2)}
-  <div class="pair">${options('rating','Valoración',['Sin valorar','Imprescindible','Bueno','Correcto','Prescindible'])}${options('reread','¿Volvería a leerlo?',['Por decidir','Sí, cada año','Más adelante','No hace falta','No lo terminé'])}</div>
-  ${input('finished','Terminado el','','date')}
-  ${btn('sumCard','Convertir en pregunta de repaso','','primary')}`;
+  return `<h3>Resumen</h3>
+  ${input('take','Idea clave','En una frase')}
+  ${area('summary','En mis palabras','¿Cómo se lo explicaría a alguien?',7)}
+  ${btn('sumCard',ico('repeat')+'Crear pregunta','','primary')}
+  ${fold('Aplicación',area('action','¿Qué voy a probar?','',2)+area('result','¿Qué pasó?','',2))}
+  ${fold('Valoración y relectura','<div class="pair">'+options('rating','Valoración',['Sin valorar','Imprescindible','Bueno','Correcto','Prescindible'])+options('reread','¿Volvería a leerlo?',['Por decidir','Sí, cada año','Más adelante','No hace falta','No lo terminé'])+'</div>'+input('finished','Terminado el','','date'))}`;
  }
  function schedule(only){
   const out=[];
@@ -153,13 +167,15 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,finish}){
   ${entries(current,'ask').map(n=>`<details><summary>${E(get('ask_'+n))} · ${number(get('step_'+n))}/4</summary><p class="reference">${E(get('answer_'+n))}</p><p class="reference">${E(get('log_'+n))}</p>${btn('editQuestion','Editar',n)} ${btn('removeQuestion','Eliminar',n)}</details>`).join('')}`;
  }
  function detail(){
-  return `<div class="lib"><div class="welcome backline">${btn('back','← Mi biblioteca')}${btn('export','Exportar ficha')}</div>
+  const actions=btn('edit',ico('pen')+'Editar libro')+(active()!==current?btn('focus',ico('pin')+'Fijar lectura'):'')+btn('export',ico('download')+'Exportar ficha');
+  const remote=get('remote');
+  const share=account?.uid?`${btn('link',ico('cloud')+(remote?'Comparar avance':'Añadir a LectorApp'))}${remote?`<label class="autoOpt"><input type="checkbox" id="autoAdvance" data-key="${key(current,'auto')}" ${data[key(current,'auto')]===true?'checked':''}> Sincronizar avance</label><a class="openApp" rel="noopener noreferrer" target="_blank" href="https://lectorapp.space/libros">Ver en LectorApp ↗</a>`:''}`:'';
+  return `<div class="lib"><div class="backline">${btn('back',ico('back')+'Volver a la biblioteca')}${more('Opciones del libro',actions+share)}</div>
   <div class="readingDesk"><aside class="sheet spine">${picture(current)}
-  <div><small id="bookPercent">${pct(current)} % leído</small><h2>${E(get('title'))}</h2><p>${E(get('author'))}</p>${meter(current)}
-  ${options('state','Estado',states)}
-  <div class="bookActions">${btn('edit','Editar libro')}${active()!==current?btn('focus','Libro actual'):''}</div></div>
-  <div class="appActions">${account?.uid&&get('remote')?`<label class="autoOpt"><input type="checkbox" id="autoAdvance" data-key="${key(current,'auto')}" ${data[key(current,'auto')]===true?'checked':''}> Enviar mi avance automáticamente a LectorApp</label>`:''}${account?.uid?btn('link',icon('cloud',16)+(get('remote')?'Actualizar en LectorApp':'Añadir a LectorApp')):''}<p id="appStatus">${E(appState)}</p>${account?.uid&&get('remote')?'<a class="openApp" rel="noopener noreferrer" target="_blank" href="https://lectorapp.space/libros">Ver biblioteca en LectorApp ↗</a>':''}</div></aside>
-  <div class="pages"><div class="pageTabs">${tabs.map((t,i)=>btn('tab',t,i,i===tab?'chosen':'')).join('')}</div>
+  <div><h2>${E(get('title'))}</h2><p>${E(get('author'))}</p>
+  <div class="shelfProgress">${meter(current)}<b id="bookPercent">${amount(current)}</b></div>
+  ${options('state','Estado',states)}</div></aside>
+  <div class="pages"><p id="appStatus" role="status">${E(appState)}</p><div class="pageTabs">${tabs.map((t,i)=>btn('tab',t,i,i===tab?'chosen':'')).join('')}</div>
   <section class="sheet leafPage">${[plan,notes,summary,practice][tab]()}</section></div></div></div>`;
  }
  const render=()=>ids().includes(current)?detail():shelf();
@@ -271,7 +287,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,finish}){
    }
    attention+=ids().filter(i=>val(i,'remote')&&!rows.some(r=>r.id===val(i,'remote'))).length;
    lastPull=Date.now();
-   status(attention?'Revisa '+attention+' coincidencias o cambios en la ficha de cada libro.':'Biblioteca de LectorApp actualizada.');
+   status(attention?'Revisa '+attention+' coincidencias o cambios en la ficha de cada libro.':'');
    if(JSON.stringify(data)!==before){save();if(!slot&&!$('settings').open)repaint()}
    if(!jumped&&jump)jumped=openLinked();
   }catch{status('No pudimos actualizar LectorApp. Tus fichas se conservan.')}
@@ -349,12 +365,53 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,finish}){
    put(id,'when_'+n,today());save();change(1,id)
   })
  }
+ document.addEventListener('click',e=>{
+  for(const d of document.querySelectorAll('details.more[open]'))if(!d.contains(e.target)||e.target.closest('button'))d.open=false
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.more[open]').forEach(d=>d.open=false)});
+
+ function importBooks(){
+  if(!account?.uid||busy)return alert('Abre tu cuenta y espera a que se sincronice la biblioteca.');
+  let draft;
+  dialog('Importar libros',`<div id="originData"><label>Archivo de LectorLab<input name="doc" type="file" accept=".json,application/json"></label><details class="fold"><summary>Pegar datos JSON ${ico('down')}</summary><label>Datos de la biblioteca<textarea rows="3" name="bundle" spellcheck="false"></textarea></label></details></div><div id="reviewImport"></div>`,'Revisar',async a=>{
+   const button=modal.querySelector('.primary');
+   if(busy)throw Error('Espera unos segundos.');
+   busy=true;
+   try{
+    if(!draft){
+     if(a.doc?.size>3200000)throw Error('Elige un archivo de menos de 3 MB.');
+     let input;
+     try{input=JSON.parse(a.doc?.size?await a.doc.text():a.bundle)}catch{throw Error('Selecciona el archivo de libros o pega sus datos.')}
+     const base=await verified(),remote=await account.list();
+     const plan=await planImport(input,base,remote,account.uid,at);
+     draft={input,base,plan};
+     $('originData').hidden=true;
+     $('reviewImport').innerHTML=`<p>Destino · <b>${E(account.name)}</b></p><p>${plan.items.length} fichas · ${plan.add.length} altas en LectorApp · ${plan.questions} preguntas nuevas</p><p>Solo se añaden campos vacíos. Los apuntes permanecen en la Academia.</p><ol>${plan.items.map(x=>'<li>'+E(x.title)+'</li>').join('')}</ol>`;
+     button.textContent='Confirmar importación';
+     return false;
+    }
+    const base=await verified();
+    if(JSON.stringify(base)!==JSON.stringify(draft.base))throw Error('Se guardaron otros cambios. Cierra y vuelve a revisar.');
+    const plan=await planImport(draft.input,base,await account.list(),account.uid,at);
+    if(JSON.stringify(plan)!==JSON.stringify(draft.plan))throw Error('La biblioteca ha cambiado. Cierra y revisa de nuevo.');
+    if(plan.add.length)await account.addBooks(plan.add);
+    if(Object.keys({...base,...data}).some(k=>data[k]!==base[k]))throw Error('Hay cambios simultáneos. Repite la importación para completar los apuntes.');
+    data=plan.state;save();
+    const [persisted,booksNow]=await Promise.all([verified(),account.list()]);
+    if(plan.items.some(x=>!booksNow.some(r=>r.id===x.remote)||persisted[key(x.id,'remote')]!==x.remote))throw Error('No se pudo confirmar la copia. Reintenta sin duplicar libros.');
+    status('Importación verificada · '+plan.items.length+' libros · '+plan.questions+' preguntas nuevas');
+    reset();show()
+   }finally{busy=false}
+  });
+ }
+
  const actions={
+  import:importBooks,
   attach,
   new:()=>editor(''),edit:()=>editor(current),open:id=>change(val(id,'state')==='Terminado'?2:0,id),
   account:()=>document.querySelector('[data-profile]').click(),
   back:()=>change(0),tab:n=>change(+n,current),close:()=>modal.close(),
-  style:()=>{view=view==='grid'?'list':'grid';show()},reset:()=>{reset();show()},
+  style:mode=>{view=mode;show()},reset:()=>{reset();show()},
   focus:()=>{if(['Archivado','Pendiente','En pausa'].includes(get('state')))put(current,'state','Leyendo');focus(current);save();show()},
   note:()=>note(''),editNote:note,convert:n=>question('','',get('note_'+n)),sumCard:()=>question('',get('question'),get('take')||get('summary')),
   question:()=>question(),editQuestion:n=>question(n),
@@ -374,7 +431,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,finish}){
  // A JSON restore, a background read or an edit on another device cannot publish.
  async function advance(id){
   if(!account?.uid||!val(id,'remote')||data[key(id,'auto')]!==true)return;
-  if(busy)return status('Hay otra sincronización en curso. Pulsa «Actualizar en LectorApp» al terminar.');
+  if(busy)return status('Hay otra sincronización en curso. Abre «Opciones del libro» y pulsa «Comparar avance» al terminar.');
   const progress=ratio(id);
   if(number(val(id,'page'))>number(val(id,'total'))||!number(val(id,'total'))&&progress!==1)return;
   busy=true;
@@ -384,8 +441,8 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,finish}){
    if(previous.progress===progress)return status('Avance al día.');
    const updated=await account.write(val(id,'remote'),{progress},previous);
    put(id,'baseline',JSON.stringify(shape(updated)));save();
-   status(ratio(id)===updated.progress?'Avance actualizado en LectorApp.':'Queda un cambio. Pulsa «Actualizar en LectorApp».')
-  }catch{status('Compara el avance con «Actualizar en LectorApp». Tu ficha se conserva.')}
+   status(ratio(id)===updated.progress?'Avance actualizado en LectorApp.':'Queda un cambio. Abre «Opciones del libro» y pulsa «Comparar avance».')
+  }catch{status('Compara el avance con «Comparar avance». Tu ficha se conserva.')}
   finally{busy=false}
  }
  document.addEventListener('change',e=>{
@@ -413,9 +470,9 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,finish}){
   }
   if(active()===current)focus(current);
   if($('pace'))$('pace').textContent=pace();
-  if($('bookPercent'))$('bookPercent').textContent=pct(current)+' % leído';
+  if($('bookPercent'))$('bookPercent').textContent=amount(current);
   const bar=document.querySelector('.spine .meter i');if(bar)bar.style.width=pct(current)+'%';
-  if(get('remote')&&['total','page','state'].includes(f))status('Pulsa «Actualizar en LectorApp» para enviar el avance.');
+  if(get('remote')&&['total','page','state'].includes(f))status('Abre «Opciones del libro» y pulsa «Comparar avance» para enviar el avance.');
   save();
   if(f==='state')setTimeout(repaint,0);
  });

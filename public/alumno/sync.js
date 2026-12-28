@@ -99,7 +99,14 @@ function studentSync(endpoint,renderChanged,status){
   document.addEventListener('focusout',()=>setTimeout(paint,50));
   setInterval(()=>{if(!document.hidden){paint();run(true)}},document.body.dataset.host==='piloto'?18000:90000);
  }
- return {start,refresh:()=>run(true),async finish(){
+ return {start,refresh:()=>run(true),async verified(){
+  if(inFlight||stopped)throw Error('Espera a que termine la sincronización.');
+  clearTimeout(delay);await run(true);
+  if(changed()||stopped)throw Error('Hay cambios pendientes. Vuelve a intentarlo.');
+  const {r}=await request();
+  if(r.owner!==owner||r.version!==version||Object.keys({...r.data,...base}).some(k=>r.data[k]!==base[k]))throw Error('La biblioteca cambió en otro dispositivo. Vuelve a sincronizar.');
+  return r.data
+ },async finish(){
   clearTimeout(delay);await run();
   if(inFlight||changed())return false;
   stopped=true;return true;

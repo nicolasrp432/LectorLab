@@ -82,3 +82,46 @@ test('only opt-in manual book changes send progress, without text, answers or no
  assert.equal(write.previous.progress,.2);assert.equal(validState(state),true);
 });
 
+
+const transfer=await readFile(new URL('../public/alumno/transfer.js',import.meta.url),'utf8');
+const importer=runInNewContext(transfer+';planImport',{crypto,TextEncoder});
+const sourceDoc={format:'lectorlab.books.v1',books:[
+ {id:'a'.repeat(32),title:'Una prueba',author:'N.',total:100,page:23,state:'Leyendo',note:'Nota de estudio',questions:[['Pregunta','Respuesta']]},
+ {id:'b'.repeat(32),title:'Ensayo',author:'M.',page:15,state:'Leyendo',note:'Apunte',questions:[]}
+]};
+const dateOf=offset=>'2026-12-'+(28+offset);
+test('book transfer is private, additive, scoped to owner and repeatable',async()=>{
+ const base={done7:true,n7_1:'original'};
+ const first=await importer(sourceDoc,base,[],'alice',dateOf);
+ assert.equal(first.add.length,2);
+ assert.equal(first.add[0].progress,.23);
+ assert.equal(first.questions,1);
+ assert.equal(validState(first.state),true);
+ assert.equal(Object.keys(first.state).filter(k=>k.includes('_note_')).length,2);
+ assert.equal(JSON.stringify(first.add).includes('Nota de estudio'),false);
+ assert.equal(first.state.n7_1,base.n7_1);
+ const second=await importer(sourceDoc,first.state,first.add,'alice',dateOf);
+ assert.equal(second.add.length,0);assert.equal(second.questions,0);
+ assert.deepEqual(second.state,first.state);
+ assert.notEqual((await importer(sourceDoc,base,[],'bob',dateOf)).add[0].id,first.add[0].id);
+ assert.equal(Object.keys(base).length,2);
+});
+test('remote progress and preexisting notes win, interruption after insert is recoverable',async()=>{
+ const old={bk_legacy01_title:'Una prueba',bk_legacy01_summary:'Resumen personal',bk_legacy01_author:'N.'};
+ const remote=[{id:'one',title:'Una prueba',author:'N.',progress:.65}];
+ const first=await importer(sourceDoc,old,remote,'person',dateOf);
+ assert.equal(first.add.length,1);
+ assert.equal(first.state.bk_legacy01_summary,old.bk_legacy01_summary);
+ assert.equal(first.state.bk_legacy01_page,'65');
+ const retry=await importer(sourceDoc,old,remote.concat(first.add),'person',dateOf);
+ assert.equal(retry.add.length,0);assert.equal(retry.state.bk_legacy01_remote,'one');
+ assert.equal(retry.state.bk_legacy01_summary,'Resumen personal');
+});
+test('anonymous import, author ambiguity and invalid pagination never overwrite an existing book',async()=>{
+ const old={bk_legacy01_title:'Una prueba',bk_legacy01_author:'Otra persona'};
+ await assert.rejects(importer(sourceDoc,{},[],null,dateOf));
+ await assert.rejects(importer(sourceDoc,old,[],'a',dateOf));
+ const invalid=structuredClone(sourceDoc);invalid.books[0].page=101;
+ await assert.rejects(importer(invalid,{},[],'a',dateOf));
+ assert.equal(Object.keys(old).length,2)
+});

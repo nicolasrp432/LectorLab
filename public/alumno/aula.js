@@ -134,7 +134,7 @@
   else panel(page);
   scrollTo(0,y)
  }
- const library=readingLibrary({today,date,clock,icon,show:()=>{panel('library');scrollTo(0,0)},repaint,reviewItem,finish:()=>sync.finish()});
+ const library=readingLibrary({today,date,clock,icon,show:()=>{panel('library');scrollTo(0,0)},repaint,reviewItem,verified:()=>sync.verified(),finish:()=>sync.finish()});
  const account=window.lectorAccount;
  const sync=studentSync(pilot?'/api/aula?action=sync':'/api/pack/academia/estado',repaint,status);
  document.addEventListener('click',async e=>{

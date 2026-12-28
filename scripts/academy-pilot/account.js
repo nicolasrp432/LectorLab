@@ -43,6 +43,12 @@ const account={
    if(data.length<100)return result;
   }
  },
+ async addBooks(items){
+  await this.token();
+  const rows=items.map(({id,title,author,progress})=>({id,title,author,progress,user_id:this.uid,source:'custom',kind:'book',words:0,cover_color:'#245847'}));
+  const {data,error}=await client.from('library_items').insert(rows).select(fields);
+  if(error||data.length!==rows.length)throw Error('La biblioteca cambió. Vuelve a revisar la importación.');
+ },
  async write(id,meta,previous){
   await this.token();
   const table=client.from('library_items');
