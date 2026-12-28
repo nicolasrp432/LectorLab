@@ -34,6 +34,7 @@
    const info=await call('room');
    let first=info.initial;
    window.lectorAccount={
+    tutor:info.tutor?input=>call('tutor',input):undefined,
     linked:true,uid:info.uid,name:info.name,init:async()=>{},
     sync:async body=>{
      if(first&&!body){const r=first;first=null;return {r,collision:false}}

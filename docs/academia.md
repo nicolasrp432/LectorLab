@@ -63,3 +63,15 @@ El endpoint room verifica la sesión y exige que la cuenta ya disponga de un esp
 
 El entrenador selecciona un repaso vencido o una lectura que tenga contenido. La práctica libre mantiene la agenda y crea una pregunta para mañana si el usuario indica dificultad con un apunte. Al terminar se guarda la conexión y el reto en una nota del libro. El siguiente día se ofrece registrar el resultado. Se usan fechas locales y los campos de libro de la copia privada. Ejecutar node --test tests/library.mjs antes de publicar.
 
+
+## Tutor del entrenador en LectorApp web
+
+Con la sesión vinculada, el entrenador ofrece una revisión opcional para cada paso. El puerto solo expone la operación tutor si LectorApp confirma que la admite. La app envía la consigna, la referencia seleccionada, la etapa y la respuesta a ai-coach. La función usa el cliente de IA y la cuota del tutor de LectorApp. El chat original sigue dando pistas sin evaluar.
+
+- Límite adicional de tres solicitudes diarias por usuario en ventanas UTC. Usa consume_ai_quota y después lectorlab_tutor_access. La primera reserva también se consume si la segunda falla o el proveedor no responde. Se interrumpe la operación si falla un contador. El ejemplo opcional cuenta.
+- Una petición explícita por paso, sin reintentos automáticos. Máximos de 280 caracteres de consigna, 800 de referencia, 700 de respuesta y 280 tokens de salida. El resultado se guarda en el estado privado de la jornada. La demostración solo se conserva en memoria.
+- La sugerencia del tutor se confirma antes de mover el repaso de recuerdo. Reforzar, parcial y claro proponen 1, 2 y 3 días. Los aciertos posteriores amplían el plazo a 7 y 30 días. Una revisión sin suficiente contexto, con pista o con respuesta editada queda como orientación. Los pasos de conexión y aplicación pueden añadir una pregunta de refuerzo al guardar el reto.
+- Para deshabilitar el acceso en la interfaz basta con retirar la propiedad tutor de la apertura del canal en LectorApp. La práctica manual sigue disponible. El backend se despliega desde supabase/functions/ai-coach en el repositorio de LectorApp con los mismos secretos que ai-chat.
+
+La valoración se basa en los extractos elegidos. El modelo no comprueba el libro completo ni observa la ejecución de un reto en la vida real. No interpretar la recomendación de intervalo como una probabilidad de retención.
+

@@ -210,3 +210,68 @@ test('embedded entry shell contains no private lesson content, and no new accoun
  assert.match(shell,/portal.js/)
 });
 
+
+const sampleState=()=>({
+ bk_book01_title:'Uno',bk_book01_take:'Recordar sin pistas en días distintos fortalece el recuerdo.',
+ bk_book01_coach20261227_recall:'Explicar lo que leo con mis propias palabras.'
+});
+const assess=level=>({level,feedback:'Explica el intervalo entre los intentos.',practice:'¿Qué ocurre si dejas pasar dos días?'});
+test('tutor only sends on demand, coalesces double taps and reuses the synchronized review',async()=>{
+ const state=sampleState(),requests=[];
+ const account={tutor:async input=>{requests.push(input);return assess('parcial')}};
+ const {lib,ctx}=model(state,account);
+ ctx.document.body.dataset={view:'other'};
+ assert.match(lib.coach.render(),/Revisar con IA/);
+ assert.equal(requests.length,0);
+ await Promise.all([lib.coach.act('review'),lib.coach.act('review')]);
+ const second=model(state,account).lib.coach;
+ assert.match(second.render(),/Repasar en 2 días/);
+ await second.act('review');
+ assert.equal(requests.length,1);
+ assert.deepEqual(Object.keys(requests[0]).sort(),['answer','question','reference','stage']);
+ assert.equal(second.history().length,0);
+ second.act('adapt');
+ assert.match(second.render(),/Relaciona una pista/);
+ assert.equal(lib.schedule()[0].date.toISOString().slice(0,10),'2026-12-29');
+ assert.equal(validState(state),true)
+});
+test('tutor preserves manual recall with insufficient context, revised text, a hint or an exhausted quota',async()=>{
+ for(const mode of ['incierto','edit','hint','quota']){
+  const state=sampleState();
+  const {lib,ctx,ui}=model(state,{tutor:async()=>{if(mode==='quota')throw Error('quota');return assess(mode==='incierto'?mode:'claro')}});
+  ctx.document.body.dataset={view:'other'};
+  ui.coachAnswer={hidden:true,scrollIntoView(){}};
+  lib.coach.render();
+  if(mode==='hint')lib.coach.act('reveal');
+  await lib.coach.act('review');
+  if(mode==='edit')state.bk_book01_coach20261227_recall+=' He cambiado mi idea.';
+  if(mode==='quota')assert.match(ui.tutorStatus.textContent,/cupo/);
+  assert.doesNotMatch(lib.coach.render(),/data-coach="adapt"/);
+  lib.coach.act('adapt');
+  assert.equal(lib.schedule().length,0);
+  lib.coach.act('reveal');lib.coach.act('again');
+  assert.equal(lib.schedule().length,1)
+ }
+});
+test('repeated recall widens intervals, partial transfer brings a focused question forward',async()=>{
+ const state=sampleState(),token='d'.repeat(32);
+ state['bk_book01_ask_'+token]='¿Para qué sirve recuperar la idea?';
+ state['bk_book01_answer_'+token]=state.bk_book01_take;
+ state['bk_book01_due_'+token]='2026-12-27';
+ state['bk_book01_step_'+token]='2';
+ const {lib,ctx}=model(state,{tutor:async q=>assess(q.stage==='recall'?'claro':'reforzar')});
+ ctx.document.body.dataset={view:'other'};
+ const c=lib.coach;
+ c.render();await c.act('review');assert.match(c.render(),/Repasar en 30 días/);c.act('adapt');
+ assert.equal(state['bk_book01_due_'+token],'2027-01-26');
+ state.bk_book01_coach20261227_bridge='Encuentro una relación entre las ideas.';
+ c.render();await c.act('review');c.act('link');
+ assert.match(c.render(),/paso pequeño/);
+ state.bk_book01_coach20261227_trial='Lo voy a probar por la tarde.';
+ await c.act('review');c.act('finish');
+ assert.equal(lib.schedule().length,2);
+ assert.equal(state.bk_book01_coach20261227_planned,'2026-12-28');
+ assert.equal(state['bk_book01_due_'+token],'2026-12-28');
+ assert.match(c.render(),/Mi historial/);
+ assert.equal(validState(state),true)
+});

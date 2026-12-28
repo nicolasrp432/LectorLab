@@ -46,3 +46,28 @@ button.coachEntry:hover{background:#dae9d6}
  body[data-view=coach] h1{font-size:clamp(24px,7vw,36px)}
  body[data-view=coach] .statHead button{padding:6px;font-size:13px}
 }
+/* Compact, optional review. Only show more context on demand. */
+.coachPanel .mentor{margin:0 0 14px}
+.mentorActions{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.coachPanel .askTutor{background:#e5efdf;color:#214d3d;border:1px solid #d5e4ce}
+.askTutor:hover{background:#d7e9ce}
+.mentor button:disabled,.coachPanel button:disabled{opacity:.55;cursor:progress}
+.coachPanel .tutorInfo,.tutorInfo details{border:0;background:transparent;padding:0;margin:0;font:450 14px/1.5 var(--sans)}
+.tutorInfo[open]{flex:1 0 100%;min-width:0}
+.coachPanel .tutorInfo summary{font:550 13px/1.5 var(--sans);color:var(--soft);padding:11px 4px;cursor:pointer}
+.tutorInfo p{margin:2px 0 8px;white-space:pre-wrap}
+.tutorInfo details[open]{padding:6px 12px;border-radius:12px;background:#f7f6f1}
+.advice,.coachPanel .focusAI{background:#eef4e8;border-radius:16px;padding:17px 19px;margin:12px 0;color:#163e30}
+.advice small{color:#315f49}
+.advice p{font-size:16px;line-height:1.55;color:inherit;margin:7px 0}
+.advice b{font-size:15px;line-height:1.5}
+.mentorDesc{font-size:13px;font-weight:520;line-height:1.45}
+.mentorDesc:empty{display:none}
+#tutorStatus{color:#854324}
+.coachPanel .focusAI{font:500 19px/1.4 var(--serif)}
+@media(max-width:500px){
+ .mentorActions{gap:4px 8px}
+ .coachPanel .askTutor{padding:10px 12px}
+ .coachPanel .tutorInfo summary{font-size:12px}
+ .advice{padding:14px}
+}
