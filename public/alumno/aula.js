@@ -46,7 +46,7 @@
   $('dock').innerHTML=buttons;status(lastStatus,mode);highlight()
  }
  function highlight(){
-  const here=page==='coach'?'library':page==='lesson'?'course':page==='work'?'books':page;
+  const here=['practice','coach'].includes(page)?'library':page==='lesson'?'course':page==='work'?'books':page;
   document.querySelectorAll('.tabs button,#dock button').forEach(el=>{
    if(el.dataset.view===here)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')
   })
@@ -116,8 +116,9 @@
   const old=['lesson','work','progress'].includes(which);
   $('classroom').hidden=!old;$('home').hidden=old;
   document.body.dataset.view=which;highlight();
+  if($('rlMini'))$('rlMini').hidden=which==='coach';
   if(old){$('classroom').dataset.mode=which;return}
-  $('home').innerHTML=({coach:library.coach.render,library:library.render,home:overview,repeat:reviewPage,course:fullCourse,books:catalog})[which]();
+  $('home').innerHTML=({coach:library.routine?.render||library.coach.render,practice:library.coach.render,library:library.render,home:overview,repeat:reviewPage,course:fullCourse,books:catalog})[which]();
  }
  window.panel=panel;
  function visit(which){

@@ -176,7 +176,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   <div class="readingDesk"><aside class="sheet spine">${picture(current)}
   <div><h2>${E(get('title'))}</h2><p>${E(get('author'))}</p>
   <div class="shelfProgress">${meter(current)}<b id="bookPercent">${amount(current)}</b></div>
-  ${options('state','Estado',states)}</div></aside>
+  ${options('state','Estado',states)}${get('state')!=='Archivado'?`<button type="button" class="rlRead primary" data-routine="open" data-value="${current}">${icon('timer',17)} Leer ahora</button>`:''}</div></aside>
   <div class="pages"><p id="appStatus" role="status">${E(appState)}</p><div class="pageTabs">${tabs.map((t,i)=>btn('tab',t,i,i===tab?'chosen':'')).join('')}</div>
   ${studyStrip(current)}<section class="sheet leafPage">${[plan,notes,summary,practice][tab]()}</section></div></div></div>`;
  }
@@ -587,6 +587,8 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   if(f==='state')setTimeout(repaint,0);
  });
  if(typeof createRetention==='function')window.retentionPanel=createRetention({today,at,date,clock,val,put,picture,icon,uid,dialog,modal,entries});
+ const routine=typeof readingRoutine==='function'?readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog,modal,gradeCard,advance,source}):null;
+ if(routine)window.readingDesk=routine;
  const coach=typeof dailyCoach==='function'?dailyCoach({today,date,at,clock,icon,ids:studyIds,val,put,source,entries,pairs:rankedPairs,picture,schedule,gradeCard,uid,repaint}):null;
- return {render,reset,accountCard,now,schedule,pull,start,coach};
+ return {render,reset,accountCard,now,schedule,pull,start,coach,routine};
 }

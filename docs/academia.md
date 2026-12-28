@@ -88,3 +88,14 @@ En Progreso, Por libro reúne las lecturas sin archivar. Academia y LectorApp ma
 
 Pruebas con fechas simuladas y cuentas aisladas mediante `node --test tests/library.mjs tests/retention.mjs`.
 
+
+## Rutina de lectura y temporizador
+
+En LectorApp se abre desde /aula?vista=entrenador. También se llega desde la biblioteca, la ficha del libro, Mi espacio y Progreso. El libro con temporizador activo tiene prioridad. El lector puede elegir cualquier lectura sin archivar cuando termina o descarta la sesión.
+
+El plan usa el historial completo de cada pregunta. Solo propone recuperación si ha llegado su fecha y hay referencia. Prioriza fallos recientes, dificultad repetida y retraso. El gráfico de Progreso sigue contando el primer intento por tramo. Un repaso posterior correcto puede cambiar la siguiente tarea sin reescribir lo que ocurrió en ese tramo. La rutina recupera explicaciones parciales o por reforzar y retos pendientes o incompletos. Los cuatro pasos reflejan actividades realizadas. Registrar un resultado negativo completa la actividad de seguimiento sin sumar un acierto. La práctica guiada mantiene la consulta opcional al tutor y su límite existente. El plan, reloj y estadísticas funcionan sin llamadas al modelo.
+
+Los modos 25/5 y 50/10 ofrecen 15 minutos de descanso cada cuatro bloques. También hay duración personalizada de 1 a 180 minutos y cronómetro libre con límite de 12 horas por bloque. Los bloques y descansos requieren inicio manual. El aviso sonoro opcional depende del navegador y puede retrasarse si la pestaña queda suspendida. Los cambios de estado se guardan en readingRun dentro de la ficha privada. La pantalla calcula la diferencia de tiempos sin escribir cada segundo. Los descansos y las pausas se excluyen. La fecha del registro es el día local de cierre y el tiempo del cronómetro libre sigue corriendo si se cierra la pestaña sin pausar. El marcador de página respeta la opción de sincronización automática del libro. Las sesiones finalizadas se guardan como session_ seguido del identificador de sesión. El informe de los siete días incluye hoy y los seis días naturales anteriores.
+
+Validar con `node --test tests/library.mjs tests/retention.mjs tests/routine.mjs` y el empaquetado privado.
+

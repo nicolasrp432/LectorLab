@@ -26,12 +26,14 @@ function dailyCoach({today,date,at,clock,icon,ids,val,put,source,entries,pairs,p
   const rotation=pool.filter(id=>!prior.slice(0,3).some(x=>x.id===id));
   const candidates=rotation.length?rotation:pool;
   const seed=Math.floor(Date.parse(today())/86400000);
-  const id=saved?.id||reviewing||due?.id||candidates[seed%candidates.length];
+  const pick=window.readingDesk?.preferred(),preferred=pick&&pool.includes(pick.id)?pick:null;
+  const id=saved?.id||reviewing||preferred?.id||due?.id||candidates[seed%candidates.length];
   if(!id)return null;
-  const n=(saved||reviewing)?show(id,d,'card'):due?.n||(!source(id).trim()?entries(id,'ask')[0]:'');
+  const n=(saved||reviewing)?show(id,d,'card'):preferred?.ready[0]?.n||(due?.id===id?due.n:'')||(!source(id).trim()?entries(id,'ask')[0]:'');
   return {id,d,n,book:title(id),due:!!n&&!!val(id,'due_'+n)&&val(id,'due_'+n)<=today()}
  }
  function prompt(){
+  if(window.readingDesk)return window.readingDesk.prompt();
   const state=select();if(!state)return '';
   const count=show(state.id,state.d,'done')?3:show(state.id,state.d,'link')?2:show(state.id,state.d,'mark')?1:0;
   return `<button class="coachEntry" data-view="coach"><span class="coachIcon">${icon('progress',22)}</span><span><b>Entrenador personal</b><span>${count===3?'Ver mi reto de hoy':count?'Continuar · '+count+' de 3':state.due?'Repaso pendiente · 5 min':'Recordar, conectar y aplicar · 5 min'}</span></span>${icon('arrow',21)}</button>`
@@ -116,7 +118,7 @@ function dailyCoach({today,date,at,clock,icon,ids,val,put,source,entries,pairs,p
    put(id,field(d,'ai'+i),JSON.stringify({...r,answer,question,reference,aided:i===0&&!!show(id,d,'aided')}));
    if(i===0)put(id,field(d,'card'),state.n||'');
    save();
-   if(open?.id===id&&open.i===i&&document.body.dataset.view==='coach'){
+   if(open?.id===id&&open.i===i&&['practice','coach'].includes(document.body.dataset.view)){
     repaint();$('reviewInfo')?.scrollIntoView({block:'nearest'})
    }
   }catch(e){status(retryText[e.message]||'El tutor no está disponible. Continúa con la práctica manual.')}
@@ -157,7 +159,7 @@ function dailyCoach({today,date,at,clock,icon,ids,val,put,source,entries,pairs,p
 
  function render(){
   const state=select();open=state;
-  const head=`<div class="statHead"><h1>Entrenador</h1><button data-view="library">${icon('library',18)} Biblioteca</button></div>`;
+  const head=`<div class="statHead"><h1>Práctica guiada</h1><button data-view="coach">← Mi rutina</button></div>`;
   if(!state)return head+'<div class="sheet"><h2>Empieza por una idea</h2><p>Añade un apunte o una pregunta a un libro para preparar tu primera práctica.</p><button class="primary" data-view="library">Elegir un libro →</button></div>';
   const {id,d,n,book}=state;
   const get=k=>show(id,d,k);

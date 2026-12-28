@@ -46,6 +46,7 @@ function retentionReport(state,today){
    for(const label of new Set(tasks))book.plans.push({key:'item',action:label,outcome:''})
   }else if(action||outcome)book.plans.push({key:'book',action,outcome});
   for(const [field,value] of fields){
+   if(/^challenge_[a-z0-9]{32}$/.test(field)&&text(value))book.plans.push({key:field,action:value,outcome:''});
    const card=field.match(/^ask_([a-z0-9]{32})$/);
    if(card&&text(value)){
     const n=card[1],history=retentionHistory(get,n,today);
@@ -65,7 +66,7 @@ function retentionReport(state,today){
    if(check){
     const row=retentionJSON(value),date=check.slice(2).join('-'),label=get('ask_'+check[1]);
     if(label&&valid(date)&&text(row?.answer)&&['claro','parcial','reforzar'].includes(row.level))
-     book.explain.push({date,label,level:row.level,body:row.answer,ok:row.level==='claro',ai:false})
+     book.explain.push({date,label,n:check[1],origin:row.origin,level:row.level,body:row.answer,ok:row.level==='claro',ai:false})
    }
    const coach=field.match(/^coach(\d{4})(\d\d)(\d\d)_(ai1|done)$/);
    if(coach){
@@ -74,7 +75,7 @@ function retentionReport(state,today){
     if(coach[4]==='ai1'){
      const row=retentionJSON(value);
      if(!row?.aided&&text(row?.answer)&&row.answer===read('bridge').replace(/\s+/g,' ').trim()&&['claro','parcial','reforzar'].includes(row.level))
-      book.explain.push({date,label:row.question||'Conexión de ideas',level:row.level,body:row.answer,ok:row.level==='claro',ai:true})
+      book.explain.push({date,origin:key,reference:typeof row.reference==='string'?row.reference:'',label:row.practice||row.question||'Conexión de ideas',level:row.level,body:row.answer,ok:row.level==='claro',ai:true})
     }else if(value&&read('trial').trim()){
      const plan={key,action:read('trial').trim(),outcome:read('outcome').trim()};
      if(plan.outcome&&['yes','part','no'].includes(read('used'))&&valid(read('usedOn')))
@@ -179,12 +180,12 @@ function createRetention({val,put,today,at,clock,date,picture,icon,uid,dialog,mo
    ${recent?`<small>Último intento medido · día ${recent.age} · ${sources[recent.level]}</small>`:''}</section>`;
   const list=one?`<div class="rBottom"><button data-lib="open" data-id="${selected}">Abrir libro ${icon('arrow',16)}</button><small>Autoevaluación y revisiones guardadas · Sin coste de IA</small></div>`:
     `<section class="statBox rList"><div class="rHead"><b>Mis libros</b><span>Comprensión</span><span>Recuerdo</span><span>Aplicación</span></div>${books.map(b=>button('pick',`<span>${picture(b.id)}<b>${E(b.title)}</b></span>${Object.keys(measures).map(k=>`<span aria-label="${measures[k]} · ${rate(b[k])}">${rate(b[k])}</span>`).join('')}`,'',b.id)).join('')}</section>`;
-  target.innerHTML=header+`<div class="rTiles">${cards}</div>`+detail(rows,scope)+`<div class="rGrid">${chart(rows.recall)}${actions}</div>`+list;
+  target.innerHTML=header+`<div class="rTiles">${cards}</div>`+detail(rows,scope)+`<div class="rGrid">${chart(rows.recall)}${actions}</div>`+(window.readingDesk?.stats(scope)||'')+list;
   $('rSelect').onchange=e=>pick(e.target.value)
  }
  function pick(id){selected=id;metric='';draw();$('rSelect')?.focus({preventScroll:true});scrollTo(0,0)}
 
- function explain(id,refId){
+ function explain(id,refId,weak,after){
   const read=k=>val(id,k),d=today(),key=n=>'explain_'+n+'_'+d.replaceAll('-','');
   const choices=entries(id,'ask').filter(n=>!read(key(n))&&read('answer_'+n).trim()).map(n=>({n,q:read('ask_'+n),ref:read('answer_'+n)}));
   const references=new Set(entries(id,'ask').map(n=>read('answer_'+n)));
@@ -192,6 +193,12 @@ function createRetention({val,put,today,at,clock,date,picture,icon,uid,dialog,mo
    const ref=read(f).trim();
    if(ref&&!references.has(ref))
     choices.push({q:label+' · '+(read('question')||'¿Qué idea te llevas y cómo la explicarías?'),ref})
+  }
+  if(weak?.ai&&weak.reference)choices.unshift({q:weak.label,ref:weak.reference,origin:weak.origin});
+  else if(after&&!refId){
+   const last=Object.keys(data).filter(k=>k.startsWith('bk_'+id+'_session_')).map(k=>({item:retentionJSON(data[k]),n:k.split('_').at(-1)})).filter(r=>r.item?.day===d&&read('note_'+r.n)).sort((a,b)=>b.item.end-a.item.end)[0];
+   const i=last?choices.findIndex(c=>c.ref===read('note_'+last.n)):-1;
+   if(i>0)choices.unshift(...choices.splice(i,1))
   }
   let locked=null;
   dialog('Explica una idea',`<label>Pregunta<select class="rField" name="choice" id="rChoice">${choices.map((c,i)=>`<option value="${i}">${E(compact(c.q))}</option>`).join('')}<option value="new">Nueva pregunta</option></select></label>
@@ -218,8 +225,8 @@ function createRetention({val,put,today,at,clock,date,picture,icon,uid,dialog,mo
    if(!locked.n){put(id,'ask_'+n,locked.q.slice(0,550));put(id,'answer_'+n,ref)}
    record(id,n);
    if(!read('due_'+n)||read('due_'+n)<=today())put(id,'due_'+n,at(1));
-   put(id,key(n),JSON.stringify({answer:locked.answer,level:a.level}));
-   save();metric='explain';draw()
+   put(id,key(n),JSON.stringify({answer:locked.answer,level:a.level,origin:locked.origin||weak?.n===n&&weak.origin||undefined}));
+   save();if(after)after();else{metric='explain';draw()}
   });
   const update=()=>{
    const c=choices[$('rChoice').value];$('rCustom').hidden=!!c;$('rQuestion').textContent=c?.q||''
@@ -228,7 +235,7 @@ function createRetention({val,put,today,at,clock,date,picture,icon,uid,dialog,mo
   if(index>=0)$('rChoice').value=String(index);
   $('rChoice').onchange=update;update()
  }
- function apply(id,index){
+ function apply(id,index,retry,after){
   const plans=retentionReport(data,today()).find(b=>b.id===id).plans;
   dialog('Registrar aplicación',`${plans.length?`<label>Reto<select id="rPlan" name="plan" class="rField">${plans.map((p,i)=>`<option value="${i}">${E(compact(p.action)||'Acción del libro')}</option>`).join('')}<option value="new">Otra acción</option></select></label>`:''}
    <label>¿Qué te propusiste hacer?<textarea id="rAction" name="action" rows="2" required maxlength="1200"></textarea></label>
@@ -243,19 +250,21 @@ function createRetention({val,put,today,at,clock,date,picture,icon,uid,dialog,mo
     const note='note_'+val(id,prefix+'done');
     if(!p.outcome&&val(id,note))put(id,note,val(id,note)+'\n\nResultado · '+outcome)
    }else{
+    if(p?.key.startsWith('challenge_'))put(id,p.key,'');
     if(p?.key==='book'&&!p.action)put(id,'action',action);
     if(p?.key==='book'&&!p.outcome)put(id,'result',outcome);
     put(id,'use_'+uid(),JSON.stringify({action,outcome,level,date:today(),fromBook:p?.key==='book',item:p?.key==='item'}))
    }
-   save();metric='apply';draw()
+   save();if(after)after();else{metric='apply';draw()}
   });
+  if(index==='new'&&retry)$('rAction').value=retry;
   if(plans.length){
    const update=()=>{
     const p=plans[$('rPlan').value];
-    $('rAction').value=p?.action||'';$('rAction').readOnly=!!p?.action;
+    $('rAction').value=p?.action||($('rPlan').value==='new'&&index==='new'?retry:'');$('rAction').readOnly=!!p?.action;
     $('rOutcome').value=p?.outcome||'';$('rOutcome').readOnly=!!p?.outcome
    };
-   if(plans[index])$('rPlan').value=index;
+   if(plans[index]||index==='new')$('rPlan').value=index;
    $('rPlan').onchange=update;update()
   }
  }
@@ -273,5 +282,5 @@ function createRetention({val,put,today,at,clock,date,picture,icon,uid,dialog,mo
   if(selected&&ret==='explain')explain(selected,ref);
   if(selected&&ret==='apply')apply(selected,ref)
  });
- return {switcher,draw,record,clear,get overall(){return overall}}
+ return {switcher,draw,record,clear,explain,apply,get overall(){return overall}}
 }
