@@ -24,7 +24,7 @@ export function academy(){
       <div><p class="ac-over">Academia de lectura &nbsp; / &nbsp; Ruta 01</p>
         <h1>Leer con<br><em>criterio.</em></h1>
         <p>Trae un libro y una decisión pendiente. Encuentra la página que te ayuda, explica la idea sin mirar y ponla a prueba esta semana.</p>
-        <div class="ac-actions"><a class="ac-btn" href="#acceso">Mi acceso ↓</a><a href="#practica">Probar un ejercicio</a><a href="https://lectorlab-aula-piloto.vercel.app/api/aula#biblioteca">Entrar con invitación ↗</a></div>
+        <div class="ac-actions"><a class="ac-btn" href="#acceso">Mi acceso ↓</a><a href="#practica">Probar un ejercicio</a><a href="https://lectorapp.space/aula">Entrar con LectorApp ↗</a></div>
       </div>
       <img src="/assets/peter-reading-cutout.webp" alt="Peter leyendo un libro" width="370" height="463" fetchpriority="high">
     </div></section>
@@ -48,6 +48,7 @@ export function academy(){
     </div></section>
     <section class="ac-wrap ac-split" id="acceso">
       <div><p class="ac-over">Mi acceso</p><h2>Después<br><em>de leer.</em></h2>
+        <p>Si ya vinculaste tu cuenta, <a href="https://lectorapp.space/aula">abre tu espacio en LectorApp ↗</a>. <a href="https://lectorlab-aula-piloto.vercel.app/api/aula#biblioteca">Acceso anterior por invitación</a></p>
         <p data-release>Esta ruta está en preparación. Comprueba los contenidos disponibles antes de comprar.</p>
         <div hidden data-lesson-access class="ac-links"><a class="ac-btn" href="/api/pack/academia/aula">Abrir mi espacio →</a>
           <a href="/api/pack/academia/archivo">Guardar el aula y los diez PDF ↓</a></div>
