@@ -19,6 +19,7 @@ for(const [src,file] of [
  ['scripts/academy-pilot/handler.js','api/aula.js'],
  ['scripts/academy-pilot/login.html','public/index.html'],
  ['scripts/academy-pilot/identity.js','lib/identity.js'],
+ ['scripts/academy-pilot/portal.js','lib/portal.js'],
  ['scripts/academy-pilot/account.js','account.js'],
  ['scripts/academy-pilot/compile.mjs','compile.mjs'],
  ['worker/student.js','lib/student.js'],

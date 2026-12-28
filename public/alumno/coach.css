@@ -1,0 +1,48 @@
+button.coachEntry{width:100%;display:flex;justify-content:flex-start;text-align:left;background:#e6eee3;border:1px solid #d5e2d4;border-radius:20px;gap:14px;padding:13px 18px;margin:12px 0}
+.coachEntry b{font-size:16px;letter-spacing:-.02em;color:var(--ink)}
+.coachEntry span span{display:block;color:#54685f;font-size:13px;font-weight:470;margin-top:3px}
+.coachIcon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;color:#dcf4ac;background:#184a3b}
+.coachEntry>svg{margin-left:auto;flex:none}
+button.coachEntry:hover{background:#dae9d6}
+.coachGrid{display:grid;grid-template-columns:31% minmax(0,1fr);margin:24px 0 16px;gap:20px}
+.coachBook{border-radius:24px;min-height:435px;padding:32px;text-align:center;background:linear-gradient(175deg,#0f342ad9,#0c3025a6 56%,#0d3329fc),url(/assets/planos/lago.webp) center/cover;color:#fff9e9;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
+.coachBook>small{color:#d8f299}
+.coachBook .binding{width:min(165px,80%);margin:17px auto;transform:rotate(-5deg);box-shadow:3px 4px #f4eddd,6px 6px #bbaa8c,10px 24px 36px #0719119a}
+.coachBook h3{color:inherit;margin:0;text-wrap:balance;font-size:clamp(23px,2.4vw,36px)}
+.coachBook>span:last-child{font-size:14px;color:#d9ebd9}
+.sheet.coachPanel{margin:0;padding:clamp(22px,3vw,44px);border-radius:24px;min-width:0}
+.coachPanel h2{margin:14px 0 20px;font-size:clamp(27px,3vw,42px);line-height:1.13;text-wrap:balance}
+.coachSteps,.coachPair,.coachBtns{display:flex;gap:12px;margin:0 0 24px}
+.coachSteps span{flex:1;display:grid;gap:10px;font-size:14px;font-weight:600;color:#626f66}
+.coachSteps span:before{content:'';height:5px;border-radius:6px;background:#e6e9e1}
+.coachSteps .did:before{background:#478064}
+.coachSteps .is:before{background:#df8254}
+.coachSteps .is{color:#93431b}
+.coachPanel blockquote,.coachPair>div{margin:12px 0 18px;padding:19px;border-radius:14px;background:#eff3ea;white-space:pre-wrap;overflow-wrap:anywhere;max-height:270px;overflow:auto}
+.coachPanel blockquote{font:480 19px/1.5 var(--serif)}
+.coachPair>div{flex:1;min-width:0;margin:0;font-size:15px}
+.coachPair>div+div{background:#f8f0df}
+.coachPanel textarea,.coachFollow textarea{resize:vertical;font:450 16px/1.45 var(--sans);min-height:86px;margin:7px 0;border-radius:14px;padding:14px;width:100%}
+.coachPanel button,.coachFollow button{padding:12px 18px}
+.coachBtns{margin:16px 0 0;flex-wrap:wrap}
+.coachLog p,.coachFollow h3{white-space:pre-wrap}
+#coachError{color:#963818;font-weight:600}
+#coachError:empty{display:none}
+@media(max-width:760px){
+ .coachGrid{display:block;margin:14px 0}
+ .coachBook{min-height:0;display:grid;grid-template-columns:62px minmax(0,1fr);text-align:left;gap:4px 16px;padding:16px 20px;border-radius:18px;margin-bottom:12px}
+ .coachBook .binding{grid-row:1/4;grid-column:1;width:54px;margin:0}
+ .coachBook h3{font-size:21px}
+ .coachBook>small,.coachBook>h3,.coachBook>span:last-child{grid-column:2}
+ .coachSteps{gap:6px;margin-bottom:18px}
+ .coachSteps span{font-size:12px;gap:6px}
+ .sheet.coachPanel{padding:18px;border-radius:18px}
+ .coachBtns{gap:7px}
+ .coachBtns button{font-size:13px;padding:10px;flex:1}
+ .coachPair{display:grid;grid-template-columns:100%}
+ .coachPair>div{max-height:170px;padding:12px}
+ .coachEntry span span{font-size:12px}
+ button.coachEntry{padding:11px 12px;gap:10px}
+ body[data-view=coach] h1{font-size:clamp(24px,7vw,36px)}
+ body[data-view=coach] .statHead button{padding:6px;font-size:13px}
+}

@@ -20,14 +20,15 @@ test('login checks a confirmed user with the identity server, rejects anonymous 
  await assert.rejects(appOwner(auth,'key',()=>Response.json({},{status:503})));
 });
 
-function model(data={},account=null){
+const trainer=await readFile(new URL('../public/alumno/coach.js',import.meta.url),'utf8');
+function model(data={},account=null,day='2026-12-27'){
  const events={},ui={},ctx={window:{lectorAccount:account},data,sessionStorage:{getItem:()=>null},location:{hash:''},crypto,TextEncoder,
-  document:{addEventListener:(k,fn)=>events[k]=fn,createElement:()=>({}),body:{append(){}},querySelector:()=>null},
+  document:{addEventListener:(k,fn)=>{const prev=events[k];events[k]=prev?e=>{prev(e);fn(e)}:fn},createElement:()=>({}),body:{append(){}},querySelector:()=>null,querySelectorAll:()=>[]},
   $:k=>ui[k]??={},E:s=>String(s??''),slot:null,save(){},guard:()=>true,confirm:()=>true,
-  today:()=> '2026-12-27',date:(v,n=0)=>{if(!v)return null;const t=new Date(v+'T12:00:00');t.setDate(t.getDate()+n);return t},
+  scrollTo(){},clock:t=>t.toISOString().slice(0,10),today:()=>day,date:(v,n=0)=>{if(!v)return null;const t=new Date(v+'T12:00:00');t.setDate(t.getDate()+n);return t},
   fmt:x=>String(x).padStart(2,'0')
  };
- runInNewContext(source+';this.lib=readingLibrary({today,date,show(){},icon:()=>"",repaint(){}})',ctx);
+ runInNewContext(trainer+'\n'+source+';this.lib=readingLibrary({today,date,clock,show(){},icon:()=>"",repaint(){}})',ctx);
  const click=(lib,id='')=>events.click({target:{closest:()=>({dataset:{lib,id}})}});
  return {ctx,events,ui,click,lib:ctx.lib}
 }
@@ -155,5 +156,57 @@ test('activity sums local calendar days and keeps zero days visible',async()=>{
  assert.equal(ui.activeDays.textContent,'2');
  assert.match(training.lastElementChild.innerHTML,/3 ejercicios/);
  assert.match(ui.body.innerHTML,/1 de 2/);
+});
+
+
+test('coach prioritizes due cards, resumes, grades once and stores a real-life outcome on the original note',()=>{
+ const token='c'.repeat(32),pre='bk_book01_',key=pre+'coach20261227_';
+ const state={bk_book01_title:'Uno',bk_book01_take:'Crear hábitos pequeños',bk_book02_title:'Dos',bk_book02_summary:'Los hábitos duran',bk_book02_state:'Terminado',
+  [pre+'ask_'+token]:'¿Cómo empezar?',[pre+'answer_'+token]:'Un paso',[pre+'due_'+token]:'2026-12-22'};
+ const {lib,ui}=model(state);
+ const before=JSON.stringify(state);
+ assert.match(lib.coach.render(),/Repaso programado/);
+ assert.equal(JSON.stringify(state),before);
+ ui.coachAnswer={hidden:true,scrollIntoView(){}};
+ lib.coach.act('pass');
+ assert.equal(state[key+'mark'],undefined);
+ lib.coach.act('reveal');lib.coach.act('pass');lib.coach.act('pass');
+ assert.equal(state[pre+'step_'+token],'1');
+ assert.equal(state[pre+'due_'+token],'2026-12-29');
+ const next=model(state).lib.coach;
+ assert.match(next.render(),/hábitos/);
+ state[key+'bridge']='Combinar una señal con una tarea';next.act('link');
+ assert.match(next.render(),/Experimento/);
+ state[key+'trial']='Leer una página al desayunar';next.act('finish');next.act('finish');
+ assert.equal(Object.keys(state).filter(k=>k.includes('_note_')).length,1);
+ const later=model(state,null,'2026-12-28');
+ assert.match(later.lib.coach.render(),/¿Qué pasó/);
+ later.ui.outcome={value:'Leí dos páginas'};later.lib.coach.act('outcome');
+ assert.match(state[pre+'note_'+state[key+'done']],/Leí dos páginas/);
+ assert.equal(validState(state),true);
+ assert.equal(later.lib.coach.history().length,1)
+});
+
+test('practice creates one reminder when recall fails and ignores archived material',()=>{
+ const state={bk_book01_title:'Uno',bk_book01_summary:'Una palanca',bk_book02_title:'Dos',bk_book02_state:'Archivado',bk_book02_take:'otra'};
+ const {lib,ui}=model(state);
+ assert.match(lib.coach.render(),/Práctica libre/);
+ ui.coachAnswer={hidden:false};lib.coach.act('again');lib.coach.act('again');
+ assert.equal(lib.schedule().length,1);
+ assert.equal(lib.schedule()[0].id,'book01');
+ assert.ok(Object.entries(state).some(([k,v])=>k.includes('_due_')&&v==='2026-12-28'));
+ assert.equal(validState(state),true)
+});
+
+test('embedded entry shell contains no private lesson content, and no new account inherits access',async()=>{
+ const {parents,linkedSpace,portalShell}=await import('../scripts/academy-pilot/portal.js');
+ assert.equal(parents.includes('https://lectorapp.space'),true);
+ assert.equal(parents.includes('http://lectorapp.space'),false);
+ assert.equal(linkedSpace({version:0,data:{}}),false);
+ assert.equal(linkedSpace({version:3,data:{}}),true);
+ const {shell,raw}=portalShell('<html><body><script>privateLecture()</script><script src="unused.js"></script></body></html>');
+ assert.equal(raw,'privateLecture()');
+ assert.doesNotMatch(shell,/privateLecture|unused/);
+ assert.match(shell,/portal.js/)
 });
 

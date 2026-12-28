@@ -45,6 +45,10 @@ function studentSync(endpoint,renderChanged,status){
  }
  async function request(body){
   stage='cuenta';
+  if(window.lectorAccount?.linked){
+   stage=body?'guardado':'lectura';
+   return window.lectorAccount.sync(body)
+  }
   const token=await window.lectorAccount?.token();
   const auth=token?{Authorization:'Bearer '+token}:{};
   stage=body?'guardado':'lectura';

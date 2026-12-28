@@ -7,7 +7,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   const id=ids().find(i=>val(i,'remote')===jump);
   if(!id)return false;
   change(val(id,'state')==='Terminado'?2:0,id);
-  history.replaceState(null,'',location.pathname+'#biblioteca');
+  history.replaceState(null,'',location.pathname+location.search+'#biblioteca');
   return true;
  }
 
@@ -65,6 +65,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
  }
  function accountCard(){
   if(!account)return '';
+  if(account.linked)return '<div class="appCard"><b>LectorApp · '+E(account.name)+'</b></div>';
   return `<div class="appCard"><b>${account.uid?'LectorApp · '+E(account.name):'Conecta tu perfil de LectorApp'}</b><p>${account.uid?'Tus apuntes están vinculados a tu cuenta. '+E(appState):'Recupera los libros y el avance de tu cuenta.'}</p>${account.uid?btn('leave','Salir de LectorApp'):btn('login','Conectar LectorApp')}</div>`;
  }
  const glyphs={
@@ -104,6 +105,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   ${all.length?btn('new',ico('plus')+'Añadir','','primary'):account&&!account.uid?btn('login',ico('cloud')+'Conectar LectorApp','','appLink'):''}${account?.uid||all.length?more('Opciones de biblioteca',controls):''}</div></div>
   ${all.length&&account&&!account.uid?btn('login',icon('cloud',16)+'Conectar LectorApp','','appLink'):''}
   <p id="appStatus" role="status">${E(appState)}</p>
+  ${coach?.prompt()||''}
   ${all.length?`<div class="libTools"><div class="libSearch">${ico('search')}<input id="findTitle" type="search" aria-label="Buscar en la biblioteca" placeholder="Título, autor o apunte" value="${E(query)}"></div><div class="libFilter">${ico('filter')}<select id="bookFilter" aria-label="Estado de lectura">${['Todos',...states].map(st=>`<option value="${st}" ${filter===st?'selected':''}>${st}</option>`).join('')}</select></div>
   <div class="viewOptions">${compact('style','Portadas','grid','grid',view==='grid')}${compact('style','Lista','list','list',view==='list')}</div></div>`:''}
   ${studyStrip()}<div id="titles">${results()}</div></div>`;
@@ -227,13 +229,16 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
    put(id,'ask_'+n,a.q.trim());put(id,'answer_'+n,a.a.trim());save();change(3,id)
   })
  }
+ function gradeCard(id,n,pass,answer){
+  const step=Math.min(4,number(val(id,'step_'+n))+(pass?1:0));
+  put(id,'step_'+n,step);
+  put(id,'due_'+n,step===4?'':at(pass?[1,2,4,23][step]:1));
+  put(id,'log_'+n,val(id,'log_'+n)+today()+' · '+(pass?'Recordado':'Practicar mañana')+' · '+answer.slice(0,2000)+'\n');
+ }
  function grade(pass){
   if(!attempt||!get('due_'+attempt))return;
   if(date(get('due_'+attempt))>date(today())){alert('Práctica anticipada. Tu fecha de repaso se mantiene.');return change(3,current)}
-  const step=Math.min(4,number(get('step_'+attempt))+(pass?1:0));
-  put(current,'step_'+attempt,step);
-  put(current,'due_'+attempt,step===4?'':at(pass?[1,2,4,23][step]:1));
-  put(current,'log_'+attempt,get('log_'+attempt)+today()+' · '+(pass?'Recordado':'Practicar mañana')+' · '+$('answerTry').value.slice(0,2000)+'\n');
+  gradeCard(current,attempt,pass,$('answerTry').value);
   save();change(3,current)
  }
  function lines(id){
@@ -331,7 +336,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
  async function start(){
   if(jump&&account&&!account.uid){status('Conecta LectorApp para abrir tu ficha.');setTimeout(login,0)}
   if(account?.uid){
-   if(sessionStorage.getItem('ll.copyFromInvitation')===account.uid){
+   if(!account.linked&&sessionStorage.getItem('ll.copyFromInvitation')===account.uid){
     sessionStorage.removeItem('ll.copyFromInvitation');
     if(!Object.keys(data).length){
      const res=await fetch('/api/aula?action=sync',{cache:'no-store'});
@@ -455,7 +460,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   }
   draw()
  }
- function compare(book){
+ function rankedPairs(book){
   const stop=new Set('siempre sobre cuando ahora todos todas hasta entre donde desde porque estan hacer mucho puede persona personas tienen tienes podemos mismo tener ejemplo tener tambien veces mejor nuestra nuestro puedes estas hacia entonces tanto parte libro autor pagina notas apuntes resumen lectura ideas aprender titulo quiero respuesta pregunta notion informacion personal clave ejemplo importante capitulo libros fecha estado nuevo primera antes forma manera accion despues poder mismo misma otros otras tiene tiempo quien cada nunca deberia siendo hacer cosas hacer cualquier valoraciones valoracion revisitar original texto'.split(' '));
   const sources=studyIds().map(id=>({id,raw:source(id)})).filter(s=>s.raw);
   const index=new Map(),pairs=[];
@@ -473,8 +478,11 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
    const matches=[...a.words.keys()].filter(k=>b.words.has(k)).map(k=>({k,rank:(1+Math.min(a.words.get(k).count,b.words.get(k).count))/index.get(k)})).sort((x,y)=>y.rank-x.rank);
    pairs.push({a,b,k:matches[0]?.k,rank:matches[0]?.rank||0})
   }
+  return pairs.sort((a,b)=>b.rank-a.rank);
+ }
+ function compare(book){
+  const pairs=rankedPairs(book);
   if(!pairs.length)return;
-  pairs.sort((a,b)=>b.rank-a.rank);
   let page=0;
   modal.showModal();
   function draw(){
@@ -572,5 +580,6 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   save();
   if(f==='state')setTimeout(repaint,0);
  });
- return {render,reset,accountCard,now,schedule,pull,start};
+ const coach=typeof dailyCoach==='function'?dailyCoach({today,date,at,clock,icon,ids:studyIds,val,put,source,entries,pairs:rankedPairs,picture,schedule,gradeCard,uid,repaint}):null;
+ return {render,reset,accountCard,now,schedule,pull,start,coach};
 }

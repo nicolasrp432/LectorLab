@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {get,put,head} from '@vercel/blob';
 import {classroom,validState,studentHeaders,classHeaders} from '../lib/student.js';
 import {appOwner} from '../lib/identity.js';
+import {parents,portalShell,linkedSpace} from '../lib/portal.js';
 import {edition} from '../lib/book.js';
 const digest=s=>createHash('sha256').update(s).digest('hex');
 const cookie='__Host-llpilot';
@@ -17,7 +18,25 @@ export default async function handle(req,res){
  for(const [k,v] of Object.entries(studentHeaders))res.setHeader(k,v);
  const {action}=req.query;
  const json=(status,msg)=>res.status(status).json(msg);
- if(req.method==='POST'&&(req.headers.origin!=='https://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json')))return json(403,{error:'origin'});
+ const portal=action==='access'||action==='room'||(action==='sync'&&req.query.scope==='linked');
+ if(action==='portal'&&req.method==='GET'){
+  const html=classroom(edition,true);
+  const headers=await classHeaders(html);
+  headers['Content-Security-Policy']=headers['Content-Security-Policy'].replace("frame-ancestors 'none'","frame-ancestors "+parents.join(' '));
+  headers['Cross-Origin-Resource-Policy']='cross-origin';
+  for(const [k,v] of Object.entries(headers))res.setHeader(k,v);
+  return res.status(200).end(portalShell(html).shell);
+ }
+ if(portal){
+  res.setHeader('Vary','Origin');
+  if(!parents.includes(req.headers.origin))return json(403,{error:'origin'});
+  res.setHeader('Access-Control-Allow-Origin',req.headers.origin);
+  res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers','Authorization,Content-Type');
+  res.setHeader('Access-Control-Max-Age','600');
+  if(req.method==='OPTIONS')return res.status(204).end();
+ }
+ if(req.method==='POST'&&((!portal&&req.headers.origin!=='https://'+req.headers.host)||!req.headers['content-type']?.startsWith('application/json')))return json(403,{error:'origin'});
  if(action==='login'&&req.method==='POST'){
    const key=req.body?.invite;
    if(!authorized(key))return json(403,{error:'link'});
@@ -28,15 +47,15 @@ export default async function handle(req,res){
    res.setHeader('Set-Cookie',cookie+'='+settings+0);return json(200,{ok:true})
  }
  const key=req.cookies[cookie];
- if(!authorized(key))return action==='sync'?json(401,{error:'access'}):res.redirect(303,'/');
+ if(!portal&&!authorized(key))return action==='sync'?json(401,{error:'access'}):res.redirect(303,'/');
  if(!action&&req.method==='GET'){
   const html=classroom(edition,true);
   for(const [k,v] of Object.entries(await classHeaders(html)))res.setHeader(k,v);
   return res.status(200).end(html);
  }
- if(action!=='sync'||!['GET','POST'].includes(req.method))return json(405,{error:'method'});
+ if((action==='room'||action==='access')?req.method!=='GET':action!=='sync'||!['GET','POST'].includes(req.method))return json(405,{error:'method'});
  let owner=digest('piloto:'+key).slice(0,32);
- if(req.query.scope==='app'){
+ if(portal||req.query.scope==='app'){
    try{
     const uid=await appOwner(req.headers.authorization,process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
     if(!uid)return json(401,{error:'account'});
@@ -45,8 +64,11 @@ export default async function handle(req,res){
  }
  const path='academy/v1/'+owner+'.json';
  try {
+  if(action==='access'){const row=await snapshot(path);return json(200,{enabled:!!linkedSpace(row)})}
   const metadata=req.method==='POST'&&req.body?.version>0?await head(path):null;
   const {tag,version,data}=await snapshot(path);
+  if(portal&&!linkedSpace({version,data}))return json(403,{error:'inactive'});
+  if(action==='room')return json(200,{script:portalShell(classroom(edition,true)).raw,initial:{owner,version,data}});
   if(req.method==='GET')return json(200,{owner,version,data});
   if(req.body?.owner!==owner)return json(403,{error:'account'});
   if(req.body.version!==version)return json(409,{owner,version,data});

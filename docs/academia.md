@@ -54,3 +54,12 @@ Hay 22 introducciones visuales mudas. Se regeneran con Python 3.10+ y FFmpeg med
 
 La ruta de invitación tiene su propio despliegue. El acceso desde LectorApp necesita la invitación en ese navegador y la sesión de la cuenta en esa pestaña. La integración con el pack de pago es independiente.
 
+
+## Entrenador y acceso desde LectorApp web
+
+En lectorapp.space/aula, LectorApp monta una vista aislada. El navegador de LectorApp conserva la sesión de Supabase y usa el SDK para las operaciones de libros y actividad. La comunicación con el aula utiliza un MessageChannel con un destino explícito y un conjunto cerrado de operaciones. El aula recibe el contenido autorizado, nunca la contraseña o los tokens. Los orígenes permitidos se enumeran en portal.js y scripts/academy-pilot/portal.js. Al cambiar de cuenta se desmonta la vista anterior.
+
+El endpoint room verifica la sesión y exige que la cuenta ya disponga de un espacio privado creado por la vía autorizada. El portal no crea derechos comerciales, no lee la cookie de invitación y no permite crear el primer estado. La vista pública de entrada contiene solo el armazón y la política CSP valida el script de la edición. Las cuentas sin un espacio previo conservan las clases habituales de LectorApp. El acceso directo en otra pestaña al dominio antiguo conserva su autenticación separada.
+
+El entrenador selecciona un repaso vencido o una lectura que tenga contenido. La práctica libre mantiene la agenda y crea una pregunta para mañana si el usuario indica dificultad con un apunte. Al terminar se guarda la conexión y el reto en una nota del libro. El siguiente día se ofrece registrar el resultado. Se usan fechas locales y los campos de libro de la copia privada. Ejecutar node --test tests/library.mjs antes de publicar.
+

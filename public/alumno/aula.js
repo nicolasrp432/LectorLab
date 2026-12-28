@@ -46,7 +46,7 @@
   $('dock').innerHTML=buttons;status(lastStatus,mode);highlight()
  }
  function highlight(){
-  const here=page==='lesson'?'course':page==='work'?'books':page;
+  const here=page==='coach'?'library':page==='lesson'?'course':page==='work'?'books':page;
   document.querySelectorAll('.tabs button,#dock button').forEach(el=>{
    if(el.dataset.view===here)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')
   })
@@ -89,7 +89,7 @@
   '<section class="section">'+heading('Mis cuadernos','books','Ver los 10')+'<div class="journals">'+relevant.slice(0,3).map(shelf).join('')+'</div></section>'+
   '<section class="section">'+heading('Mi formación','course','Ver ruta')+unit(n?wrapDay(n)-1:6,true)+'</section></div>'+
   '<div class="side"><section class="sheet">'+heading('Mi progreso','progress','Detalles')+'<div class="stats"><div class="ring" style="--pct:'+pct+'%"><strong>'+pct+'%</strong></div><div><b>'+completed+' de 22</b><p>Sesiones completadas</p><small>21 clases y un control</small></div></div><div class="segments">'+modules.map((m,i)=>'<i><u style="width:'+([1,2,3].filter(k=>data['done'+(3*i+k)]).length*100/3)+'%"></u></i>').join('')+'</div><div class="caption">'+modules.filter((m,i)=>[1,2,3].every(k=>data['done'+(3*i+k)])).length+' de 7 módulos completos</div></section>'+
-  library.now()+
+  library.coach.prompt()+library.now()+
   '<section class="sheet">'+heading('Repasos','repeat','Ver todos')+(suggested?'<p>'+suggested+' pendientes para hoy</p>':'')+(pending.length?pending.slice(0,2).map(reviewItem).join(''):'<p>Has terminado los repasos programados.</p>')+(!data.wb_6_1_date?'<button class="plan" data-view="repeat">Programar mis repasos '+icon('arrow',15)+'</button>':'')+'</section></div></div>'
  }
  function unit(m,open=false){
@@ -117,12 +117,12 @@
   $('classroom').hidden=!old;$('home').hidden=old;
   document.body.dataset.view=which;highlight();
   if(old){$('classroom').dataset.mode=which;return}
-  $('home').innerHTML=({library:library.render,home:overview,repeat:reviewPage,course:fullCourse,books:catalog})[which]();
+  $('home').innerHTML=({coach:library.coach.render,library:library.render,home:overview,repeat:reviewPage,course:fullCourse,books:catalog})[which]();
  }
  window.panel=panel;
  function visit(which){
   if(!guard())return;
-  if(which==='library')library.reset();
+  if(which==='library'||which==='coach')library.reset();
   if(which==='progress')go(0);
   else if(which==='lesson')go(choose()||1);
   else panel(which);
@@ -147,6 +147,7 @@
   if(b.id==='net'){status('Sincronizando…','busy');await sync.refresh();await library.pull(true)}
   if(b.id==='logout'){
    if(!await sync.finish()){alert('Espera a que se guarden tus cambios o descarga tu copia.');return}
+   if(account?.linked)return account.leave();
    if(account?.uid)await account.leave();
    if(pilot){
     try{const r=await fetch('/api/aula?action=logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error();location.replace('/')}
@@ -177,19 +178,21 @@
  });
  Promise.resolve().then(async()=>{
   if(pilot&&!account)throw Error('config');
+  if(account?.linked)$('logout').textContent='Volver a LectorApp';
   await account?.init();
   await sync.start();
   await library.start();
 
   $('busy').hidden=true;$('student').hidden=false;header();
   current=days.includes(data.last)?data.last:1;
-  panel(location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')||account?.uid?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
+  panel(location.hash==='#entrenador'?'coach':location.hash==='#formacion'?'course':location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')||account?.uid?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
   library.pull();
   addEventListener('focus',()=>library.pull());
   scrollTo(0,0)
  }).catch(()=>{
   $('busy').innerHTML='<h2>No pudimos abrir tus notas.</h2><p>Revisa la conexión y vuelve a entrar con tu enlace de acceso.</p><button class="primary">Reintentar</button>';
   $('busy').querySelector('button').onclick=()=>location.reload();
+  if(account?.linked){$('busy').querySelector('p').textContent='Vuelve a LectorApp y revisa tu conexión.';return}
   if(account){
    const out=document.createElement('button');out.textContent='Salir de LectorApp y abrir la invitación';
    out.onclick=async()=>{await account.leave();location.reload()};$('busy').append(out);
