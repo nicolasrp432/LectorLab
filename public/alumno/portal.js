@@ -34,6 +34,7 @@
    const info=await call('room');
    let first=info.initial;
    window.lectorAccount={
+    club:info.club?input=>call('club',input):undefined,
     tutor:info.tutor?input=>call('tutor',input):undefined,
     linked:true,uid:info.uid,name:info.name,init:async()=>{},
     sync:async body=>{
@@ -45,7 +46,7 @@
    };
    await inject(null,info.script);
    if(typeof window.go!=='function')throw Error('edition');
-   for(const name of ['sync','transfer','retention','habit-core','habits','routine','coach','library','studio','aula'])await inject(name)
+   for(const name of ['sync','transfer','retention','habit-core','habits','routine','coach','library','studio','club','aula'])await inject(name)
   }catch(e){failed(e)}
  })
 })();

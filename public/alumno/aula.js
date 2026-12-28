@@ -2,6 +2,7 @@
  const pilot=document.body.dataset.host==='piloto';
  const requested=Number(location.hash.replace('#dia-',''));
  const paths={
+ club:'M6 17 2 21V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H7ZM9 8h4M7 11h6M10 19h8l4 3V9',
  library:'M3 4h4v16H3zM10 4h3v16h-3zM15 5l4-1 3 15-4 1z',
  home:'M3 10 12 3l9 7v11h-7v-7h-4v7H3z',
  course:'M2 5q5-2 10 1 5-3 10-1v15q-5-2-10-1-5-1-10 1zM12 6v13',
@@ -18,6 +19,8 @@
  };
  const icon=(name,size=20)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
  const links=[['home','Mi espacio'],['library','Biblioteca'],['course','Formación'],['books','Cuadernos'],['repeat','Repasos'],['progress','Progreso']];
+ const hasClub=!!window.lectorAccount?.club&&typeof peterClub==='function';
+ if(hasClub)links.push(['club','Club']);
  const buttons=links.map(([k,t])=>'<button data-view="'+k+'">'+icon(k)+'<span>'+t+'</span></button>').join('');
  const today=()=>{const t=new Date();return [t.getFullYear(),fmt(t.getMonth()+1),fmt(t.getDate())].join('-')};
  const date=(s,offset=0)=>{
@@ -42,12 +45,12 @@
   $('notice').hidden=tone!=='warn';$('notice').textContent=message;
  }
  function header(){
-  $('top').innerHTML='<div class="topin"><button class="logoBtn" data-view="home" aria-label="LectorLab, inicio">lectorlab'+symbol+'</button><div class="tabs">'+buttons+'</div><div class="account"><button id="net" title="Sincronizar" aria-label="Sincronizar ahora"></button><button class="avatar" data-profile aria-label="Mi perfil">'+(data.reader?E([...String(data.reader)][0].toUpperCase()):icon('pen',17))+'</button></div></div>';
-  $('dock').innerHTML=buttons;status(lastStatus,mode);highlight()
+  $('top').innerHTML='<div class="topin"><button class="logoBtn" data-view="home" aria-label="LectorLab, inicio">lectorlab'+symbol+'</button><div class="tabs">'+buttons+'</div><div class="account">'+(hasClub?'<button class="cpQuick" data-view="club" aria-label="Club de Peter">'+icon('club',19)+' Club</button>':'')+'<button id="net" title="Sincronizar" aria-label="Sincronizar ahora"></button><button class="avatar" data-profile aria-label="Mi perfil">'+(data.reader?E([...String(data.reader)][0].toUpperCase()):icon('pen',17))+'</button></div></div>';
+  $('dock').innerHTML=hasClub?buttons.split('<button data-view="club"')[0]:buttons;status(lastStatus,mode);highlight()
  }
  function highlight(){
   const here=page==='habits'?'progress':['practice','coach'].includes(page)?'library':page==='lesson'?'course':page==='work'?'books':page;
-  document.querySelectorAll('.tabs button,#dock button').forEach(el=>{
+  document.querySelectorAll('.tabs button,#dock button,.cpQuick').forEach(el=>{
    if(el.dataset.view===here)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')
   })
  }
@@ -119,7 +122,7 @@
   if($('rlMini'))$('rlMini').hidden=true;
   window.habitDesk?.notify(true);
   if(old){$('classroom').dataset.mode=which;return}
-  $('home').innerHTML=({habits:window.habitDesk?.render,coach:library.routine?.render||library.coach.render,practice:library.coach.render,library:library.render,home:overview,repeat:reviewPage,course:fullCourse,books:catalog})[which]();
+  $('home').innerHTML=({club:club?.render,habits:window.habitDesk?.render,coach:library.routine?.render||library.coach.render,practice:library.coach.render,library:library.render,home:overview,repeat:reviewPage,course:fullCourse,books:catalog})[which]();
  }
  window.panel=panel;
  function visit(which){
@@ -140,6 +143,7 @@
  const library=readingLibrary({today,date,clock,icon,show:()=>{panel('library');scrollTo(0,0)},repaint,reviewItem,verified:()=>sync.verified(),finish:()=>sync.finish()});
  if(typeof habitCalendarView==='function')window.habitDesk=habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit});
  const account=window.lectorAccount;
+ const club=hasClub?peterClub(account.club):null;
  const sync=studentSync(pilot?'/api/aula?action=sync':'/api/pack/academia/estado',repaint,status);
  document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -188,7 +192,7 @@
 
   $('busy').hidden=true;$('student').hidden=false;header();
   current=days.includes(data.last)?data.last:1;
-  panel(location.hash==='#habitos'?'habits':location.hash==='#entrenador'?'coach':location.hash==='#formacion'?'course':location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')||account?.uid?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
+  panel(hasClub&&location.hash==='#club'?'club':location.hash==='#habitos'?'habits':location.hash==='#entrenador'?'coach':location.hash==='#formacion'?'course':location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')||account?.uid?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
   library.pull();
   addEventListener('focus',()=>library.pull());
   scrollTo(0,0)

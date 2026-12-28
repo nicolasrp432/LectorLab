@@ -22,7 +22,7 @@ export function classroom(edition, pilot=false){
  return `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <title>Mi espacio · Academia de LectorLab</title>
  <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
- <link rel="icon" href="/assets/mark.svg"><style>${styles}</style><link rel="stylesheet" href="/alumno/aula.css"><link rel="stylesheet" href="/alumno/library.css"><link rel="stylesheet" href="/alumno/studio.css"><link rel="stylesheet" href="/alumno/retention.css"><link rel="stylesheet" href="/alumno/coach.css"><link rel="stylesheet" href="/alumno/routine.css"><link rel="stylesheet" href="/alumno/habits.css">
+ <link rel="icon" href="/assets/mark.svg"><style>${styles}</style><link rel="stylesheet" href="/alumno/aula.css"><link rel="stylesheet" href="/alumno/library.css"><link rel="stylesheet" href="/alumno/studio.css"><link rel="stylesheet" href="/alumno/retention.css"><link rel="stylesheet" href="/alumno/coach.css"><link rel="stylesheet" href="/alumno/routine.css"><link rel="stylesheet" href="/alumno/habits.css"><link rel="stylesheet" href="/alumno/club.css">
  <body data-host="${pilot?'piloto':'tienda'}">
  <div id="top"></div><div id="busy" role="status">Abriendo tu espacio…</div>
  <div id="student" hidden>

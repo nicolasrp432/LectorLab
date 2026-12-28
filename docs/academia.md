@@ -111,3 +111,16 @@ Avisos en el aula a las 10 para repasos y a las 19 para lectura por defecto, edi
 
 Pruebas con `node --test tests/habits.mjs tests/routine.mjs tests/retention.mjs tests/library.mjs`.
 
+
+## Club de Peter
+
+La entrada web en LectorApp es /aula?vista=club. El puente de la Academia envía acciones cerradas mediante POST a la función del aula. Cada solicitud verifica la sesión de LectorApp, la pertenencia al aula y el perfil del autor. El formulario envía solo el mensaje, su categoría y, si el autor lo escribe, el título del libro. El club no consulta el tutor.
+
+El muro muestra diez publicaciones por página. Se actualiza al entrar, al cambiar de filtro, al actuar o al pulsar Actualizar. Los borradores duran mientras el aula siga abierta. Al entrar o participar se actualizan el nombre y la foto pública de LectorApp de los autores. Cada persona puede quitar su mensaje y cambiar o retirar su reacción.
+
+La variable de servidor CLUB_MODERATORS contiene identificadores del club autorizados separados por comas. Si está vacía nadie puede moderar. La asignación requiere aprobación del responsable del proyecto y un nuevo despliegue. Los avisos permanecen privados en espera de revisión. Ocultar conserva el contenido y retira el hilo del muro. Se puede restaurar. La suspensión impide publicar, comentar y reaccionar. La persona todavía puede leer, denunciar y eliminar sus aportaciones.
+
+La fase piloto utiliza un objeto privado separado en club/v1/peter.json con control de versión, escritura condicional, un reintento de conflicto y las últimas 500 acciones de moderación. Los datos personales de lectura se almacenan aparte. El límite preventivo para nuevas contribuciones es de 3,4 MB. Antes de abrir a gran escala, migrar a almacenamiento por filas con paginación en servidor. No hay suscripciones en tiempo real.
+
+Validación local con `node --test tests/club.mjs tests/habits.mjs tests/routine.mjs tests/retention.mjs tests/library.mjs`.
+

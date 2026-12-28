@@ -4,6 +4,7 @@ import {classroom,validState,studentHeaders,classHeaders} from '../lib/student.j
 import {appOwner} from '../lib/identity.js';
 import {parents,portalShell,linkedSpace} from '../lib/portal.js';
 import {habitModel,habitDate} from '../lib/habit-core.js';
+import {clubModerator,clubProfile,clubStep} from '../lib/club.js';
 import {edition} from '../lib/book.js';
 const digest=s=>createHash('sha256').update(s).digest('hex');
 const cookie='__Host-llpilot';
@@ -19,7 +20,7 @@ export default async function handle(req,res){
  for(const [k,v] of Object.entries(studentHeaders))res.setHeader(k,v);
  const {action}=req.query;
  const json=(status,msg)=>res.status(status).json(msg);
- const portal=action==='access'||action==='room'||(action==='sync'&&req.query.scope==='linked');
+ const portal=action==='club'||action==='access'||action==='room'||(action==='sync'&&req.query.scope==='linked');
  if(action==='portal'&&req.method==='GET'){
   const html=classroom(edition,true);
   const headers=await classHeaders(html);
@@ -54,22 +55,45 @@ export default async function handle(req,res){
   for(const [k,v] of Object.entries(await classHeaders(html)))res.setHeader(k,v);
   return res.status(200).end(html);
  }
- if((action==='room'||action==='access')?req.method!=='GET':action!=='sync'||!['GET','POST'].includes(req.method))return json(405,{error:'method'});
+ if(action==='club'?req.method!=='POST':(action==='room'||action==='access')?req.method!=='GET':action!=='sync'||!['GET','POST'].includes(req.method))return json(405,{error:'method'});
+ let actor;
  let owner=digest('piloto:'+key).slice(0,32);
  if(portal||req.query.scope==='app'){
    try{
     const uid=await appOwner(req.headers.authorization,process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
     if(!uid)return json(401,{error:'account'});
+    actor=uid;
     owner=digest('lectorapp:v1:'+uid).slice(0,32);
    }catch{return json(503,{error:'identity'})}
  }
  const path='academy/v1/'+owner+'.json';
  try {
+  if(action==='club'){
+   if(!linkedSpace(await snapshot(path)))return json(403,{error:'inactive'});
+   const me=await clubProfile(actor,req.headers.authorization,process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
+   const mod=clubModerator(me.id,process.env.CLUB_MODERATORS);
+   const target='club/v1/peter.json';
+   const current=await snapshot(target);
+   const change=clubStep(current.data,me,mod,req.body);
+   if(change.next){
+    const value=JSON.stringify({version:current.version+1,data:change.next});
+    if(Buffer.byteLength(value)>3400000&&!['delete','hide','dismiss','allow','restore','suspend'].includes(req.body.op))return json(413,{error:'capacity'});
+    let options={allowOverwrite:false};
+    if(current.version){
+     const latest=await head(target);
+     const canon=s=>String(s).replace(/^W\//,'').replaceAll('"','');
+     if(!current.tag||!latest?.etag||canon(current.tag)!==canon(latest.etag))return json(409,{error:'conflict'});
+     options={allowOverwrite:true,ifMatch:latest.etag}
+    }
+    await put(target,value,{access:'private',contentType:'application/json',addRandomSuffix:false,...options})
+   }
+   return json(change.status,change.result)
+  }
   if(action==='access'){
    const row=await snapshot(path),enabled=!!linkedSpace(row);
    const day=typeof req.query.day==='string'&&habitDate(req.query.day);
    if(!enabled||!day)return json(200,{enabled});
-   return json(200,{enabled,summary:habitModel(row.data,day).summary})
+   return json(200,{enabled,club:true,summary:habitModel(row.data,day).summary})
   }
   const metadata=req.method==='POST'&&req.body?.version>0?await head(path):null;
   const {tag,version,data}=await snapshot(path);
@@ -86,7 +110,7 @@ export default async function handle(req,res){
   await put(path,JSON.stringify(next),{access:'private',contentType:'application/json',addRandomSuffix:false,...(tag?{allowOverwrite:true,ifMatch:metadata.etag}:{allowOverwrite:false})});
   return json(200,{owner,version:next.version});
  }catch(err){
-  if(/Precondition|already exists/i.test(err.name+' '+err.message)){console.warn('conflicto al guardar',err.name,/already exists/i.test(err.message)?'exists':'precondition');return json(409,{retry:true})}
+  if(/Precondition|already exists/i.test(err.name+' '+err.message)){console.warn('conflicto al guardar',err.name,/already exists/i.test(err.message)?'exists':'precondition');return json(409,action==='club'?{error:'conflict'}:{retry:true})}
   console.error('aula',err.name);return json(503,{error:'sync'})
  }
 }

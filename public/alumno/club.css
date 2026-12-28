@@ -1,0 +1,133 @@
+#top .cpQuick{display:none}
+@media(min-width:861px){
+ #top:has(.cpQuick) .tabs{gap:1px}
+ #top:has(.cpQuick) .tabs button{padding-inline:clamp(6px,.72vw,12px);font-size:13px}
+}
+@media(min-width:861px) and (max-width:1230px){
+ #top:has(.cpQuick) .tabs svg,#top:has(.cpQuick) #net span{display:none}
+}
+@media(max-width:860px){
+ #top .cpQuick{display:inline-flex;gap:6px;color:var(--green);padding:6px 11px;background:#eef3eb}
+ [data-view=club] #top .cpQuick{background:#dcead4}
+ #top:has(.cpQuick) #net span{display:none}
+ #top:has(.cpQuick) .account{gap:9px}
+}
+@media(max-width:370px){#top:has(.cpQuick) .logoBtn{font-size:21px}#top .cpQuick{padding:5px}}
+#cpRoom{max-width:1060px;margin:auto}
+.cpBanner{background:linear-gradient(90deg,#0d2923 4%,#102d26 33%,#102d26ee 41%,transparent 73%),url(/assets/club/peter.webp) right 34%/65% auto no-repeat,#102d26;min-height:clamp(160px,17vw,216px);display:flex;align-items:center;padding:clamp(25px,4vw,48px);border-radius:26px;color:#fff9ed;margin-bottom:24px}
+.cpBanner span{display:flex;align-items:center;gap:7px;color:#e3eacc;font-size:14px}
+.cpBanner h1{font-size:clamp(39px,5vw,62px);letter-spacing:-.05em;margin:8px 0 0}
+.cpGrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(254px,27%,310px);align-items:start;gap:23px}
+.cpCard{background:#fffefa;border:1px solid #e0e3da;border-radius:22px;padding:24px;box-shadow:0 3px 8px #18352b04}
+.cpMain,.cpSide{min-width:0}
+.cpFlex,.cpActions,.cpTools,.cpBy,.cpTools>div,.cpPages,#cpReply,.cpPick{display:flex;align-items:center;gap:10px}
+.cpFlex,.cpTools{justify-content:space-between}
+.cpComposer.cpCard{width:100%;justify-content:start;padding:17px 19px;gap:14px}
+.cpComposer>span:nth-child(2){min-width:0;text-align:left;font-size:16px;color:var(--soft);font-weight:470}
+.cpComposer b,.cpPrimary{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#fff;background:#174938;border:0;border-radius:14px;min-height:46px;padding:10px 19px;font-weight:600}
+.cpComposer b,.cpChat{margin-left:auto}
+.cpComposer:hover b,.cpPrimary:hover{background:#245d47}
+.cpFace{width:43px;aspect-ratio:1;flex-shrink:0;display:grid;place-items:center;position:relative;background:#e1ecd3;color:#23503e;border-radius:50%;overflow:hidden;font:550 20px/1 var(--serif)}
+.cpFace img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cpPerson,.cpTools button,.cpActions button,.cpCircle,.cpLine{background:none;border:none;padding:0;min-width:0}
+.cpPerson{text-align:left;justify-content:start;gap:12px;margin-right:auto}
+.cpPerson>span+span,.cpBy div{min-width:0}
+.cpPerson b,.cpBy b{display:block;font-size:16px;font-weight:670;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.cpPerson span span,.cpBy div span{display:block;color:var(--soft);font:440 13px/1.4 var(--sans);margin-top:3px}
+.cpLine,.cpRules{border:0;margin-bottom:0;border-top:1px solid var(--line);margin-top:16px;border-radius:0;padding:16px 0 0}
+.cpLine{width:100%;justify-content:start}
+.cpLine b{margin-left:auto;background:#f3ede1;padding:3px 9px;border-radius:9px}
+.cpRules summary{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:38px;font:580 14px/1.4 var(--sans)}
+.cpRules summary:after{content:'+';margin-left:auto;font-size:19px}
+.cpRules[open] summary:after{content:'−'}
+.cpRules p,.cpCase p{font-size:14px}
+.cpTools{margin:15px 0;scroll-margin-top:100px;gap:4px}
+.cpTools>div{gap:3px;overflow-x:auto;scrollbar-width:none}
+.cpTools button,.cpActions button{padding:6px 13px;color:var(--soft);white-space:nowrap;border-radius:14px}
+.cpCircle,.cpTools .cpCircle{flex:0 0 44px;width:44px;padding:0}
+.cpTools button[aria-pressed=true],.cpActions button[aria-pressed=true],.cpChat[aria-expanded=true],.cpSoft{color:var(--green);background:#e2edde;border:0}
+.cpCircle:hover,.cpTools button:hover,.cpActions button:hover,.cpSoft:hover,.cpLine:hover{background:#edf1e9;color:#164b3c}
+.cpFirst{padding:clamp(24px,3vw,38px);background:radial-gradient(ellipse at 100% 120%,#f8e2c788,transparent 58%),#fffdf7}
+.cpFirst h2{margin:14px 0;font:490 clamp(28px,2.7vw,37px)/1.12 var(--serif);max-width:23ch;letter-spacing:-.035em}
+.cpFirst p{max-width:48ch;margin-bottom:23px}
+.cpSoft,.cpDanger{padding:10px 16px}
+.cpDanger{color:#8f341e;background:#fff2ec;border:0}
+.cpPost{margin-bottom:15px}
+.cpBook{margin:20px 0 0;color:var(--rust);font-size:14px;font-weight:600}
+.cpBody{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:13px 0 18px;color:var(--ink)}
+.cpTopic{white-space:nowrap;color:#345a47;background:#ebf1df;border-radius:10px;padding:5px 10px;font-size:13px}
+.cpTopic.applied{color:#914424;background:#f9e9d8}
+.cpTopic.question{color:#514e76;background:#eeedf8}
+.cpActions,.cpThread,.cpCase{border-top:1px solid var(--line);padding-top:10px}
+.cpThread{margin-top:10px}
+.cpReply{padding:14px 0 9px 18px;border-left:2px solid #dae7d2}
+.cpReply .cpFace{width:35px}
+.cpReply .cpBody{margin:8px 0}
+.cpReply .cpActions{border:0;padding:0}
+.cpReply .cpActions button{min-width:44px}
+#cpReply{margin-top:12px}
+#cpReply textarea{margin:0;resize:vertical;min-width:0}
+.cpPages{justify-content:center}
+#cpDialog{max-width:min(94vw,540px);max-height:90dvh;background:#fffefa;padding:clamp(18px,3vw,30px);overscroll-behavior:contain}
+#cpDialog h2{font-size:clamp(25px,3vw,31px);margin:0;line-height:1.15}
+#cpDialog .cpBy,#cpDialog .cpCase{margin:18px 0}
+#cpDialog .cpCase button{margin:5px 5px 0 0}
+#cpDialog form>label{display:block;margin:16px 0;font-weight:600}
+#cpDialog label>span, #cpDialog output{color:var(--soft);font-weight:450;font-size:14px}
+#cpDialog input[name=book],#cpDialog textarea,#cpDialog select{display:block;width:100%;margin-top:6px;background:white;border-radius:12px;border:1px solid #bdc9bf;padding:12px;color:var(--ink);font:430 16px/1.5 var(--sans)}
+#cpDialog textarea{resize:vertical}
+.cpPick label{position:relative;cursor:pointer;flex:1}
+.cpPick input{position:absolute;opacity:0}
+#cpDialog .cpPick span{display:flex;align-items:center;justify-content:center;min-height:44px;background:#f4f4ef;border-radius:12px;font-weight:560}
+#cpDialog .cpPick input:checked+span{background:#deecd9;color:#184938;box-shadow:inset 0 0 0 1px #91b297}
+.cpPick input:focus-visible+span{outline:2px solid #bc622f}
+#cpRoom [role=status]:not(:empty),#cpDialog [role=status]:not(:empty){font-size:15px;color:#873d1e;background:#fff0dd;padding:12px 16px;border-radius:14px;margin-bottom:14px}
+#cpRoom[aria-busy=true] .cpTools,#cpDialog button:disabled{opacity:.6}
+@media(max-width:810px){
+ .cpGrid{grid-template-columns:1fr;gap:14px}
+ .cpSide{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:12px 17px}
+ .cpSide .cpLine{width:auto;margin:0;padding:0;border:0}
+ .cpSide .cpRules{width:100%;margin-top:8px;padding-top:8px}
+ .cpBanner{margin-bottom:15px}
+}
+@media(max-width:600px){
+ .cpBanner{background-size:cover,auto 120%;background-position:center,75% 29%;background-image:linear-gradient(90deg,#102d26 0%,#102d26e8 27%,#102d2600 95%),url(/assets/club/peter.webp);min-height:150px;padding:20px;border-radius:20px}
+ .cpBanner h1{font-size:clamp(29px,8.6vw,41px)}
+ .cpBanner span{font-size:11px;gap:4px;max-width:155px}
+ .cpComposer.cpCard{padding:12px;gap:10px}
+ .cpComposer>span:nth-child(2){font-size:14px}
+ .cpComposer b{padding:10px;min-width:44px}
+ .cpComposer b span,.cpChat span{display:none}
+ .cpTools{margin:9px 0}
+ .cpTools button{font-size:13px;padding:5px 8px}
+ .cpTools>div{gap:0}
+ .cpPost{padding:15px 12px}
+ .cpFlex,.cpActions,.cpPick{gap:5px}
+ .cpActions button{padding:4px 7px;font-size:13px;gap:5px}
+ .cpPerson{gap:9px}
+ .cpPerson b{font-size:15px}
+ .cpFace{width:37px}
+ .cpFirst{padding:23px}
+ .cpFirst h2{font-size:27px}
+ .cpFirst p{font-size:15px}
+ .cpPost .cpChat{min-width:44px}
+ .cpSide .cpLine{font-size:13px;gap:4px}
+}
+@media(max-width:380px){.cpTools button{font-size:12px;padding-inline:5px}.cpActions button{font-size:12px;padding-inline:4px}.cpActions{flex-wrap:wrap}}
+
+#cpRoom[aria-busy=true] .cpTools .cpCircle svg{animation:cpSpin 1s linear infinite}
+@keyframes cpSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#cpRoom[aria-busy=true] .cpTools .cpCircle svg{animation:none}}
+#cpRoom>[role=status]:not(:empty){position:sticky;top:88px;z-index:2;box-shadow:0 3px 12px #143e3312}
+.cpPerson:hover b{text-decoration:underline;text-underline-offset:3px}
+.cpActions button[aria-pressed=true] svg{stroke-width:2.4}
+.cpActions button[data-cp=inspire][aria-pressed=true]{color:#8f4129;background:#ffefe8}
+.cpActions button[data-cp=inspire][aria-pressed=true] svg{fill:#df9a76}
+.cpCard .cpActions button,.cpActions{flex-wrap:wrap}
+.cpRules summary::-webkit-details-marker{display:none}
+@media(max-width:860px){#cpRoom>[role=status]:not(:empty){top:68px}}
+@media(max-width:810px){
+ .cpSide .cpPerson{flex:1}
+ .cpSide:has(.cpLine) .cpPerson span span{display:none}
+ .cpSide .cpLine{min-height:44px}
+}

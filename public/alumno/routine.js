@@ -177,7 +177,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   if(!mini||$('student').hidden)return;
   const active=here?{id:chosen,run:readRun(chosen)}:live();
   const run=active?.run;
-  mini.hidden=here||!run||document.body.dataset.view==='habits';
+  mini.hidden=here||!run||['habits','club'].includes(document.body.dataset.view);
   if(here&&lastDay&&lastDay!==today()&&!modal.open){lastDay=today();index=0;if(!run)chosen='';return refresh()}
   if(!run)return;
   const state=readingTime(run,Date.now()),time=readingDuration(state.left);
