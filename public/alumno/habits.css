@@ -1,0 +1,130 @@
+/* Calendar. Use the same reading surface, type and colour as the trainer. */
+.hcWrap{max-width:1010px;margin:auto;font-variant-numeric:tabular-nums;--hc-forest:#18513f;--hc-muted:#597066;--hc-line:#e4e6de}
+.hcWrap h1{margin:9px 0 23px;font-size:clamp(34px,3.8vw,47px)}
+.hcWrap h2,#habitDialog h2{margin:0;font:520 clamp(24px,2.1vw,30px)/1.14 var(--serif);letter-spacing:-.037em}
+.hcTop,.hcBand,.hcGoal>div:first-child,.hcNav,.hcNav>div,.hcLegend,.hcLegend span,.hcSession,.hcTime,.hcDialogTop,.hcReviewTop,#habitAlert,.hcStreak>span,.hcHeat{display:flex;align-items:center;gap:10px}
+.hcTop,.hcBand,.hcNav,.hcSession,.hcTime,.hcDialogTop,.hcReviewTop{justify-content:space-between}
+.hcWrap button,#habitDialog button,#habitAlert button{min-height:44px;color:var(--ink);font-weight:600;letter-spacing:-.012em}
+.hcWrap .hcLight,.hcWrap .hcIcon,#habitDialog .hcIcon{border:0;background:transparent;padding:5px}
+.hcWrap .hcLight:hover,.hcNav .hcIcon:hover,#habitDialog .hcIcon:hover{color:var(--green);background:#e8efe7}
+.hcTop .hcLight{margin-left:-5px;color:var(--hc-muted)}
+.hcPrefs{background:#fffefa;padding:9px 16px}
+.hcBand{border-radius:24px;padding:24px clamp(23px,3.5vw,41px);color:#fffdf5;gap:clamp(23px,4vw,48px);background:radial-gradient(ellipse at 83% 130%,#2d624a,transparent 72%),#11372f}
+.hcBand b{display:block;color:#fffdf2;font:500 clamp(31px,3.4vw,43px)/1.1 var(--serif);letter-spacing:-.05em}
+.hcBand span{font-size:15px;color:#e3efdf;font-weight:510}
+.hcGoal{flex:1}
+.hcGoal>div:first-child{justify-content:space-between}
+.hcGoal em{font:500 17px/1.2 var(--sans);letter-spacing:0;color:#e1ebdf}
+.hcTrack{margin-top:13px;border-radius:20px;overflow:hidden;height:7px;background:#ffffff26}
+.hcTrack i{height:100%;display:block;background:#d6f59c;border-radius:inherit}
+.hcStreak{border-left:1px solid #ffffff36;padding-left:clamp(23px,4vw,48px);display:grid;grid-template-columns:1fr auto;column-gap:23px;row-gap:4px;align-items:center}
+.hcStreak b{grid-area:1/2/3/3}
+.hcStreak>span{gap:6px}
+.hcStreak svg{color:#ffb481}
+.hcStreak>div{color:#c8dfd3;font-size:13px}
+.hcColumns{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);align-items:start;gap:18px;margin-top:18px}
+.hcMonth,.hcAgenda{padding:clamp(20px,2.4vw,30px);border:1px solid var(--line);border-radius:24px;background:#fffefa;min-width:0}
+.hcNav{gap:5px}
+.hcNav>div{gap:1px;flex-shrink:0}
+.hcNav .hcIcon,#habitDialog .hcIcon{width:42px}
+.hcNav [data-habit=today]{padding:6px 12px;color:#1c523e;background:#f1f5ed;border:0;margin-right:6px;font-size:14px}
+.hcGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:5px;margin:17px -2px 20px}
+.hcGrid b{text-align:center;color:#64766c;font-size:12px;padding:7px 0 9px;font-weight:580}
+.hcGrid button.hcDay{position:relative;background:none;border:0;font-size:15px;padding:0;display:grid;place-items:center;min-width:0;border-radius:14px;min-height:48px;font-weight:510}
+.hcDay span{display:grid;place-items:center;width:39px;height:39px;border-radius:50%;border:1px solid transparent}
+.hcDay.future span{color:#737f79}
+.hcDay.part span{background:#dfebdd;color:#174e3c}
+.hcDay.hit span{background:var(--hc-forest);color:white}
+.hcDay[aria-current=date] span{font-weight:730;border-color:#487b67}
+.hcDay:hover span{box-shadow:0 0 0 3px #a0bfac80}
+.hcDay[aria-pressed=true] span{outline:2px solid #205744;outline-offset:2px}
+.hcDay:not(.part):not(.hit)[aria-pressed=true] span{color:#0e3c2b;background:#e6f4cc;border-color:transparent}
+.hcDay i{position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:#c66a30;border:2px solid #fffefa}
+.hcLegend{justify-content:center;gap:21px;border-top:1px solid var(--hc-line);padding-top:17px;color:#516c60;font-size:13px}
+.hcLegend span{gap:6px}
+.hcLegend i{width:10px;height:10px;border-radius:50%;background:var(--hc-forest)}
+.hcLegend span:nth-child(2) i{background:#dfebdd;border:1px solid #99b79e}
+.hcLegend span:nth-child(3) i{background:#c66a30;width:7px;height:7px}
+.hcAgenda{scroll-margin:88px}
+.hcAgenda p{font-size:15px;margin:10px 0 16px;color:#4f625b}
+.hcAgenda .primary,#habitDialog .primary{display:flex;min-height:48px;width:100%;background:#174d3d;color:#fff;border:0}
+.hcAgenda .primary:hover,#habitDialog .primary:hover{background:#235f4e}
+.hcBlock{border-top:1px solid var(--hc-line);margin-top:20px;padding-top:18px}
+.hcBlock h3,#habitDialog h3{font:650 16px/1.25 var(--sans);letter-spacing:-.02em;margin:0 0 8px}
+.hcSession{padding:9px 0;font-size:14px}
+.hcSession b{flex:none}
+.hcSession small{font-size:11px;letter-spacing:0;text-transform:none;color:var(--soft)}
+.hcAgenda .hcLight{color:var(--green);margin-top:9px}
+.hcSchedule{margin-top:12px;padding-top:10px;border-top:1px solid var(--hc-line)}
+.hcSchedule button{border:0;background:transparent;font-size:13px;padding:4px 0;color:var(--hc-muted);text-align:left}
+.hcAgenda .reviewRow{min-height:58px;gap:10px;padding:8px 0}
+.hcAgenda .reviewRow b{font-size:14px}
+.hcWrap details,#habitDialog details{margin:12px 0 0;padding:0;border:0;background:transparent;font-size:14px}
+.hcWrap summary,#habitDialog summary{padding:11px 0;color:var(--green);font-weight:590}
+.hcWrap .hcHelp summary{color:var(--hc-muted);font-size:13px}
+.hcWrap .hcHelp p{margin:0 0 20px;max-width:66ch}
+#habitDialog{width:min(92vw,450px);max-height:88dvh;overflow:auto;background:#fffefa;padding:clamp(19px,4vw,30px)}
+.hcDialogTop{margin-bottom:20px}
+#habitDialog label{display:block;font:580 15px/1.35 var(--sans);margin:14px 0 6px}
+#habitDialog input:not([type=checkbox]),#habitDialog select{width:100%;min-width:0;display:block;margin:7px 0 0;border-radius:12px;background:white;color:var(--ink);border:1px solid #bccaba;min-height:46px;font:550 16px/1.3 var(--sans);padding:10px 12px;text-overflow:ellipsis}
+#habitDialog h3{margin-top:24px}
+#habitDialog .hcTime label{display:flex;gap:11px;align-items:center;margin:0;min-height:48px}
+#habitDialog input[type=checkbox]{width:19px;height:19px;margin:0;accent-color:#246148}
+#habitDialog .hcTime input[type=time]{width:157px;max-width:60%;padding-inline:7px;margin:4px 0}
+#habitDialog .hcTime input:disabled{opacity:.42}
+#habitDialog [role=alert]{color:#923e1a;font-size:14px;margin:8px 0}
+#habitDialog .primary{margin-top:18px}
+.hcReviewTop{flex-wrap:wrap;margin-bottom:19px}
+button.hcShortcut,.rlRoom .rlBar .hcShortcut{display:inline-flex;align-items:center;justify-content:center;color:#174d3d;background:#ecf1e7;border:1px solid #d5e0d1;gap:9px;font-size:14px;border-radius:15px;min-height:44px;padding:9px 13px}
+.hcShortcut:hover,.rlRoom .rlBar .hcShortcut:hover{background:#e1ecd8}
+.hcShortcut strong{font-size:13px;font-weight:570}
+.hcHeat{gap:4px;border-left:1px solid #bdd0bb;padding-left:9px}
+#habitAlert{gap:4px;background:#fbebdc;border:1px solid #f3d9bd;border-radius:15px;padding:3px 6px 3px 12px;margin:0 0 15px}
+#habitAlert button{color:#613819;background:none;border:none;padding:7px;line-height:1.35;text-align:left;font-size:14px;flex-shrink:0}
+#habitAlert .hcAlertLink{margin-right:auto;flex-shrink:1}
+#habitAlert .hcIcon{width:40px}
+@media(max-width:820px){
+ .hcColumns{grid-template-columns:1fr;margin-top:13px;gap:13px}
+ .hcWrap{max-width:600px}
+ .hcStreak{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+ .hcGoal>div:first-child{flex-direction:column;align-items:flex-start;gap:5px}
+ .hcGrid{row-gap:2px}
+ .hcBand{gap:24px}
+}
+@media(max-width:600px){
+ body[data-view=habits] #student{padding-top:12px}
+ .hcWrap h1{font-size:31px;margin:7px 0 16px}
+ .hcWrap h2{font-size:21px}
+ .hcTop button{font-size:13px}
+ .hcBand,.hcAgenda,.hcMonth{border-radius:19px;padding:17px}
+ .hcBand{gap:17px;padding:18px 20px}
+ .hcStreak{padding-left:17px;gap:3px}
+ .hcBand b{font-size:29px}
+ .hcBand span,.hcGoal em{font-size:13px}
+ .hcStreak>div{font-size:12px}
+ .hcTrack{height:5px;margin-top:6px}
+ .hcMonth{padding:12px 9px 16px}
+ .hcNav{padding-left:7px}
+ .hcNav h2{font-size:19px}
+ .hcNav .hcIcon{width:36px}
+ .hcNav [data-habit=today]{font-size:13px;margin:0;padding:4px 9px}
+ .hcGrid{margin:7px 0 14px;row-gap:1px}
+ .hcGrid button.hcDay{min-height:43px;font-size:14px}
+ .hcDay span{width:33px;height:33px}
+ .hcLegend{gap:15px;padding-top:14px;font-size:12px}
+ .hcAgenda h2{font-size:23px}
+ #habitAlert{padding:1px 5px}
+ #habitAlert button{font-size:12px}
+ #habitAlert .hcAlertLink svg:last-child{display:none}
+ .statHead .hcShortcut strong,.statHead .hcHeat{display:none}
+ .rlRoom .rlBar .hcShortcut{padding:7px 9px;gap:6px;font-size:13px}
+ .rlBar .hcShortcut>svg:last-child{display:none}
+}
+@media(max-width:370px){
+ .hcLegend{gap:11px}
+ .hcBand{padding:15px}
+ .hcNav h2{font-size:17px}
+ .hcNav .hcIcon{width:32px}
+ .hcDay span{width:30px;height:30px}
+ .rlRoom .rlBar .hcShortcut strong{display:none}
+}

@@ -29,5 +29,7 @@ for(const [src,file] of [
  await mkdir(dirname(path),{recursive:true});
  await cp(src,path,{recursive:true});
 }
+// The account card and the private classroom must agree on goals, dates and streaks.
+await writeFile(resolve(dest,'lib/habit-core.js'),(await readFile('public/alumno/habit-core.js','utf8'))+'\nexport {habitModel,habitDate};\n');
 await writeFile(resolve(dest,'lib/book.js'),'export const edition='+JSON.stringify(edition)+';');
 await writeFile(resolve(dest,'package.json'),JSON.stringify({name:'lectorlab-piloto',private:true,type:'module',scripts:{build:'node compile.mjs'},dependencies:{'@vercel/blob':'latest','@supabase/supabase-js':'2.105.4','esbuild':'0.25.12'}}));

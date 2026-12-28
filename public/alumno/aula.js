@@ -46,7 +46,7 @@
   $('dock').innerHTML=buttons;status(lastStatus,mode);highlight()
  }
  function highlight(){
-  const here=['practice','coach'].includes(page)?'library':page==='lesson'?'course':page==='work'?'books':page;
+  const here=page==='habits'?'progress':['practice','coach'].includes(page)?'library':page==='lesson'?'course':page==='work'?'books':page;
   document.querySelectorAll('.tabs button,#dock button').forEach(el=>{
    if(el.dataset.view===here)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')
   })
@@ -89,7 +89,7 @@
   '<section class="section">'+heading('Mis cuadernos','books','Ver los 10')+'<div class="journals">'+relevant.slice(0,3).map(shelf).join('')+'</div></section>'+
   '<section class="section">'+heading('Mi formación','course','Ver ruta')+unit(n?wrapDay(n)-1:6,true)+'</section></div>'+
   '<div class="side"><section class="sheet">'+heading('Mi progreso','progress','Detalles')+'<div class="stats"><div class="ring" style="--pct:'+pct+'%"><strong>'+pct+'%</strong></div><div><b>'+completed+' de 22</b><p>Sesiones completadas</p><small>21 clases y un control</small></div></div><div class="segments">'+modules.map((m,i)=>'<i><u style="width:'+([1,2,3].filter(k=>data['done'+(3*i+k)]).length*100/3)+'%"></u></i>').join('')+'</div><div class="caption">'+modules.filter((m,i)=>[1,2,3].every(k=>data['done'+(3*i+k)])).length+' de 7 módulos completos</div></section>'+
-  library.coach.prompt()+library.now()+
+  (window.habitDesk?.compact()||'')+library.coach.prompt()+library.now()+
   '<section class="sheet">'+heading('Repasos','repeat','Ver todos')+(suggested?'<p>'+suggested+' pendientes para hoy</p>':'')+(pending.length?pending.slice(0,2).map(reviewItem).join(''):'<p>Has terminado los repasos programados.</p>')+(!data.wb_6_1_date?'<button class="plan" data-view="repeat">Programar mis repasos '+icon('arrow',15)+'</button>':'')+'</section></div></div>'
  }
  function unit(m,open=false){
@@ -104,7 +104,7 @@
  }
  function reviewPage(){
   const dateField=(k,title)=>'<label>'+title+'<input type="date" data-key="'+k+'" value="'+E(data[k])+'"></label>';
-  return '<p class="eyeline">Memoria · 1, 3, 7 y 30 días</p><h1>Mis repasos</h1><div class="layout review"><section class="sheet"><h3>Tu calendario</h3><p>Recupera la idea sin mirar. Después comprueba el ejemplo y el límite. Marca la ficha al terminar.</p><div id="agendaList">'+reviews().map(reviewItem).join('')+'</div></section>'+
+  return '<p class="eyeline">Memoria · 1, 3, 7 y 30 días</p><div class="hcReviewTop"><h1>Mis repasos</h1>'+(window.habitDesk?.compact()||'')+'</div><div class="layout review"><section class="sheet"><h3>Tu calendario</h3><p>Recupera la idea sin mirar. Después comprueba el ejemplo y el límite. Marca la ficha al terminar.</p><div id="agendaList">'+reviews().map(reviewItem).join('')+'</div></section>'+
   '<section class="sheet"><h3>Fechas de partida</h3><p>Elige cuándo hiciste el mapa. Los plazos se cuentan desde el intento real.</p>'+dateField('wb_6_1_date','Mapa de memoria · Día 13')+'<button class="plan" data-volume="6" data-leaf="1">Abrir el mapa '+icon('arrow',16)+'</button>'+dateField('reviewDate','Lectura B · Día 21')+'<p>El control se programa siete días después de la lectura B. Conserva cerrado el relato hasta entonces.</p></section></div>'
  }
  function catalog(){
@@ -116,9 +116,10 @@
   const old=['lesson','work','progress'].includes(which);
   $('classroom').hidden=!old;$('home').hidden=old;
   document.body.dataset.view=which;highlight();
-  if($('rlMini'))$('rlMini').hidden=which==='coach';
+  if($('rlMini'))$('rlMini').hidden=true;
+  window.habitDesk?.notify(true);
   if(old){$('classroom').dataset.mode=which;return}
-  $('home').innerHTML=({coach:library.routine?.render||library.coach.render,practice:library.coach.render,library:library.render,home:overview,repeat:reviewPage,course:fullCourse,books:catalog})[which]();
+  $('home').innerHTML=({habits:window.habitDesk?.render,coach:library.routine?.render||library.coach.render,practice:library.coach.render,library:library.render,home:overview,repeat:reviewPage,course:fullCourse,books:catalog})[which]();
  }
  window.panel=panel;
  function visit(which){
@@ -137,6 +138,7 @@
   scrollTo(0,y)
  }
  const library=readingLibrary({today,date,clock,icon,show:()=>{panel('library');scrollTo(0,0)},repaint,reviewItem,verified:()=>sync.verified(),finish:()=>sync.finish()});
+ if(typeof habitCalendarView==='function')window.habitDesk=habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit});
  const account=window.lectorAccount;
  const sync=studentSync(pilot?'/api/aula?action=sync':'/api/pack/academia/estado',repaint,status);
  document.addEventListener('click',async e=>{
@@ -186,7 +188,7 @@
 
   $('busy').hidden=true;$('student').hidden=false;header();
   current=days.includes(data.last)?data.last:1;
-  panel(location.hash==='#entrenador'?'coach':location.hash==='#formacion'?'course':location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')||account?.uid?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
+  panel(location.hash==='#habitos'?'habits':location.hash==='#entrenador'?'coach':location.hash==='#formacion'?'course':location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')||account?.uid?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
   library.pull();
   addEventListener('focus',()=>library.pull());
   scrollTo(0,0)

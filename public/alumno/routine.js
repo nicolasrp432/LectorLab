@@ -158,7 +158,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
     ${!run?`<label class="rlSelect">${icon('library',18)} Cambiar libro<select id="rlBook" aria-label="Cambiar libro">${books.map(b=>`<option value="${b.id}" ${chosen===b.id?'selected':''}>${E(b.title)}</option>`).join('')}</select></label>`:''}</div>
    ${action('path',`<span>${nm('Tu plan de hoy','check')}</span><span>${book.progress} / 4 ${icon('down',16)}</span>`,'rlJump')}
    <div class="rlGrid"><div class="rlLeft">${timer(run?.run,book)}
-   <div class="rlBar"><span>${icon('date',18)} ${duration(session.last7)} en 7 días</span><button data-lib="open" data-id="${chosen}">Ver ficha ${icon('arrow',16)}</button></div></div>
+   <div class="rlBar">${window.habitDesk?.compact()||`<span>${icon('date',18)} ${duration(session.last7)} en 7 días</span>`}<button data-lib="open" data-id="${chosen}">Ver ficha ${icon('arrow',16)}</button></div></div>
    ${path(book,session)}</div>
    <div class="rlBottom">${next&&!run?action('open',`<span><small>${next.ready.length?'Repaso pendiente':next.unclear&&!next.explained?'Idea por aclarar':'Reto pendiente'}</small>${E(next.title)}</span>${icon('arrow',19)}`,'rlNext',next.id):''}
    <button class="rlNext" data-view="practice"><span><small>Entrenamiento adicional</small>Práctica guiada · Tutor opcional</span>${icon('arrow',19)}</button></div></div>`
@@ -177,7 +177,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   if(!mini||$('student').hidden)return;
   const active=here?{id:chosen,run:readRun(chosen)}:live();
   const run=active?.run;
-  mini.hidden=here||!run;
+  mini.hidden=here||!run||document.body.dataset.view==='habits';
   if(here&&lastDay&&lastDay!==today()&&!modal.open){lastDay=today();index=0;if(!run)chosen='';return refresh()}
   if(!run)return;
   const state=readingTime(run,Date.now()),time=readingDuration(state.left);

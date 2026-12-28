@@ -100,3 +100,14 @@ Los modos 25/5 y 50/10 ofrecen 15 minutos de descanso cada cuatro bloques. Tambi
 Validar con `node --test tests/library.mjs tests/retention.mjs tests/routine.mjs` y el empaquetado privado.
 
 Los libros terminados conservan su avance con un marcador de relectura independiente (revisitPage).
+
+## Hábitos de lectura
+
+La ruta de LectorApp es /aula?vista=habitos. El entrenador, Progreso, Mi espacio y Repasos también abren el calendario. El cliente y la función autenticada de acceso usan el mismo cálculo de habit-core.js. El resumen de LectorApp se limita a minutos, objetivo, racha y número de repasos pendientes. Se solicita al enfocar la pantalla con la fecha local. Los apuntes permanecen en la copia privada.
+
+Se suman los milisegundos de sesiones guardadas por fecha local de cierre y los registros manuales. Una entrada manual por libro y fecha, editable, excluye el tiempo medido con reloj. Se conservan las sesiones históricas de libros archivados. Un día cuenta si alcanza su objetivo. La racha sigue vigente durante el día siguiente y se rompe tras un día completo sin cumplir. El objetivo inicial es de 15 minutos. Cada cambio queda fechado en habitGoalAAAAMMDD. Los días anteriores mantienen el objetivo que les correspondía.
+
+Avisos en el aula a las 10 para repasos y a las 19 para lectura por defecto, editables por separado. Se agrupan si coinciden. Al posponer o silenciar, se sincroniza también la preferencia. No se muestran durante la lectura, prácticas ni clases. La exportación opcional iCalendar es una copia de 30 días con horas locales y alarmas. No se actualiza al cambiar el plan. El canal de notificaciones push general de LectorApp es independiente y se mantiene intacto. Ninguna de estas operaciones llama al tutor.
+
+Pruebas con `node --test tests/habits.mjs tests/routine.mjs tests/retention.mjs tests/library.mjs`.
+

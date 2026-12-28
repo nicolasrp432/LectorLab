@@ -3,6 +3,7 @@ import {get,put,head} from '@vercel/blob';
 import {classroom,validState,studentHeaders,classHeaders} from '../lib/student.js';
 import {appOwner} from '../lib/identity.js';
 import {parents,portalShell,linkedSpace} from '../lib/portal.js';
+import {habitModel,habitDate} from '../lib/habit-core.js';
 import {edition} from '../lib/book.js';
 const digest=s=>createHash('sha256').update(s).digest('hex');
 const cookie='__Host-llpilot';
@@ -64,7 +65,12 @@ export default async function handle(req,res){
  }
  const path='academy/v1/'+owner+'.json';
  try {
-  if(action==='access'){const row=await snapshot(path);return json(200,{enabled:!!linkedSpace(row)})}
+  if(action==='access'){
+   const row=await snapshot(path),enabled=!!linkedSpace(row);
+   const day=typeof req.query.day==='string'&&habitDate(req.query.day);
+   if(!enabled||!day)return json(200,{enabled});
+   return json(200,{enabled,summary:habitModel(row.data,day).summary})
+  }
   const metadata=req.method==='POST'&&req.body?.version>0?await head(path):null;
   const {tag,version,data}=await snapshot(path);
   if(portal&&!linkedSpace({version,data}))return json(403,{error:'inactive'});
