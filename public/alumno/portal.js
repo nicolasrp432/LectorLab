@@ -45,7 +45,7 @@
    };
    await inject(null,info.script);
    if(typeof window.go!=='function')throw Error('edition');
-   for(const name of ['sync','transfer','coach','library','studio','aula'])await inject(name)
+   for(const name of ['sync','transfer','retention','coach','library','studio','aula'])await inject(name)
   }catch(e){failed(e)}
  })
 })();

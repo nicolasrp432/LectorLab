@@ -158,18 +158,18 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   return out.sort((a,b)=>a.date-b.date);
  }
  function practice(){
-  if(attempt&&get('ask_'+attempt))return `<small>Recuerdo activo · ${number(get('step_'+attempt))+1} de 4</small><h3>${E(get('ask_'+attempt))}</h3>
+  if(attempt&&get('ask_'+attempt))return `<small>Recuerdo activo · ${number(get('step_'+attempt))+1} de 5</small><h3>${E(get('ask_'+attempt))}</h3>
   <label>Responde sin mirar<textarea id="answerTry" rows="4" placeholder="Dilo en voz alta o escríbelo aquí."></textarea></label>
   ${btn('reveal','Comparar con mi respuesta','','primary')}<div id="answerPanel" hidden><p class="reference">${E(get('answer_'+attempt))}</p><p>¿Qué tal lo recordaste?</p>
   ${btn('again','Necesito practicar mañana')} ${btn('pass','Lo recordé','','primary')}</div>
   ${btn('tab','Volver sin puntuar','3')}`;
   return `<div class="bar"><h3>Mis preguntas</h3>${btn('question','＋ Pregunta','','primary')}</div>
-  <p>Repasa a 1, 3, 7 y 30 días. Si dudas, vuelve mañana. Si practicas antes de tiempo, tu calendario se mantiene.</p>
+  <p>Repasa a 1, 3, 7, 30 y 90 días. Si dudas, vuelve mañana. Si practicas antes de tiempo, tu calendario se mantiene.</p>
   ${schedule(current).map(reviewItem).join('')||'<p class="quiet">No hay preguntas pendientes.</p>'}
-  ${entries(current,'ask').map(n=>`<details><summary>${E(get('ask_'+n))} · ${number(get('step_'+n))}/4</summary><p class="reference">${E(get('answer_'+n))}</p><p class="reference">${E(get('log_'+n))}</p>${btn('editQuestion','Editar',n)} ${btn('removeQuestion','Eliminar',n)}</details>`).join('')}`;
+  ${entries(current,'ask').map(n=>`<details><summary>${E(get('ask_'+n))} · ${number(get('step_'+n))}/5</summary><p class="reference">${E(get('answer_'+n))}</p><p class="reference">${E(get('log_'+n))}</p>${btn('editQuestion','Editar',n)} ${btn('removeQuestion','Eliminar',n)}</details>`).join('')}`;
  }
  function detail(){
-  const actions=btn('edit',ico('pen')+'Editar libro')+(active()!==current?btn('focus',ico('pin')+'Fijar lectura'):'')+btn('export',ico('download')+'Exportar ficha');
+  const actions=`<button data-ret="open" data-ref="${current}">${ico('progress')}Ver progreso</button>`+btn('edit',ico('pen')+'Editar libro')+(active()!==current?btn('focus',ico('pin')+'Fijar lectura'):'')+btn('export',ico('download')+'Exportar ficha');
   const remote=get('remote');
   const share=account?.uid?`${btn('link',ico('cloud')+(remote?'Comparar avance':'Añadir a LectorApp'))}${remote?`<label class="autoOpt"><input type="checkbox" id="autoAdvance" data-key="${key(current,'auto')}" ${data[key(current,'auto')]===true?'checked':''}> Sincronizar avance</label><a class="openApp" rel="noopener noreferrer" target="_blank" href="https://lectorapp.space/libros">Ver en LectorApp ↗</a>`:''}`:'';
   return `<div class="lib"><div class="backline">${btn('back',ico('back')+'Volver a la biblioteca')}${more('Opciones del libro',actions+share)}</div>
@@ -225,14 +225,20 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   const id=current;
   dialog(n?'Editar pregunta':'Pregunta de repaso',`<label>Pregunta<input type="text" name="q" required maxlength="550" value="${E(n?get('ask_'+n):q)}"></label><label>Respuesta de referencia<textarea rows="5" name="a" maxlength="30000" required>${E(n?get('answer_'+n):answer)}</textarea></label>${n?'':`<label>Primer repaso<input type="date" name="due" required value="${at(1)}"></label>`}`,'Guardar pregunta',a=>{
    if(!a.q.trim()||!a.a.trim())throw Error('Completa ambos campos.');
-   if(!n){n=uid();put(id,'due_'+n,a.due)}
+   if(!n){n=uid();put(id,'due_'+n,a.due);put(id,'base_'+n,today())}
+   else if(a.q.trim()!==val(id,'ask_'+n)||a.a.trim()!==val(id,'answer_'+n)){
+    if(!confirm('El contenido ha cambiado. ¿Iniciar una nueva medición? La pregunta anterior conservará su historial y dejará de programar repasos.'))return false;
+    put(id,'due_'+n,'');n=uid();put(id,'base_'+n,today());put(id,'due_'+n,at(1))
+   }
    put(id,'ask_'+n,a.q.trim());put(id,'answer_'+n,a.a.trim());save();change(3,id)
   })
  }
  function gradeCard(id,n,pass,answer){
-  const step=Math.min(4,number(val(id,'step_'+n))+(pass?1:0));
+  window.retentionPanel?.record(id,n,pass?'pass':'again');
+  const first=val(id,'base_'+n)===today()&&!number(val(id,'step_'+n));
+  const step=Math.min(5,number(val(id,'step_'+n))+(pass&&!first?1:0));
   put(id,'step_'+n,step);
-  put(id,'due_'+n,step===4?'':at(pass?[1,2,4,23][step]:1));
+  put(id,'due_'+n,step===5?'':at(pass?[1,2,4,23,60][step]:1));
   put(id,'log_'+n,val(id,'log_'+n)+today()+' · '+(pass?'Recordado':'Practicar mañana')+' · '+answer.slice(0,2000)+'\n');
  }
  function grade(pass){
@@ -520,7 +526,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   note:()=>note(''),editNote:note,convert:n=>question('','',get('note_'+n)),sumCard:()=>question('',get('question'),get('take')||get('summary')),
   question:()=>question(),editQuestion:n=>question(n),
   delNote:n=>{if(confirm('¿Eliminar este apunte? Las preguntas creadas se conservarán.')){for(const f of ['note','ref','when'])delete data[key(current,f+'_'+n)];save();show()}},
-  removeQuestion:n=>{if(confirm('¿Eliminar la pregunta y sus repasos?')){for(const f of ['ask','answer','due','step','log'])delete data[key(current,f+'_'+n)];save();show()}},
+  removeQuestion:n=>{if(confirm('¿Eliminar la pregunta y sus repasos?')){window.retentionPanel?.clear(current,n);for(const f of ['ask','answer','due','step','log'])delete data[key(current,f+'_'+n)];save();show()}},
   try:target=>{[current,attempt]=target.split(':');tab=3;show()},
   reveal:()=>{$('answerPanel').hidden=false;$('answerPanel').scrollIntoView({block:'nearest'})},
   pass:()=>grade(true),again:()=>grade(false),link,login,
@@ -580,6 +586,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   save();
   if(f==='state')setTimeout(repaint,0);
  });
+ if(typeof createRetention==='function')window.retentionPanel=createRetention({today,at,date,clock,val,put,picture,icon,uid,dialog,modal,entries});
  const coach=typeof dailyCoach==='function'?dailyCoach({today,date,at,clock,icon,ids:studyIds,val,put,source,entries,pairs:rankedPairs,picture,schedule,gradeCard,uid,repaint}):null;
  return {render,reset,accountCard,now,schedule,pull,start,coach};
 }

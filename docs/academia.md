@@ -75,3 +75,16 @@ Con la sesión vinculada, el entrenador ofrece una revisión opcional para cada 
 
 La valoración se basa en los extractos elegidos. El modelo no comprueba el libro completo ni observa la ejecución de un reto en la vida real. No interpretar la recomendación de intervalo como una probabilidad de retención.
 
+
+## Retención por libro
+
+En Progreso, Por libro reúne las lecturas sin archivar. Academia y LectorApp mantiene las pruebas del curso y la actividad de la cuenta. Las métricas se calculan al mostrar el panel en el navegador. El estado se guarda en la misma copia privada sincronizada de Academia. El cálculo y la autoevaluación no solicitan revisiones al tutor.
+
+- Comprensión. Fracción de explicaciones claras entre las valoradas, con ejemplos autoevaluados o conexiones evaluadas por el tutor. Se omiten las revisiones inciertas, asistidas o cuyo texto se ha modificado. Una autoevaluación por pregunta y día.
+- Recuerdo. Primer resultado por pregunta y tramo de edad en días naturales (1–2, 3–6, 7–29, 30–89 y 90 en adelante). El origen es la creación de la pregunta o el primer registro fiable disponible para preguntas importadas. Se cuentan aciertos manuales o valoraciones claras aceptadas del tutor. Las repeticiones dentro de un tramo se conservan en el historial sin aumentar la muestra. Los tramos pueden incluir preguntas diferentes y práctica intermedia. Es una tasa observada durante el entrenamiento, no una curva de olvido experimental.
+- Aplicación. Acciones declaradas como realizadas entre las que tienen una confirmación explícita y un resultado escrito. «En parte» y «No lo hice» entran en el denominador. Una intención o un plan aprobado por el tutor quedan pendientes.
+- El agregado pondera por registros. Sin observaciones se muestra un guion. Los calendarios manuales incorporan una quinta prueba a los 90 días cuando se mantiene el ritmo previsto. Los intentos fallidos vuelven al día siguiente. El tutor puede adaptar los intervalos a 1, 2, 3, 7, 30 o 60 días.
+- Los campos privados base_, ret_, explain_, use_ y los estados de aplicación del entrenador son compatibles con la copia JSON existente. Los registros antiguos de repaso se leen por las etiquetas de fecha y resultado y se convierten al formato estructurado al guardar la siguiente práctica.
+
+Pruebas con fechas simuladas y cuentas aisladas mediante `node --test tests/library.mjs tests/retention.mjs`.
+

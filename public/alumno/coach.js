@@ -44,7 +44,7 @@ function dailyCoach({today,date,at,clock,icon,ids,val,put,source,entries,pairs,p
  const intervals={reforzar:1,parcial:2,claro:3};
  const spacing=(state,level)=>{
   const prior=Number(val(state.id,'step_'+state.n))||0;
-  return level==='claro'?(prior>=2?30:prior===1?7:3):intervals[level]
+  return level==='claro'?(prior>=3?60:prior>=2?30:prior===1?7:3):intervals[level]
  };
  const readReview=(id,d,i)=>{
   try{
@@ -133,6 +133,7 @@ function dailyCoach({today,date,at,clock,icon,ids,val,put,source,entries,pairs,p
   put(id,'step_'+token,assessment.level==='claro'?Math.min(3,old+1):assessment.level==='parcial'?Math.min(1,old):0);
   put(id,'due_'+token,at(days));
   put(id,'follow_'+token,assessment.practice);
+  window.retentionPanel?.record(id,token,assessment.level);
   put(id,'log_'+token,val(id,'log_'+token)+today()+' · Tutor · '+labels[assessment.level]+' · '+assessment.answer+'\n');
   put(id,field(d,'planned'),at(days));
   put(id,field(d,'tracked'),token)
@@ -202,6 +203,7 @@ function dailyCoach({today,date,at,clock,icon,ids,val,put,source,entries,pairs,p
    <div class="coachBtns"><button data-lib="open" data-id="${id}">Abrir libro</button><button data-view="repeat">Mis repasos →</button></div>`
   }
   const follow=pending?`<section class="sheet coachFollow"><small>Reto del ${E(caption(pending.d))} · ${E(title(pending.id))}</small><h3>${E(show(pending.id,pending.d,'trial'))}</h3>
+   <label>¿Lo llevaste a la práctica?<select id="coachUsed" class="rField"><option value="">Pendiente de confirmar</option><option value="yes">Sí, lo hice</option><option value="part">En parte</option><option value="no">No lo hice</option></select></label>
    <label>¿Qué pasó?<textarea id="outcome" rows="2" maxlength="1200" placeholder="Lo probé y…"></textarea></label>${btn('outcome','Guardar resultado')}</section>`:'';
   const logs=old.map(({id:i,d:t})=>`<details><summary>${E(caption(t))} · ${E(title(i))}</summary><small>${show(i,t,'mark')==='pass'?'Recordado':'Necesita práctica'}</small>${[['recall','Respuesta'],['bridge','Conexión'],['trial','Reto'],['outcome','Resultado']].map(([k,label])=>show(i,t,k)?`<p><b>${label}</b> · ${E(show(i,t,k))}</p>`:'').join('')}${learningLog(i,t)}</details>`).join('');
   return head+`<div class="coachGrid"><div class="coachBook"><small>${E(caption(d))} · 5 min</small>${picture(id)}<h3>${E(book)}</h3><span>${E(val(id,'author'))}</span></div>
@@ -227,7 +229,7 @@ function dailyCoach({today,date,at,clock,icon,ids,val,put,source,entries,pairs,p
    if(n&&val(id,'due_'+n)&&val(id,'due_'+n)<=today())gradeCard(id,n,action==='pass',get('recall'));
    else if(action==='again'&&!n){
     const token=uid();put(id,'ask_'+token,val(id,'question')||'¿Qué idea recuerdas de «'+title(id)+'»?');
-    put(id,'answer_'+token,val(id,'take')||excerpt(source(id)));put(id,'due_'+token,at(1))
+    put(id,'answer_'+token,val(id,'take')||excerpt(source(id)));put(id,'due_'+token,at(1));put(id,'base_'+token,today())
    }
   }else if(action==='link'){
    if(!get('bridge').trim())return error('Escribe la relación en una frase.');
@@ -248,7 +250,7 @@ function dailyCoach({today,date,at,clock,icon,ids,val,put,source,entries,pairs,p
     const follow=uid();
     put(id,'ask_'+follow,weakest.practice);
     put(id,'answer_'+follow,weakest.reference+'\n\nPista del tutor · '+weakest.feedback);
-    put(id,'due_'+follow,at(delay));
+    put(id,'due_'+follow,at(delay));put(id,'base_'+follow,today());
     if(!get('planned')||get('planned')>at(delay))set('planned',at(delay))
    }
   }else if(action==='outcome'&&pending){
@@ -257,6 +259,8 @@ function dailyCoach({today,date,at,clock,icon,ids,val,put,source,entries,pairs,p
    const token=show(i,t,'done');
    if(show(i,t,'outcome'))return;
    put(i,field(t,'outcome'),result);
+   const used=$('coachUsed')?.value;
+   if(['yes','part','no'].includes(used)){put(i,field(t,'used'),used);put(i,field(t,'usedOn'),today())}
    if(/^[a-z0-9]{32}$/.test(token)&&val(i,'note_'+token))put(i,'note_'+token,val(i,'note_'+token)+'\n\nResultado · '+result);
   }else return;
   save();repaint();scrollTo(0,0)

@@ -1,0 +1,80 @@
+.retSwitch{display:flex;width:fit-content;padding:4px;background:#e6ebe3;border-radius:16px;margin:18px 0 22px;gap:3px}
+.retSwitch button{background:transparent;box-shadow:none;border:0;border-radius:12px;padding:8px 17px;font-size:14px;min-height:44px}
+.retSwitch [aria-pressed=true]{background:white;box-shadow:0 2px 6px #193d2614;color:var(--green)}
+#perBook{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#perBook :is(button,select){min-height:44px}
+#perBook :is(h2,p,small){margin:0;letter-spacing:normal;text-transform:none}
+#perBook h2{font:530 clamp(23px,2.4vw,31px)/1.12 var(--serif);letter-spacing:-.04em}
+#perBook small{font:480 13px/1.45 var(--sans);color:#51665e;display:block}
+.rPicker,.rBottom,#perBook .rHead{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.rPicker{padding:10px 16px;background:white;border-radius:18px;border:1px solid var(--line);margin-bottom:14px}
+.rPicker select,.rField{flex:1;min-width:0;width:100%;text-overflow:ellipsis;background:white;color:var(--ink);border:0;font:620 17px/1.4 var(--sans)}
+.rField{border:1px solid #becbc1;border-radius:11px;padding:12px;margin:6px 0;font-size:16px}
+#rRef{white-space:pre-wrap;overflow-wrap:anywhere;max-height:28dvh;overflow:auto;background:#edf2eb;border-radius:14px;padding:15px}
+#rQuestion{font-weight:550}
+#perBook .binding{width:32px;flex:none;box-shadow:1px 2px 4px #16372c36;border-radius:2px 4px 4px 2px}
+#perBook .binding small{font-size:6cqw;color:inherit;margin:0 2px 4px}
+.rTiles,.rGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+#perBook .rTile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;border:1px solid var(--line);border-radius:20px;padding:clamp(14px,2vw,24px);background:#fff;color:var(--ink);min-width:0}
+.rTile span{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:590}
+.rTile svg{color:#38715b}
+.rTile:nth-child(2) svg{color:#8e502d}
+.rTile:nth-child(3) svg{color:#59659a}
+.rTile b{font:560 clamp(28px,4vw,46px)/1.16 var(--serif);letter-spacing:-.05em}
+#perBook .rTile:is(:hover,[aria-pressed=true]){background:#edf4e6;border-color:#76a28c}
+.rGrid{grid-template-columns:1.55fr 1fr}
+.rGrid>*,.rDetail,.rList{min-width:0}
+#perBook .rChart{display:flex;flex-direction:column;gap:18px;color:#fcf9ee}
+#perBook .rChart :is(p,h2,summary){color:inherit}
+.rChart .rHead span,.rBars span{font-size:13px;color:#c2d7cd}
+.rBars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;flex:1}
+.rBars>div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.rBars b{color:#d7ffa2;font-size:16px}
+.rTrack{display:flex;align-items:flex-end;flex:1;min-height:66px;width:55%;max-width:48px;background:#ffffff1a;border-radius:7px;overflow:hidden}
+.rTrack i{background:linear-gradient(#d5ff9b,#90d09d);width:100%;border-radius:7px}
+.rBars strong{font-size:13px;margin-top:3px}
+#perBook .rChart details{background:none;border:0;padding:0;margin:0;border-top:1px solid #ffffff30;border-radius:0}
+#perBook .rChart summary{padding:13px 0 0;font-size:14px;cursor:pointer}
+#perBook .rChart p{font-size:14px;padding-top:10px}
+.rNext{display:flex;flex-direction:column;align-items:stretch;gap:11px}
+.rNext button,.rBottom button{display:flex;align-items:center;justify-content:center;gap:8px;white-space:normal}
+.rNext p{font-size:15px;line-height:1.5}
+.rNext button:first-of-type{margin-top:auto}
+.rDetail{margin-bottom:14px}
+.rDetail article{padding:14px 0;border-top:1px solid var(--line)}
+#perBook .rDetail article p{margin:5px 0;white-space:pre-line;font-size:15px}
+#perBook .rList :is(.rHead,button){display:grid;grid-template-columns:minmax(0,1fr) repeat(3,120px);align-items:center;gap:6px;width:100%;text-align:center}
+#perBook .rList .rHead{font-size:13px;color:#536456;padding:0 0 12px}
+#perBook .rList button{padding:13px 0;background:none;color:var(--ink);border:0;box-shadow:none;border-radius:0;border-top:1px solid var(--line);font-size:15px;white-space:normal}
+#perBook .rList button:hover{background:#eff4e9}
+#perBook .rList :is(.rHead,button)>:first-child{display:flex;align-items:center;text-align:left;gap:15px}
+#perBook .rList button b{font-weight:550}
+@media(max-width:850px){
+ .rGrid{grid-template-columns:1fr}
+ #perBook .rList :is(.rHead,button){grid-template-columns:minmax(0,1fr) repeat(3,90px)}
+}
+@media(max-width:600px){
+ .retSwitch{margin:12px 0;width:100%}
+ .retSwitch button{font-size:13px;flex:auto;padding:7px}
+ .rTiles{gap:5px;margin-bottom:10px}
+ #perBook .rTile{border-radius:14px;padding:12px 4px;align-items:center;text-align:center}
+ .rTile span{font-size:clamp(10px,2.95vw,13px);flex-direction:column;gap:6px}
+ #perBook .rTile small{font-size:11px}
+ .rPicker{margin-bottom:10px;padding:7px 10px;gap:8px}
+ .rPicker select{font-size:16px}
+ .rPicker button{font-size:12px;padding:5px}
+ .rGrid{gap:10px}
+ #perBook .statBox{padding:16px;border-radius:18px}
+ .rBars{gap:3px}
+ .rBars span,.rBars strong,.rChart .rHead span{font-size:11px}
+ #perBook .rList :is(.rHead,button){grid-template-columns:1.3fr 1fr 1fr;gap:7px;font-size:13px}
+ #perBook .rList .rHead{font-size:11px}
+ #perBook .rList :is(.rHead,button)>:first-child{grid-column:1/-1;font-size:15px}
+ .rBottom{flex-direction:column;text-align:center}
+}
+.rDetail article b{display:block;font-weight:560}
+#perBook .rDetail article button{margin-top:8px}
+#perBook .rDetail details{border:0;padding:0;margin:12px 0 0}
+.rDetail summary{padding:10px 0}
+.rTrack{height:80px}
+@media(max-width:600px){.rTrack{height:66px}}

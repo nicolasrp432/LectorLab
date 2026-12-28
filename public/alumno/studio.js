@@ -51,6 +51,7 @@
    ['Aplicación',[data.plan,data.acted,data.acted&&data.reviewed].filter(Boolean).length+'/3',18]
   ];
   $('body').innerHTML=`<div class="statHead"><h1>Progreso</h1><button data-day="${next}" class="primary">Día ${next} →</button></div>
+  ${window.retentionPanel?.switcher()||''}<div id="overall" ${window.retentionPanel&&!window.retentionPanel.overall?'hidden':''}>
   <div class="insights">
    <div class="statBox deep"><small>Leer con criterio</small><div class="courseStat"><div class="wheel" style="--pct:${pc}%"><strong>${pc}%</strong></div><div><h2>${n} de ${days.length}</h2>sesiones completas</div></div>
     <div class="steps">${modules.map((m,i)=>{
@@ -64,7 +65,8 @@
    <div class="statBox"><small>Biblioteca</small><div class="metrics">${metric(ids.length,'Libros')+metric(ids.filter(id=>data[id+'state']==='Terminado').length,'Leídos')+metric(total('note'),'Apuntes')}</div>
    <button class="skill" data-view="repeat">${total('ask')} preguntas <b>Repasar →</b></button>
    <button class="skill" data-view="books">${books.reduce((a,b)=>a+b.pages.filter(q=>data[keyOf(b.id,q.id)+'ready']).length,0)} de 52 fichas <b>Cuadernos →</b></button></div>
-  </div><details><summary>Comparar pruebas y practicar</summary>${extra}</details>`;
+  </div><details><summary>Comparar pruebas y practicar</summary>${extra}</details></div>`;
+  window.retentionPanel?.draw();
   appStats($('training'))
  };
  window.lessonRoute=n=>{
