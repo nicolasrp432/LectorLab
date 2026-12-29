@@ -293,7 +293,12 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
    if(kind==='rest'&&!run.room&&run.phase==='read'&&state.finished)return write(id,{...run,phase:'rest',total:state.reading,rest:run.round%4===0?15:run.minutes===50?10:5,spent:0,start:now});
    if(kind==='next'&&run.phase==='rest')return write(id,{...run,phase:'read',round:run.round+1,spent:0,start:now});
    if(kind==='finish')return finish(id,run);
-   if(kind==='cancel'&&confirm('¿Descartar esta sesión sin sumar tiempo de lectura?')){quiet=false;return write(id,null)}
+   if(kind==='cancel'){
+    dialog('¿Descartar la sesión?','<p>Se perderá el tiempo de este bloque. Cierra esta ventana para conservarlo.</p>','Descartar sesión',()=>{
+     if(JSON.stringify(readRun(id))!==JSON.stringify(run))throw Error('La sesión cambió. Vuelve a abrirla.');
+     quiet=false;write(id,null)
+    });return
+   }
   }
   const book=plans();if(!book)return;
   const target=book.attempt[index%book.attempt.length];
@@ -317,8 +322,8 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
  });
  document.addEventListener('change',e=>{if(e.target.id==='rlBook')open(e.target.value)});
  if(typeof setInterval==='function'&&document.body?.dataset){
-  setInterval(()=>{if(!document.hidden)tick()},1000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+  setInterval(()=>{if(!document.hidden)tick();else if(document.body.dataset.view==='coach'){const run=readRun(chosen);if(run&&readingTime(run,Date.now()).finished)window.focusTools?.pause()}},1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();else if(document.body.dataset.view==='coach'){const run=readRun(chosen);if(run&&readingTime(run,Date.now()).finished)window.focusTools?.pause()}});
   modal.addEventListener('close',()=>{if(document.body.dataset.view==='coach')refresh()})
  }
  return {render,prompt,stats,tick,preferred:()=>choose(),open,startRoom:(id,room)=>{

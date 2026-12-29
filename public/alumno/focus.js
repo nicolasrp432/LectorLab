@@ -1,6 +1,6 @@
 // Opt-in controls. No audio is uploaded to the Academy or sent to its tutor.
 function readingFocus(){
- let song,field,recognizer,consented=false;
+ let song,field,recognizer,consented=false,asked=false;
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
  const svg=path=>`<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
  const note=svg('M9 17V5l12-2v12M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0');
@@ -21,7 +21,7 @@ function readingFocus(){
   paint()
  });
  const bar=document.createElement('div');bar.className='voiceBar';
- bar.innerHTML=`<button type="button">${mic}<span>Dictar</span></button><span role="status"></span>`;
+ bar.innerHTML=`<button type="button">${mic}<span>Dictar</span></button><span aria-live="polite"></span>`;
  const btn=bar.querySelector('button'),status=bar.lastElementChild;
  function show(message=''){
   btn.setAttribute('aria-pressed',String(!!recognizer));
@@ -29,7 +29,7 @@ function readingFocus(){
   status.textContent=message
  }
  function abort(){
-  const sr=recognizer;recognizer=null;
+  const sr=recognizer;recognizer=null;asked=false;
   try{sr?.abort()}catch{}
   show()
  }
@@ -48,18 +48,23 @@ function readingFocus(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)abort()});
  window.addEventListener('pagehide',()=>{pause();remove()});
  btn.onclick=()=>{
-  if(recognizer){recognizer.stop();show('Terminando…');return}
-  if(!field||!field.isConnected)return;
+  if(recognizer){try{recognizer.stop();show('Terminando…')}catch{abort()}return}
+  if(!field||!field.isConnected||field.readOnly||field.disabled)return remove();
   if(!Speech)return show('Usa el micrófono del teclado. Este navegador no admite el dictado directo.');
-  if(!consented&&!confirm('Tu navegador puede enviar el audio a su servicio de voz. LectorLab recibe solo el texto. ¿Activar el dictado en español?'))return;
-  consented=true;pause();
+  if(!consented&&!asked){
+   asked=true;
+   show('Tu navegador puede enviar el audio a su servicio de voz. LectorLab solo recibe el texto. Pulsa Activar para empezar.');
+   btn.querySelector('span').textContent='Activar';
+   return
+  }
+  asked=false;consented=true;pause();
   const target=field;
   try{
    const sr=recognizer=new Speech();sr.lang='es-ES';sr.interimResults=true;sr.continuous=false;
    let text='',finalIndex=0;
    const complete=message=>{if(recognizer===sr){recognizer=null;show(message)}};
    sr.onresult=e=>{
-    if(recognizer!==sr||!target.isConnected||target!==field)return;
+    if(recognizer!==sr||!target.isConnected||target!==field||target.readOnly||target.disabled)return;
     for(let i=Math.max(e.resultIndex,finalIndex);i<e.results.length;i++){
      const line=e.results[i][0].transcript.trim();
      if(!e.results[i].isFinal){status.textContent=line;continue}

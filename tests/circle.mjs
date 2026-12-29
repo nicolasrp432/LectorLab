@@ -71,7 +71,9 @@ test('dictation inserts a final result only once, respects maxlength, music is m
  await handlers.click({target:{closest:()=>true}});assert.equal(song.loop,true);
  const target={value:'Mi',selectionStart:2,selectionEnd:2,maxLength:7,after(){},closest:()=>null,matches:()=>true,isConnected:true,
  setRangeText(t){this.value+=t},dispatchEvent(e){assert.equal(e.type,'input');events++}};
- handlers.focusin({target});button.onclick();assert.equal(song.paused,true);
+ handlers.focusin({target});button.onclick();
+ assert.equal(sr,undefined);assert.match(status.textContent,/Activar/);
+ button.onclick();assert.equal(song.paused,true);
  const event={resultIndex:0,results:[{0:{transcript:'libro'},isFinal:false}]};
  sr.onresult(event);assert.equal(events,0);
  event.results[0].isFinal=true;sr.onresult(event);sr.onresult(event);sr.onend();

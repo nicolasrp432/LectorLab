@@ -71,10 +71,10 @@ test('real timer actions cap elapsed, exclude pause and rest, resume after reloa
  assert.equal(Object.keys(s).filter(k=>k.includes('_note_')).length,1);
  assert.ok(validState(s));assert.match(a.r.stats([{id:'book01'}]),/27 min/)
 });
-test('free timer, cancel and focus mode do not award sessions or run inference',()=>{
+test('free timer, cancel and focus mode do not award sessions or run inference',async()=>{
  const s=initial(),a=app(s);a.click('mode','0');a.click('start');a.advance(3900000);
  assert.match(a.r.render(),/01:05:00/);a.click('quiet');assert.match(a.html(),/rlQuiet/);
- a.click('cancel');assert.equal(api.readingSessions(s,day,['book02']).total,0)
+ a.click('cancel');assert.ok(a.r.activeSession());await a.submit({});assert.equal(a.r.activeSession(),null);assert.equal(api.readingSessions(s,day,['book02']).total,0)
 });
 test('daily actions grade exactly once, a proposed action is never credited before its result',async()=>{
  const s=initial();card(s);s[pre+'base_'+n]='2026-12-26';
@@ -125,4 +125,23 @@ test('sharing is offered after saving a reading block, never during the timer',a
  const r=api.readingSessions(s,day,['book01']).rows[0];
  assert.ok(a.html().includes('share:book01:session_'+r.token));assert.ok(a.r.stats([{id:'book01'}]).includes('share:book01:session_'+r.token));
  a.click('start');assert.doesNotMatch(a.html(),/share:/)
+});
+test('room clock ends with the group and keeps only personal reading time in history',async()=>{
+ const state=initial(),reader=app(state),start=Date.parse(day+'T11:00:00Z');
+ const room={minutes:25,start,until:start+1500000,skew:0};
+ reader.advance(300000);
+ assert.ok(reader.r.startRoom('book01',room));
+ assert.equal(reader.r.startRoom('book02',room),false);
+ assert.match(reader.html(),/20:00/);
+ assert.equal(reader.r.activeSession().room.start,start);
+ reader.advance(300000);reader.click('pause');reader.advance(180000);reader.click('resume');
+ reader.advance(900000);
+ assert.match(reader.r.render(),/Guardar sesión/);
+ assert.doesNotMatch(reader.r.render(),/Descansar 5/);
+ reader.click('finish');await reader.submit({page:'29',note:'Mi apunte privado'});
+ assert.equal(reader.r.activeSession(),null);
+ const result=api.readingSessions(state,day,['book01']);
+ assert.equal(result.today,17*60000);assert.equal(result.rows[0].room,25);
+ assert.match(reader.r.stats([{id:'book01'}]),/Sala Faro/);
+ assert.equal(state.bk_book01_page,'29');assert.ok(validState(state))
 });
