@@ -358,6 +358,6 @@ function peterClub(api,notebook=()=>({}),visitClub=()=>{}){
  });
  return {share,bookLink,render(){
   if(!busy&&!dialog.open)queueMicrotask(()=>request());
-  return `<div id="cpRoom">${header()}<div role="status"></div><div class="cpContent">${feed()}</div></div>`
+  return `<div id="cpRoom">${header()}${typeof window!=='undefined'&&window.sharedDesk?window.sharedDesk.link():''}<div role="status"></div><div class="cpContent">${feed()}</div></div>`
  }}
 }

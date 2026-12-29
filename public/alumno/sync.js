@@ -87,7 +87,9 @@ function studentSync(endpoint,renderChanged,status){
     }
     else{
      if(r.owner!==owner)throw Error('session');
+     const sessionSaved=Object.keys(snapshot).some(k=>k.includes('_session_')&&base[k]!==snapshot[k]);
      base=snapshot;version=r.version;persist();
+     if(sessionSaved)window.sharedDesk?.saved()
     }
    }else if(refresh){receive((await request()).r)}
    if(changed())saveLater(300);else status('Sincronizado','ok');

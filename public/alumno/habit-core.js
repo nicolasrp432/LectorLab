@@ -28,7 +28,7 @@ function habitModel(data,today){
     if(run&&['read','rest'].includes(run.phase)&&!data[pre+'session_'+run.token]){
      running=true;
      const duration=run.phase==='rest'?run.rest*60000:run.minutes*60000||43200000;
-     if(run.start>0&&Number.isFinite(duration))focusUntil=Math.max(focusUntil,Number(run.start)+duration-(run.spent||0))
+     if(run.start>0&&Number.isFinite(duration))focusUntil=Math.max(focusUntil,Number.isFinite(run.room?.until-run.room?.skew)?run.room.until-run.room.skew:Number(run.start)+duration-(run.spent||0))
     }
    }catch{}
   }
@@ -38,7 +38,7 @@ function habitModel(data,today){
   if(!habitDate(r?.day)||r.day>today||!Number.isSafeInteger(r.ms)||r.ms<1000||r.ms>86400000)continue;
   totals.set(r.day,(totals.get(r.day)||0)+r.ms);
   if(!rows.has(r.day))rows.set(r.day,[]);
-  rows.get(r.day).push({id,title,ms:r.ms,manual:r.manual===true,page:r.page})
+  rows.get(r.day).push({id,title,ms:r.ms,room:r.room,manual:r.manual===true,page:r.page})
  }
  const anchor=habitDate(data.wb_6_1_date);
  if(anchor)[1,3,7,30].forEach((n,j)=>{
@@ -66,7 +66,7 @@ function habitModel(data,today){
  const summary={minutes:minutes(today),goal:goal(today),streak,pending};
  const time=(v,fallback)=>v===''?'':typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:fallback;
  const readAt=time(data.habitReadAt,'19:00'),reviewAt=time(data.habitReviewAt,'10:00');
- return {today,summary,rows,bookIds,goal,ms,minutes,reached,best,streak,due,pending,running,focusUntil,readAt,reviewAt}
+ return {rooms:typeof sharedPlans==='function'?sharedPlans(data):[],today,summary,rows,bookIds,goal,ms,minutes,reached,best,streak,due,pending,running,focusUntil,readAt,reviewAt}
 }
 function habitReminder(model,state,hhmm,now){
  const {today,focusUntil,summary,readAt,reviewAt}=model;
@@ -105,6 +105,15 @@ function habitCalendar(model,now){
   lines.push('BEGIN:VEVENT','UID:ll-'+slot.day+'-'+key.slice(9)+'@lectorlab.space','DTSTAMP:'+stamp,'DTSTART:'+key,
    'DURATION:PT'+(n+(slot.review?5:0))+'M','SUMMARY:LectorLab · '+title,'URL:'+url,'DESCRIPTION:'+url,
    'BEGIN:VALARM','TRIGGER:PT0S','ACTION:DISPLAY','DESCRIPTION:'+title,'END:VALARM','END:VEVENT');
+  count++
+ }
+ for(const {start,minutes} of model.rooms||[]){
+  if(start<=+now||start>+now+30*86400000)continue;
+  const instant=new Date(start).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const title='Club de Peter · Sala '+(minutes===25?'Faro':'Bahía');
+  lines.push('BEGIN:VEVENT','UID:ll-room-'+start+'@lectorlab.space','DTSTAMP:'+stamp,'DTSTART:'+instant,
+   'DURATION:PT'+minutes+'M','SUMMARY:'+title,'URL:https://lectorapp.space/aula?vista=salas',
+   'BEGIN:VALARM','TRIGGER:-PT5M','ACTION:DISPLAY','DESCRIPTION:'+title,'END:VALARM','END:VEVENT');
   count++
  }
  lines.push('END:VCALENDAR','');

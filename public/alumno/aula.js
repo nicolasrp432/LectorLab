@@ -49,7 +49,7 @@
   $('dock').innerHTML=hasClub?buttons.split('<button data-view="club"')[0]:buttons;status(lastStatus,mode);highlight()
  }
  function highlight(){
-  const here=page==='habits'?'progress':['practice','coach'].includes(page)?'library':page==='lesson'?'course':page==='work'?'books':page;
+  const here=page==='rooms'?'club':page==='habits'?'progress':['practice','coach'].includes(page)?'library':page==='lesson'?'course':page==='work'?'books':page;
   document.querySelectorAll('.tabs button,#dock button,.cpQuick').forEach(el=>{
    if(el.dataset.view===here)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')
   })
@@ -92,7 +92,7 @@
   '<section class="section">'+heading('Mis cuadernos','books','Ver los 10')+'<div class="journals">'+relevant.slice(0,3).map(shelf).join('')+'</div></section>'+
   '<section class="section">'+heading('Mi formación','course','Ver ruta')+unit(n?wrapDay(n)-1:6,true)+'</section></div>'+
   '<div class="side"><section class="sheet">'+heading('Mi progreso','progress','Detalles')+'<div class="stats"><div class="ring" style="--pct:'+pct+'%"><strong>'+pct+'%</strong></div><div><b>'+completed+' de 22</b><p>Sesiones completadas</p><small>21 clases y un control</small></div></div><div class="segments">'+modules.map((m,i)=>'<i><u style="width:'+([1,2,3].filter(k=>data['done'+(3*i+k)]).length*100/3)+'%"></u></i>').join('')+'</div><div class="caption">'+modules.filter((m,i)=>[1,2,3].every(k=>data['done'+(3*i+k)])).length+' de 7 módulos completos</div></section>'+
-  (window.habitDesk?.compact()||'')+library.coach.prompt()+library.now()+
+  (window.habitDesk?.compact()||'')+(window.sharedDesk?.link()||'')+library.coach.prompt()+library.now()+
   '<section class="sheet">'+heading('Repasos','repeat','Ver todos')+(suggested?'<p>'+suggested+' pendientes para hoy</p>':'')+(pending.length?pending.slice(0,2).map(reviewItem).join(''):'<p>Has terminado los repasos programados.</p>')+(!data.wb_6_1_date?'<button class="plan" data-view="repeat">Programar mis repasos '+icon('arrow',15)+'</button>':'')+'</section></div></div>'
  }
  function unit(m,open=false){
@@ -115,14 +115,14 @@
  }
  function panel(which){
   if(which!=='lesson')$('body').querySelector('video')?.pause();
-  page=which;
+  page=which;window.focusTools?.page(which);
   const old=['lesson','work','progress'].includes(which);
   $('classroom').hidden=!old;$('home').hidden=old;
   document.body.dataset.view=which;highlight();
   if($('rlMini'))$('rlMini').hidden=true;
   window.habitDesk?.notify(true);
   if(old){$('classroom').dataset.mode=which;return}
-  $('home').innerHTML=({club:club?.render,habits:window.habitDesk?.render,coach:library.routine?.render||library.coach.render,practice:library.coach.render,library:library.render,home:overview,repeat:reviewPage,course:fullCourse,books:catalog})[which]();
+  $('home').innerHTML=({rooms:window.sharedDesk?.render,club:club?.render,habits:window.habitDesk?.render,coach:library.routine?.render||library.coach.render,practice:library.coach.render,library:library.render,home:overview,repeat:reviewPage,course:fullCourse,books:catalog})[which]();
  }
  window.panel=panel;
  function visit(which){
@@ -145,6 +145,8 @@
  const account=window.lectorAccount;
  const club=hasClub?peterClub(account.club,()=>typeof data==='object'?data:{},()=>visit('club')):null;
  if(club)window.clubDesk=club;
+ if(club&&typeof sharedReading==='function')window.sharedDesk=sharedReading(account.club,visit,icon,()=>data);
+ if(typeof readingFocus==='function')window.focusTools=readingFocus();
  const sync=studentSync(pilot?'/api/aula?action=sync':'/api/pack/academia/estado',repaint,status);
  document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -193,7 +195,7 @@
 
   $('busy').hidden=true;$('student').hidden=false;header();
   current=days.includes(data.last)?data.last:1;
-  panel(hasClub&&location.hash==='#club'?'club':location.hash==='#habitos'?'habits':location.hash==='#entrenador'?'coach':location.hash==='#formacion'?'course':location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')||account?.uid?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
+  panel(window.sharedDesk&&location.hash==='#salas'?'rooms':location.hash==='#espacio'?'home':hasClub&&location.hash==='#club'?'club':location.hash==='#habitos'?'habits':location.hash==='#entrenador'?'coach':location.hash==='#formacion'?'course':location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')||account?.uid?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
   library.pull();
   addEventListener('focus',()=>library.pull());
   scrollTo(0,0)

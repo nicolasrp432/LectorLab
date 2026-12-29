@@ -33,24 +33,26 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
   const offset=(base.getDay()+6)%7,markers=new Set(m.due.map(d=>d<day?day:d));
   const cells=Array.from({length:last},(_,i)=>{
    const d=habitDate(start,i),met=m.reached(d),read=m.ms(d)>0,dot=markers.has(d);
-   const desc=[full(d),read?amount(m.ms(d)):'',met?'Objetivo cumplido':'',dot?'Con repasos':''].filter(Boolean).join(' · ');
-   return `<button type="button" data-daykey="${d}" aria-label="${E(desc)}" aria-pressed="${selected===d}" ${d===day?'aria-current="date"':''} class="hcDay ${met?'hit':read?'part':''} ${d>day?'future':''}" ${i===0?'style="grid-column:'+(offset+1)+'"':''}><span>${i+1}</span>${dot?'<i></i>':''}</button>`
+   const room=window.sharedDesk?.has(d);
+   const desc=[full(d),room?'Sala de lectura':'',read?amount(m.ms(d)):'',met?'Objetivo cumplido':'',dot?'Con repasos':''].filter(Boolean).join(' · ');
+   return `<button type="button" data-daykey="${d}" aria-label="${E(desc)}" aria-pressed="${selected===d}" ${d===day?'aria-current="date"':''} class="hcDay ${room?'roomDate':''} ${met?'hit':read?'part':''} ${d>day?'future':''}" ${i===0?'style="grid-column:'+(offset+1)+'"':''}><span>${i+1}</span>${dot?'<i></i>':''}</button>`
   }).join('');
   return `<section class="hcMonth"><div class="hcNav"><h2 aria-live="polite">${cap(label(start,{month:'long',year:'numeric'}))}</h2><div>${button('today','Hoy')+button('prev',svg('prev'),'hcIcon','Mes anterior')+button('next',svg('next'),'hcIcon','Mes siguiente')}</div></div>
    <div class="hcGrid">${['L','M','X','J','V','S','D'].map(d=>'<b>'+d+'</b>').join('')}${cells}</div>
-   <div class="hcLegend"><span><i></i>Objetivo</span><span><i></i>Lectura</span><span><i></i>Repaso</span></div></section>`
+   <div class="hcLegend"><span><i></i>Objetivo</span><span><i></i>Lectura</span><span><i></i>Repaso</span>${window.sharedDesk?.any()?'<span><i class="roomLegend"></i>Sala</span>':''}</div></section>`
  }
  function agenda(m){
   const now=day===selected,future=selected>day,entries=m.rows.get(selected)||[];
   const pending=reviews().filter(r=>r.date&&!r.done&&(now?local(r.date)<=selected:future&&local(r.date)===selected));
   const title=(now?'Hoy · ':cap(label(selected,{weekday:'long'}))+' · ')+clock(date(selected));
   const ms=m.ms(selected),left=m.goal(selected)-m.minutes(selected);
-  const items=entries.map(r=>`<div class="hcSession"><span>${E(r.title)}${r.manual?'<small>Manual</small>':''}</span><b>${E(amount(r.ms))}</b></div>`).join('');
+  const items=entries.map(r=>`<div class="hcSession"><span>${E(r.title)}${r.manual?'<small>Manual</small>':r.room===25?'<small>Sala Faro</small>':r.room===50?'<small>Sala Bahía</small>':''}</span><b>${E(amount(r.ms))}</b></div>`).join('');
   const review=r=>future?`<div class="hcSession"><span>${E(r.title)}</span></div>`:reviewItem(r);
   const more=pending.length>2?`<details><summary>Ver ${pending.length-2} más</summary>${pending.slice(2).map(review).join('')}</details>`:'';
   const empty=now?(m.running?'Vuelve a tu sesión para guardar los minutos.':left>0?'Te faltan '+left+' min para cumplir tu objetivo.':'Has cumplido el objetivo de hoy.'):future?'Objetivo de lectura · '+m.goal(selected)+' min':!ms?'Sin sesiones guardadas.':m.reached(selected)?'Objetivo cumplido.':'Objetivo de ese día · '+m.goal(selected)+' min';
   return `<section class="hcAgenda"><h2>${title}</h2><p>${empty}</p>
   ${now?m.bookIds.length?button('read',svg('course')+(m.running?'Volver a mi sesión':'Leer ahora'),'primary'):'<button type="button" class="primary" data-lib="new">Añadir libro</button>':''}
+  ${window.sharedDesk?.agenda(selected,now||future)||''}
   ${pending.length?`<div class="hcBlock"><h3>${reviewCount(pending.length)} ${now?pending.length===1?'pendiente':'pendientes':pending.length===1?'programado':'programados'}</h3>${pending.slice(0,2).map(review).join('')}${more}</div>`:''}
   ${entries.length?`<div class="hcBlock"><h3>Lectura · ${E(amount(ms))}</h3>${items}</div>`:''}
   ${!future&&m.bookIds.length?button('log',svg('plus',16)+'Registrar lectura','hcLight'):''}
@@ -60,7 +62,7 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
   if(day!==today()){day=today();selected=day}
   const m=model();
   return `<div class="hcWrap"><div class="hcTop">${button('back',svg('back')+' Volver','hcLight')+button('settings',svg('settings')+'Objetivo y avisos','hcPrefs')}</div>
-  <h1>Hábitos de lectura</h1>${goalStrip(m)}<div class="hcColumns">${month(m)+agenda(m)}</div>
+  <h1>Hábitos de lectura</h1>${goalStrip(m)}${window.sharedDesk?.summary()||''}<div class="hcColumns">${month(m)+agenda(m)}</div>
   <details class="hcHelp"><summary>Cómo se calcula la racha</summary><p>Cada día que alcanzas tu objetivo suma un día de racha. Si hoy aún no has llegado, conservas la de ayer hasta medianoche. Se suman los minutos guardados de todos los libros y las lecturas manuales. Las pausas quedan fuera.</p></details></div>`
  }
  function redraw(focus=false){
@@ -116,7 +118,7 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
    <h3>Avisos en el aula</h3>${field('read','Lectura',m.readAt)+field('review','Repasos',m.reviewAt)}
    <p>En tu hora local, solo si tienes algo pendiente. Puedes posponerlos 30 minutos.</p>
    <details><summary>Llevar al calendario del móvil</summary>
-   <p>Usa los horarios de este formulario. Incluye los próximos 30 días y los repasos ya programados, sin títulos ni apuntes. Importa el archivo en tu calendario y comprueba sus alertas. Es una copia fija.</p>
+   <p>Usa los horarios de este formulario. Incluye los próximos 30 días y las salas y los repasos programados, sin títulos ni apuntes. Importa el archivo en tu calendario y comprueba sus alertas. Es una copia fija.</p>
    ${button('export',svg('date')+'Descargar .ics')}</details>`,'Guardar cambios',a=>{
     const goal=Number(a.goal),read=a.readOn?a.read:'',review=a.reviewOn?a.review:'';
     if(!Number.isInteger(goal)||goal<1||goal>240)throw Error('Elige entre 1 y 240 minutos.');
@@ -198,5 +200,5 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
  modal.addEventListener('close',()=>notify(true));
  document.addEventListener('visibilitychange',()=>notify(true));
  setInterval(()=>notify(),20000);
- return {render,compact,notify}
+ return {render,compact,notify,redraw,select:d=>{selected=d}}
 }

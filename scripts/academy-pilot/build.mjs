@@ -16,6 +16,7 @@ const text=raw.toString('utf8').replace(/data:font\/ttf;base64,[a-zA-Z0-9+/=]+/g
 const edition=text.slice(0,text.indexOf('<header>'))+text.slice(text.indexOf('<script>'));
 await mkdir(dest,{recursive:true});
 for(const [src,file] of [
+ ['scripts/academy-pilot/circle.js','lib/circle.js'],
  ['scripts/academy-pilot/club.js','lib/club.js'],
  ['scripts/academy-pilot/handler.js','api/aula.js'],
  ['scripts/academy-pilot/login.html','public/index.html'],
@@ -24,7 +25,7 @@ for(const [src,file] of [
  ['scripts/academy-pilot/account.js','account.js'],
  ['scripts/academy-pilot/compile.mjs','compile.mjs'],
  ['worker/student.js','lib/student.js'],
- ...['alumno','assets/club/peter.webp','assets/mark.svg','assets/peter-reading-cutout.webp','assets/planos/lago.webp','fonts/SpaceGrotesk.ttf','fonts/SpaceGrotesk-OFL.txt','fonts/Fraunces-OFL.txt','fonts/fraunces-latin-full-normal.woff2'].map(n=>['public/'+n,'public/'+n])
+ ...['alumno','assets/lectura','assets/club/peter.webp','assets/mark.svg','assets/peter-reading-cutout.webp','assets/planos/lago.webp','fonts/SpaceGrotesk.ttf','fonts/SpaceGrotesk-OFL.txt','fonts/Fraunces-OFL.txt','fonts/fraunces-latin-full-normal.woff2'].map(n=>['public/'+n,'public/'+n])
 ]){
  const path=resolve(dest,file);
  await mkdir(dirname(path),{recursive:true});

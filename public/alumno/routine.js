@@ -44,6 +44,12 @@ function readingDuration(ms){
 }
 function readingTime(run,now){
  const limit=run.phase==='rest'?run.rest*60000:run.minutes*60000||12*3600000;
+ if(run.room){
+  const stop=run.room.until-run.room.skew;
+  const elapsed=Math.floor(Math.min(limit,run.spent+(run.start?Math.max(0,Math.min(now,stop)-run.start):0)));
+  const remaining=Math.max(0,Math.min(limit,stop-now));
+  return {finished:remaining===0,elapsed,reading:elapsed,left:Math.ceil(remaining/1000)*1000,part:1-remaining/limit}
+ }
  const elapsed=Math.min(limit,run.spent+(run.start?Math.max(0,now-run.start):0));
  const finished=elapsed>=limit;
  const reading=run.total+(run.phase==='read'?elapsed:0);
@@ -74,6 +80,10 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   const raw=val(id,'readingRun');if(!raw)return null;
   const run=retentionJSON(raw);
   if(!run||!/^[a-z0-9]{32}$/.test(run.token)||!['rest','read'].includes(run.phase)||!['minutes','rest','spent','start','total','round'].every(k=>Number.isSafeInteger(run[k])&&run[k]>=0)||run.minutes>180||run.rest>60||run.total>86400000||val(id,'session_'+run.token))return null;
+  if(run.room){
+   const r=run.room;
+   if(![25,50].includes(r.minutes)||r.minutes!==run.minutes||run.phase!=='read'||!Number.isSafeInteger(r.start)||!Number.isFinite(r.skew)||r.until!==r.start+r.minutes*60000)return null
+  }
   return run
  };
  const live=()=>ids().filter(id=>val(id,'state')!=='Archivado').map(id=>({id,run:readRun(id)})).find(x=>x.run);
@@ -96,7 +106,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   return `<section class="rlStats"><div><small>Lectura · Últimos 7 días</small><strong>${duration(s.last7)}</strong><span>${s.week.length} sesiones · ${s.days} días activos</span></div>
   <div class="rlWeek">${days.map(d=>`<span title="${E(clock(date(d)))} · ${duration(time(d))}" aria-label="${E(clock(date(d)))} · ${duration(time(d))}"><i style="height:${4+Math.round(30*time(d)/max)}px" class="${time(d)?'lit':''}"></i>${date(d).toLocaleDateString('es',{weekday:'narrow'})}</span>`).join('')}</div>
   ${action('open',nm('Leer ahora','timer'),'',scope.length===1?scope[0].id:'')}</section>
-  ${s.rows.length?`<details class="rlHistory"><summary>Historial de lectura · ${duration(s.total)}</summary>${s.rows.sort((a,b)=>b.day.localeCompare(a.day)||b.end-a.end).map(r=>`<p><b>${E(clock(date(r.day)))} · ${duration(r.ms)}</b> · ${E(val(r.id,'title'))}${r.reread?' · Relectura':''}${r.page?' · pág. '+E(r.page):''}${!r.manual&&window.clubDesk?window.clubDesk.share(r.id,'session_'+r.token,'Compartir'):''}</p>`).join('')}</details>`:''}`
+  ${s.rows.length?`<details class="rlHistory"><summary>Historial de lectura · ${duration(s.total)}</summary>${s.rows.sort((a,b)=>b.day.localeCompare(a.day)||b.end-a.end).map(r=>`<p><b>${E(clock(date(r.day)))} · ${duration(r.ms)}</b> · ${E(val(r.id,'title'))}${r.room===25?' · Sala Faro':r.room===50?' · Sala Bahía':''}${r.reread?' · Relectura':''}${r.page?' · pág. '+E(r.page):''}${!r.manual&&window.clubDesk?window.clubDesk.share(r.id,'session_'+r.token,'Compartir'):''}</p>`).join('')}</details>`:''}`
  }
  function timer(run,book){
   const m=run?.minutes??minutes,now=Date.now(),state=run&&readingTime(run,now),rest=run?.phase==='rest',done=state?.finished;
@@ -113,16 +123,17 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   else if(done)tip=rest?'Vuelve al libro cuando estés listo.':'Marca dónde te quedaste y descansa la vista.';
   else if(rest)tip='Deja el libro y estira los hombros.';
   else if(prompt)tip=E(str(prompt,115));
-  return `<section class="rlTimer" aria-label="Temporizador">
-   <div class="rlTools"><span>${icon('timer',17)} ${m?m===25||m===50?'Pomodoro':'Cuenta atrás':'Cronómetro'}</span><div>
-    ${action('sound',beep?'Aviso activo':'Sin sonido','rlText')}
+  return `<section class="rlTimer${run?.start&&!done?' rlPlaying':''}" aria-label="Temporizador">
+   <div class="rlTools"><span>${icon('timer',17)} ${run?.room?m===25?'Faro':'Bahía':m?m===25||m===50?'Pomodoro':'Cuenta atrás':'Cronómetro'}</span><div>
+    ${window.focusTools?.musicButton()||''}
+    <button type="button" class="rlText" data-routine="sound" aria-label="Aviso al terminar" title="Aviso al terminar" aria-pressed="${beep}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3Zm5 11h4${beep?'':' M3 3l18 18'}"/></svg></button>
     ${action('quiet',quiet?'Salir':'Concentración','rlText')}</div></div>
    ${!run?`<div class="rlModes">${mode(25,'25 / 5')+mode(50,'50 / 10')+mode(0,'Libre')+action('custom',m&&![25,50].includes(m)?m+' min':icon('pen',17)+' Ajustar')}</div>`:''}
    <div class="rlDial" style="--sweep:${state?state.part*360:0}deg"><div><small role="status">${label}</small><strong id="rlTime" class="${face>=3600000?'long':''}" role="timer">${readingDuration(face)}</strong>
-   <span>${run?m?'Bloque '+round:'Tiempo de lectura':m?m+' min de lectura · '+pause+' de pausa':'Hasta 12 horas'}</span></div></div>
+   <span>${run?.room?`<span id="srLive" data-kind="${m}">Sala compartida</span>`:run?m?'Bloque '+round:'Tiempo de lectura':m?m+' min de lectura · '+pause+' de pausa':'Hasta 12 horas'}</span></div></div>
    <div class="rlTip">${tip}</div>
-   <div class="rlButtons">${!run?action('start',nm(reread?'Empezar relectura':'Empezar a leer','course'),'rlMain'):done?action(rest?'next':'rest',rest?'Siguiente bloque →':'Descansar '+pause+' min','rlMain'):action(run.start?'pause':'resume',run.start?'Pausar':'Continuar','rlMain')}
-   ${run?action('finish','Terminar','rlGhost'):''}</div>
+   <div class="rlButtons">${!run?action('start',nm(reread?'Empezar relectura':'Empezar a leer','course'),'rlMain'):done&&run.room?action('finish','Guardar sesión','rlMain'):done?action(rest?'next':'rest',rest?'Siguiente bloque →':'Descansar '+pause+' min','rlMain'):action(run.start?'pause':'resume',run.start?'Pausar':'Continuar','rlMain')}
+   ${run&&!(run.room&&done)?action('finish','Terminar','rlGhost'):''}</div>
    ${run?`<div class="rlFoot"><span id="rlTotal">Leído · ${readingDuration(state.reading)}</span>${rest&&!done?action('next','Saltar pausa','rlText'):action('cancel','Descartar','rlText')}</div>`:''}
   </section>`
  }
@@ -180,12 +191,13 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   if(!mini||$('student').hidden)return;
   const active=here?{id:chosen,run:readRun(chosen)}:live();
   const run=active?.run;
-  mini.hidden=here||!run||['habits','club'].includes(document.body.dataset.view)||(!run.start&&document.body.dataset.view==='library');
+  mini.hidden=here||!run||['habits','club','rooms'].includes(document.body.dataset.view)||(!run.start&&document.body.dataset.view==='library');
   if(here&&lastDay&&lastDay!==today()&&!modal.open){lastDay=today();index=0;if(!run)chosen='';return refresh()}
   if(!run)return;
   const state=readingTime(run,Date.now()),time=readingDuration(state.left);
   const key=run.token+run.phase+run.round+state.finished;
   if(lastPhase!==key){
+   if(state.finished)window.focusTools?.pause();
    if(lastPhase&&state.finished&&!modal.open)sound();
    if(here&&modal.open)return;
    lastPhase=key;
@@ -227,7 +239,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
     put(id,marker,page);if(!reread&&total)put(id,'progress',page/total)
    }
    if(val(id,'state')==='Pendiente'){put(id,'state','Leyendo');if(!val(id,'start'))put(id,'start',day)}
-   put(id,'session_'+run.token,JSON.stringify({day,end:Date.now(),ms:measured.reading,minutes:run.minutes,page,reread,round:run.round}));
+   put(id,'session_'+run.token,JSON.stringify({day,end:Date.now(),ms:measured.reading,room:run.room?.minutes,minutes:run.minutes,page,reread,round:run.round}));
    put(id,'touched',day);quiet=false;write(id,null);
    if(!reread&&page&&total)advance(id);
    document.querySelector('.rlPath')?.scrollIntoView({block:'nearest'})
@@ -275,9 +287,10 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   }
   if(run){
    const state=readingTime(run,now);
+   if(['pause','finish','cancel'].includes(kind))window.focusTools?.pause();
    if(kind==='pause'&&run.start&&!state.finished)return write(id,{...run,start:0,spent:state.elapsed});
    if(kind==='resume'&&!run.start&&!state.finished)return write(id,{...run,start:now});
-   if(kind==='rest'&&run.phase==='read'&&state.finished)return write(id,{...run,phase:'rest',total:state.reading,rest:run.round%4===0?15:run.minutes===50?10:5,spent:0,start:now});
+   if(kind==='rest'&&!run.room&&run.phase==='read'&&state.finished)return write(id,{...run,phase:'rest',total:state.reading,rest:run.round%4===0?15:run.minutes===50?10:5,spent:0,start:now});
    if(kind==='next'&&run.phase==='rest')return write(id,{...run,phase:'read',round:run.round+1,spent:0,start:now});
    if(kind==='finish')return finish(id,run);
    if(kind==='cancel'&&confirm('¿Descartar esta sesión sin sumar tiempo de lectura?')){quiet=false;return write(id,null)}
@@ -308,8 +321,13 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
   modal.addEventListener('close',()=>{if(document.body.dataset.view==='coach')refresh()})
  }
- return {render,prompt,stats,tick,preferred:()=>choose(),open,activeSession:()=>{
+ return {render,prompt,stats,tick,preferred:()=>choose(),open,startRoom:(id,room)=>{
+  if(live()||!ids().includes(id)||val(id,'state')==='Archivado')return false;
+  chosen=id;quiet=false;index=0;
+  write(id,{token:uid(),minutes:room.minutes,phase:'read',spent:0,start:Date.now(),total:0,rest:5,round:1,room});
+  window.panel('coach');scrollTo(0,0);return true
+ },activeSession:()=>{
   const active=live();
-  return active?{id:active.id,title:val(active.id,'title'),paused:!active.run.start}:null
+  return active?{id:active.id,...(active.run.room?{room:active.run.room}:{}),title:val(active.id,'title'),paused:!active.run.start}:null
  }}
 }
