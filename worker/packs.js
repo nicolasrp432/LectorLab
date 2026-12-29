@@ -26,6 +26,21 @@ export const packs = {
   }
 };
 
+// Course offers. Neither one expires. Only the complete one includes the book files and Premium.
+packs.curso = {
+  sku: 'leer-con-criterio', amount: 3900, title: 'Leer con criterio', slug: 'curso-lectura-rapida',
+  description: 'Las 23 clases en vídeo y la Academia de LectorLab, con sus ejercicios y cuadernos. Acceso sin caducidad.',
+  first: 'Empieza por «El hábito de abrirlo». Dura poco más de dos minutos y termina con tu plan de lectura.',
+  films: true, forever: true
+};
+packs.completo = {
+  file: packs.libro.file, size: packs.libro.size, hash: packs.libro.hash, chunks: packs.libro.chunks,
+  sku: 'leer-con-criterio-completo', amount: 4900, title: 'Leer con criterio · Completo', slug: 'leer-con-criterio-completo',
+  description: 'Las 23 clases en vídeo, la Academia, el pack Después de leer y 12 meses de LectorApp Premium.',
+  first: packs.curso.first, films: true, forever: true, premium: '12 meses'
+};
+packs.libro.premium = '30 días';
+
 export async function archive(env, offer, digest) {
   const bytes = new Uint8Array(offer.size);
   let offset = 0;

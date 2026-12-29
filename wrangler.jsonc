@@ -16,6 +16,12 @@
       "binding": "PACKS"
     }
   ],
+  "r2_buckets": [
+    {
+      "binding": "LESSONS",
+      "bucket_name": "lectorlab-clases"
+    }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

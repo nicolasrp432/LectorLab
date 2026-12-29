@@ -187,43 +187,81 @@ export const skills = [
 /* Productos                                                           */
 /* ------------------------------------------------------------------ */
 
-/** Producto propio. Precio previsto; checkout vacío = venta no abierta. */
+/** Texto de las fichas del curso. Cambiar a true al abrir la venta en el Worker (docs/ACTIVACION-PACKS.md). */
+export const courseOpen = false;
+
+/** Producto propio. El Worker decide si se puede comprar. */
 export const course = {
   id: "curso-lectura-rapida",
   type: "course",
-  slug: "curso-lectura-rapida",
-  title: "Lectura estratégica",
+  slug: "curso-lectura-rapida", // Se conserva para no romper enlaces publicados.
+  title: "Leer con criterio",
   kicker: "CURSO LECTORLAB · 01",
   skills: ["leer-mejor"],
   short:
-    "Curso audiovisual en preparación: seis módulos para comprender, recordar y poner a prueba lo que lees.",
-  price: "49 €",
-  priceNote: "Precio previsto de lanzamiento · pago único",
-  status: "Producción audiovisual",
+    "Curso en vídeo con Peter. Empieza por crear el hábito y sigue con 21 clases para encontrar, comprender, recordar y poner a prueba lo que lees.",
+  price: "39 €",
+  priceNote: "Curso y Academia · pago único",
+  status: courseOpen ? "Pago único" : "Próximamente · venta no abierta",
   checkoutUrl: "", // URL de Hotmart / Lemon Squeezy / Stripe
-  peterNote: "No se trata de leer a toda velocidad. Se trata de saber dónde frenar.",
+  peterNote: "Ninguna técnica funciona con el libro cerrado. Por eso empezamos por abrirlo.",
+  opening: {
+    title: "El hábito de abrirlo",
+    text: "Una señal que ya tienes, una sola página y un camino despejado. Terminas la clase con tu plan escrito: «Cuando termine de…, leeré una página de…».",
+  },
+  // [módulo, qué se entrena, clases en orden]
   modules: [
-    ["Lee con un objetivo", "Define qué quieres sacar de un libro antes de abrirlo."],
-    ["Previsualiza en 10 minutos", "Índice, introducción y conclusiones para decidir dónde invertir tu tiempo."],
-    ["Lee, recuerda y contrasta", "Explica una idea sin mirar y vuelve al texto para corregirla."],
-    ["Planifica con margen", "Estima sesiones con tu texto real y reserva tiempo para comprender."],
-    ["Recordar lo leído", "Práctica de recuperación: cierra el libro y explícalo con tus palabras."],
-    ["Tu sistema de lectura", "Notas, repaso y cómo convertir un libro en una habilidad aplicada."],
+    ["Conoce tu punto de partida", "Mide cómo lees hoy y elige cómo leer antes de abrir un capítulo.",
+      ["Lo que queda al cerrar el libro", "La pregunta del jueves", "Un libro, tres encargos"]],
+    ["Encuentra la respuesta", "Localiza un pasaje y comprueba el alcance de lo que afirma.",
+      ["El índice también se equivoca", "La línea que me hizo volver", "El capítulo que iba a saltarme"]],
+    ["Ajusta el ritmo", "Avanza por lo familiar y frena donde cambia el sentido.",
+      ["Dónde poner el freno", "La palabra que cuesta diez segundos", "Una guía que puedes soltar"]],
+    ["Desmonta una idea difícil", "Explica una relación, justifica un salto y evalúa una afirmación.",
+      ["Cuando todas las palabras son fáciles", "El puente entre dos párrafos", "¿Qué otra cosa cambió?"]],
+    ["Recuerda sin mirar", "Reconstruye una idea y corrígela sin depender del subrayado.",
+      ["El mapa empieza en blanco", "Qué te queda mañana", "Treinta segundos antes del tren"]],
+    ["Pon el libro a prueba", "Reconoce dónde funciona una idea y haz un intento pequeño.",
+      ["¿Funcionaría en otro sitio?", "Una cita para probarlo", "Cuando la idea falla"]],
+    ["Lee por tu cuenta", "Elige la estrategia en un texto nuevo y revisa tus pruebas.",
+      ["Un texto que no elegiste", "La semana en que dejaste de mirar", "La segunda lectura"]],
   ],
   promises: [
-    "Elegir una profundidad de lectura acorde con tu pregunta",
-    "Decidir en minutos si un libro merece tu tiempo",
-    "Practicar el recuerdo y diseñar una prueba pequeña",
+    "Montar un plan de lectura que quepa en un mal día",
+    "Encontrar la página que responde a tu pregunta y comprobar su límite",
+    "Recordar una idea sin mirar y probarla en tu vida",
   ],
   limits:
-    "Leer más rápido suele tener un coste en comprensión. Este curso no promete cifras de palabras por minuto: enseña a ajustar la velocidad a tu objetivo.",
+    "Leer más rápido suele tener un coste en comprensión. Este curso no promete cifras de palabras por minuto: enseña a avanzar por lo conocido y a frenar donde cambia el sentido.",
+  faq: [
+    ["¿Qué necesito para empezar?", "Un libro de no ficción que te ayude con una decisión cercana, un segundo texto de otro tema y algo para escribir. Se puede hacer en papel."],
+    ["¿Cuánto tiempo pide?", "Las 21 clases están pensadas para sesiones de 12 a 22 minutos, con la práctica incluida. Una semana después de la última, el día 28, hay un control de diez minutos."],
+    ["¿Es un curso de lectura rápida?", "Trabaja el ritmo, pero no como una carrera. El módulo 3 te enseña a decidir cuándo acelerar y cuándo frenar."],
+    ["¿En qué se diferencia del pack Después de leer?", "El pack de 9,90 € incluye el libro, los ejercicios escritos de la Academia durante 30 días y 30 días de LectorApp Premium. Las clases en vídeo solo están en el curso y en la oferta completa."],
+    ["¿Hasta cuándo puedo ver las clases?", "Tu acceso a las clases y a la Academia no caduca. Entras desde el enlace privado que recibes por correo, también en otro dispositivo."],
+    ["¿El curso incluye LectorApp Premium?", "El curso de 39 € no lo incluye. La oferta completa de 49 € añade 12 meses de Premium desde que los actives, sin renovación automática, y el pack Después de leer."],
+  ],
+};
+
+/** Todo junto. Los cuadernos «Lee y hazlo tuyo» se venden aparte. */
+export const complete = {
+  id: "leer-con-criterio-completo", type: "bundle", slug: "leer-con-criterio-completo",
+  title: "Leer con criterio · Completo", price: "49 €", priceNote: "Todo incluido · pago único",
+  status: "Pago único", checkoutUrl: "", skills: ["leer-mejor"],
+  short: "Las clases en vídeo, la Academia, el pack Después de leer y 12 meses de LectorApp Premium en un solo pago.",
+  includes: [
+    ["23 clases en vídeo", "El hábito de abrirlo, 21 clases con Peter y la prueba del día 28. Con subtítulos y sin caducidad."],
+    ["Academia de LectorLab", "Ejercicios, cuadernos y tu progreso, en el mismo espacio que las clases. Sin caducidad."],
+    ["Después de leer", "El libro ilustrado de 128 páginas, el cuaderno de siete días y las 36 tarjetas, para descargar."],
+    ["12 meses de LectorApp Premium", "Desde que los actives con tu correo de compra. Terminan solos, sin renovación automática."],
+  ],
 };
 
 /** Libro propio. La edición de venta y sus descargas se mantienen fuera del sitio público. */
 export const kit = {
   id: "despues-de-leer", slug: "despues-de-leer", type: "kit",
   title: "Después de leer", author: "LectorLab",
-  price: "9,90 €", bundlePrice: "58,90 €", status: "Pago único", checkoutUrl: "",
+  price: "9,90 €", bundlePrice: "48,90 €", status: "Pago único", checkoutUrl: "",
   image: "/assets/despues-de-leer/portada.webp",
   short: "Recuerda lo que lees y llévalo a la práctica. El pack incluye el libro ilustrado, 30 días de LectorApp Premium y los módulos de la Academia de Lectura.",
   sample: "/downloads/despues-de-leer-muestra.pdf",
@@ -336,13 +374,13 @@ export function amazonUrl(query) {
 }
 
 export function productUrl(item) {
-  if (["course", "notebook", "kit"].includes(item.type)) return `/tienda/${item.slug}/`;
+  if (["course", "bundle", "notebook", "kit"].includes(item.type)) return `/tienda/${item.slug}/`;
   if (item.buyUrl) return item.buyUrl;
   if (item.type === "book") return amazonUrl(`${item.title} ${item.author.split(" y ")[0]}`);
   return amazonUrl(item.query);
 }
 
-const byId = new Map([...books, ...gadgets, course, notebooks, kit].map((p) => [p.id, p]));
+const byId = new Map([...books, ...gadgets, course, complete, notebooks, kit].map((p) => [p.id, p]));
 export const getProduct = (id) => byId.get(id);
 export const getSkill = (slug) => skills.find((s) => s.slug === slug);
 
@@ -350,6 +388,7 @@ export const getSkill = (slug) => skills.find((s) => s.slug === slug);
 export function skillsOf(id) {
   if (id === kit.id) return kit.skills;
   if (id === course.id) return course.skills;
+  if (id === complete.id) return complete.skills;
   if (id === notebooks.id) return notebooks.skills;
   return skills.filter((s) => s.books.includes(id) || s.gadgets.includes(id)).map((s) => s.slug);
 }

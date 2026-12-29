@@ -1,6 +1,7 @@
 // Fixed receiver. Never accept a buyer, target, entitlement or duration from the browser.
 const endpoint='https://bxrofvzuvjxefpjcplof.supabase.co/functions/v1/lectorlab-book';
-const product='despues-de-leer-128';
+// The receiver decides the term from the signed product.
+const products=['despues-de-leer-128','leer-con-criterio-completo'];
 const enc=new TextEncoder();
 const chargeId=value=>typeof value==='string' && /^ch_[a-zA-Z0-9]{10,100}$/.test(value);
 
@@ -32,7 +33,7 @@ export async function checkReceiver(env) {
   if(await send(env,{mode:'live',probe:true})!==400)throw Error('book_receiver');
 }
 
-async function receipt(env,digest,id,email,revoked) {
+async function receipt(env,digest,id,email,revoked,product) {
   if(!chargeId(id))throw Error('book_charge');
   const charge=await digest(enc.encode(id));
   if(!revoked && (typeof email!=='string'|| !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email.trim())))
@@ -45,11 +46,11 @@ async function receipt(env,digest,id,email,revoked) {
 }
 
 export async function grantBook(env,digest,check) {
-  if(check.state!=='paid'||check.order.mode!=='live'||check.order.sku!==product)throw Error('book_order');
+  if(check.state!=='paid'||check.order.mode!=='live'||!products.includes(check.order.sku))throw Error('book_order');
   const key='book:v1:'+check.ref;
   if(await env.PACKS.get(key))return;
-  await receipt(env,digest,check.chargeId,check.email,false);
-  await env.PACKS.put(key,'1',{expiration:check.expires});
+  await receipt(env,digest,check.chargeId,check.email,false,check.order.sku);
+  await env.PACKS.put(key,'1',check.forever?undefined:{expiration:check.expires});
 }
 
 export async function revokeBook(env,digest,event,stripe) {
@@ -62,7 +63,8 @@ export async function revokeBook(env,digest,event,stripe) {
   // copied onto that charge, so other purchases/subscriptions are untouched.
   const charge=dispute ? await stripe(env,'charges/'+id) : object;
   if(!charge||charge.id!==id||charge.livemode!==true)throw Error('book_source');
-  if(charge.metadata?.sku!==product)return;
+  const product=charge.metadata?.sku;
+  if(!products.includes(product))return;
   if(!dispute && !charge.refunded && !(charge.amount_refunded>0))return;
-  await receipt(env,digest,id,null,true);
+  await receipt(env,digest,id,null,true,product);
 }

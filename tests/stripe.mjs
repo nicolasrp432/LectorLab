@@ -4,6 +4,9 @@ import { createHash, createHmac } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import {packs} from '../worker/packs.js';
 import worker from '../worker/index.js';
+import {releaseKey} from '../worker/academy.js';
+import {academyAssets} from '../worker/academy-assets.js';
+import {filmKey,filmRelease} from '../worker/lessons.js';
 import { STORE_ORIGIN as site, PREVIEW_ORIGIN } from '../src/data/origins.js';
 const price='price_fixture';
 const id='cs_test_1234567890abcdefgh';
@@ -24,6 +27,9 @@ function setup(t,live=false,kind='libro'){
   const s=structuredClone(session);
   const item=packs[kind];
   env.STRIPE_NOTEBOOKS_PRICE_ID='price_notebooks';
+  env.STRIPE_COURSE_PRICE_ID='price_course';
+  env.STRIPE_COMPLETE_PRICE_ID='price_complete';
+  const ownPrice={libro:price,cuadernos:'price_notebooks',curso:'price_course',completo:'price_complete'}[kind];
   env.PACK_LINK_SECRET=crypto.randomUUID();
   env.PACK_FROM='tienda@example.org';
   env.RESEND_API_KEY='re_'+crypto.randomUUID();
@@ -33,7 +39,7 @@ function setup(t,live=false,kind='libro'){
     env.LECTORLAB_BOOK_MODE='live';
   }
   s.metadata.sku=item.sku;
-  s.metadata.price=s.line_items.data[0].price.id=kind==='libro'?price:env.STRIPE_NOTEBOOKS_PRICE_ID;
+  s.metadata.price=s.line_items.data[0].price.id=ownPrice;
   s.amount_total=s.payment_intent.amount_received=item.amount;
   s.id=s.id.replace('test',mode);
   s.livemode=s.payment_intent.livemode=live;
@@ -63,7 +69,14 @@ function setup(t,live=false,kind='libro'){
     return Response.json(s);
   });
   const call=(path,options={})=>worker.fetch(new Request(site+'/api/pack/'+path,options),env);
-  const prefix=kind==='libro'?'':'cuadernos/';
+  const prefix=kind==='libro'?'':kind+'/';
+  // A course can only be sold with the private classroom and the films in place.
+  if(item.films){
+    env.COURSE_SALES='live-v1';
+    env.ACADEMY_EDITION='criterio-v1';
+    map.set(releaseKey,academyAssets.aula.hash);
+    env.LESSONS={head:async k=>k===filmRelease?{size:2}:null,get:async()=>null};
+  }
   const name='__Host-ll-'+mode+(kind==='libro'?'':'-'+kind);
   const cookie=name+'='+s.id;
   const start=(cookie,origin=site)=>call(prefix+'iniciar',{method:'POST',headers:{origin,cookie,'Content-Type':'application/json'},
@@ -160,11 +173,11 @@ for(const [kind,item] of Object.entries(packs)){
   test(kind+': gated opening, fulfillment without return, retries, recovery and revocation',async t=>{
     const {call,start,env,s,mail,map,event,recover,cookie,prefix}=setup(t,true,kind);
     const headers={cookie};
-    env.PACK_SALES='live';
+    env[item.films?'COURSE_SALES':'PACK_SALES']='live';
     assert.equal((await (await call(prefix+'estado')).json()).mode,'closed');
-    env.PACK_SALES='live-v2';
+    env[item.films?'COURSE_SALES':'PACK_SALES']=item.films?'live-v1':'live-v2';
     const attempt=(await call(prefix+'estado')).headers.get('set-cookie').split(';')[0];
-    assert.equal((await start(attempt)).status,503,'no private file, no charge');
+    if(item.file)assert.equal((await start(attempt)).status,503,'no private file, no charge');
     assert.equal((await (await call(prefix+'estado',{headers})).json()).mail,'pending');
     assert.equal(mail.length,0);
     s.payment_status='unpaid';
@@ -195,7 +208,7 @@ for(const [kind,item] of Object.entries(packs)){
     assert.equal((await recover('0'.repeat(64))).status,403);
     assert.equal((await recover(token,prefix?'':'cuadernos/')).status,403);
     assert.equal((await recover(token,prefix,'https://example.net')).status,403);
-    env.PACK_SALES='closed';
+    env.PACK_SALES=env.COURSE_SALES='closed';
     const grant=await recover(token);
     assert.equal(grant.status,200);
     assert.ok(grant.headers.get('set-cookie').startsWith(cookie+';'));
@@ -207,10 +220,16 @@ for(const [kind,item] of Object.entries(packs)){
     assert.equal((await recover(token)).status,403);
     s.payment_intent.latest_charge.refunded=false;
     s.created-=31*86400;
+    if(item.forever){
+      // The link signs the purchase date, so rewriting it would be another order.
+      assert.equal((await (await call(prefix+'estado',{headers})).json()).state,'paid');
+      assert.equal((await call(prefix+'descargar',{headers})).status,item.file?503:404);
+      return;
+    }
     assert.equal((await recover(token)).status,403);
     assert.equal((await call(prefix+'descargar',{headers})).status,403);
   });
-  test(kind+': checkout, new device and byte-for-byte private download',{skip:!process.env.PACK_DIR},async t=>{
+  test(kind+': checkout, new device and byte-for-byte private download',{skip:!process.env.PACK_DIR||!item.file},async t=>{
     const {call,start,map,mail,event,recover,calls,prefix,env}=setup(t,true,kind);
     const zip=await readFile(process.env.PACK_DIR+'/'+item.file);
     const encoded=zip.toString('base64');
@@ -223,7 +242,7 @@ for(const [kind,item] of Object.entries(packs)){
     assert.equal(body.get('mode'),'payment');
     assert.equal(body.get('payment_intent_data[metadata][sku]'),item.sku);
     assert.equal(body.get('metadata[sku]'),item.sku);
-    assert.equal(body.get('line_items[0][price]'),prefix?env.STRIPE_NOTEBOOKS_PRICE_ID:price);
+    assert.equal(body.get('line_items[0][price]'),{libro:price,cuadernos:env.STRIPE_NOTEBOOKS_PRICE_ID,completo:env.STRIPE_COMPLETE_PRICE_ID}[kind]);
     assert.equal(body.get('success_url'),site+'/tienda/'+item.slug+'/?pago=volver#kit');
     assert.equal((await event()).status,200);
     const grant=await recover(mail[0].body.text.match(/#entrega=(\w+)/)[1]);
@@ -295,10 +314,11 @@ for(const kind of Object.keys(packs)){
     t.mock.method(Date,'now',()=>1000*(s.created+elapsed*86400));
     const jump=n=>{elapsed=n};
     await event();await event();
-    assert.equal([...map.keys()].filter(k=>k.startsWith('follow:')).length,1);
+    const lasting=!!packs[kind].forever;
+    assert.equal([...map.keys()].filter(k=>k.startsWith('follow:')).length,lasting?0:1);
     assert.equal((await manage('review')).status,200);
     await manage('review');
-    assert.equal([...map.keys()].filter(k=>k.startsWith('follow:')).length,2);
+    assert.equal([...map.keys()].filter(k=>k.startsWith('follow:')).length,lasting?1:2);
     assert.ok(!JSON.stringify([...map]).includes(s.customer_details.email));
     jump(6);await worker.scheduled({},env);assert.equal(mail.length,1);
     jump(7);env.failMail=true;
@@ -312,6 +332,7 @@ for(const kind of Object.keys(packs)){
     assert.equal(mail[2].body.reply_to,env.PACK_FROM);
     assert.equal((await manage('review')).status,409);
     jump(27);await worker.scheduled({},env);await worker.scheduled({},env);
+    if(lasting){assert.equal(mail.length,3);return}
     assert.equal(mail.length,4);
     assert.match(mail[3].body.subject,/caduca pronto/);
     assert.equal(mail[0].body.text.match(/#entrega=\w+/)[0],mail[3].body.text.match(/#entrega=\w+/)[0]);
@@ -517,4 +538,78 @@ test('student: client reconciles devices and replays unsent changes after reconn
   assert.equal(row.data.wb_6_2_r0,'un intento pendiente');assert.equal(draft.size,0);
   one.data.wb_6_2_r0='otra respuesta';await one.sync.refresh();
   assert.equal(one.data.wb_6_2_r0,row.data.wb_6_2_r0);
+});
+
+test('academy: only the course offers open the films, and each range is checked', async t=>{
+  const store=new Map([[filmRelease,Buffer.from('{}')],[filmKey(9,'mp4'),Buffer.from('0123456789')]]);
+  const LESSONS={
+    head:async k=>store.has(k)?{size:store.get(k).length}:null,
+    get:async(k,o)=>store.has(k)?{body:o?.range?store.get(k).subarray(o.range.offset,o.range.offset+o.range.length):store.get(k)}:null
+  };
+  for(const kind of ['curso','completo'])await t.test(kind,async t=>{
+    const {call,cookie,env,s}=setup(t,true,kind);
+    env.LESSONS=LESSONS;
+    const get=(path,extra={})=>call('academia/clase/'+path,{headers:{cookie,...extra}});
+    assert.equal((await call('academia/clase/9.mp4')).status,403);
+    const whole=await get('9.mp4');
+    assert.equal(whole.status,200);
+    assert.equal(whole.headers.get('Content-Type'),'video/mp4');
+    assert.equal(whole.headers.get('Cache-Control'),'private, no-store');
+    assert.equal(await whole.text(),'0123456789');
+    for(const [range,part,text] of [['bytes=2-4','2-4','234'],['bytes=7-','7-9','789'],['bytes=-2','8-9','89'],['bytes=5-99','5-9','56789']]){
+      const r=await get('9.mp4',{Range:range});
+      assert.equal(r.status,206);
+      assert.equal(r.headers.get('Content-Range'),'bytes '+part+'/10');
+      assert.equal(await r.text(),text);
+    }
+    assert.equal((await get('9.mp4',{Range:'bytes=10-'})).status,416);
+    for(const path of ['8.mp4','22.mp4','09.mp4','9.zip','lista.json'])assert.equal((await get(path)).status,404);
+    assert.equal((await call('academia/clase/9.mp4',{method:'POST',headers:{cookie}})).status,405);
+    s.payment_intent.latest_charge.created=s.created=1700000000;
+    assert.equal((await get('9.mp4')).status,200,'no expiry');
+    env.ACADEMY_EDITION='';
+    assert.equal((await get('9.mp4')).status,404);
+    env.ACADEMY_EDITION='criterio-v1';
+    s.payment_intent.latest_charge.refunded=true;
+    assert.equal((await get('9.mp4',{Range:'bytes=0-1'})).status,403);
+  });
+  for(const kind of ['libro','cuadernos'])await t.test(kind,async t=>{
+    const {call,cookie,env,map}=setup(t,true,kind);
+    Object.assign(env,{LESSONS,ACADEMY_EDITION:'criterio-v1'});
+    map.set(releaseKey,academyAssets.aula.hash);
+    assert.equal((await call('academia/clase/9.mp4',{headers:{cookie}})).status,403);
+  });
+});
+test('course: closed without the classroom, the films, its own switch or a unique price', async t=>{
+  for(const kind of ['curso','completo'])await t.test(kind,async t=>{
+    const {call,env,map,start}=setup(t,true,kind);
+    const mode=async()=>(await (await call(kind+'/estado')).json()).mode;
+    assert.equal(await mode(),'live');
+    const closed=async(change,restore)=>{change();assert.equal(await mode(),'closed');
+      assert.equal((await start('__Host-ll-live-'+kind+'-attempt='+crypto.randomUUID())).status,503);restore();assert.equal(await mode(),'live')};
+    const films=env.LESSONS,name=kind==='curso'?'STRIPE_COURSE_PRICE_ID':'STRIPE_COMPLETE_PRICE_ID',own=env[name];
+    await closed(()=>{delete env.LESSONS},()=>{env.LESSONS=films});
+    await closed(()=>map.delete(releaseKey),()=>map.set(releaseKey,academyAssets.aula.hash));
+    await closed(()=>{env.COURSE_SALES='closed'},()=>{env.COURSE_SALES='live-v1'});
+    await closed(()=>{env[name]=env.STRIPE_PRICE_ID},()=>{env[name]=own});
+  });
+});
+test('course: only the complete offer sends Premium, with its own signed product', async t=>{
+  for(const [kind,expected] of [['curso',[]],['completo',['leer-con-criterio-completo']]])await t.test(kind,async t=>{
+    const {event,calls,mail,s,call,cookie}=setup(t,true,kind);
+    assert.equal((await event()).status,200);
+    assert.deepEqual(bookMessages(calls).map(m=>m.product),expected);
+    const {text,html}=mail[0].body;
+    assert.match(text,/Entrar en mi curso/);
+    assert.match(text,/sin caducidad/);
+    assert.doesNotMatch(text+html,/30 días|2126/);
+    assert.equal(/12 meses/.test(text),kind==='completo');
+    assert.equal(/lectorapp/i.test(text),kind==='completo');
+    const status=await (await call(kind+'/estado',{headers:{cookie}})).json();
+    assert.equal(status.expires,undefined);
+    assert.equal(!!status.archive,kind==='completo');
+    const charge={...s.payment_intent.latest_charge,refunded:true,livemode:true,metadata:s.metadata};
+    assert.equal((await event('charge.refunded',charge)).status,200);
+    assert.deepEqual(bookMessages(calls).filter(m=>m.revoked).map(m=>m.product),expected);
+  });
 });

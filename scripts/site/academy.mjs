@@ -1,4 +1,4 @@
-import { kit } from '../../src/data/catalog.js';
+import { kit, courseOpen } from '../../src/data/catalog.js';
 import { academyGuide } from '../../src/data/academy.js';
 import { layout, checkoutBox, esc } from './ui.mjs';
 
@@ -38,7 +38,7 @@ export function academy(){
     </section>
     <section id="modulos" class="ac-wrap ac-split"><div><p class="ac-over">El recorrido</p><h2>Una pregunta<br><em>por vez.</em></h2>
       <p>Practica entre 12 y 22 minutos por sesión. La primera lectura marca tu punto de partida. En la última trabajas con un texto nuevo.</p>
-      <p>Incluye clases escritas, ejercicios e introducciones visuales de 12 segundos. Las videoclases completas están en preparación.</p></div>
+      <p>Incluye clases escritas, ejercicios e introducciones visuales de 12 segundos. Las clases completas en vídeo están en el <a href="/tienda/curso-lectura-rapida/">curso Leer con criterio</a>${courseOpen ? "" : ", que abrirá próximamente"}.</p></div>
       <div>${outline}<div id="control"><h3>Una semana después</h3><ol>${lesson([28,'La prueba sin pistas',10])}</ol></div></div>
     </section>
     <section class="ac-books" id="cuadernos"><div class="ac-wrap"><p class="ac-over">Material de trabajo</p>
@@ -55,8 +55,9 @@ export function academy(){
         <p>Si ya compraste el libro, abre el enlace privado de tu correo en este navegador y vuelve aquí. <a href="https://lectorapp.space/academia">Abrir LectorApp ↗</a></p>
       </div>
       <div id="kit" class="ac-case"><h3>Pack · ${esc(kit.price)}</h3>
-        <p>Libro digital, cuaderno de siete días, 36 tarjetas, Academia de Lectura y 30 días de LectorApp Premium desde la activación. Pago único, sin renovación automática.</p>
+        <p>Libro digital, cuaderno de siete días, 36 tarjetas, ruta escrita de la Academia y 30 días de LectorApp Premium desde la activación. Pago único, sin renovación automática.</p>
         ${checkoutBox('libro',kit.price)}
+        <p>¿Quieres también las clases en vídeo? <a href="/tienda/curso-lectura-rapida/#ofertas">Compara las tres ofertas</a></p>
         <p><a href="/tienda/despues-de-leer/#kit">Consultar el pack y sus condiciones ↗</a></p>
       </div>
     </section>

@@ -22,23 +22,24 @@ async function linkToken(env,order){
 export function message(order,token,type='purchase'){
   const {offer,site,expires,mode}=order;
   const test=mode==='preview';
+  const course=!!offer.films;
   const link=site+'/tienda/'+offer.slug+'/'+(test?'?prueba=stripe':'')+'#entrega='+token;
   const title=offer.title;
-  const label=type==='expiry'?'Tu enlace de descarga caduca pronto':type==='resend'?'Tu enlace de descarga':'Tu pack de LectorLab';
+  const label=type==='expiry'?'Tu enlace de descarga caduca pronto':type==='resend'?course?'Tu enlace de acceso':'Tu enlace de descarga':course?'Tu curso de LectorLab':'Tu pack de LectorLab';
   const subject=(test?'[Prueba] ':'')+label+' · '+title;
   const date=new Intl.DateTimeFormat('es-ES',{dateStyle:'long',timeStyle:'short',timeZone:'Europe/Madrid'}).format(expires*1000);
   const total=(offer.amount/100).toFixed(2).replace('.',',')+' €';
   const intro=test?'Prueba privada de entrega. No se ha realizado ningún cargo.':
     type==='expiry'?'Todavía puedes guardar una copia de tu pack. Si ya lo tienes, no necesitas hacer nada.':
     type==='resend'?'Aquí tienes de nuevo el acceso a tu compra. No se ha realizado otro cargo.':
-    'Gracias por tu compra. Hemos recibido tu pago de '+total+'. Tu pack está listo.';
-  const notice='Enlace privado hasta el '+date+' (hora de Madrid). Puedes usarlo también en otro dispositivo. No lo compartas.';
-  const steps='Tu enlace es tu acceso. Ábrelo sin contraseña, descarga el ZIP y descomprímelo. Los archivos que guardes son tuyos aunque el enlace caduque.';
+    'Gracias por tu compra. Hemos recibido tu pago de '+total+'. '+(course?'Tu curso está listo.':'Tu pack está listo.');
+  const notice=offer.forever?'Enlace privado sin caducidad. Guarda este correo para entrar desde otro dispositivo. No lo compartas.':'Enlace privado hasta el '+date+' (hora de Madrid). Puedes usarlo también en otro dispositivo. No lo compartas.';
+  const steps=course?'Tu enlace es tu acceso. Ábrelo sin contraseña y pulsa «Entrar en mi curso».'+(offer.file?' En la misma página puedes descargar el ZIP con el libro.':''):'Tu enlace es tu acceso. Ábrelo sin contraseña, descarga el ZIP y descomprímelo. Los archivos que guardes son tuyos aunque el enlace caduque.';
   const help='¿Te falta algún archivo o necesitas ayuda? Responde a este correo y cuéntanos qué ocurrió. No envíes datos de tu tarjeta.';
-  const book=mode==='live' && offer.sku==='despues-de-leer-128' && type!=='expiry';
-  const instructions='Entra o crea tu cuenta en LectorApp con el mismo correo de compra. Verifícalo y pulsa «Activar mis 30 días». El plazo empieza al activar el beneficio y termina sin renovación automática. Si ya tienes Premium, podrás activarlo cuando termine tu acceso actual.';
-  const access=book?[instructions,'Activar mis 30 días → https://lectorapp.space/cuenta','Entrar en la Academia de Lectura → https://lectorapp.space/academia']:[];
-  const text=[subject,intro,offer.description,'Abrir mi pack → '+link,steps,notice,...access,'Para empezar',offer.first,help,'LectorLab'].join('\n\n');
+  const book=mode==='live' && !!offer.premium && type!=='expiry';
+  const instructions='Entra o crea tu cuenta en LectorApp con el mismo correo de compra. Verifícalo y pulsa «'+(course?'Activar mi Premium':'Activar mis 30 días')+'». El plazo empieza al activar el beneficio y termina sin renovación automática. Si ya tienes Premium, podrás activarlo cuando termine tu acceso actual.';
+  const access=book?[instructions,(course?'Activar mi Premium':'Activar mis 30 días')+' → https://lectorapp.space/cuenta','Entrar en la Academia de Lectura → https://lectorapp.space/academia']:[];
+  const text=[subject,intro,offer.description,(course?'Entrar en mi curso → ':'Abrir mi pack → ')+link,steps,notice,...access,'Para empezar',offer.first,help,'LectorLab'].join('\n\n');
   const html=`<!doctype html><html lang="es"><body style="margin:0;background:#f4efe4;color:#12352c;font:16px/1.55 Arial,sans-serif">
   <div style="max-width:530px;margin:auto;padding:24px 12px">
     <div style="background:#0a211f;padding:30px 26px;color:#fff4db;border-radius:16px 16px 0 0">
@@ -48,13 +49,13 @@ export function message(order,token,type='purchase'){
     </div>
     <div style="background:#fffaf0;border-radius:0 0 16px 16px;padding:24px 26px">
       <p style="margin:0 0 20px">${offer.description}</p>
-      <a href="${link}" style="display:inline-block;background:#163e33;border-radius:9px;padding:14px 20px;color:#fffaf0;font-weight:bold;text-decoration:none">Abrir mi pack →</a>
+      <a href="${link}" style="display:inline-block;background:#163e33;border-radius:9px;padding:14px 20px;color:#fffaf0;font-weight:bold;text-decoration:none">${course?'Entrar en mi curso':'Abrir mi pack'} →</a>
       <p>${steps}</p>
       <p style="font-size:14px;color:#445953">${notice}</p>
       ${book?`<div style="margin:22px 0;padding:18px;background:#e6ecd9;border-radius:12px">
-        <strong>LectorApp Premium · 30 días incluidos</strong>
+        <strong>LectorApp Premium · ${offer.premium} incluidos</strong>
         <p>${instructions}</p>
-        <p><a style="color:#12352c;font-weight:bold" href="https://lectorapp.space/cuenta">Activar mis 30 días →</a></p>
+        <p><a style="color:#12352c;font-weight:bold" href="https://lectorapp.space/cuenta">${course?'Activar mi Premium':'Activar mis 30 días'} →</a></p>
         <a style="color:#12352c" href="https://lectorapp.space/academia">Entrar en la Academia de Lectura →</a>
       </div>`:''}
       <div style="border-top:1px solid #d5c6a9;padding-top:16px"><strong>Para empezar</strong><br>${offer.first}</div>
@@ -88,7 +89,7 @@ async function sendPack(env,order,digest,progress){
   const token=await linkToken(env,order);
   const grant='access:'+await digest(encoder.encode(token));
   progress('access_grant');
-  const options={expiration:expires};
+  const options=offer.forever?{}:{expiration:expires};
   if(!await env.PACKS.get(grant)){
     await env.PACKS.put(grant,JSON.stringify({mode,sku:offer.sku,id,expires}),options);
   }
@@ -124,14 +125,14 @@ export async function notification(env,order,type,slot='once'){
     const token=await linkToken(env,order);
     content=message(order,token,type);
   }else if(type==='review'){
-    const question=offer.slug==='despues-de-leer'?'¿Qué idea del libro llevaste a la práctica?':'¿Qué cambió en tu lectura al usar los cuadernos?';
+    const question=offer.slug==='despues-de-leer'?'¿Qué idea del libro llevaste a la práctica?':offer.films?'¿Qué clase te ha servido más?':'¿Qué cambió en tu lectura al usar los cuadernos?';
     const subject='¿Cómo te fue con «'+offer.title+'»?';
     const parts=['Hace una semana elegiste «'+offer.title+'». Nos gustaría saber cómo te fue.',question,
       'Responde a este correo con dos o tres líneas. Cuéntanos también qué mejorarías. Tu reseña será privada y solo la publicaremos si nos das permiso.',
       'Gracias por ayudarnos a mejorar. Este es el único correo de reseña que pediste para este pack.'];
     content={subject,text:[...parts,'LectorLab'].join('\n\n'),html:'<div lang="es" style="max-width:530px;margin:auto;background:#fffaf0;color:#12352c;padding:28px;font:16px/1.6 Arial,sans-serif"><b>LectorLab ✳</b><h1 style="font:italic 32px Georgia,serif">'+subject+'</h1>'+parts.map(p=>'<p>'+p+'</p>').join('')+'</div>'};
   }else throw Error('notice_type');
-  await sendEmail(env,email,content,'lectorlab/'+key,key,offer,{expiration:expires});
+  await sendEmail(env,email,content,'lectorlab/'+key,key,offer,offer.forever?{}:{expiration:expires});
   return true;
 }
 

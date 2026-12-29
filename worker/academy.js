@@ -1,4 +1,5 @@
 import { classroom, classHeaders } from './student.js';
+import { filmsReady } from './lessons.js';
 import { academyAssets, academyScript } from './academy-assets.js';
 
 export const academyKey = asset => 'academy:v1:' + asset.hash;
@@ -9,7 +10,7 @@ export async function academyReady(env) {
 }
 
 // The payment handler checks the purchase again on every request.
-export async function serveAcademy(resource, env, {headers, digest, json}) {
+export async function serveAcademy(resource, env, {headers, digest, json, films=false}) {
   if (!Object.hasOwn(academyAssets,resource) || !await academyReady(env)) {
     return json({error:'not_available'},404);
   }
@@ -20,7 +21,7 @@ export async function serveAcademy(resource, env, {headers, digest, json}) {
   }
   const html = resource === 'aula';
   if (html && env.STUDENT_STATE) {
-    const page=classroom(new TextDecoder().decode(bytes));
+    const page=classroom(new TextDecoder().decode(bytes),false,films && await filmsReady(env));
     return new Response(page,{headers:await classHeaders(page)});
   }
   return new Response(bytes, {headers:{

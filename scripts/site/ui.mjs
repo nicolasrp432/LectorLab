@@ -8,7 +8,7 @@ import {
   SITE,
   kit,
   skills,
-  course,
+  course, courseOpen,
   notebooks,
   isAffiliate,
   productUrl,
@@ -98,7 +98,7 @@ function footer() {
       <nav class="footer-col" aria-label="Habilidades"><p class="eyebrow">HABILIDADES</p><ul>${skillLinks}</ul></nav>
       <nav class="footer-col" aria-label="Tienda"><p class="eyebrow">TIENDA</p><ul>
         <li><a href="${productUrl(kit)}">${kit.title} · Pack de lectura</a></li>
-        <li><a href="/tienda/curso-lectura-rapida/">Curso de lectura estratégica</a></li><li><a href="/tienda/cuadernos-lectorlab/">Cuadernos LectorLab</a></li>
+        <li><a href="/tienda/curso-lectura-rapida/">Curso Leer con criterio</a></li><li><a href="/tienda/cuadernos-lectorlab/">Cuadernos LectorLab</a></li>
         <li><a href="/tienda/?tipo=book">Libros</a></li>
         <li><a href="/tienda/?tipo=gadget">Accesorios de lectura</a></li>
       </ul></nav>
@@ -196,10 +196,10 @@ export function courseBox() {
         <div class="course-face course-front">
           <img src="/assets/luz/noche.webp" alt="" loading="lazy">
           <span>LECTORLAB ✦ CURSO 01</span>
-          <strong>Lectura<br><em>estratégica</em></strong>
+          <strong>Leer con<br><em>criterio</em></strong>
           <small>${course.modules.length} MÓDULOS · A TU RITMO</small>
         </div>
-        <div class="course-face course-spine"><span>LECTORLAB ✦ LECTURA ESTRATÉGICA</span></div>
+        <div class="course-face course-spine"><span>LECTORLAB ✦ LEER CON CRITERIO</span></div>
       </div>`;
 }
 
@@ -237,7 +237,7 @@ export function productCard(item, { heading = "h3", artwork } = {}) {
         <${heading} class="product-title">${esc(item.title)}</${heading}>
         ${item.author ? `<p class="product-author">${esc(item.author)}</p>` : ""}
         <p class="product-note">${esc(item.note || item.short || "")}</p>
-        ${item.price ? `<p class="card-price">${esc(item.price)} <small>${packKind ? "Pago único · digital" : esc(item.status)+" · venta no abierta"}</small></p>` : ""}
+        ${item.price ? `<p class="card-price">${esc(item.price)} <small>${packKind ? "Pago único · digital" : esc(item.status)}</small></p>` : ""}
         <div class="product-foot">${cta}${external ? affiliateFlag(item) : ""}</div>
       </div>
     </article>`;
@@ -277,10 +277,10 @@ export function ownProduct(item) {
       ${isCourse ? courseBox() : notebookBox()}
     </a>
     <div class="own-copy">
-      <p class="eyebrow">${isCourse ? "CURSO AUDIOVISUAL · 6 MÓDULOS" : "DOS CUADERNOS · A5 Y A4"}</p>
-      <h3>${isCourse ? 'Lectura <em>estratégica</em>' : 'Lee y hazlo <em>tuyo</em>'}</h3>
-      <p>${isCourse ? 'Elige qué leer despacio y pon a prueba lo que recuerdas con un libro tuyo.' : 'Una pregunta para antes de leer y una prueba para después. El segundo cuaderno te ayuda a retomar el hábito.'}</p>
-      <div class="own-price"><strong>${esc(item.price)}</strong><span>${isCourse ? 'Precio previsto<br>Venta aún no abierta' : 'Pack digital<br>Pago único'}</span></div>
+      <p class="eyebrow">${isCourse ? "CURSO EN VÍDEO · " + course.modules.length + " MÓDULOS" : "DOS CUADERNOS · A5 Y A4"}</p>
+      <h3>${isCourse ? 'Leer con <em>criterio</em>' : 'Lee y hazlo <em>tuyo</em>'}</h3>
+      <p>${isCourse ? 'Primero, el hábito de abrir el libro. Después, 21 clases con Peter para usar lo que lees.' : 'Una pregunta para antes de leer y una prueba para después. El segundo cuaderno te ayuda a retomar el hábito.'}</p>
+      <div class="own-price"><strong>${esc(item.price)}</strong><span>${isCourse ? courseOpen ? 'Curso y Academia<br>Pago único' : 'Curso y Academia<br>Venta aún no abierta' : 'Pack digital<br>Pago único'}</span></div>
       ${isCourse ? `<a class="text-link" href="${productUrl(item)}">Descubre el temario ↗</a>` :
         `<a class="btn btn-small" data-buy="cuadernos" href="${productUrl(item)}#kit">Comprar · ${esc(item.price)} ↗</a>`}
     </div>

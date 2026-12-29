@@ -145,3 +145,37 @@ body .dusk-controls a[data-buy]:hover {background:#e5ff83;color:#11251f}
 .pack-more {display:inline-flex;align-items:center;min-height:44px;font-size:14px;text-decoration:underline;text-underline-offset:4px}
 .notebook-details [data-buy] {margin-top:24px}
 a[data-buy][aria-busy] {cursor:progress;opacity:.85}
+
+/* Curso «Leer con criterio»: clase de apertura, clases por módulo y dudas. */
+.course-opening {background:#123e34;color:#fff6e3;border-radius:12px;padding:clamp(26px,3.4vw,52px);margin-bottom:16px}
+.course-opening .eyebrow {color:#ffce86;margin:0}
+.course-opening h3 {font-size:clamp(30px,3.6vw,56px);line-height:1.04;margin:14px 0 12px;color:inherit}
+.course-opening p:last-child {max-width:60ch;margin:0;font-size:clamp(16px,1.2vw,19px)}
+.course-modules .module-num {margin-bottom:0}
+.lesson-list {margin:auto 0 0;padding:18px 0 0 1.7em;font-size:15px;line-height:1.4}
+.lesson-list li {padding:5px 0 5px 4px}
+.lesson-list li::marker {color:#a34825;font-weight:600}
+@media (min-width:1101px) {.course-modules .course-check {grid-column:2/-1}}
+.course-faq .notebook-details {margin-top:0}
+
+/* Tres formas de comprar: comparación y pago del curso. */
+.course-offers>* {min-width:0}
+.offers-scroll {position:relative;overflow-x:auto;max-width:100%;border-radius:12px;background:#fffaf0;color:#12352c}
+.offers-scroll:focus-visible {outline:3px solid #a34825;outline-offset:3px}
+.offers-table {width:100%;min-width:680px;border-collapse:collapse;font-size:16px;line-height:1.35}
+.offers-table th,.offers-table td {padding:18px clamp(14px,2vw,28px);text-align:left;border-bottom:1px solid #d9ccb0;vertical-align:top}
+.offers-table thead th {font-weight:600;font-size:17px}
+.offers-table thead strong {display:block;font-size:clamp(28px,3vw,42px);font-weight:600;letter-spacing:-.03em;margin-top:6px}
+.offers-table thead .is-current {background:#123e34;color:#fff6e3}
+.offers-table tbody th {font-weight:600;width:28%}
+.offers-table tfoot td {border-bottom:0}
+.offers-table .text-link {color:inherit}
+.course-buy {display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(24px,5vw,80px);background:#123e34;color:#fff6e3}
+.course-buy h2 {font-size:clamp(54px,8vw,120px);line-height:1;margin:10px 0 18px;color:inherit}
+.course-buy .eyebrow {color:#ffce86}
+.course-buy p {max-width:48ch}
+.course-pay {align-self:center}
+.course-pay .text-link {display:block;margin-top:16px;color:inherit}
+.course-pay .text-link[hidden] {display:none}
+.course-pay #book-access {border-top:1px solid #ffffff45;margin-top:24px;padding-top:18px}
+@media (max-width:760px) {.course-buy {grid-template-columns:1fr}}

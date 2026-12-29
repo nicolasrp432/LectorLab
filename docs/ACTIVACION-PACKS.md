@@ -67,3 +67,21 @@ Si un comprador pierde el acceso en todos los dispositivos, solicita que escriba
 - El acceso temporal en KV guarda el identificador de la sesión y vence automáticamente. Las direcciones de clientes no se copian al registro de pedidos. Evita registrar cuerpos de eventos, correos, cookies y enlaces privados.
 
 Referencias técnicas · [Stripe Checkout](https://docs.stripe.com/api/checkout/sessions/create) · [Eventos y reintentos](https://docs.stripe.com/webhooks) · [Configuración de Stripe Tax](https://docs.stripe.com/tax/set-up) · [Idempotencia de Resend](https://resend.com/docs/dashboard/emails/idempotency-keys)
+
+## Vender el curso
+
+| Oferta | Pago único en EUR | Identificador interno | Variable del precio real |
+| --- | --- | --- | --- |
+| Leer con criterio | 39,00 € | `leer-con-criterio` | `STRIPE_COURSE_PRICE_ID` |
+| Leer con criterio · Completo | 49,00 € | `leer-con-criterio-completo` | `STRIPE_COMPLETE_PRICE_ID` |
+
+El curso incluye los vídeos y la Academia, sin caducidad. La oferta completa añade el ZIP de Después de leer y 12 meses de LectorApp Premium desde su activación. Los cuadernos «Lee y hazlo tuyo» se venden aparte.
+
+Orden de apertura:
+
+1. En LectorApp, aplicar la migración `20261229120000_lectorlab_voucher_days.sql`, desplegar la función `lectorlab-book` y publicar la app. Sin este paso, la oferta completa no debe abrirse: el receptor rechazaría el producto.
+2. Subir los vídeos al almacén LESSONS y activar el aula (academia.md).
+3. Crear en Stripe los dos precios de 3900 y 4900 céntimos, impuestos incluidos, y guardar sus identificadores en las dos variables.
+4. Cambiar `courseOpen` a true en `src/data/catalog.js`, publicar la web y definir `COURSE_SALES=live-v1`. Es un interruptor independiente de `PACK_SALES`. Aunque esté activo, la venta sigue cerrada si falta el aula, los vídeos, el correo o un precio propio.
+
+Para pausar las ventas, cambiar `COURSE_SALES` a closed. Quien ya compró conserva su acceso.

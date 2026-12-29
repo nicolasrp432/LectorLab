@@ -1,5 +1,5 @@
 // Both hosts adapt the same private offline edition. Never publish the edition in /public.
-export function classroom(edition, pilot=false){
+export function classroom(edition, pilot=false, films=false){
  const script = edition.split('<script>')[1].split('</script>')[0]
    .replace(/^try\{data=JSON.parse\(localStorage.*$/m,'')
    .replace(/^function save\(\).*$/m,'function save(){window.queueSave?.()}')
@@ -23,7 +23,7 @@ export function classroom(edition, pilot=false){
  <title>Mi espacio · Academia de LectorLab</title>
  <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
  <link rel="icon" href="/assets/mark.svg"><style>${styles}</style><link rel="stylesheet" href="/alumno/aula.css"><link rel="stylesheet" href="/alumno/library.css"><link rel="stylesheet" href="/alumno/studio.css"><link rel="stylesheet" href="/alumno/retention.css"><link rel="stylesheet" href="/alumno/coach.css"><link rel="stylesheet" href="/alumno/routine.css"><link rel="stylesheet" href="/alumno/habits.css"><link rel="stylesheet" href="/alumno/club.css"><link rel="stylesheet" href="/alumno/focus.css">
- <body data-host="${pilot?'piloto':'tienda'}">
+ <body data-host="${pilot?'piloto':'tienda'}"${films?' data-films="1"':''}>
  <div id="top"></div><div id="busy" role="status">Abriendo tu espacio…</div>
  <div id="student" hidden>
  <div id="habitAlert" hidden role="status"></div><div id="home"></div><div id="classroom" hidden>

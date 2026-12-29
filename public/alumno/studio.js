@@ -82,16 +82,37 @@
   window.lessonRoute(n);
   const lesson=lessons.find(l=>l.day===n),body=$('body');
   const h=body.querySelector('h2'),note=body.querySelector('p.note');
-  h.insertAdjacentHTML('beforebegin',`<div class="theater">
-   <video controls playsinline preload="metadata" aria-label="Introducción visual al día ${n}" poster="/assets/planos/lago.webp" src="/alumno/intro/${n}.mp4"></video>
-   <button aria-label="Reproducir introducción" class="playCover"><span>INTRODUCCIÓN VISUAL · 0:12</span><strong>${E(lesson.title)}</strong><i>▶</i></button>
+  // Full lessons are served only after the purchase check. The introductions stay as a fallback.
+  const full=document.body.dataset.films==='1',film=(d,ext)=>`/api/pack/academia/clase/${d}.${ext}`;
+  const intro=`<video controls playsinline preload="metadata" aria-label="Introducción visual al día ${n}" poster="/assets/planos/lago.webp" src="/alumno/intro/${n}.mp4"></video>
+   <button aria-label="Reproducir introducción" class="playCover"><span>INTRODUCCIÓN VISUAL · 0:12</span><strong>${E(lesson.title)}</strong><i>▶</i></button>`;
+  const screening=(d,title)=>`<video controlslist="nodownload" playsinline preload="metadata" aria-label="Clase en vídeo · ${E(title)}" poster="${film(d,'jpg')}" src="${film(d,'mp4')}"><track kind="captions" srclang="es" label="Español" src="${film(d,'vtt')}"></video>
+   <button aria-label="Reproducir la clase · ${E(title)}" class="playCover film"><i>▶</i></button>`;
+  h.insertAdjacentHTML('beforebegin',`${full&&n===1?'<div class="opening" role="group" aria-label="Clases del día 1"><button data-film="0" aria-pressed="false">Antes de empezar · El hábito de abrirlo</button><button data-film="1" aria-pressed="true">Clase 1</button></div>':''}<div class="theater">
+   ${full?screening(n,lesson.title):intro}
   </div><div class="statHead sessionLine"><b>Día ${n} · ${lesson.mins} min</b><button class="goTask">Ir a la práctica ↓</button></div>`);
   h.hidden=true;
-  const video=body.querySelector('video'),play=body.querySelector('.playCover'),jump=body.querySelector('.goTask');
-  const restore=()=>{play.hidden=false;h.hidden=true;video.load()};
-  play.onclick=()=>{video.muted=true;video.play().catch(()=>{play.hidden=true;h.hidden=false})};
-  video.onplay=()=>{play.hidden=true;h.hidden=false};
-  video.onended=()=>{restore();jump.classList.add('primary')};
+  const theater=body.querySelector('.theater'),jump=body.querySelector('.goTask');
+  let video;
+  const connect=silent=>{
+   video=theater.querySelector('video');
+   const play=theater.querySelector('.playCover'),current=video;
+   const restore=()=>{play.hidden=false;h.hidden=true;if(!silent)current.controls=false;current.load()};
+   play.onclick=()=>{if(silent)current.muted=true;current.play().catch(()=>{current.controls=true;play.hidden=true;h.hidden=false})};
+   current.onplay=()=>{current.controls=true;play.hidden=true;h.hidden=false};
+   current.onended=()=>{restore();jump.classList.add('primary')};
+   if(!silent)current.onerror=()=>{if(theater.contains(current)){theater.innerHTML=intro;connect(true)}};
+  };
+  connect(!full);
+  const opening=body.querySelector('.opening');
+  if(opening)opening.onclick=e=>{
+   const choice=e.target.closest('[data-film]');
+   if(!choice)return;
+   video.pause();
+   for(const b of opening.children)b.setAttribute('aria-pressed',String(b===choice));
+   theater.innerHTML=choice.dataset.film==='0'?screening(0,'El hábito de abrirlo'):screening(n,lesson.title);
+   connect(false)
+  };
   if(note)note.textContent=lesson.goal;
   jump.onclick=()=>{
    video.pause();

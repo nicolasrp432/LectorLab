@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { skills, books, gadgets, course, notebooks, kit, getProduct, getSkill, skillsOf, amazonUrl, productUrl } from "../src/data/catalog.js";
+import { skills, books, gadgets, course, complete, notebooks, kit, getProduct, getSkill, skillsOf, amazonUrl, productUrl } from "../src/data/catalog.js";
 
 // Test skills integrity
 assert.ok(skills.length >= 7, "Skills array should have at least 7 skills");
@@ -40,7 +40,10 @@ for (const g of gadgets) {
 // Test course integrity
 assert.ok(course.slug, "Course must have slug");
 assert.equal(course.type, "course");
-assert.ok(course.modules.length > 0, "Course has modules");
+assert.equal(course.title, "Leer con criterio");
+assert.equal(course.modules.length, 7, "Course has seven modules");
+assert.equal(course.modules.flatMap(([, , lessons]) => lessons).length, 21, "Course has 21 lessons");
+assert.equal(course.opening.title, "El hábito de abrirlo", "The course opens with the reading habit");
 assert.equal(productUrl(course), `/tienda/${course.slug}/`);
 
 // Test skillsOf
@@ -50,9 +53,12 @@ assert.ok(habitosSkills.includes("foco-y-habitos"), "Habitos atomicos should be 
 
 console.log("PASS: catalog data integrity, relations, productUrl and skills mappings validated.");
 
-assert.equal(course.price, "49 €");
+assert.equal(course.price, "39 €");
+assert.equal(complete.price, "49 €");
+assert.equal(productUrl(complete), "/tienda/leer-con-criterio-completo/");
+assert.equal(getProduct(complete.id), complete);
 assert.equal(notebooks.price, "19 €");
-assert.equal(course.checkoutUrl, "", "Do not open an unfinished course for purchase");
+assert.equal(course.checkoutUrl, "", "The Worker decides when the course is on sale");
 assert.equal(notebooks.checkoutUrl, "", "Pilot notebook sales are not open");
 assert.equal(getProduct(notebooks.id), notebooks);
 assert.equal(productUrl(notebooks), "/tienda/cuadernos-lectorlab/");

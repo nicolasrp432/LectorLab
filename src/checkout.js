@@ -2,7 +2,7 @@ const query = new URLSearchParams(location.search);
 const area = document.querySelector('#ddl-pay');
 const shortcuts = [...document.querySelectorAll('a[data-buy]')];
 const demo = query.get('demo') === '1' || query.get('prueba') === 'stripe';
-const packBase = kind => kind === 'cuadernos' ? '/api/pack/cuadernos/' : '/api/pack/';
+const packBase = kind => ['cuadernos','curso','completo'].includes(kind) ? '/api/pack/'+kind+'/' : '/api/pack/';
 
 async function request(base, endpoint, options = {}) {
   const response = await fetch(base + endpoint, {
@@ -70,6 +70,10 @@ else if (area) area.hidden = true;
 
 function setupCheckout() {
   const {kind,price} = area.dataset;
+  const course = kind==='curso' || kind==='completo';
+  const zip = document.createElement('a'); // The complete offer keeps its ZIP next to the classroom.
+  zip.className='text-link'; zip.hidden=true; zip.textContent='Descargar el libro (ZIP) ↓';
+  area.querySelector('#ddl-download').after(zip);
   for (const link of shortcuts) link.dataset.original = link.textContent;
   const access = document.getElementById('book-access');
   const status = area.querySelector('#ddl-status');
@@ -89,15 +93,18 @@ function setupCheckout() {
   if (delivery) history.replaceState(history.state,'',location.pathname+location.search+'#kit');
   const base = testing ? '/api/pack/pruebas/'+kind+'/' : packBase(kind);
   let mode, timer, archive, fetching = false, verifying = false, checks = 0;
+  let courseAccess = false;
   function show(message, action, again=false) {
+    zip.hidden=true;
     mailBox.hidden=true;
     if(access)access.hidden=true;
-    if(action !== download) document.querySelectorAll('[data-lesson-access]').forEach(el=>{el.hidden=true;});
+    if(action !== download && !courseAccess) document.querySelectorAll('[data-lesson-access]').forEach(el=>{el.hidden=true;});
     help.hidden=testing||message==='Venta aún no abierta';
     status.textContent = message;
     for (const link of shortcuts) {
+      if (course && link.dataset.buy !== kind) continue;
       const label = action === download ? 'Ver mi compra ↓' : action === retry ? 'Ver estado ↓' :
-        action !== buy || testing ? 'Ver el pack ↓' : link.dataset.original;
+        action !== buy || testing ? (course ? 'Ver la oferta ↓' : 'Ver el pack ↓') : link.dataset.original;
       if (pending?.link === link) pending.nodes = [document.createTextNode(label)];
       else if (label !== link.textContent) link.textContent = label;
     }
@@ -162,16 +169,41 @@ function setupCheckout() {
       }
       const result = await api('estado');
       mode = result.mode;
+      if (document.body.dataset.page === 'academy' && !testing && result.academy !== undefined && result.paidMode !== 'live') {
+        // A course order also opens this classroom.
+        for (const other of ['completo','curso']) {
+          const owned = await request(packBase(other),'estado').catch(()=>null);
+          if (owned?.paidMode==='live' && owned.academy) { courseAccess = true; break; }
+        }
+      }
       // This only updates the UI. Every resource checks the purchase on the server.
       if (document.body.dataset.page === 'academy') {
         document.querySelectorAll('[data-lesson-access]').forEach(el => {
-          el.hidden = testing || result.paidMode !== 'live' || result.academy !== true;
+          el.hidden = testing || !(courseAccess || (result.paidMode === 'live' && result.academy === true));
         });
-        document.querySelector('[data-release]').textContent = !testing && result.academy
-          ? 'Durante 30 días desde la compra, usa el enlace del pedido para sincronizar tu espacio. Descarga una copia para seguir después sin conexión.'
+        document.querySelector('[data-release]').textContent = !testing && (courseAccess || result.academy)
+          ? courseAccess ? 'Tu curso incluye este espacio, sin caducidad. Entra cuando quieras.' : 'Durante 30 días desde la compra, usa el enlace del pedido para sincronizar tu espacio. Descarga una copia para seguir después sin conexión.'
           : 'La nueva ruta interactiva está en preparación. El pack actual incluye los módulos de LectorApp. Si ya tienes acceso, continúa allí sin repetir el pago.';
       }
-      if (result.state === 'paid') {
+      if (result.state === 'paid' && course) {
+        const ready = result.academy === true;
+        download.href = ready ? '/api/pack/academia/aula' : '#kit';
+        download.textContent = 'Entrar en mi curso →';
+        const sent = result.mail==='accepted' ? 'Hemos enviado tu enlace privado al correo de compra. Guárdalo para entrar desde otro dispositivo.' :
+          'Estamos preparando el correo con tu enlace privado.';
+        show(ready ? 'Pago confirmado. '+sent+' Tu acceso no caduca.' :
+          'Pago confirmado. El aula no está disponible en este momento. Inténtalo en unos minutos, sin volver a pagar.', ready ? download : retry);
+        zip.hidden = !result.archive;
+        zip.href = base+'descargar';
+        if(result.mail==='accepted'){mailBox.hidden=resend.hidden=false;reviewState(result.review);}
+        if(access && result.book){
+          access.hidden=false;
+          access.querySelector('p').textContent=result.book==='ready'
+            ? 'Verifica el correo de compra en LectorApp y pulsa «Activar mi Premium». Son 12 meses desde que lo actives, sin renovación automática.'
+            : 'Estamos preparando tu acceso a LectorApp. Las clases ya están disponibles. No vuelvas a pagar.';
+        }
+        if((result.mail==='pending'||result.book==='pending') && checks++<4)timer=setTimeout(check,6000);
+      } else if (result.state === 'paid') {
         archive = result.archive;
         download.href = base+'descargar';
         const receipt = !testing && result.paidMode === 'test';
@@ -210,7 +242,8 @@ function setupCheckout() {
       } else if (!testing && mode==='live') {
         buy.textContent = result.state==='open' ? 'Retomar el pago ↗' : 'Comprar por '+price+' ↗';
         show((returned==='cancelado' ? 'Has vuelto sin terminar la compra. ' : '') +
-          'Pago único con Stripe. Recibirás un enlace privado en el correo que indiques al pagar. También podrás descargar el ZIP aquí durante 30 días.', buy);
+          (course ? 'Pago único con Stripe. Recibirás un enlace privado en el correo que indiques al pagar. Tu acceso a las clases no caduca.' :
+          'Pago único con Stripe. Recibirás un enlace privado en el correo que indiques al pagar. También podrás descargar el ZIP aquí durante 30 días.'), buy);
       } else show('Venta aún no abierta');
     } catch {
       show('Ahora mismo no podemos comprobar el pago. Si ya pagaste, evita repetir la compra.', retry);
@@ -221,7 +254,7 @@ function setupCheckout() {
   // Both checkout flows verify the whole response before offering it to the OS.
   // Keep the original URL as a fallback for browsers without Web Crypto.
   download.addEventListener('click', async event => {
-    if (!archive || !window.crypto?.subtle || event.ctrlKey || event.metaKey) return;
+    if (course || !archive || !window.crypto?.subtle || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
     if (fetching) return;
     clearTimeout(timer);

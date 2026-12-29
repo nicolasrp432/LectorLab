@@ -1,6 +1,6 @@
 # Academia de LectorLab
 
-La página pública /academia/ presenta la ruta escrita, el ejercicio gratuito, los cuadernos y el pago del pack existente. La ficha del curso audiovisual sigue independiente. No hay un precio nuevo ni cambios en la activación de LectorApp.
+La página pública /academia/ presenta la ruta escrita, el ejercicio gratuito, los cuadernos y el pago del pack existente. El curso en vídeo se vende aparte y abre este mismo espacio con las clases completas.
 
 El material de pago se mantiene fuera de Git y de public/. La ruta utiliza el acceso del pack Después de leer durante los 30 días de descarga desde el pago. El ZIP permite seguir sin conexión. El plazo de Premium comienza al activar el beneficio en LectorApp. El HTML descargado y los PDF son independientes. En la web, el espacio del alumno recibe la edición privada y guarda los datos por pedido en STUDENT_STATE.
 
@@ -54,6 +54,20 @@ Hay 22 introducciones visuales mudas. Se regeneran con Python 3.10+ y FFmpeg med
 
 La ruta de invitación tiene su propio despliegue. El acceso desde LectorApp necesita la invitación en ese navegador y la sesión de la cuenta en esa pestaña. La integración con el pack de pago es independiente.
 
+
+### Clases completas en vídeo
+
+Las clases viven en un almacén R2 privado con el binding LESSONS, nunca en public/ ni en Git. El Worker las entrega en /api/pack/academia/clase/{día}.mp4, .vtt y .jpg después de comprobar la compra, también en cada petición parcial. El día 0 es la clase de apertura y se ofrece dentro del día 1. Sin el binding o sin el objeto clases/v1/lista.json, el aula mantiene las introducciones de 12 segundos. Si un vídeo falla, el reproductor vuelve a la introducción.
+
+1. `node scripts/academy-films.mjs /ruta/privada` comprueba que están los 23 vídeos con subtítulos y portada, sin subir nada.
+2. Crear el almacén y añadir el binding LESSONS en wrangler.jsonc. No añadirlo antes de crear el almacén, porque el despliegue fallaría.
+3. `node scripts/academy-films.mjs /ruta/privada --publish nombre-del-almacen` sube los archivos y deja lista.json para el final.
+
+Esta entrega cubre el aula de la tienda. El aula de LectorApp usa el proyecto de Vercel y necesita su propia entrega protegida.
+
+### Quién ve los vídeos
+
+El pack Después de leer abre la ruta escrita durante 30 días y mantiene las introducciones de 12 segundos. Las clases completas solo se abren con «Leer con criterio» (39 €) o «Leer con criterio · Completo» (49 €), sin caducidad. Ver «Vender el curso» en ACTIVACION-PACKS.md. Cada pedido tiene su propio espacio: quien ya practicaba con el pack puede llevar sus respuestas al curso con Guardar copia e Importar copia.
 
 ## Entrenador y acceso desde LectorApp web
 

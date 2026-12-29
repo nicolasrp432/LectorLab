@@ -1,5 +1,6 @@
 export { StudentState } from './student-state.js';
 import { academyReady, serveAcademy } from './academy.js';
+import { lessonRoute, serveLesson, filmsReady } from './lessons.js';
 import { bookReady, checkReceiver, grantBook, revokeBook } from './book.js';
 import { preview } from './preview.js';
 import { filmSizes, serveFilm } from './film.js';
@@ -9,6 +10,11 @@ import { STORE_ORIGIN as SITE, PREVIEW_ORIGIN } from '../src/data/origins.js';
 
 const lifetime = 30 * 86400;
 const day = 86400;
+// Course purchases do not expire. This date only keeps the signed link stable.
+const century = 100 * 365 * day;
+const longest = 400 * day; // Browsers cap cookies here. The mail link renews them.
+const prices = {libro:'STRIPE_PRICE_ID', cuadernos:'STRIPE_NOTEBOOKS_PRICE_ID',
+  curso:'STRIPE_COURSE_PRICE_ID', completo:'STRIPE_COMPLETE_PRICE_ID'};
 const now = () => Math.floor(Date.now()/1000);
 const enc = new TextEncoder();
 const headers = {'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'no-referrer'};
@@ -18,12 +24,16 @@ const digest = async data => hex(await crypto.subtle.digest('SHA-256',data));
 
 function configuration(env, kind) {
   const match = /^(?:rk|sk)_(test|live)_[A-Za-z0-9]{12,}$/.exec(env.STRIPE_SECRET_KEY || '');
-  const price = kind === 'libro' ? env.STRIPE_PRICE_ID : env.STRIPE_NOTEBOOKS_PRICE_ID;
+  const price = env[prices[kind]];
   if (!match || !env.PACKS || !/^price_[A-Za-z0-9]+$/.test(price || '')) return null;
   const mode = match[1], live = mode === 'live';
   // Closing sales never cancels fulfillment or an existing customer's access.
   const otherPrice = kind==='libro' ? env.STRIPE_NOTEBOOKS_PRICE_ID : env.STRIPE_PRICE_ID;
-  const enabled = live
+  const course = !!packs[kind].films;
+  const unique = Object.keys(prices).every(k=>k===kind || env[prices[k]]!==price);
+  const enabled = course
+    ? live && env.COURSE_SALES==='live-v1' && (kind!=='completo'||bookReady(env)) && mailReady(env) && unique
+    : live
     ? env.PACK_SALES==='live-v2' && (kind!=='libro'||bookReady(env)) && mailReady(env) && price!==otherPrice && /^price_[A-Za-z0-9]+$/.test(otherPrice || '')
     : env.PACK_SALES==='test';
   return {mode,live,kind,price,offer:packs[kind],cookie:'__Host-ll-'+mode+(kind==='libro'?'':'-'+kind),
@@ -76,13 +86,14 @@ async function verify(env,cfg,id) {
       items.data[0].quantity!==1 || pi?.status!=='succeeded' || pi.amount_received!==cfg.offer.amount ||
       pi.currency!=='eur' || pi.livemode!==cfg.live || charge?.paid!==true || charge.captured!==true ||
       charge.refunded!==false || charge.amount_refunded!==0 || charge.disputed!==false) return {state:'blocked'};
-  const expires=(charge.created ?? s.created)+lifetime;
+  const start=charge.created ?? s.created, forever=!!cfg.offer.forever;
+  const expires=start+(forever?century:lifetime);
   if(cfg.live && (!Number.isSafeInteger(expires) || expires<=now() || s.created>now()+300))return {state:'expired'};
   const ref=await digest(enc.encode(id));
   const order={sku:cfg.offer.sku,amount:cfg.offer.amount,currency:'eur',created:s.created,mode:cfg.mode};
   // Deterministic writes make simultaneous redirects and Stripe retries harmless.
   // Download access still works during a transient KV write failure. Webhooks retry.
-  return {state:'paid', orderKey:'order:'+ref,order,ref,expires,chargeId:charge.id,email:s.customer_details?.email};
+  return {state:'paid', orderKey:'order:'+ref,order,ref,expires,start,forever,chargeId:charge.id,email:s.customer_details?.email};
 }
 
 async function record(env,check) {
@@ -90,12 +101,13 @@ async function record(env,check) {
 }
 
 const privateOrder=(check,cfg,id)=>({...check,offer:cfg.offer,id,site:SITE,mode:'live'});
-const noticeTime=(expires,type)=>expires-(type==='review'?23:3)*day;
-const jobKey=(check,type)=>'follow:'+noticeTime(check.expires,type)+':'+type+':'+check.ref;
+const noticeTime=(check,type)=>type==='review'?check.start+7*day:check.expires-3*day;
+const until=check=>check.forever?undefined:{expiration:check.expires};
+const jobKey=(check,type)=>'follow:'+noticeTime(check,type)+':'+type+':'+check.ref;
 async function enqueue(env,check,cfg,id,type){
   const key=jobKey(check,type);
   if(!await env.PACKS.get(key)){
-    await env.PACKS.put(key,JSON.stringify({id,kind:cfg.kind,requested:now()}),{expiration:check.expires});
+    await env.PACKS.put(key,JSON.stringify({id,kind:cfg.kind,requested:now()}),until(check));
   }
 }
 
@@ -142,11 +154,11 @@ async function manageMail(req,env,cfg,id){
     return json({sent});
   }
   if(action==='cancel'){
-    await env.PACKS.put('optout:'+check.ref,'1',{expiration:check.expires});
+    await env.PACKS.put('optout:'+check.ref,'1',until(check));
     await env.PACKS.delete(jobKey(check,'review'));
     return json({review:'cancelled'});
   }
-  if(now()>=noticeTime(check.expires,'review')||await env.PACKS.get('optout:'+check.ref))
+  if(now()>=noticeTime(check,'review')||await env.PACKS.get('optout:'+check.ref))
     return json({error:'closed'},409);
   await enqueue(env,check,cfg,id,'review');
   return json({review:'requested'});
@@ -158,9 +170,24 @@ function attemptCookie(req,cfg) {
   return /^[a-f0-9-]{36}$/.test(token||'') ? token : null;
 }
 
+// Never sell the course before both the private classroom and the films are in place.
+async function saleReady(env,cfg) {
+  return !!cfg?.enabled && (!cfg.offer.films || (await academyReady(env) && await filmsReady(env)));
+}
+// A course purchase opens the films. The book only opens the written route.
+async function academyAccess(req,env,kinds) {
+  for (const kind of kinds) {
+    const cfg = configuration(env,kind);
+    const id = cfg?.live && getId(req,cfg);
+    const check = id && await verify(env,cfg,id);
+    if (check?.state==='paid') return {check,films:!!cfg.offer.films};
+  }
+  return null;
+}
+
 async function create(req,env,cfg,id) {
   if(req.headers.get('Origin')!==SITE || req.headers.get('Content-Type')!=='application/json')return json({error:'origin'},403);
-  if(!cfg?.enabled)return json({error:'closed'},503);
+  if(!await saleReady(env,cfg))return json({error:'closed'},503);
   const input=await req.json().catch(()=>null);
   const attempt=attemptCookie(req,cfg);
   if(!attempt || input?.mode!==cfg.mode)return json({error:'invalid'},400);
@@ -172,8 +199,8 @@ async function create(req,env,cfg,id) {
   const price=await stripe(env,'prices/'+cfg.price);
   if(price?.id!==cfg.price || !price.active || price.type!=='one_time' || price.currency!=='eur' ||
       price.unit_amount!==cfg.offer.amount || price.tax_behavior!=='inclusive' || price.livemode!==cfg.live)throw Error('price');
-  if(cfg.live)await archive(env,cfg.offer,digest);
-  if(cfg.live && cfg.kind==='libro')await checkReceiver(env);
+  if(cfg.live && cfg.offer.file)await archive(env,cfg.offer,digest);
+  if(cfg.live && cfg.offer.premium)await checkReceiver(env);
   const page=SITE+'/tienda/'+cfg.offer.slug+'/';
   const s=await stripe(env,'checkout/sessions',{
     mode:'payment',locale:'es','automatic_tax[enabled]':'true','adaptive_pricing[enabled]':'false',
@@ -227,10 +254,10 @@ async function webhook(req,env) {
     if(cfg.live){
       // Neither channel should suppress the other. A failure lets Stripe retry.
       const jobs=[deliver(env,privateOrder(check,cfg,s.id),digest)];
-      if(kind==='libro')jobs.push(grantBook(env,digest,check));
+      if(cfg.offer.premium)jobs.push(grantBook(env,digest,check));
       const results=await Promise.allSettled(jobs);
       if(results.some(r=>r.status==='rejected'))return json({error:'fulfillment'},503);
-      if(now()<noticeTime(check.expires,'expiry'))await enqueue(env,check,cfg,s.id,'expiry');
+      if(!check.forever&&now()<noticeTime(check,'expiry'))await enqueue(env,check,cfg,s.id,'expiry');
     }
   }
   return json({received:true});
@@ -245,10 +272,9 @@ async function handle(req,env,path) {
     if (req.method!=='GET' && !(sync && req.method==='POST')) return json({error:'method'},405);
     if (req.method==='POST' && (req.headers.get('Origin')!==SITE ||
         req.headers.get('Content-Type')!=='application/json'))return json({error:'origin'},403);
-    const cfg = configuration(env,'libro');
-    const id = cfg?.live && getId(req,cfg);
-    const check = id && await verify(env,cfg,id);
-    if (check?.state!=='paid')return json({error:'payment_required'},403);
+    const access = await academyAccess(req,env,['completo','curso','libro']);
+    if (!access)return json({error:'payment_required'},403);
+    const {check} = access;
     if (sync) {
       if (!env.STUDENT_STATE || !await academyReady(env))return json({error:'closed'},404);
       const owner = await digest(enc.encode('alumno:v1:'+check.ref));
@@ -258,9 +284,16 @@ async function handle(req,env,path) {
         body:req.method==='POST'?await req.text():undefined
       });
     }
-    return serveAcademy(lesson[1],env,{headers,digest,json});
+    return serveAcademy(lesson[1],env,{headers,digest,json,films:access.films});
   }
-  const route=/^(?:(cuadernos)\/)?(estado|iniciar|descargar|recuperar|correo)$/.exec(path);
+  const film = lessonRoute.exec(path);
+  if (film) {
+    if (req.method!=='GET') return json({error:'method'},405);
+    if (!await academyAccess(req,env,['completo','curso']))return json({error:'payment_required'},403);
+    if (!await academyReady(env))return json({error:'not_available'},404);
+    return serveLesson(req,env,Number(film[1]),film[2],{headers,json});
+  }
+  const route=/^(?:(cuadernos|curso|completo)\/)?(estado|iniciar|descargar|recuperar|correo)$/.exec(path);
   if(!route)return json({error:'not_found'},404);
   const cfg=configuration(env,route[1]||'libro');
   path=route[2];
@@ -270,7 +303,7 @@ async function handle(req,env,path) {
     if(!grant || !validId(grant.id,cfg))return json({error:'link'},403);
     const check=await verify(env,cfg,grant.id);
     if(check.state!=='paid')return json({error:'revoked'},403);
-    const age=Math.min(grant.expires,check.expires)-now();
+    const age=Math.min(grant.expires-now(),check.expires-now(),longest);
     if(age<=0)return json({error:'expired'},403);
     return json({ok:true},200,{'Set-Cookie':cfg.cookie+'='+grant.id+'; Path=/; Max-Age='+age+'; Secure; HttpOnly; SameSite=Lax'});
   }
@@ -281,26 +314,26 @@ async function handle(req,env,path) {
   if(path==='estado'){
     const check=id ? await verify(env,cfg,id) : {state:'none'};
     if(check.state==='paid')await record(env,check).catch(()=>{});
-    const ready=cfg?.enabled;
+    const ready=await saleReady(env,cfg).catch(()=>false);
     const extra={};
     if(ready && (!attemptCookie(req,cfg) || check.state==='expired')){
       extra['Set-Cookie']=cfg.cookie+'-attempt='+crypto.randomUUID()+'; Path=/; Max-Age=86400; Secure; HttpOnly; SameSite=Lax';
     }
     const result={mode:ready?cfg.mode:'closed',state:check.state};
-    if (cfg?.kind==='libro' && cfg.live && env.ACADEMY_EDITION==='criterio-v1') {
+    if ((cfg?.kind==='libro' || cfg?.offer.films) && cfg.live && env.ACADEMY_EDITION==='criterio-v1') {
       result.academy=await academyReady(env).catch(()=>false);
     }
     if(check.state==='paid'){
       result.paidMode=cfg.mode;
       if(cfg.live){
         const {file,size,hash}=cfg.offer;
-        result.archive={file,size,hash};
-        result.expires=check.expires;
-        if(cfg.kind==='libro'){
+        if(file)result.archive={file,size,hash};
+        if(!check.forever)result.expires=check.expires;
+        if(cfg.offer.premium){
           result.book=await grantBook(env,digest,check).then(()=> 'ready',()=> 'pending');
         }
         result.mail=await env.PACKS.get(deliveryKey('live',check.ref)).catch(()=>null) ? 'accepted' : 'pending';
-        if(result.mail==='accepted'&&now()<noticeTime(check.expires,'review')){
+        if(result.mail==='accepted'&&now()<noticeTime(check,'review')){
           result.review=await env.PACKS.get('optout:'+check.ref)?'cancelled':
             await env.PACKS.get(jobKey(check,'review'))?'requested':'available';
         }
@@ -309,10 +342,11 @@ async function handle(req,env,path) {
     return json(result,200,extra);
   }
   if(path==='descargar'){
+    if(cfg && !cfg.offer.file)return json({error:'not_found'},404);
     const check=id&&await verify(env,cfg,id);
     if(check?.state!=='paid')return json({error:'payment_required'},403);
     const file=cfg.live?await archive(env,cfg.offer,digest):'LectorLab · Pago de prueba confirmado. No se ha cobrado dinero. El contenido de pago permanece protegido.';
-    if(cfg.live)await env.PACKS.put('saved:'+check.ref,'1',{expiration:check.expires}).catch(()=>{});
+    if(cfg.live)await env.PACKS.put('saved:'+check.ref,'1',until(check)).catch(()=>{});
     return new Response(file,{headers:{...headers,
       'Content-Type':cfg.live?'application/zip':'text/plain; charset=utf-8',
       'Content-Disposition':'attachment; filename="'+(cfg.live?cfg.offer.file:'LectorLab-prueba.txt')+'"'}});

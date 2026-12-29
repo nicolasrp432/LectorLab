@@ -2,7 +2,7 @@ import { course } from './data/catalog.js';
 import * as THREE from "three";
 
 /**
- * Visor 3D del curso «Lectura estratégica»: una caja-libro que se gira
+ * Visor 3D del curso «Leer con criterio»: una caja-libro que se gira
  * arrastrando y que se inclina ligeramente con el puntero. Render bajo demanda.
  *
  * @param {HTMLElement} container
@@ -70,9 +70,9 @@ export function createCourseViewer(container, gsap) {
     c.fillText(course.modules.length+' MÓDULOS   ·   A TU RITMO',w/2,h-44);
     c.fillStyle='#fff6da';
     c.font='640 141px "Bricolage Grotesque", sans-serif';
-    c.fillText('Lectura',w/2,297);
+    c.fillText('Leer con',w/2,297);
     c.font='italic 400 124px Fraunces, serif';
-    c.fillText('estratégica',w/2,413,w-55);
+    c.fillText('criterio',w/2,413,w-55);
   }
   const front=canvasTexture(768,1036,paintFront);
   const back = canvasTexture(768, 1036, (c, w, h) => {
@@ -84,7 +84,7 @@ export function createCourseViewer(container, gsap) {
     c.fillRect(60, 140, w - 120, 2);
     c.font = "500 40px Space, sans-serif";
     course.modules.forEach(
-      ([title], i) => c.fillText('0'+(i+1)+'   '+title, 60, 240 + i * 92, w-100),
+      ([title], i) => c.fillText('0'+(i+1)+'   '+title, 60, 225 + i * 86, w-100),
     );
     c.fillStyle = "#e89d5d";
     c.beginPath();
@@ -102,7 +102,7 @@ export function createCourseViewer(container, gsap) {
     c.rotate(-Math.PI / 2);
     c.fillStyle = "#f4c27a";
     c.font = "700 46px Space, sans-serif";
-    c.fillText("LECTORLAB ✦ LECTURA ESTRATÉGICA", 0, 0);
+    c.fillText("LECTORLAB ✦ LEER CON CRITERIO", 0, 0);
     c.restore();
   });
   const pages = canvasTexture(256, 1036, (c, w, h) => {

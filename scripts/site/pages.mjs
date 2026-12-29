@@ -12,7 +12,7 @@ import { home } from "./home.mjs";
  * Plantillas de página. Cada función devuelve { path, html }.
  * `path` es el archivo de salida relativo a la raíz del proyecto.
  */
-import { skills, course, notebooks, kit, books, gadgets, productUrl, getProduct, getSkill, isAffiliate } from "../../src/data/catalog.js";
+import { skills, course, complete, courseOpen, notebooks, kit, books, gadgets, productUrl, getProduct, getSkill, isAffiliate } from "../../src/data/catalog.js";
 import { checkoutBox, esc, layout, courseBox, productCard, notebookBox } from "./ui.mjs";
 
 const affiliateNote = () =>
@@ -21,9 +21,39 @@ const affiliateNote = () =>
     : "Los enlaces llevan a tiendas externas. Las cubiertas ilustradas por LectorLab pueden diferir de la edición en venta.";
 const priceLabel = () => course.price || "Precio por anunciar";
 const courseCta = (id = "course-cta") =>
-  course.checkoutUrl
-    ? `<a class="btn btn-lime" id="${id}" href="${esc(course.checkoutUrl)}" rel="noopener">Comprar el curso <span aria-hidden="true">↗</span></a>`
-    : `<a class="btn btn-lime" id="${id}" href="/tienda/curso-lectura-rapida/#temario">Ver el temario <span aria-hidden="true">↗</span></a>`;
+  !courseOpen ? `<a class="btn btn-lime" id="${id}" href="/tienda/curso-lectura-rapida/#temario">Ver el temario <span aria-hidden="true">↗</span></a>` :
+  `<a class="btn btn-lime" id="${id}" data-buy="curso" href="/tienda/curso-lectura-rapida/#kit">Comprar el curso · ${esc(course.price)} <span aria-hidden="true">↗</span></a>`;
+
+/** Las dos formas de comprar el curso y el pack, con lo que incluye cada una. */
+function offers(current) {
+  const row = (label, values) => `<tr><th scope="row">${label}</th>${values.map((v) => `<td>${v === true ? '<span aria-hidden="true">✓</span><span class="visually-hidden">Incluido</span>' : v || '<span aria-hidden="true">—</span><span class="visually-hidden">No incluido</span>'}</td>`).join("")}</tr>`;
+  const head = [[kit, "libro"], [course, "curso"], [complete, "completo"]]
+    .map(([item, kind]) => `<th scope="col"${kind === current ? ' class="is-current"' : ""}>${item === complete ? "Completo" : esc(item.title)}<strong>${esc(item.price)}</strong></th>`).join("");
+  return `<section class="course-offers section-pad" id="ofertas">
+        <div class="section-heading"><h2>Elige qué<br /><em>te llevas.</em></h2><p>Los tres son pagos únicos.${courseOpen ? "" : " El pack ya está a la venta. El curso y la oferta completa abrirán próximamente."} LectorApp Premium también se podrá contratar aparte, dentro de <a href="https://lectorapp.space/premium">LectorApp</a>.</p></div>
+        <div class="offers-scroll" role="region" aria-label="Comparación de ofertas" tabindex="0"><table class="offers-table">
+          <thead><tr><td></td>${head}</tr></thead>
+          <tbody>
+            ${row("23 clases en vídeo", ["", "Sin caducidad", "Sin caducidad"])}
+            ${row("Academia: ejercicios y cuadernos", ["30 días", "Sin caducidad", "Sin caducidad"])}
+            ${row("Libro, cuaderno y 36 tarjetas", [true, "", true])}
+            ${row("LectorApp Premium", ["30 días", "", "12 meses"])}
+          </tbody>
+          <tfoot><tr><td></td>
+            <td><a class="text-link" href="${productUrl(kit)}">Ver el pack</a></td>
+            <td>${current === "curso" ? (courseOpen ? '<a class="text-link" href="#kit">Comprar</a>' : "Próximamente") : `<a class="text-link" href="${productUrl(course)}">Ver el curso</a>`}</td>
+            <td>${current === "completo" ? (courseOpen ? '<a class="text-link" href="#kit">Comprar</a>' : "Próximamente") : `<a class="text-link" href="${productUrl(complete)}">Ver la oferta</a>`}</td>
+          </tr></tfoot></table></div>
+      </section>`;
+}
+
+function buyPanel(item, kind, copy) {
+  return `<section class="course-buy section-pad" id="kit">
+        <div><p class="eyebrow">PAGO ÚNICO</p><h2>${esc(item.price)}</h2><p>${esc(copy)}</p></div>
+        <div class="course-pay">${checkoutBox(kind, item.price)}
+          ${kind === "completo" ? `<div id="book-access" hidden><p role="status"></p><a class="btn btn-lime" href="https://lectorapp.space/cuenta" rel="noreferrer">Ir a mi cuenta de LectorApp ↗</a></div>` : ""}</div>
+      </section>`;
+}
 
 /* ================================================================== */
 /* HABILIDADES                                                         */
@@ -102,8 +132,8 @@ function shop() {
             <p class="eyebrow">${esc(course.kicker)} · PRODUCTO PROPIO</p>
             <h2 id="featured-title">${esc(course.title)}</h2>
             <p>${esc(course.short)}</p>
-            <div class="price"><strong>${esc(priceLabel())}</strong><p>${course.checkoutUrl ? "Pago único." : "Precio previsto. Venta aún no abierta."}</p></div>
-            <a class="btn" href="/tienda/curso-lectura-rapida/">Ver el curso <span aria-hidden="true">↗</span></a>
+            <div class="price"><strong>${esc(priceLabel())}</strong><p>${courseOpen ? "Pago único." : "Pago único. Venta aún no abierta."} Con libro y LectorApp Premium, ${esc(complete.price)}.</p></div>
+            <a class="btn" href="/tienda/curso-lectura-rapida/">Ver el curso <span aria-hidden="true">↗</span></a> <a class="text-link" href="${productUrl(complete)}">Ver la oferta completa</a>
           </div>
         </article>
       </section>
@@ -147,10 +177,10 @@ function coursePage() {
         <div class="page-hero-grid">
           <div>
             <p class="eyebrow">${esc(course.kicker)} · LA LLAVE MAESTRA</p>
-            <h1 class="page-title">Lectura<br /><em>estratégica.</em></h1>
-            <p class="page-lead">Trae un libro y una pregunta. En seis módulos aprenderás a decidir dónde detenerte, qué recordar y cómo probar una idea.</p>
+            <h1 class="page-title">Leer con<br /><em>criterio.</em></h1>
+            <p class="page-lead">Trae un libro y una pregunta real. Peter empieza por lo primero, conseguir abrirlo, y te acompaña hasta una decisión que puedas defender.</p>
             <ul class="check-list">${course.promises.map((p, i) => `<li><span>0${i + 1}</span> ${esc(p)}</li>`).join("")}</ul>
-            <div class="price"><strong>${esc(priceLabel())}</strong><p>${course.checkoutUrl ? "Pago único. Acceso a tu ritmo." : "Precio previsto. Curso en producción, aún sin venta."}</p></div>
+            <div class="price"><strong>${esc(priceLabel())}</strong><p>${courseOpen ? "Pago único. Acceso a las clases sin caducidad." : "Pago único, con acceso sin caducidad. Venta aún no abierta."}</p></div>
             <div class="hero-actions">${courseCta()}<a class="text-link" href="/academia/">Conoce la ruta interactiva de la Academia →</a></div>
           </div>
           <div class="course-viewer-wrap">
@@ -161,12 +191,22 @@ function coursePage() {
       </section>
 
       <section class="syllabus section-pad" id="temario">
-        <div class="section-top"><p class="eyebrow">TEMARIO PROPUESTO · EN REVISIÓN</p><span class="section-index">[ ${course.modules.length} MÓDULOS ]</span></div>
-        <div class="section-heading"><h2>Lo que vas<br /><em>a entrenar.</em></h2><p>Módulos cortos y prácticos. Cada uno termina con un ejercicio sobre un libro que tú elijas.</p></div>
-        <ol class="module-list">${course.modules
-          .map(([t, d], i) => `<li class="module"><span class="module-num">${String(i + 1).padStart(2, "0")}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`)
-          .join("")}</ol>
+        <div class="section-top"><p class="eyebrow">TEMARIO · 23 CLASES EN VÍDEO</p><span class="section-index">[ ${course.modules.length} MÓDULOS · ${course.modules.flatMap((m) => m[2]).length} CLASES ]</span></div>
+        <div class="section-heading"><h2>Lo que vas<br /><em>a entrenar.</em></h2><p>Veintiuna clases cortas, una por día. En cada una Peter resuelve un caso y tú practicas con un libro que elijas.</p></div>
+        <div class="course-opening">
+          <p class="eyebrow">CLASE DE APERTURA · ANTES DEL DÍA 1</p>
+          <h3>${esc(course.opening.title)}</h3>
+          <p>${esc(course.opening.text)}</p>
+        </div>
+        <ol class="module-list course-modules">${course.modules
+          .map(([t, d, lessons], i) => `<li class="module"><span class="module-num">${String(i + 1).padStart(2, "0")}</span><h3>${esc(t)}</h3><p>${esc(d)}</p>
+            <ol class="lesson-list" start="${i * 3 + 1}">${lessons.map((l) => `<li>${esc(l)}</li>`).join("")}</ol></li>`)
+          .join("")}
+          <li class="module course-check"><span class="module-num">28</span><h3>El control del día 28</h3><p>Una semana después cierras el cuaderno y reconstruyes lo que recuerdas. Sin pistas, en diez minutos.</p></li></ol>
       </section>
+
+      ${offers("curso")}
+      ${buyPanel(course, "curso", "El curso en vídeo y la Academia de LectorLab. Recibirás un enlace privado en tu correo.")}
 
       <section class="honesty section-pad">
         <div class="honesty-card">
@@ -181,6 +221,11 @@ function coursePage() {
         </figure>
       </section>
 
+      <section class="course-faq section-pad" aria-labelledby="course-faq-title">
+        <div class="section-heading"><h2 id="course-faq-title">Antes de<br /><em>empezar.</em></h2></div>
+        <div class="notebook-details">${course.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
+      </section>
+
       <section class="shelf-section section-pad">
         <div class="section-heading"><h2>Para practicar<br /><em>lo aprendido.</em></h2><p>Tres libros sobre cómo leer y aprender. Buenos compañeros del curso.</p></div>
         <div class="product-grid">${related}</div>
@@ -189,13 +234,48 @@ function coursePage() {
   return {
     path: "tienda/curso-lectura-rapida/index.html",
     html: layout({
-      title: "Curso de lectura estratégica — LectorLab",
-      description: "Curso audiovisual en preparación, con ejemplos, prácticas y herramientas. LectorLab.",
+      title: "Leer con criterio — Curso de lectura en vídeo | LectorLab",
+      description: "Curso en vídeo con Peter: una clase para crear el hábito de leer y 21 clases, en siete módulos, para comprender, recordar y usar lo que lees.",
       path: "/tienda/curso-lectura-rapida/",
       entry: "/src/site.js",
       active: "course",
       page: "course",
       extraHead: `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`,
+      body,
+    }),
+  };
+}
+
+function completePage() {
+  const body = `
+      <section class="page-hero course-hero section-pad">
+        <nav class="crumbs" aria-label="Migas"><a href="/">Inicio</a><span>/</span><a href="/tienda/">Tienda</a><span>/</span><span aria-current="page">Oferta completa</span></nav>
+        <div class="page-hero-grid">
+          <div>
+            <p class="eyebrow">TODO EN UN PAGO</p>
+            <h1 class="page-title">Leer con criterio,<br /><em>completo.</em></h1>
+            <p class="page-lead">${esc(complete.short)}</p>
+            <div class="price"><strong>${esc(complete.price)}</strong><p>${courseOpen ? "Pago único, sin renovación automática." : "Pago único, sin renovación automática. Venta aún no abierta."}</p></div>
+            <div class="hero-actions">${courseOpen ? `<a class="btn btn-lime" data-buy="completo" href="#kit">Comprar · ${esc(complete.price)} <span aria-hidden="true">↗</span></a>` : '<a class="btn btn-lime" href="#incluye">Ver lo que incluye <span aria-hidden="true">↓</span></a>'}<a class="text-link" href="${productUrl(course)}#temario">Ver el temario →</a></div>
+          </div>
+          <div class="course-viewer-wrap">${courseBox()}</div>
+        </div>
+      </section>
+      <section class="syllabus section-pad" id="incluye">
+        <div class="section-heading"><h2>Lo que<br /><em>incluye.</em></h2></div>
+        <ol class="module-list course-modules">${complete.includes.map(([t, d], i) => `<li class="module"><span class="module-num">0${i + 1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("")}</ol>
+      </section>
+      ${offers("completo")}
+      ${buyPanel(complete, "completo", "Recibirás un enlace privado en tu correo para ver las clases, descargar el libro y activar tus 12 meses de Premium.")}`;
+  return {
+    path: "tienda/leer-con-criterio-completo/index.html",
+    html: layout({
+      title: "Leer con criterio · Completo — Curso, libro y LectorApp | LectorLab",
+      description: complete.short,
+      path: "/tienda/leer-con-criterio-completo/",
+      entry: "/src/site.js",
+      active: "course",
+      page: "course",
       body,
     }),
   };
@@ -315,7 +395,7 @@ function affiliates() {
               : "En esta versión los enlaces no generan comisión. Si en el futuro lo hacen, lo indicaremos en cada ficha y en esta página."
           }</p>
           <p>Elegimos las recomendaciones por lo que enseñan, no por la comisión. No publicamos reseñas inventadas ni precios que no podamos mantener actualizados.</p>
-          <p>Nuestros productos propios son el pack Después de leer (edición de laboratorio de 128 páginas), el pack de cuadernos y herramientas (contenido preparado) y el curso de lectura estratégica (producción audiovisual). Cada ficha indica si el producto está disponible. Las cubiertas ilustradas de nuestra biblioteca son interpretaciones de LectorLab. La edición de la tienda puede tener otra portada.</p>
+          <p>Nuestros productos propios son el pack Después de leer (edición de laboratorio de 128 páginas), el pack de cuadernos y herramientas (contenido preparado) y el curso en vídeo Leer con criterio, solo o en la oferta completa. Cada ficha indica si el producto está disponible. Las cubiertas ilustradas de nuestra biblioteca son interpretaciones de LectorLab. La edición de la tienda puede tener otra portada.</p>
           <a class="text-link" href="/tienda/">Volver a la tienda ↗</a>
         </div>
       </section>`;
@@ -354,7 +434,7 @@ function notFound() {
 }
 
 export function allPages() {
-  return [home(), academy(), passport(), kitPage(), notebooksPage(), skillsHub(), ...skills.map(skillPage), shop(), coursePage(), lab(), readingLab(), labPlatform(), affiliates(), notFound()];
+  return [home(), academy(), passport(), kitPage(), notebooksPage(), skillsHub(), ...skills.map(skillPage), shop(), coursePage(), completePage(), lab(), readingLab(), labPlatform(), affiliates(), notFound()];
 }
 
 function notebooksPage() {
