@@ -57,7 +57,7 @@ function readingSessions(state,day,ids){
   if(!m||!books.has(m[1]))continue;
   const r=retentionJSON(state[k]);
   if(retentionDay(r?.day)<=retentionDay(day)&&Number.isSafeInteger(r.ms)&&r.ms>=1000&&r.ms<=86400000)
-   rows.push({...r,id:m[1]})
+   rows.push({...r,id:m[1],token:m[2]})
  }
  const week=rows.filter(r=>retentionDay(day)-retentionDay(r.day)<7);
  const sum=list=>list.reduce((t,r)=>t+r.ms,0);
@@ -96,7 +96,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   return `<section class="rlStats"><div><small>Lectura · Últimos 7 días</small><strong>${duration(s.last7)}</strong><span>${s.week.length} sesiones · ${s.days} días activos</span></div>
   <div class="rlWeek">${days.map(d=>`<span title="${E(clock(date(d)))} · ${duration(time(d))}" aria-label="${E(clock(date(d)))} · ${duration(time(d))}"><i style="height:${4+Math.round(30*time(d)/max)}px" class="${time(d)?'lit':''}"></i>${date(d).toLocaleDateString('es',{weekday:'narrow'})}</span>`).join('')}</div>
   ${action('open',nm('Leer ahora','timer'),'',scope.length===1?scope[0].id:'')}</section>
-  ${s.rows.length?`<details class="rlHistory"><summary>Historial de lectura · ${duration(s.total)}</summary>${s.rows.sort((a,b)=>b.day.localeCompare(a.day)||b.end-a.end).map(r=>`<p><b>${E(clock(date(r.day)))} · ${duration(r.ms)}</b> · ${E(val(r.id,'title'))}${r.reread?' · Relectura':''}${r.page?' · pág. '+E(r.page):''}</p>`).join('')}</details>`:''}`
+  ${s.rows.length?`<details class="rlHistory"><summary>Historial de lectura · ${duration(s.total)}</summary>${s.rows.sort((a,b)=>b.day.localeCompare(a.day)||b.end-a.end).map(r=>`<p><b>${E(clock(date(r.day)))} · ${duration(r.ms)}</b> · ${E(val(r.id,'title'))}${r.reread?' · Relectura':''}${r.page?' · pág. '+E(r.page):''}${!r.manual&&window.clubDesk?window.clubDesk.share(r.id,'session_'+r.token,'Compartir'):''}</p>`).join('')}</details>`:''}`
  }
  function timer(run,book){
   const m=run?.minutes??minutes,now=Date.now(),state=run&&readingTime(run,now),rest=run?.phase==='rest',done=state?.finished;
@@ -142,7 +142,10 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   const reading=task(2,'Lee con intención',session.today?duration(session.today)+' hoy':'Durante la lectura',session.today?'Vuelve a tu última anotación o inicia otro bloque.':direction,'',!!session.today);
   const explain=task(3,'Explícalo a tu manera',explained?explained.ok?'Explicación clara':'Revisaremos el matiz mañana':unclear?unclear.level==='parcial'?'Faltó un matiz':'Idea por reforzar':'Después de leer',explained?.label||unclear?.label||'Cierra el libro. ¿Cómo explicarías la idea con un ejemplo propio?',explained?'':action('explain','Explicar una idea','rlLink'),!!explained);
   const use=task(4,'Llévalo a la práctica',applied?applied.ok?'Acción realizada':applied.level==='part'?'Avance parcial':'Resultado registrado':target?.index==='new'?'Vuelve a intentarlo':target?'Reto pendiente':'En una situación real',applied?.label||target?.action||'Elige una acción pequeña y decide cuándo la vas a probar.',applied?'':(target?action('apply','Registrar resultado','rlLink')+(attempt.length>1?action('another','Otro reto','rlAlt'):''):action('plan','Crear reto','rlLink')+action('apply','Ya lo hice','rlAlt')),!!applied);
+  const last=session.rows.filter(r=>r.day===today()&&!r.manual).sort((a,b)=>b.end-a.end)[0];
+  const club=last&&!live()&&window.clubDesk?window.clubDesk.share(id,'session_'+last.token,'Compartir aprendizaje'):'';
   return `<section class="rlPath sheet"><div class="rlHeading"><h2>${complete===4?'Rutina completada':'Tu plan de hoy'}</h2><b>${complete} / 4</b></div>
+   ${club?`<div class="cpAfter"><span>${icon('check',16)} Sesión guardada · ${duration(last.ms)}</span>${club}</div>`:''}
    <div class="rlLine"><i style="width:${complete*25}%"></i></div>${before+reading+explain+use}</section>`
  }
  function render(){
@@ -177,7 +180,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   if(!mini||$('student').hidden)return;
   const active=here?{id:chosen,run:readRun(chosen)}:live();
   const run=active?.run;
-  mini.hidden=here||!run||['habits','club'].includes(document.body.dataset.view);
+  mini.hidden=here||!run||['habits','club'].includes(document.body.dataset.view)||(!run.start&&document.body.dataset.view==='library');
   if(here&&lastDay&&lastDay!==today()&&!modal.open){lastDay=today();index=0;if(!run)chosen='';return refresh()}
   if(!run)return;
   const state=readingTime(run,Date.now()),time=readingDuration(state.left);
@@ -305,5 +308,8 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
   modal.addEventListener('close',()=>{if(document.body.dataset.view==='coach')refresh()})
  }
- return {render,prompt,stats,tick,preferred:()=>choose(),open}
+ return {render,prompt,stats,tick,preferred:()=>choose(),open,activeSession:()=>{
+  const active=live();
+  return active?{id:active.id,title:val(active.id,'title'),paused:!active.run.start}:null
+ }}
 }

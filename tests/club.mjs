@@ -99,3 +99,64 @@ test('the classroom renders community text as text and exposes no hidden comment
  await click('refresh');assert.doesNotMatch(content.innerHTML,/hola &lt;/);
  await click('new');assert.match(dialog.innerHTML,/Nueva publicación/)
 });
+
+const ui=readFileSync(new URL('../public/alumno/club.js',import.meta.url),'utf8');
+const {clubBooks,clubExcerpt,clubPublication}=runInNewContext(ui+'\n;({clubBooks,clubExcerpt,clubPublication})');
+const token='9'.repeat(32),pre='bk_book01_';
+const personal={bk_book01_title:'Hábito',bk_book01_author:'Ana',
+ [pre+'session_'+token]:JSON.stringify({day:'2026-12-29',page:83,ms:240000,end:7394}),
+ [pre+'note_'+token]:'Mi anotación privada',bk_book01_summary:'Resumen privado',
+ bk_book01_coach20261229_done:token,bk_book01_coach20261229_bridge:'Mi conexión',
+ bk_book01_coach20261229_ai1:'Comentarios del tutor'};
+const draft={...clubBooks(personal)[0],topic:'idea',body:'Esto sí lo comparto',ref:'session_'+token};
+test('only the selected text and book metadata are included in a session post',()=>{
+ assert.equal(clubExcerpt(personal,draft),'Mi anotación privada');
+ assert.equal(clubExcerpt(personal,{...draft,ref:'coach20261229'}),'Mi conexión');
+ assert.equal(clubExcerpt(personal,{...draft,ref:'coach20261229_ai1'}),'');
+ const payload=clubPublication({...draft,feedback:'secreto',ms:12345});
+ assert.doesNotMatch(JSON.stringify(payload),/privad|secreto|12345|tutor/);
+ const result=clubStep({},a,false,payload,12345,personal);
+ assert.equal(result.status,200);assert.equal(result.result.posts[0].source.session,token);
+ for(const member of [b,admin]){
+  const other=clubStep(result.next,member,member===admin,{op:'list'}).result;
+  assert.equal(other.posts[0].fromSession,true);
+  assert.equal(other.posts[0].writer,'Ana');
+  assert.doesNotMatch(JSON.stringify(other),/privad|book01|99999999|240000|2026-12-29|tutor/);
+ }
+});
+test('linked posts reject missing or changed books and invalid session references',()=>{
+ const post=clubPublication(draft);
+ for(const state of [{},{...personal,bk_book01_author:'B'},{...personal,[pre+'session_'+token]:null},{...personal,[pre+'session_'+token]:'{"manual":true,"ms":2000}'}]){
+  assert.equal(clubStep({},a,false,post,1,state).result.error,'source')
+ }
+ const coach=clubPublication({...draft,ref:'coach20261229'});
+ assert.equal(clubStep({},a,false,coach,1,personal).status,200);
+ assert.equal(clubStep({},a,false,{...coach,source:{bookId:'book01',session:'coach20261230'}},1,personal).status,409)
+});
+test('book filter matches accented titles across accounts and separates other authors',()=>{
+ const db=clubStep({},a,false,clubPublication(draft),1,personal).next;
+ const query=authorFilter=>clubStep(db,b,false,{op:'list',bookFilter:'HABITO!',authorFilter}).result.posts;
+ assert.equal(query('ana').length,1);assert.equal(query('José').length,0);
+ assert.equal(clubStep(db,b,false,{op:'list',bookFilter:'Otro'}).result.posts.length,0);
+ assert.equal(clubStep(db,b,false,{op:'list',bookFilter:'Hábito',filter:'mine'}).result.posts.length,0)
+});
+test('a session draft requires an explicit preview and confirmation and leaves the notebook untouched',async()=>{
+ const events={},calls=[],original=JSON.stringify(personal);
+ const dialog={setAttribute(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false},querySelector(){return null}};
+ const document={createElement:()=>dialog,getElementById:()=>null,body:{append(){}},addEventListener:(k,fn)=>events[k]=fn};
+ const ctx={document,FormData:class{constructor(f){return Object.entries(f.values)}}};
+ const start=runInNewContext(ui+'\npeterClub',ctx);
+ start(async input=>{calls.push(input);return clubStep({},a,false,input,1,personal).result},()=>personal);
+ async function press(cp,cid='',refSource=''){
+  await events.click({target:{closest:()=>({dataset:{cp,cid,refSource}})}});await new Promise(r=>setImmediate(r))
+ }
+ await press('share','book01',draft.ref);
+ assert.match(dialog.innerHTML,/Nueva publicación/);
+ assert.match(dialog.innerHTML,/placeholder="[^"]+"><\/textarea>/);
+ const submit=()=>events.submit({preventDefault(){},target:{id:'cpForm',values:{body:draft.body,topic:'idea'}}});
+ submit();assert.match(dialog.innerHTML,/Vista previa/);
+ assert.doesNotMatch(dialog.innerHTML,/anotación privada|2026-12-29|99999999|7394/);
+ await press('edit');submit();assert.equal(calls.length,1);assert.equal(calls[0].op,'list');
+ await press('publish');assert.equal(calls.length,2);assert.equal(calls[1].source.session,token);
+ assert.match(dialog.innerHTML,/Publicado en el Club/);assert.equal(JSON.stringify(personal),original)
+});

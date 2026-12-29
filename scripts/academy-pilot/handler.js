@@ -69,12 +69,13 @@ export default async function handle(req,res){
  const path='academy/v1/'+owner+'.json';
  try {
   if(action==='club'){
-   if(!linkedSpace(await snapshot(path)))return json(403,{error:'inactive'});
+   const notebook=await snapshot(path);
+   if(!linkedSpace(notebook))return json(403,{error:'inactive'});
    const me=await clubProfile(actor,req.headers.authorization,process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
    const mod=clubModerator(me.id,process.env.CLUB_MODERATORS);
    const target='club/v1/peter.json';
    const current=await snapshot(target);
-   const change=clubStep(current.data,me,mod,req.body);
+   const change=clubStep(current.data,me,mod,req.body,Date.now(),notebook.data);
    if(change.next){
     const value=JSON.stringify({version:current.version+1,data:change.next});
     if(Buffer.byteLength(value)>3400000&&!['delete','hide','dismiss','allow','restore','suspend'].includes(req.body.op))return json(413,{error:'capacity'});

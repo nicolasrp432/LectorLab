@@ -22,7 +22,25 @@ function clean(t,n){
  const v=t.replace(/\r\n?/g,'\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim();
  return v.length<=n?v:''
 }
-export function clubStep(previous,me,mod,input,now=Date.now()){
+// Look up references in the signed-in author's private notebook only.
+const normalize=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[\p{P}\s]+/gu,' ').trim();
+function verifiedLink(src,privateState,title,author){
+ if(typeof src?.bookId!=='string'||!/^[a-z0-9]{6,40}$/.test(src.bookId))return null;
+ const pre='bk_'+src.bookId+'_';
+ if(!title||clean(privateState[pre+'title'],500)!==title||clean(privateState[pre+'author'],500)!==author)return null;
+ const result={bookId:src.bookId};
+ if(src.session){
+  const key=src.session;
+  if(typeof key!=='string')return null;
+  if(/^[a-z0-9]{32}$/.test(key)){
+   let r;try{r=JSON.parse(privateState[pre+'session_'+key])}catch{return null}
+   if(!Number.isSafeInteger(r?.ms)||r.ms<1000||r.ms>86400000||r.manual)return null
+  }else if(!/^coach\d{8}$/.test(key)||!privateState[pre+key+'_done'])return null;
+  result.session=key
+ }
+ return result
+}
+export function clubStep(previous,me,mod,input,now=Date.now(),privateState={}){
  const error=(error,status=422)=>({status,result:{error}});
  if(!input||typeof input!=='object'||Array.isArray(input)||JSON.stringify(input).length>9000)return error('invalid');
  const {op,id}=input,uid=me.id;
@@ -46,12 +64,15 @@ export function clubStep(previous,me,mod,input,now=Date.now()){
    const reply=op==='comment';
    if(reply&&target.parent)return error('invalid');
    const body=clean(input.body,reply?600:1800);
-   const book=reply?'':clean(input.book||'',120);
+   const book=reply?'':clean(input.book||'',500);
+   const writer=!reply&&input.source?clean(input.writer,500):'';
+   const source=!reply&&input.source?verifiedLink(input.source,privateState,book,writer):null;
+   if(!reply&&input.source&&!source)return error('source',409);
    if(!body||(!reply&&(!topics.includes(input.topic)||(input.book&&String(input.book).trim()&&!book))))return error('invalid');
    if(db.items.some(x=>x.author===uid&&now-x.at<30000&&x.body===body&&x.parent===(reply?id:null)))return error('duplicate',409);
    if(db.items.filter(x=>x.author===uid&&now-x.at<60000).length>=6)return error('slow',429);
    db.people[uid]=me;
-   db.items.unshift({id:randomUUID(),author:uid,at:now,body,book,topic:reply?'':input.topic,parent:reply?id:null,votes:{},flags:{},hidden:false});
+   db.items.unshift({id:randomUUID(),author:uid,at:now,body,book,writer,source,topic:reply?'':input.topic,parent:reply?id:null,votes:{},flags:{},hidden:false});
   }else if(op==='delete'){
    if(target.author!==uid)return error('forbidden',403);
    db.items=db.items.filter(x=>x.id!==id&&x.parent!==id)
@@ -78,13 +99,16 @@ export function clubStep(previous,me,mod,input,now=Date.now()){
  const rows=db.items.filter(visible);
  const pack=x=>({
   id:x.id,author:db.people[x.author],at:x.at,body:x.body,book:x.book,topic:x.topic,parent:x.parent,
+  writer:x.writer||'',fromSession:!!x.source?.session,
+  ...(x.author===uid&&x.source?{source:x.source}:{}),
   mine:x.author===uid,vote:x.votes[uid]||'',reported:!!x.flags[uid],
   inspire:Object.values(x.votes).filter(v=>v==='inspire').length,
   try:Object.values(x.votes).filter(v=>v==='try').length
  });
  const filter=topics.includes(input.filter)?input.filter:'';
  const own=input.filter==='mine';
- const posts=rows.filter(x=>!x.parent&&(!filter||x.topic===filter)&&(!own||x.author===uid));
+ const title=normalize(clean(input.bookFilter,500)),author=normalize(clean(input.authorFilter,500));
+ const posts=rows.filter(x=>!x.parent&&(!title||normalize(x.book)===title&&(!author||!x.writer||normalize(x.writer)===author))&&(!filter||x.topic===filter)&&(!own||x.author===uid));
  const count=Number.isSafeInteger(input.limit)?Math.max(10,Math.min(input.limit,100)):10;
  const offset=Number.isSafeInteger(input.offset)&&input.offset>=0?input.offset:0;
  const page=posts.slice(offset,offset+count).map(x=>{

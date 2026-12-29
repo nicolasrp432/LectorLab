@@ -114,7 +114,7 @@ Pruebas con `node --test tests/habits.mjs tests/routine.mjs tests/retention.mjs 
 
 ## Club de Peter
 
-La entrada web en LectorApp es /aula?vista=club. El puente de la Academia envía acciones cerradas mediante POST a la función del aula. Cada solicitud verifica la sesión de LectorApp, la pertenencia al aula y el perfil del autor. El formulario envía solo el mensaje, su categoría y, si el autor lo escribe, el título del libro. El club no consulta el tutor.
+La entrada web en LectorApp es /aula?vista=club. El puente de la Academia envía acciones cerradas mediante POST a la función del aula. Cada solicitud verifica la sesión de LectorApp, la pertenencia al aula y el perfil del autor. El formulario permite escribir un título manual o asociar el mensaje a una ficha o sesión. El club no consulta el tutor.
 
 El muro muestra diez publicaciones por página. Se actualiza al entrar, al cambiar de filtro, al actuar o al pulsar Actualizar. Los borradores duran mientras el aula siga abierta. Al entrar o participar se actualizan el nombre y la foto pública de LectorApp de los autores. Cada persona puede quitar su mensaje y cambiar o retirar su reacción.
 
@@ -124,3 +124,11 @@ La fase piloto utiliza un objeto privado separado en club/v1/peter.json con cont
 
 Validación local con `node --test tests/club.mjs tests/habits.mjs tests/routine.mjs tests/retention.mjs tests/library.mjs`.
 
+
+### Publicaciones desde la biblioteca y el entrenador
+
+Cada ficha tiene un acceso a las conversaciones del libro. El filtro agrupa los títulos sin distinguir mayúsculas, tildes o puntuación. Cuando hay autor en ambos registros exige también una coincidencia de autor. Los títulos introducidos manualmente sin autor pueden agrupar obras homónimas. Si hay varias fichas candidatas se evita elegir una automáticamente.
+
+Se puede iniciar una publicación desde un apunte, el resumen, el bloque de lectura guardado más reciente de hoy, el historial de lectura o una sesión completada del entrenador. Los registros manuales de minutos no cuentan como sesiones del entrenador. Los borradores se mantienen en memoria y se separan por contexto. Cerrar el aula o recargar descarta los borradores. El apunte solo se copia mediante una acción explícita. El editor permite quitar el vínculo, editar y previsualizar antes de publicar.
+
+El servidor contrasta las referencias de libro y sesión con la copia sincronizada de la cuenta que publica. Si no coinciden hay que sincronizar antes de reintentar. El Club conserva el título y el autor en el momento de publicar. Las referencias internas del vínculo solo se devuelven al autor. Los demás lectores ven el contenido confirmado, el perfil del autor y, si procede, el distintivo del entrenador. No se envían automáticamente páginas, duraciones, respuestas, puntuaciones ni comentarios del tutor. Las publicaciones ya enviadas no cambian al editar el apunte original.

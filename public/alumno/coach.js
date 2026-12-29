@@ -202,12 +202,13 @@ function dailyCoach({today,date,at,clock,icon,ids,val,put,source,entries,pairs,p
    body=`<small>Sesión completa · 3 de 3</small><h2>Tu reto de hoy</h2><blockquote>${E(get('trial'))}</blockquote><p>Mañana podrás contar qué pasó.</p>
    ${get('planned')?`<p class="focusAI">Próximo repaso · ${E(clock(date(get('planned'))))}</p>`:''}
    ${note(id,d,2)?`<p>${E(note(id,d,2).practice)}</p>`:''}
+   ${window.clubDesk?.share(id,'coach'+d,'Compartir aprendizaje')||''}
    <div class="coachBtns"><button data-lib="open" data-id="${id}">Abrir libro</button><button data-view="repeat">Mis repasos →</button></div>`
   }
   const follow=pending?`<section class="sheet coachFollow"><small>Reto del ${E(caption(pending.d))} · ${E(title(pending.id))}</small><h3>${E(show(pending.id,pending.d,'trial'))}</h3>
    <label>¿Lo llevaste a la práctica?<select id="coachUsed" class="rField"><option value="">Pendiente de confirmar</option><option value="yes">Sí, lo hice</option><option value="part">En parte</option><option value="no">No lo hice</option></select></label>
    <label>¿Qué pasó?<textarea id="outcome" rows="2" maxlength="1200" placeholder="Lo probé y…"></textarea></label>${btn('outcome','Guardar resultado')}</section>`:'';
-  const logs=old.map(({id:i,d:t})=>`<details><summary>${E(caption(t))} · ${E(title(i))}</summary><small>${show(i,t,'mark')==='pass'?'Recordado':'Necesita práctica'}</small>${[['recall','Respuesta'],['bridge','Conexión'],['trial','Reto'],['outcome','Resultado']].map(([k,label])=>show(i,t,k)?`<p><b>${label}</b> · ${E(show(i,t,k))}</p>`:'').join('')}${learningLog(i,t)}</details>`).join('');
+  const logs=old.map(({id:i,d:t})=>`<details><summary>${E(caption(t))} · ${E(title(i))}</summary><small>${show(i,t,'mark')==='pass'?'Recordado':'Necesita práctica'}</small>${[['recall','Respuesta'],['bridge','Conexión'],['trial','Reto'],['outcome','Resultado']].map(([k,label])=>show(i,t,k)?`<p><b>${label}</b> · ${E(show(i,t,k))}</p>`:'').join('')}${learningLog(i,t)}${window.clubDesk?.share(i,'coach'+t,'Compartir aprendizaje')||''}</details>`).join('');
   return head+`<div class="coachGrid"><div class="coachBook"><small>${E(caption(d))} · 5 min</small>${picture(id)}<h3>${E(book)}</h3><span>${E(val(id,'author'))}</span></div>
   <div class="sheet coachPanel">${bar}${body}</div></div>
   ${follow}<p id="coachError" role="alert"></p>${logs?`<details class="coachLog"><summary>Mi historial · ${old.length}</summary>${logs}</details>`:''}`

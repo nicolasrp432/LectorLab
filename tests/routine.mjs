@@ -37,12 +37,12 @@ test('reuses a saved tutor prompt, ignores assisted and edited answers',()=>{
  assert.equal(api.readingPlans(s,day)[0].unclear.label,'Busca otra razón');
  s[c+'bridge']='Cambio';assert.ok(!api.readingPlans(s,day).some(b=>b.unclear));
 });
-function app(data){
+function app(data,clubDesk){
  let now=Date.parse(day+'T11:00:00Z'),saves=0;
  const fields={},events=[],get=k=>fields[k]??={value:'0',classList:{toggle(){}},closest:()=>({style:{setProperty(){}}}),scrollIntoView(){},focus(){}};
  const modal={querySelector:get,showModal(){this.open=true},close(){this.open=false}};
  const ctx={document:{body:{dataset:{view:'coach'},append(){}},addEventListener:(k,fn)=>{if(k==='click')events.push(fn)},createElement:()=>modal,querySelector:()=>null,querySelectorAll:()=>[]},
-  window:{lectorAccount:{tutor(){assert.fail('automatic tutor call')}}},data,crypto,location:{hash:''},guard:()=>true,save(){saves++},scrollTo(){},confirm:()=>true,E:s=>String(s??''),$:get,
+  window:{clubDesk,lectorAccount:{tutor(){assert.fail('automatic tutor call')}}},data,crypto,location:{hash:''},guard:()=>true,save(){saves++},scrollTo(){},confirm:()=>true,E:s=>String(s??''),$:get,
   Date:class extends Date{static now(){return now}},fmt:n=>String(n).padStart(2,'0'),today:()=>day,clock:t=>t.toISOString().slice(0,10),date:(d,n=0)=>new Date(Date.parse(d+'T12:00:00Z')+n*86400000)};
  const library=runInNewContext(code+'\nreadingLibrary({today,date,clock,icon:()=>"",show(){}})',ctx);
  const r=library.routine;
@@ -117,4 +117,12 @@ test('rereading does not overwrite the original page or completed progress',asyn
  a.click('start');a.advance(10000);a.click('finish');await a.submit({page:'26',note:''});
  assert.equal(s.bk_book01_page,'180');assert.equal(s.bk_book01_progress,'1');assert.equal(s.bk_book01_revisitPage,'26');
  assert.match(a.html(),/Relectura · Página 26/);assert.ok(validState(s))
+});
+test('sharing is offered after saving a reading block, never during the timer',async()=>{
+ const s=initial(),a=app(s,{share:(id,ref)=>'share:'+id+':'+ref});
+ a.click('open','book01');a.click('start');a.advance(90000);
+ assert.doesNotMatch(a.html(),/share:/);a.click('finish');await a.submit({page:'10',note:'Privado'});
+ const r=api.readingSessions(s,day,['book01']).rows[0];
+ assert.ok(a.html().includes('share:book01:session_'+r.token));assert.ok(a.r.stats([{id:'book01'}]).includes('share:book01:session_'+r.token));
+ a.click('start');assert.doesNotMatch(a.html(),/share:/)
 });

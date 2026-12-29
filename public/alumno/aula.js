@@ -143,7 +143,8 @@
  const library=readingLibrary({today,date,clock,icon,show:()=>{panel('library');scrollTo(0,0)},repaint,reviewItem,verified:()=>sync.verified(),finish:()=>sync.finish()});
  if(typeof habitCalendarView==='function')window.habitDesk=habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit});
  const account=window.lectorAccount;
- const club=hasClub?peterClub(account.club):null;
+ const club=hasClub?peterClub(account.club,()=>typeof data==='object'?data:{},()=>visit('club')):null;
+ if(club)window.clubDesk=club;
  const sync=studentSync(pilot?'/api/aula?action=sync':'/api/pack/academia/estado',repaint,status);
  document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;

@@ -135,13 +135,14 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
  }
  function notes(){
   return `<div class="bar"><h3>Apuntes</h3>${btn('note',ico('plus')+'Apunte','','primary')}</div>`+
-   (entries(current,'note').map(n=>`<div class="excerpt"><div class="bar"><small>${E(get('ref_'+n))} · ${E(get('when_'+n))}</small>${more('Opciones del apunte',btn('editNote',ico('pen')+'Editar',n)+btn('convert',ico('repeat')+'Crear pregunta',n)+btn('delNote','Eliminar apunte',n))}</div><p>${E(get('note_'+n))}</p></div>`).join('')||'<p class="quiet">Añade una idea, una cita o una duda.</p>');
+   (entries(current,'note').map(n=>`<div class="excerpt"><div class="bar"><small>${E(get('ref_'+n))} · ${E(get('when_'+n))}</small>${more('Opciones del apunte',btn('editNote',ico('pen')+'Editar',n)+btn('convert',ico('repeat')+'Crear pregunta',n)+(window.clubDesk?.share(current,'note_'+n,'Compartir en el Club')||'')+btn('delNote','Eliminar apunte',n))}</div><p>${E(get('note_'+n))}</p></div>`).join('')||'<p class="quiet">Añade una idea, una cita o una duda.</p>');
  }
  function summary(){
   return `<h3>Resumen</h3>
   ${input('take','Idea clave','En una frase')}
   ${area('summary','En mis palabras','¿Cómo se lo explicaría a alguien?',7)}
   ${btn('sumCard',ico('repeat')+'Crear pregunta','','primary')}
+  ${window.clubDesk?.share(current,'summary','Compartir en el Club')||''}
   ${fold('Aplicación',area('action','¿Qué voy a probar?','',2)+area('result','¿Qué pasó?','',2))}
   ${fold('Valoración y relectura','<div class="pair">'+options('rating','Valoración',['Sin valorar','Imprescindible','Bueno','Correcto','Prescindible'])+options('reread','¿Volvería a leerlo?',['Por decidir','Sí, cada año','Más adelante','No hace falta','No lo terminé'])+'</div>'+input('finished','Terminado el','','date'))}`;
  }
@@ -169,6 +170,8 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   ${entries(current,'ask').map(n=>`<details><summary>${E(get('ask_'+n))} · ${number(get('step_'+n))}/5</summary><p class="reference">${E(get('answer_'+n))}</p><p class="reference">${E(get('log_'+n))}</p>${btn('editQuestion','Editar',n)} ${btn('removeQuestion','Eliminar',n)}</details>`).join('')}`;
  }
  function detail(){
+  const session=routine?.activeSession?.();
+  const readingAction=session?(session.id===current?'Volver a mi sesión':'Volver al reloj'):'Leer ahora';
   const actions=`<button data-ret="open" data-ref="${current}">${ico('progress')}Ver progreso</button>`+btn('edit',ico('pen')+'Editar libro')+(active()!==current?btn('focus',ico('pin')+'Fijar lectura'):'')+btn('export',ico('download')+'Exportar ficha');
   const remote=get('remote');
   const share=account?.uid?`${btn('link',ico('cloud')+(remote?'Comparar avance':'Añadir a LectorApp'))}${remote?`<label class="autoOpt"><input type="checkbox" id="autoAdvance" data-key="${key(current,'auto')}" ${data[key(current,'auto')]===true?'checked':''}> Sincronizar avance</label><a class="openApp" rel="noopener noreferrer" target="_blank" href="https://lectorapp.space/libros">Ver en LectorApp ↗</a>`:''}`:'';
@@ -176,7 +179,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   <div class="readingDesk"><aside class="sheet spine">${picture(current)}
   <div><h2>${E(get('title'))}</h2><p>${E(get('author'))}</p>
   <div class="shelfProgress">${meter(current)}<b id="bookPercent">${amount(current)}</b></div>
-  ${options('state','Estado',states)}${get('state')!=='Archivado'?`<button type="button" class="rlRead primary" data-routine="open" data-value="${current}">${icon('timer',17)} Leer ahora</button>`:''}</div></aside>
+  ${options('state','Estado',states)}${session||get('state')!=='Archivado'?`<button type="button" class="rlRead primary" data-routine="open" data-value="${session?.id||current}" ${session?'title="'+E(session.title)+'"':''}>${icon('timer',17)} ${readingAction}</button>`:''}${window.clubDesk?.bookLink(current)||''}</div></aside>
   <div class="pages"><p id="appStatus" role="status">${E(appState)}</p><div class="pageTabs">${tabs.map((t,i)=>btn('tab',t,i,i===tab?'chosen':'')).join('')}</div>
   ${studyStrip(current)}<section class="sheet leafPage">${[plan,notes,summary,practice][tab]()}</section></div></div></div>`;
  }

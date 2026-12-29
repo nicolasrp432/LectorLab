@@ -131,3 +131,54 @@
  .cpSide:has(.cpLine) .cpPerson span span{display:none}
  .cpSide .cpLine{min-height:44px}
 }
+
+/* Book conversations and private handoff from the trainer. */
+.cpBookButton,.cpAttached,.cpFocus{border:1px solid #dfe6d9;border-radius:16px;background:#f4f6ed;padding:12px 14px;margin:15px 0}
+.cpBookButton,.cpAttached .cpFlex,.cpFocus .cpFlex{display:flex;align-items:center;text-align:left;width:100%;gap:12px}
+.cpBookButton:hover{background:#edf3e6}
+.cpTitle{display:grid;min-width:0;flex:1;gap:3px;text-align:left}
+.cpTitle b{font:650 15px/1.35 var(--sans);color:var(--ink);overflow-wrap:anywhere}
+.cpTitle>span{font:440 13px/1.35 var(--sans);color:var(--soft)}
+.cpBookArt{display:grid;place-items:center;width:34px;height:43px;flex-shrink:0;color:#f5f2d9;background:linear-gradient(90deg,#123e32 4px,#649177 4px,#265840 6px,#35755b);border-radius:4px 8px 8px 4px;box-shadow:0 2px 3px #102e1f1c}
+.cpOrigin,.cpPrivate{display:flex;gap:6px;align-items:center;color:#53675d;font:490 13px/1.45 var(--sans)}
+.cpOrigin{margin-top:7px;color:var(--rust)}
+.cpPrivate{margin-top:8px}
+.cpFocus{margin-top:0;background:#e8f0e2;scroll-margin-top:100px}
+.cpToBook{background:none;border:0;color:var(--green);padding:4px 0;margin-left:45px}
+.cpFocus:has(.cpToBook){padding-bottom:4px}
+.cpAttached:has(.cpOrigin) .cpOrigin{margin-left:46px}
+.cpPick{margin-top:16px}
+#cpDialog .cpExtract{margin:0 0 14px;padding:0;border:0;border-radius:12px;background:#f2f3ee}
+.cpExtract summary{font:550 14px var(--sans);padding:12px 14px;cursor:pointer;min-height:44px}
+.cpExtract p{white-space:pre-wrap;max-height:150px;overflow:auto;padding:0 16px}
+.cpExtract .cpSoft{margin:0 12px 12px}
+.cpReview{border-top:1px solid var(--line);margin:14px 0}
+.cpReview .cpBody{font:450 16px/1.55 var(--sans);margin-bottom:6px}
+#cpDialog .cpFooter{position:sticky;bottom:-1px;margin-top:12px;padding:10px 0 0;background:#fffefa;box-shadow:0 -6px 12px #fffefa}
+#cpDialog .cpFooter button{min-height:46px}
+#cpDialog .cpPrimary:disabled{opacity:.62}
+#cpDialog #cpForm>label{margin-top:12px;margin-bottom:12px}
+#cpDialog .cpBy{margin:12px 0}
+#cpDialog .cpPick input{width:1px;height:1px}
+.cpAfter,.cpShare,.lib .spine .cpShelf{display:flex;align-items:center;gap:7px}
+.lib .spine .cpShelf{width:100%;border:1px solid #d6e0d2;border-radius:13px;background:#f4f7ef;color:var(--green);margin:9px 0 0;padding:9px 11px;font-size:14px}
+.lib .spine .cpShelf:hover,.cpShare:hover{background:#e2edde}
+.cpAfter{background:#eef4e4;border-radius:15px;padding:8px 13px;flex-wrap:wrap;justify-content:space-between;margin:16px 0;gap:2px}
+.cpAfter span{font-size:13px;color:var(--soft)}
+.cpShare{display:inline-flex;font:590 14px var(--sans);padding:9px 13px;color:#174e3e;border:1px solid #dce5d8;background:#f4f7ef}
+.cpAfter .cpShare,.rlHistory .cpShare{padding:7px;background:none;border:0}
+.leafPage>.cpShare{margin-top:12px}
+.rlHistory .cpShare{margin-left:8px}
+@media(max-width:600px){
+ #cpDialog{max-height:94dvh;padding:18px}
+ #cpDialog .cpFooter button{font-size:14px;padding-inline:12px}
+ #cpDialog .cpPrimary{min-width:0}
+ #cpDialog .cpBy div span{font-size:12px}
+ #cpDialog .cpAttached{padding:10px;margin:12px 0}
+ #cpDialog textarea[name=body]{min-height:100px;height:clamp(100px,17vh,155px)}
+ #cpDialog .cpTitle b{font-size:14px}
+ .lib .spine .cpShelf{margin-top:6px;font-size:13px}
+ .cpAfter .cpShare{padding:8px 0}
+ .cpFocus{scroll-margin-top:80px}
+}
+
