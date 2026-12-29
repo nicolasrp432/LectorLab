@@ -1,0 +1,27 @@
+import {createPrivateKey,sign,createHash} from 'node:crypto';
+const base='https://lectorlab.space/api/pack/academia/';
+const lesson=n=>Number.isInteger(n)&&(n>=0&&n<=21||n===28);
+export async function courseRequest(email,input={},secret=process.env.COURSE_SIGNING_KEY_V1,send=fetch){
+ if(!secret||!email)return {available:false};
+ const op=input?.op||'state';
+ if(!['state','play','save'].includes(op)||op==='play'&&!lesson(input.day))return {error:'invalid'};
+ const buyer=createHash('sha256').update('course:v1:'+email.trim().toLowerCase()).digest('hex');
+ const body=JSON.stringify({op,buyer,change:op==='save'?input.change:undefined,exp:Date.now()+45000});
+ if(body.length>2000)return {error:'invalid'};
+ const key=createPrivateKey({key:Buffer.from(secret,'base64'),type:'pkcs8',format:'der'});
+ const signature=s=>sign(null,Buffer.from(s),key).toString('base64url');
+ const response=await send(base+'enlace',{method:'POST',headers:{'content-type':'application/json','x-academy-signature':signature(body)},body,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8500)});
+ if(response.status===403||response.status===404)return {available:false};
+ if(!response.ok&&response.status!==409)throw Error('course');
+ const result=await response.json();
+ if(op!=='play')return {available:true,conflict:response.status===409,items:result.items||{},last:result.last};
+ if(!/^[a-f0-9]{64}$/.test(result.ref))throw Error('course');
+ const msg=JSON.stringify({op:'media',day:input.day,ref:result.ref,exp:Date.now()+7100000});
+ return {available:true,items:result.items,last:result.last,pass:Buffer.from(msg).toString('base64url')+'.'+signature(msg)}
+}
+export function quickView(data,day,m,shift,course){
+ const month=day.slice(0,7);
+ const calendar=Array.from({length:31},(_,i)=>shift(month+'-01',i)).filter(d=>d.startsWith(month)).map(d=>({d:d.slice(-2),minutes:m.minutes(d),goal:m.goal(d),review:m.due.includes(d)}));
+ const done=Array.from({length:22},(_,i)=>i===21?28:i+1).filter(d=>course.items?.[d]?.practice??data['done'+d]);
+ return {calendar,done,video:course.available?{items:course.items,last:course.last}:null}
+}

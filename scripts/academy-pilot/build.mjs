@@ -16,6 +16,7 @@ const text=raw.toString('utf8').replace(/data:font\/ttf;base64,[a-zA-Z0-9+/=]+/g
 const edition=text.slice(0,text.indexOf('<header>'))+text.slice(text.indexOf('<script>'));
 await mkdir(dest,{recursive:true});
 for(const [src,file] of [
+ ['scripts/academy-pilot/course.js','lib/course.js'],
  ['scripts/academy-pilot/circle.js','lib/circle.js'],
  ['scripts/academy-pilot/club.js','lib/club.js'],
  ['scripts/academy-pilot/handler.js','api/aula.js'],

@@ -38,6 +38,7 @@ export function navigation(active,star,book,pack){
       <a class="port-pass" href="/pasaporte/"${current('passport')} aria-label="Mi pasaporte">${svg(passport)}
         <span>Pasaporte</span> <b hidden></b>
       </a>
+      <a class="port-login" href="https://lectorapp.space/aula?vista=espacio&amp;entrada=1" aria-label="Iniciar sesión en mi Academia">${svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')}<span>Entrar</span></a>
       <details class="port-menu">
         <summary aria-controls="port-destinations">
           ${svg(compass)}<span>Explorar</span><i aria-hidden="true"></i>
@@ -58,7 +59,7 @@ export function navigation(active,star,book,pack){
                 <span class="port-caption"><strong>${name}</strong><span>${detail}</span></span>${win}
               </a>`).join('')}
             </div>
-            <div class="port-routes">${links(shortcuts,true)}</div>
+            <div class="port-routes">${links(shortcuts,true)}<a href="https://lectorapp.space/aula?vista=formacion&amp;entrada=1">${svg(icons.academy)}Mis clases</a></div>
           </div>
         </nav>
       </details>

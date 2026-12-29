@@ -54,6 +54,7 @@
   ${window.retentionPanel?.switcher()||''}<div id="overall" ${window.retentionPanel&&!window.retentionPanel.overall?'hidden':''}>
   <div class="insights">
    <div class="statBox deep"><small>Leer con criterio</small><div class="courseStat"><div class="wheel" style="--pct:${pc}%"><strong>${pc}%</strong></div><div><h2>${n} de ${days.length}</h2>sesiones completas</div></div>
+    ${window.courseDeck?.enabled()?`<button class="under" data-view="course">${window.courseDeck.count()} / 23 vídeos vistos →</button>`:''}
     <div class="steps">${modules.map((m,i)=>{
      const segment=days.slice(3*i,3*i+3);
      return `<button data-day="${segment.find(d=>!data['done'+d])||segment[0]}" aria-label="Módulo ${i+1} · ${E(m[0])}"><span>${segment.map(d=>`<i class="${data['done'+d]?'lit':''}"></i>`).join('')}</span>${fmt(i+1)}</button>`
@@ -82,6 +83,10 @@
   window.lessonRoute(n);
   const lesson=lessons.find(l=>l.day===n),body=$('body');
   const h=body.querySelector('h2'),note=body.querySelector('p.note');
+  if(window.courseDeck?.enabled()){
+   window.courseDeck.mount(n,document.createElement('div'));
+   return
+  }
   // Full lessons are served only after the purchase check. The introductions stay as a fallback.
   const full=document.body.dataset.films==='1',film=(d,ext)=>`/api/pack/academia/clase/${d}.${ext}`;
   const intro=`<video controls playsinline preload="metadata" aria-label="Introducción visual al día ${n}" poster="/assets/planos/lago.webp" src="/alumno/intro/${n}.mp4"></video>
@@ -113,10 +118,17 @@
    theater.innerHTML=choice.dataset.film==='0'?screening(0,'El hábito de abrirlo'):screening(n,lesson.title);
    connect(false)
   };
-  if(note)note.textContent=lesson.goal;
+  if(note)note.hidden=true;
+  const guide=body.querySelector('section.guide');
+  if(guide){const box=document.createElement('details');box.innerHTML='<summary>Antes de empezar</summary>';guide.querySelector('b')?.remove();guide.replaceWith(box);box.append(guide)}
+  const instructions=body.querySelector('section .read')?.parentElement;
+  if(instructions){
+   const box=document.createElement('details');box.innerHTML='<summary>Cómo practicar</summary>';
+   instructions.replaceWith(box);box.append(instructions)
+  }
   jump.onclick=()=>{
    video.pause();
-   const target=$('timed')||body.querySelector('textarea')||body.querySelector('section');
+   const target=$('timed')||body.querySelector('textarea')||body.querySelector('input,select');
    if(target){target.style.scrollMarginTop='96px';target.scrollIntoView({block:'start'})}
   };
  };

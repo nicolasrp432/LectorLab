@@ -23,8 +23,8 @@ export function academy(){
     <section class="ac-hero"><div class="ac-wrap">
       <div><p class="ac-over">Academia de lectura &nbsp; / &nbsp; Ruta 01</p>
         <h1>Leer con<br><em>criterio.</em></h1>
-        <p>Trae un libro y una decisión pendiente. Encuentra la página que te ayuda, explica la idea sin mirar y ponla a prueba esta semana.</p>
-        <div class="ac-actions"><a class="ac-btn" href="#acceso">Mi acceso ↓</a><a href="#practica">Probar un ejercicio</a><a href="https://lectorapp.space/aula">Entrar con LectorApp ↗</a></div>
+        <p>Elige un libro. Aprende a entenderlo, recordarlo y aplicar una idea esta semana.</p>
+        <div class="ac-actions"><a class="ac-btn" href="https://lectorapp.space/aula?vista=formacion&amp;entrada=1">Mis clases →</a><a href="https://lectorapp.space/aula?vista=espacio&amp;entrada=1">Mi espacio</a><a href="#acceso">Mi pedido</a></div>
       </div>
       <img src="/assets/peter-reading-cutout.webp" alt="Peter leyendo un libro" width="370" height="463" fetchpriority="high">
     </div></section>
@@ -48,7 +48,7 @@ export function academy(){
     </div></section>
     <section class="ac-wrap ac-split" id="acceso">
       <div><p class="ac-over">Mi acceso</p><h2>Después<br><em>de leer.</em></h2>
-        <p>Si ya vinculaste tu cuenta, <a href="https://lectorapp.space/aula">abre tu espacio en LectorApp ↗</a>. <a href="https://lectorlab-aula-piloto.vercel.app/api/aula#biblioteca">Acceso anterior por invitación</a></p>
+        <p><a href="https://lectorapp.space/aula?vista=espacio&amp;entrada=1">Inicia sesión con el correo de tu compra →</a></p><details><summary>Acceso anterior</summary><a href="https://lectorlab-aula-piloto.vercel.app/api/aula#biblioteca">Entrar por invitación</a></details>
         <p data-release>Esta ruta está en preparación. Comprueba los contenidos disponibles antes de comprar.</p>
         <div hidden data-lesson-access class="ac-links"><a class="ac-btn" href="/api/pack/academia/aula">Abrir mi espacio →</a>
           <a href="/api/pack/academia/archivo">Guardar el aula y los diez PDF ↓</a></div>

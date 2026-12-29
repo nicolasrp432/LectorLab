@@ -1,0 +1,60 @@
+/* Video lessons use the available width. The exercise only opens on request. */
+#classroom.movie .tools,#classroom.movie aside{display:none}
+#classroom.movie main{display:block;padding:0}
+#classroom.movie #body{width:100%;max-width:min(100%,max(760px,108vh));margin:auto;padding:0 0 42px;border:0;background:transparent;box-shadow:none}
+#classroom.cinema #body{max-width:100%}
+.mvHead,.mvUnder,.mvSpeed,.mvButtons,.mvLesson{display:flex;align-items:center;gap:10px}
+.mvHead,.mvUnder,.mvButtons{justify-content:space-between}
+.mvHead{margin:0 0 10px;color:#51665a;font-size:14px;font-weight:600}
+#body .mvHead button,#body #movieStatus{color:#1a493b;background:transparent;border:0;padding:5px;font-size:14px}
+#body #mvWide{width:44px;font-size:24px}
+.mvStage .theater{background:#091c19;margin:0;border-radius:22px}
+.mvStage .theater video{object-fit:contain;background:#071713}
+.mvStage video::cue{color:#fff;background:#071713e0;font-family:system-ui}
+#body .mvStage .playCover{align-items:center;justify-content:center;flex-direction:column-reverse;gap:12px;background:linear-gradient(180deg,#061a120a,#081e1759);border-radius:0}
+#body .mvStage .playCover span{background:#0b241edf;padding:7px 13px;border-radius:25px;letter-spacing:0;font:580 14px var(--sans)}
+#body .mvStage .playCover i{width:clamp(54px,7vw,80px);box-shadow:0 5px 28px #0213153d}
+#body .mvTitle{font:500 clamp(26px,3.3vw,40px)/1.07 var(--serif);margin:18px 0 8px;letter-spacing:-.04em}
+.mvUnder{flex-wrap:wrap;margin-bottom:12px;gap:4px}
+#body #movieStatus{padding:0;color:#52675e;font-size:13px;font-weight:500;min-height:24px}
+#movieStatus:empty{display:none}
+.mvSpeed{gap:6px;margin-left:auto}
+#body .mvSpeed>*{min-width:45px;padding:7px 11px;background:#fffefa;color:#18392e;font:600 14px var(--sans);min-height:44px;border:1px solid #dfe4db;border-radius:14px}
+#body .mvSpeed [aria-pressed=true],#body .mvHead [aria-pressed=true]{background:#e2ebcc;color:#1c422e}
+.mvLoad{display:grid;place-content:center;gap:12px;color:#fff;height:100%;font-size:15px}
+#body .mvButtons button,#body .mvLoad button{padding:10px 20px;min-height:48px;background:#e4ecdd;color:#204e3d;border:0;border-radius:15px}
+#body .mvButtons button:first-child{background:#164a3b;color:white;flex:1}
+#body .mvPractice{padding:clamp(15px,3vw,30px);margin-top:20px;border:1px solid var(--line);border-radius:22px;background:#fffefa}
+.mvCatalog{max-width:1030px;margin:auto}
+.mvHero{background:linear-gradient(90deg,#0d271ffa,#102b23b0 48%,transparent 86%),url(/assets/lectura/alba.webp) center 53%/cover;color:#fffaf0;border-radius:26px;padding:clamp(22px,3vw,38px);display:grid;justify-items:start;gap:18px}
+.mvHero small{color:#f4dfb9;letter-spacing:.08em}
+#home .mvHero h1{max-width:62%;font-size:clamp(29px,3.5vw,47px);color:inherit;margin:0;line-height:1.04}
+#home .mvHero button{background:#def69d;border:0;color:#163e32;min-height:48px;padding:10px 18px;border-radius:14px}
+.mvHero progress{width:min(270px,60%);height:7px;accent-color:#e4f9aa}
+.mvGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px;margin-top:18px}
+.mvStack{display:grid;gap:12px;min-width:0}
+.mvStage .mvPoster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.mvStage .playCover{z-index:1}
+.mvGrid summary:after{content:'＋';color:#345c48}
+.mvGrid details[open] summary:after{content:'−'}
+#home .mvLesson{width:100%;text-align:left;padding:12px 0;background:none;color:#183c30;border:0;border-radius:0;border-top:1px solid var(--line);line-height:1.32}
+.mvLesson span:nth-child(2){flex:1}
+.mvLesson small{white-space:nowrap;letter-spacing:0;font-size:14px;text-transform:none;color:#60736a}
+.mvIndex{background:#ecf0e9;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-size:13px}
+.watched .mvIndex{color:#fff;background:#19523f}
+.mvLesson:hover .mvIndex{background:#dff49e;color:#173d32}
+@media(max-width:740px){
+ .mvHero{background-position:78% center;gap:13px;border-radius:20px}
+ .mvGrid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .mvStage .theater{border-radius:13px;margin:0 -2vw}
+ .mvHead{font-size:13px}
+ #body .mvButtons button{padding:10px 12px}
+ #body .mvTitle{font-size:26px}
+ #body #mvWide{display:none}
+ #body .mvSpeed>*{font-size:13px;padding:6px 9px}
+ .mvStage .playCover span{font-size:12px}
+ .mvGrid .unit summary{gap:10px}
+ .mvHero small{max-width:65%}
+}
+@media(orientation:landscape) and (max-height:550px){.mvStage .theater{width:min(100%,135vh);margin:auto}.mvHead{margin:0}.mvHead button{min-height:38px}}
+@media(prefers-reduced-motion:no-preference){.mvPractice,.mvGrid details[open] .mvLesson{animation:mvIn .22s ease-out}@keyframes mvIn{from{opacity:0;transform:translateY(4px)}}}

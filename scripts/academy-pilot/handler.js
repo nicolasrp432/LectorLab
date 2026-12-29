@@ -4,6 +4,7 @@ import {classroom,validState,studentHeaders,classHeaders} from '../lib/student.j
 import {appOwner} from '../lib/identity.js';
 import {parents,portalShell,linkedSpace} from '../lib/portal.js';
 import {habitModel,habitDate} from '../lib/habit-core.js';
+import {courseRequest,quickView} from '../lib/course.js';
 import {circleStep} from '../lib/circle.js';
 import {clubId,clubModerator,clubProfile,clubStep} from '../lib/club.js';
 import {edition} from '../lib/book.js';
@@ -21,11 +22,12 @@ export default async function handle(req,res){
  for(const [k,v] of Object.entries(studentHeaders))res.setHeader(k,v);
  const {action}=req.query;
  const json=(status,msg)=>res.status(status).json(msg);
- const portal=action==='club'||action==='access'||action==='room'||(action==='sync'&&req.query.scope==='linked');
+ const portal=action==='course'||action==='club'||action==='access'||action==='room'||(action==='sync'&&req.query.scope==='linked');
  if(action==='portal'&&req.method==='GET'){
   const html=classroom(edition,true);
   const headers=await classHeaders(html);
   headers['Content-Security-Policy']=headers['Content-Security-Policy'].replace("frame-ancestors 'none'","frame-ancestors "+parents.join(' '));
+  headers['Content-Security-Policy']=headers['Content-Security-Policy'].replace("media-src 'self'","media-src 'self' https://lectorlab.space").replace("img-src 'self'","img-src 'self' https://lectorlab.space");
   headers['Cross-Origin-Resource-Policy']='cross-origin';
   for(const [k,v] of Object.entries(headers))res.setHeader(k,v);
   return res.status(200).end(portalShell(html).shell);
@@ -56,12 +58,12 @@ export default async function handle(req,res){
   for(const [k,v] of Object.entries(await classHeaders(html)))res.setHeader(k,v);
   return res.status(200).end(html);
  }
- if(action==='club'?req.method!=='POST':(action==='room'||action==='access')?req.method!=='GET':action!=='sync'||!['GET','POST'].includes(req.method))return json(405,{error:'method'});
- let actor;
+ if(action==='club'||action==='course'?req.method!=='POST':(action==='room'||action==='access')?req.method!=='GET':action!=='sync'||!['GET','POST'].includes(req.method))return json(405,{error:'method'});
+ let actor,email;
  let owner=digest('piloto:'+key).slice(0,32);
  if(portal||req.query.scope==='app'){
    try{
-    const uid=await appOwner(req.headers.authorization,process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
+    const uid=await appOwner(req.headers.authorization,process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,fetch,address=>{email=address});
     if(!uid)return json(401,{error:'account'});
     actor=uid;
     owner=digest('lectorapp:v1:'+uid).slice(0,32);
@@ -69,9 +71,13 @@ export default async function handle(req,res){
  }
  const path='academy/v1/'+owner+'.json';
  try {
+  if(action==='course'){
+   const result=await courseRequest(email,req.body);
+   return json(200,result)
+  }
   if(action==='club'){
    const notebook=await snapshot(path);
-   if(!linkedSpace(notebook))return json(403,{error:'inactive'});
+   if(!linkedSpace(notebook)||notebook.courseOnly&&!(await courseRequest(email)).available)return json(403,{error:'inactive'});
    const circle=req.body?.op==='circle';
    const target=circle?'club/v1/circle.json':'club/v1/peter.json';
    const current=await snapshot(target);
@@ -101,20 +107,34 @@ export default async function handle(req,res){
    return json(change.status,change.result)
   }
   if(action==='access'){
-   const row=await snapshot(path),enabled=!!linkedSpace(row);
+   const expanded=req.query.preview==='1';
+   const row=await snapshot(path);
+   const course=(expanded||row.courseOnly||!linkedSpace(row))?await courseRequest(email).catch(()=>({error:'offline'})):{};
+   const enabled=!!(course.available||linkedSpace(row)&&!row.courseOnly);
    const day=typeof req.query.day==='string'&&habitDate(req.query.day);
-   if(!enabled||!day)return json(200,{enabled});
-   return json(200,{enabled,club:true,summary:habitModel(row.data,day).summary})
+   if(!enabled||!day)return json(200,{enabled,unavailable:!!course.error});
+   const m=habitModel(row.data,day);
+   return json(200,{enabled,club:true,summary:m.summary,...(expanded?quickView(row.data,day,m,habitDate,course):{})})
   }
   const metadata=req.method==='POST'&&req.body?.version>0?await head(path):null;
-  const {tag,version,data}=await snapshot(path);
-  if(portal&&!linkedSpace({version,data}))return json(403,{error:'inactive'});
-  if(action==='room')return json(200,{script:portalShell(classroom(edition,true)).raw,initial:{owner,version,data}});
+  let row=await snapshot(path);
+  if(action==='room'){
+   const course=await courseRequest(email).catch(()=>({error:'offline'}));
+   if(!course.available&&(row.courseOnly||!linkedSpace(row)))return json(course.error?503:403,{error:course.error||'inactive'});
+   if(!linkedSpace(row)){
+    if(row.version!==0)return json(409,{error:'conflict'});
+    row={version:1,data:{},courseOnly:true};
+    await put(path,JSON.stringify(row),{access:'private',contentType:'application/json',addRandomSuffix:false,allowOverwrite:false})
+   }
+   return json(200,{script:portalShell(classroom(edition,true)).raw,initial:{owner,version:row.version,data:row.data},course})
+  }
+  const {tag,version,data}=row;
+  if(portal&&(!linkedSpace(row)||row.courseOnly&&!(await courseRequest(email)).available))return json(403,{error:'inactive'});
   if(req.method==='GET')return json(200,{owner,version,data});
   if(req.body?.owner!==owner)return json(403,{error:'account'});
   if(req.body.version!==version)return json(409,{owner,version,data});
   if(!validState(req.body.data,3400000))return json(422,{error:'input'});
-  const next={version:version+1,data:req.body.data};
+  const next={version:version+1,data:req.body.data,...(row.courseOnly?{courseOnly:true}:{})};
   if(version&&(!metadata?.etag||!tag))return json(503,{error:'consistency'});
   const canon=s=>String(s).replace(/^W\//,'').replaceAll('"','');
   if(tag&&canon(tag)!==canon(metadata.etag)){console.warn('etag mismatch');return json(409,{retry:true})}

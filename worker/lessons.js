@@ -23,7 +23,7 @@ export async function serveLesson(req, env, day, ext, {headers, json}) {
   const key = filmKey(day, ext);
   const info = await env.LESSONS.head(key);
   if (!info) return json({error:'not_available'},404);
-  const out = {...headers, 'X-Robots-Tag':'noindex, nofollow', 'Cross-Origin-Resource-Policy':'same-origin',
+  const out = {...headers, 'X-Robots-Tag':'noindex, nofollow', 'Cross-Origin-Resource-Policy':headers['Access-Control-Allow-Origin']?'cross-origin':'same-origin',
     'Content-Type':types[ext], 'Accept-Ranges':'bytes'};
   const part = interval(req.headers.get('Range'), info.size);
   if (part && !part.valid) {

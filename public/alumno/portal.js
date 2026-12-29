@@ -3,8 +3,8 @@
  let connected=false;
  const busy=document.getElementById('busy');
  function failed(error){
-  busy.textContent=error.message==='inactive'?'Tu cuenta aún no tiene acceso a esta formación.':error.message==='session'?'Abre el aula con tu sesión de LectorApp.':'No se pudo abrir el aula. Comprueba tu conexión.';
-  if(error.message!=='inactive'){
+  busy.textContent=error.message==='inactive'?'Usa el correo verificado de tu compra para abrir el aula.':error.message==='session'?'Abre el aula con tu sesión de LectorApp.':'No se pudo abrir el aula. Comprueba tu conexión.';
+  if(error.message==='inactive'){const a=document.createElement('a');a.textContent='Ver el curso';a.href='https://lectorlab.space/tienda/curso-lectura-rapida/';a.target='_top';busy.append(' ',a)}else{
    const button=document.createElement('button');button.textContent='Reintentar';button.onclick=()=>location.reload();busy.append(' ',button)
   }
  }
@@ -34,6 +34,7 @@
    const info=await call('room');
    let first=info.initial;
    window.lectorAccount={
+    course:info.course, watching:input=>call('course',input),
     club:info.club?input=>call('club',input):undefined,
     tutor:info.tutor?input=>call('tutor',input):undefined,
     linked:true,uid:info.uid,name:info.name,init:async()=>{},
@@ -46,7 +47,7 @@
    };
    await inject(null,info.script);
    if(typeof window.go!=='function')throw Error('edition');
-   for(const name of ['sync','transfer','retention','habit-core','habits','routine','coach','library','studio','club','focus','circle','aula'])await inject(name)
+   for(const name of ['sync','transfer','retention','habit-core','habits','routine','coach','library','player','studio','club','focus','circle','aula'])await inject(name)
   }catch(e){failed(e)}
  })
 })();

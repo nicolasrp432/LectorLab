@@ -1,3 +1,4 @@
+import {updateWatch} from './course.js';
 import {validState,studentHeaders} from './student.js';
 
 const reply=(body,status=200)=>Response.json(body,{status,headers:studentHeaders});
@@ -10,6 +11,18 @@ export class StudentState {
     const owner=req.headers.get('x-reader');
     if(!owner)return reply({error:'access'},403);
     const input=req.method==='POST'?await req.json().catch(()=>null):null;
+    if(new URL(req.url).pathname==='/watch'){
+      const {body,status}=await this.storage.transaction(async txn=>{
+        const row=await txn.get('watch')||{last:null,items:{}};
+        if(req.method==='GET')return {body:row};
+        const next=updateWatch(row,input);
+        if(!next)return {body:{error:'invalid'},status:422};
+        if(next.conflict)return {body:row,status:409};
+        await txn.put('watch',next);
+        return {body:next};
+      });
+      return reply(body,status);
+    }
     if(req.method==='POST'){
       if(!input||input.owner!==owner)return reply({error:'account'},403);
       if(!validState(input.data))return reply({error:'input'},422);

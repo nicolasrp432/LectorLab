@@ -1,4 +1,5 @@
 export { StudentState } from './student-state.js';
+import { courseRoute, indexCourse } from './course.js';
 import { academyReady, serveAcademy } from './academy.js';
 import { lessonRoute, serveLesson, filmsReady } from './lessons.js';
 import { bookReady, checkReceiver, grantBook, revokeBook } from './book.js';
@@ -253,7 +254,7 @@ async function webhook(req,env) {
     await record(env,check);
     if(cfg.live){
       // Neither channel should suppress the other. A failure lets Stripe retry.
-      const jobs=[deliver(env,privateOrder(check,cfg,s.id),digest)];
+      const jobs=[deliver(env,privateOrder(check,cfg,s.id),digest),indexCourse(env,cfg,check,s.id)];
       if(cfg.offer.premium)jobs.push(grantBook(env,digest,check));
       const results=await Promise.allSettled(jobs);
       if(results.some(r=>r.status==='rejected'))return json({error:'fulfillment'},503);
@@ -264,6 +265,8 @@ async function webhook(req,env) {
 }
 
 async function handle(req,env,path) {
+  if(path==='academia/enlace'||path==='academia/avance'||path.startsWith('academia/video/'))
+    return courseRoute(req,env,path,{verify,configuration,academyReady,filmsReady,academyAccess,serveLesson,json,headers});
   if(path.startsWith('pruebas/')) return preview(req,env,path,{SITE:PREVIEW_ORIGIN,json,digest,headers,signed,validId});
   if(path==='webhook' && req.method==='POST')return webhook(req,env);
   const lesson = /^academia\/(aula|archivo|estado)$/.exec(path);
@@ -313,7 +316,7 @@ async function handle(req,env,path) {
   if(req.method!=='GET')return json({error:'method'},405);
   if(path==='estado'){
     const check=id ? await verify(env,cfg,id) : {state:'none'};
-    if(check.state==='paid')await record(env,check).catch(()=>{});
+    if(check.state==='paid')await Promise.all([record(env,check),indexCourse(env,cfg,check,id)]).catch(()=>{});
     const ready=await saleReady(env,cfg).catch(()=>false);
     const extra={};
     if(ready && (!attemptCookie(req,cfg) || check.state==='expired')){

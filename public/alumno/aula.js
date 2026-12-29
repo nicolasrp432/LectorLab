@@ -88,10 +88,10 @@
   const cta=waiting?'Ver mis repasos':n?(data.last===n?'Continuar clase':completed?'Siguiente clase':'Empezar clase'):'Ver resultados';
   const suggested=pending.filter(r=>r.date&&r.date<=date(today())).length;
   return '<div class="welcome"><div><p class="eyeline">Academia &nbsp; / &nbsp; Leer con criterio</p><h1>'+(data.reader?'Hola, '+E(String(data.reader).trim().split(/\s+/)[0])+'.':'Mi espacio de lectura')+'</h1></div><div class="today">'+icon('date',18)+dateText+'</div></div>'+
-  '<div class="layout"><div class="feed"><section class="next"><div><span class="eyeline">'+moduleTitle+'</span><h2>'+E(waiting?'Tu control será el '+clock(date(data.reviewDate,7)):(l?.title||'Tu próxima lectura'))+'</h2><p>'+icon('timer',16)+' '+(l?l.mins+' min &nbsp; · &nbsp; '+E(l.goal):'Revisa tus cinco habilidades')+'</p><button class="cta" '+(waiting?'data-view="repeat"':n?'data-day="'+n+'"':'data-view="progress"')+'>'+cta+icon('arrow',18)+'</button></div></section>'+
+  '<div class="layout"><div class="feed">'+(window.courseDeck?.enabled()?window.courseDeck.banner():'<section class="next"><div><span class="eyeline">'+moduleTitle+'</span><h2>'+E(waiting?'Tu control será el '+clock(date(data.reviewDate,7)):(l?.title||'Tu próxima lectura'))+'</h2><p>'+icon('timer',16)+' '+(l?l.mins+' min &nbsp; · &nbsp; '+E(l.goal):'Revisa tus cinco habilidades')+'</p><button class="cta" '+(waiting?'data-view="repeat"':n?'data-day="'+n+'"':'data-view="progress"')+'>'+cta+icon('arrow',18)+'</button></div></section>')+
   '<section class="section">'+heading('Mis cuadernos','books','Ver los 10')+'<div class="journals">'+relevant.slice(0,3).map(shelf).join('')+'</div></section>'+
   '<section class="section">'+heading('Mi formación','course','Ver ruta')+unit(n?wrapDay(n)-1:6,true)+'</section></div>'+
-  '<div class="side"><section class="sheet">'+heading('Mi progreso','progress','Detalles')+'<div class="stats"><div class="ring" style="--pct:'+pct+'%"><strong>'+pct+'%</strong></div><div><b>'+completed+' de 22</b><p>Sesiones completadas</p><small>21 clases y un control</small></div></div><div class="segments">'+modules.map((m,i)=>'<i><u style="width:'+([1,2,3].filter(k=>data['done'+(3*i+k)]).length*100/3)+'%"></u></i>').join('')+'</div><div class="caption">'+modules.filter((m,i)=>[1,2,3].every(k=>data['done'+(3*i+k)])).length+' de 7 módulos completos</div></section>'+
+  '<div class="side"><section class="sheet">'+heading('Mi progreso','progress','Detalles')+'<div class="stats"><div class="ring" style="--pct:'+pct+'%"><strong>'+pct+'%</strong></div><div><b>'+completed+' de 22</b><p>Prácticas completadas</p></div></div><div class="segments">'+modules.map((m,i)=>'<i><u style="width:'+([1,2,3].filter(k=>data['done'+(3*i+k)]).length*100/3)+'%"></u></i>').join('')+'</div><div class="caption">'+modules.filter((m,i)=>[1,2,3].every(k=>data['done'+(3*i+k)])).length+' de 7 módulos completos</div></section>'+
   (window.habitDesk?.compact()||'')+(window.sharedDesk?.link()||'')+library.coach.prompt()+library.now()+
   '<section class="sheet">'+heading('Repasos','repeat','Ver todos')+(suggested?'<p>'+suggested+' pendientes para hoy</p>':'')+(pending.length?pending.slice(0,2).map(reviewItem).join(''):'<p>Has terminado los repasos programados.</p>')+(!data.wb_6_1_date?'<button class="plan" data-view="repeat">Programar mis repasos '+icon('arrow',15)+'</button>':'')+'</section></div></div>'
  }
@@ -103,18 +103,20 @@
   return '<button class="lessonRow" data-day="'+l.day+'"><span class="dayTag '+(data['done'+l.day]?'complete':'')+'">'+(data['done'+l.day]?icon('check',17):fmt(l.day))+'</span><b>'+E(l.title)+'</b><span>'+l.mins+' min</span>'+icon('arrow',17)+'</button>'
  }
  function fullCourse(){
-  return '<p class="eyeline">Mi formación · 7 módulos</p><h1>Leer con criterio</h1><p>Trabaja con un libro tuyo. Cierra cada sesión con una respuesta que puedas comprobar.</p><div class="modGrid">'+modules.map((m,i)=>unit(i,i===wrapDay(choose()||1)-1)).join('')+'<div class="sheet"><h3>Una semana después</h3>'+lessonRow(lessons.at(-1))+'</div></div>'
+  if(window.courseDeck?.enabled())return window.courseDeck.catalog();
+  return '<p class="eyeline">Mi formación · 7 módulos</p><h1>Leer con criterio</h1><div class="modGrid">'+modules.map((m,i)=>unit(i,i===wrapDay(choose()||1)-1)).join('')+'<div class="sheet"><h3>Una semana después</h3>'+lessonRow(lessons.at(-1))+'</div></div>'
  }
  function reviewPage(){
   const dateField=(k,title)=>'<label>'+title+'<input type="date" data-key="'+k+'" value="'+E(data[k])+'"></label>';
-  return '<p class="eyeline">Memoria · 1, 3, 7 y 30 días</p><div class="hcReviewTop"><h1>Mis repasos</h1>'+(window.habitDesk?.compact()||'')+'</div><div class="layout review"><section class="sheet"><h3>Tu calendario</h3><p>Recupera la idea sin mirar. Después comprueba el ejemplo y el límite. Marca la ficha al terminar.</p><div id="agendaList">'+reviews().map(reviewItem).join('')+'</div></section>'+
-  '<section class="sheet"><h3>Fechas de partida</h3><p>Elige cuándo hiciste el mapa. Los plazos se cuentan desde el intento real.</p>'+dateField('wb_6_1_date','Mapa de memoria · Día 13')+'<button class="plan" data-volume="6" data-leaf="1">Abrir el mapa '+icon('arrow',16)+'</button>'+dateField('reviewDate','Lectura B · Día 21')+'<p>El control se programa siete días después de la lectura B. Conserva cerrado el relato hasta entonces.</p></section></div>'
+  return '<p class="eyeline">Memoria · 1, 3, 7 y 30 días</p><div class="hcReviewTop"><h1>Mis repasos</h1>'+(window.habitDesk?.compact()||'')+'</div><div class="layout review"><section class="sheet"><h3>Tu calendario</h3><p>Responde sin mirar y comprueba tu respuesta.</p><div id="agendaList">'+reviews().map(reviewItem).join('')+'</div></section>'+
+  '<section class="sheet"><h3>Fechas de partida</h3><p>Elige cuándo hiciste el mapa. Los plazos se cuentan desde el intento real.</p>'+dateField('wb_6_1_date','Mapa de memoria · Día 13')+'<button class="plan" data-volume="6" data-leaf="1">Abrir el mapa '+icon('arrow',16)+'</button>'+dateField('reviewDate','Lectura B · Día 21')+'<p>Haz el control siete días después de la lectura B.</p></section></div>'
  }
  function catalog(){
-  return '<p class="eyeline">Biblioteca personal · 52 fichas</p><h1>Mis cuadernos</h1><p>Abre un cuaderno para recuperar tus respuestas o empezar una ficha nueva.</p><div class="journals many">'+books.map(shelf).join('')+'</div>'
+  return '<p class="eyeline">Biblioteca personal · 52 fichas</p><h1>Mis cuadernos</h1><div class="journals many">'+books.map(shelf).join('')+'</div>'
  }
  function panel(which){
   if(which!=='lesson')$('body').querySelector('video')?.pause();
+  window.courseDeck?.leave();
   page=which;window.focusTools?.page(which);
   const old=['lesson','work','progress'].includes(which);
   $('classroom').hidden=!old;$('home').hidden=old;
@@ -156,6 +158,7 @@
   if(b.hasAttribute('data-close'))$('settings').close();
   if(b.id==='net'){status('Sincronizando…','busy');await sync.refresh();await library.pull(true)}
   if(b.id==='logout'){
+   await window.courseDeck?.finish();
    if(!await sync.finish()){alert('Espera a que se guarden tus cambios o descarga tu copia.');return}
    if(account?.linked)return account.leave();
    if(account?.uid)await account.leave();
@@ -192,11 +195,17 @@
   await account?.init();
   await sync.start();
   await library.start();
+  if(typeof coursePlayer==='function'){
+   window.courseDeck=coursePlayer();
+   await window.courseDeck.setup()
+  }
 
   $('busy').hidden=true;$('student').hidden=false;header();
   current=days.includes(data.last)?data.last:1;
   panel(window.sharedDesk&&location.hash==='#salas'?'rooms':location.hash==='#espacio'?'home':hasClub&&location.hash==='#club'?'club':location.hash==='#habitos'?'habits':location.hash==='#entrenador'?'coach':location.hash==='#formacion'?'course':location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')||account?.uid?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
   library.pull();
+  const movie=location.hash.match(/^#clase-(0|[1-9]|1\d|2[01]|28)$/);
+  if(movie){if(window.courseDeck?.enabled())window.courseDeck.open(+movie[1]);else if(+movie[1])go(+movie[1]);else panel('course')}
   addEventListener('focus',()=>library.pull());
   scrollTo(0,0)
  }).catch(()=>{
