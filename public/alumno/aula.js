@@ -175,6 +175,7 @@
  }
  const library=readingLibrary({today,date,clock,icon,show:()=>{panel('library');scrollTo(0,0)},repaint,reviewItem,verified:()=>sync.verified(),finish:()=>sync.finish()});
  if(typeof habitCalendarView==='function')window.habitDesk=habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit});
+ if(typeof weeklyRecap==='function')window.weeklyDesk=weeklyRecap({today,date,icon,repaint});
  const account=window.lectorAccount;
  const club=hasClub?peterClub(account.club,()=>typeof data==='object'?data:{},()=>visit('club')):null;
  if(club)window.clubDesk=club;

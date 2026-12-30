@@ -60,7 +60,7 @@
    };
    await inject(null,info.script);
    if(typeof window.go!=='function')throw Error('edition');
-   for(const name of ['sync','transfer','retention','habit-core','habits','routine','coach','library','player','path','studio','club','focus','circle','aula'])await inject(name)
+   for(const name of ['sync','transfer','retention','habit-core','habits','routine','coach','library','player','path','studio','club','focus','circle','weekly','aula'])await inject(name)
    if(web){
     const watch=setInterval(()=>{
      if(!partner.closed)return;

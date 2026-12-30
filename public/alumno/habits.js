@@ -28,6 +28,7 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
   const subtitle=w.count?'Esta semana · '+m.summary.minutes+' / '+m.summary.goal+' min hoy':'Cada lectura cuenta';
   return `<section class="rrWeek" aria-label="Lectura de lunes a domingo">
    <div><b>${title}</b><span>${subtitle}</span></div>
+   ${window.weeklyDesk?.trigger()||''}
    <div class="rrDays">${w.days.map((x,i)=>{
     const what=x.met?'Objetivo cumplido':x.read?'Lectura':x.planned?'Lectura prevista':'';
     const desc=[full(x.day),what,x.read?amount(m.ms(x.day)):''].filter(Boolean).join(' · ');
@@ -41,13 +42,13 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
   return `<div class="rrMark"><div>${svg('pin',18)}<div><b>${E(when)}${withTitle?' · '+E(item.title):''}</b>${item.cue?'<span>'+E(item.cue)+'</span>':''}</div></div>
    <button type="button" data-habit="mark" data-book="${id}" aria-label="Editar próxima lectura de ${E(item.title)}">${svg('pen',17)}</button></div>`
  }
- function editMarker(id,proposed){
+ function editMarker(id,proposed,suggestion=''){
   const m=model();
   if(!m.bookIds.includes(id))return;
   const current=nextRead(data,id),min=today(),value=proposed||current?.day||habitDate(min,1);
   form('Próxima lectura',`<p>${E(data['bk_'+id+'_title'])}</p>
    <label>Volver el<input type="date" name="day" required min="${min}" value="${value<min?min:value}"></label>
-   <label>Una pregunta para retomar<input type="text" name="cue" maxlength="160" value="${E(current?.cue||'')}" placeholder="¿Cómo lo pondría en práctica?"></label>
+   <label>Una pregunta para retomar<input type="text" name="cue" maxlength="160" value="${E(current?.cue??suggestion)}" placeholder="¿Cómo lo pondría en práctica?"></label>
    ${current?'<button type="button" class="hcLight" data-habit="unmark">Quitar del calendario</button>':''}`,'Guardar fecha',a=>{
     if(!habitDate(a.day)||a.day<today()||!model().bookIds.includes(id))throw Error('Comprueba la fecha y el libro.');
     data['bk_'+id+'_nextRead']=JSON.stringify({day:a.day,cue:a.cue.trim().slice(0,160)});selected=a.day
@@ -209,7 +210,7 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
    if(matchMedia('(max-width:820px)').matches)document.querySelector('.hcAgenda')?.scrollIntoView({block:'nearest'});
    return
   }
-  if(act==='mark')return editMarker(b.dataset.book);
+  if(act==='mark')return editMarker(b.dataset.book,undefined,b.dataset.cue);
   if(act==='plan'){
    const available=model().bookIds;
    if(!available.length)return;

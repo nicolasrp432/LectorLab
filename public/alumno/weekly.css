@@ -1,0 +1,73 @@
+.rrWeek .rrDays{order:1;flex:1}
+button.lwOpen{min-height:44px;background:#edf3e9;color:#154637;border:1px solid #d5e2d3;padding:10px 14px;gap:8px;font-size:14px;letter-spacing:-.02em}
+button.lwOpen:hover{background:#dcecd6}
+#body .lwOpen{margin-top:12px}
+#learningWeek{width:min(610px,94vw);max-width:100%;margin:auto;padding:0;border:0;border-radius:26px;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;background:#fffef9;color:#182f27;box-shadow:0 24px 70px #112c253f;font:460 15px/1.45 var(--sans);font-variant-numeric:tabular-nums}
+#learningWeek :is(button,summary,select){min-height:44px}
+#learningWeek header{position:static;display:block;margin:0;padding:14px 22px 18px;background:linear-gradient(115deg,#0d322df5,#123d33bf),url(/assets/planos/lago.webp) 50% 54%/cover;color:#fffef7;text-align:center;border:0}
+#learningWeek header button{display:inline-flex;min-width:44px;width:44px;height:44px;padding:0;border-radius:50%;font:400 25px/1 var(--sans);border:1px solid #f4fff53d;color:inherit;background:#fafff510}
+#learningWeek header button:disabled{opacity:.42;cursor:default}
+#learningWeek header button:enabled:hover{background:#ffffff33}
+#learningWeek [data-lw=prev] svg{transform:rotate(180deg)}
+.lwTop,.lwDate,.lwItem>div,.lwTime{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#learningWeek .lwTop h2{color:#fffef7;margin:0;font:500 clamp(23px,4vw,30px)/1.1 var(--serif);letter-spacing:-.035em;text-align:left}
+.lwDate{margin:12px 0 7px}
+.lwDate b,.lwDate span{display:block;color:#fffcf3}
+.lwDate b{font-size:17px}
+.lwDate span,.lwTime{font-size:14px}
+.lwTime{justify-content:center;gap:6px;color:#dcf6cf}
+.lwBody{padding:18px 24px 0}
+#learningWeek select{width:100%;max-width:100%;padding:8px 12px;color:#183d2e;border-color:#ccdad1;font-size:16px;margin:0 0 12px;text-overflow:ellipsis}
+.lwStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#learningWeek .lwStats button{padding:10px 1px;display:grid;justify-items:center;gap:2px;min-width:0;background:#f6f7f1;border-radius:15px;border-color:#e2e8de;color:#345342;font:570 14px/1.35 var(--sans)}
+#learningWeek .lwStats button[aria-pressed=true]{background:#184e3e;border-color:#184e3e;color:white;box-shadow:0 3px 8px #183a2618}
+#learningWeek .lwStats b{font:500 30px/1.1 var(--serif);color:inherit}
+#learningWeek p{margin:12px 0;color:#465e51;font-size:14px;line-height:1.55}
+.lwItem{padding:14px 0 4px;border-top:1px solid #dfe4da}
+.lwItem+.lwItem{margin-top:8px}
+.lwItem>div{flex-wrap:wrap;font-size:13px;color:#546459;gap:3px 10px}
+.lwItem strong{color:#944220;font-weight:630}
+.lwItem b{display:block;margin:6px 0;font:500 19px/1.32 var(--serif);letter-spacing:-.015em;overflow-wrap:anywhere}
+#learningWeek details{background:none;margin:0;padding:0;border:none;text-align:left}
+#learningWeek summary{font:580 14px/1.45 var(--sans);color:#205241;cursor:pointer;padding:12px 0}
+#learningWeek details p{white-space:pre-wrap;margin:0 0 12px;overflow-wrap:anywhere}
+#learningWeek .lwInfo summary{color:#52675b;font-size:13px}
+#learningWeek .lwInfo,#learningWeek .lwNotes{border-top:1px solid #dfe4da}
+#learningWeek footer{display:block;margin:0;padding:10px 24px max(16px,env(safe-area-inset-bottom));background:#fffef9;position:sticky;bottom:0;border:0;box-shadow:0 -6px 10px #fffef9c9}
+#learningWeek .lwNext{width:100%;display:flex;justify-content:space-between;text-align:left;border-radius:15px;padding:12px 18px;background:#d9f3aa;color:#163d30;font-size:16px;min-height:54px;border:1px solid #cae89a}
+#learningWeek .lwNext:hover{background:#caec92}
+#learningWeek .lwNext small{display:block;font:480 13px/1.4 var(--sans);letter-spacing:normal;color:#35503c;margin-top:3px;text-transform:none}
+@media(min-width:761px) and (max-width:920px){
+ .rrWeek{padding:12px;gap:8px}
+ .rrWeek .lwOpen svg:last-child{display:none}
+}
+@media(max-width:760px){
+ .rrWeek{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 4px;align-items:center}
+ .rrWeek>div:first-child{display:grid;gap:2px;margin:0}
+ .rrWeek .rrDays{grid-column:1/-1}
+ .rrWeek button.lwOpen{padding:7px 10px;font-size:13px;gap:6px}
+ .rrWeek .lwOpen svg:last-child{display:none}
+}
+@media(max-width:540px){
+ #learningWeek{margin:auto 0 0;width:100%;border-radius:24px 24px 0 0;max-height:95dvh}
+ #learningWeek header{padding:10px 15px 14px}
+ .lwDate{margin:6px 0}
+ .lwBody{padding:14px 15px 0}
+ #learningWeek footer{padding-left:15px;padding-right:15px}
+ #learningWeek .lwStats button{font-size:13px}
+ .lwStats{gap:5px}
+ .lwItem b{font-size:18px}
+}
+@media(max-height:500px){#learningWeek footer{position:static}}
+@media(prefers-reduced-motion:no-preference){
+ #learningWeek[open]{animation:lwEnter .2s ease-out}
+ @keyframes lwEnter{from{transform:translateY(12px);opacity:0}}
+}
+#learningWeek header .lwTop,#learningWeek header .lwDate,#learningWeek header .lwTime{padding:0}
+#learningWeek .lwInfo,#learningWeek .lwNotes{border-radius:0}
+#learningWeek .lwItem>p{margin:4px 0 10px}
+@media(max-width:370px){
+ .rrWeek button.lwOpen{padding-inline:7px}
+ .rrWeek button.lwOpen svg{display:none}
+ .lwDate span{font-size:12px}
+}

@@ -51,6 +51,7 @@
    ['Aplicación',[data.plan,data.acted,data.acted&&data.reviewed].filter(Boolean).length+'/3',18]
   ];
   $('body').innerHTML=`<div class="statHead"><h1>Progreso</h1>${window.habitDesk?.compact()||`<button data-day="${next}" class="primary">Día ${next} →</button>`}</div>
+  ${window.weeklyDesk?.trigger()||''}
   ${window.retentionPanel?.switcher()||''}<div id="overall" ${window.retentionPanel&&!window.retentionPanel.overall?'hidden':''}>
   <div class="insights">
    <div class="statBox deep"><small>Leer con criterio</small><div class="courseStat"><div class="wheel" style="--pct:${pc}%"><strong>${pc}%</strong></div><div><h2>${n} de ${days.length}</h2>sesiones completas</div></div>
