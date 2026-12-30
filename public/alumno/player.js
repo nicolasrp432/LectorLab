@@ -228,8 +228,15 @@ function coursePlayer(){
  });
  // Refresh the playhead on a tab switch without interrupting playback or
  // silently overwriting a newer position with a paused tab's old time.
- async function refreshWatch(){
-  if(!enabled()||failure||document.hidden)return;
+ // The parent tab may get focus before its embedded frame. A manual visit
+ // to Ruta is also a refresh boundary, even inside a background iframe.
+ let refreshEpoch=-1;
+ async function refreshWatch(force=false){
+  if(!enabled()||failure||document.hidden&&force!==true||refreshEpoch===serial)return;
+  const epoch=refreshEpoch=serial;
+  try{await readLatest()}finally{if(refreshEpoch===epoch)refreshEpoch=-1}
+ }
+ async function readLatest(){
   await queue;
   const before=state,serialAtStart=serial,task=queue;
   try{
@@ -257,7 +264,13 @@ function coursePlayer(){
      done.checked=row(a.day).practice;
      const b=document.querySelector('.rpDone');if(b)b.textContent=done.checked?'✓ Practicada':'Marcar práctica hecha'
     }
-   }else if(document.body.dataset.view==='course'&&$('home')?.querySelector('.mvCatalog'))$('home').innerHTML=catalog();
+   }else if(document.body.dataset.view==='course'&&$('home')?.querySelector('.mvCatalog')){
+    const root=$('home'),groups=[...root.querySelectorAll('details')].map(e=>e.open);
+    const focus=document.activeElement,was=focus?.dataset?.movie;
+    root.innerHTML=catalog();
+    root.querySelectorAll('details').forEach((el,i)=>el.open=groups[i]);
+    if(was!==undefined)root.querySelector('[data-movie="'+Number(was)+'"]')?.focus({preventScroll:true})
+   }
    else if(document.body.dataset.view==='home'&&!document.activeElement?.matches('input,select,textarea'))window.panel?.('home')
   }catch{message('No se pudo consultar el avance')}
  }
@@ -265,5 +278,5 @@ function coursePlayer(){
  window.addEventListener('focus',refreshWatch);
  window.addEventListener('pagehide',()=>persist(active));
  window.addEventListener('online',()=>{if(failure)send(failure)});
- return {enabled,banner,setup,open,catalog,mount,next,count,finish:async()=>{persist(active);await queue},leave:()=>{leave();$('classroom')?.classList.remove('cinema','movie')}}
+ return {enabled,banner,setup,open,catalog,refreshCatalog:()=>refreshWatch(true),mount,next,count,finish:async()=>{persist(active);await queue},leave:()=>{leave();$('classroom')?.classList.remove('cinema','movie')}}
 }

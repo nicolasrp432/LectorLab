@@ -150,3 +150,21 @@ test('Legacy Worker save acknowledgement requires a verified trial readback at t
  assert.equal(result.conflict,false);
  assert.equal((await save()).conflict,true);
 });
+
+test('Reopening Ruta fetches the playhead saved by the other tab without losing expanded lessons',async()=>{
+ const {readFileSync}=await import('node:fs'),{runInNewContext}=await import('node:vm');
+ const video=seconds=>({available:true,trial:true,last:28,items:{28:{seconds,revision:seconds}}});
+ const days=Array.from({length:21},(_,i)=>i+1).concat(28);
+ const open=[{open:true},{open:false}];
+ const root={querySelector:()=>true,querySelectorAll:()=>open,innerHTML:''};
+ let calls=0;
+ const ctx={window:{lectorAccount:{course:video(7),watching:async body=>{
+  calls++;assert.equal(body.op,'state');return video(8)
+ }},addEventListener(){}},document:{hidden:true,body:{dataset:{view:'course'}},addEventListener(){}},
+ $:id=>id==='home'?root:null,E:String,lessons:days.map(day=>({day,title:'Día '+day})),days,data:{},modules:Array.from({length:7},()=>['Curso'])};
+ const player=runInNewContext(readFileSync(new URL('../public/alumno/player.js',import.meta.url),'utf8')+'\ncoursePlayer()',ctx);
+ assert.match(player.catalog(),/Continuar en 0:07/);
+ await Promise.all([player.refreshCatalog(),player.refreshCatalog()]);
+ assert.equal(calls,1);assert.match(root.innerHTML,/Continuar en 0:08/);
+ assert.equal(open[0].open,true);assert.equal(open[1].open,false)
+});

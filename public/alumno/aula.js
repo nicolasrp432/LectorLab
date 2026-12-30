@@ -154,6 +154,7 @@
   if($('rlMini'))$('rlMini').hidden=true;
   window.habitDesk?.notify(true);
   if(old){$('classroom').dataset.mode=which;return}
+  if(which==='course')window.courseDeck?.refreshCatalog?.();
   $('home').innerHTML=({rooms:window.sharedDesk?.render,club:club?.render,habits:window.habitDesk?.render,coach:library.routine?.render||library.coach.render,practice:library.coach.render,library:library.render,home:overview,repeat:reviewPage,course:fullCourse,books:catalog})[which]();
  }
  window.panel=panel;
