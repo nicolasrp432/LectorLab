@@ -108,6 +108,9 @@ function weeklyRecap({today,date,icon,repaint}){
   if(!metric)metric=['apply','recall','explain'].find(k=>totals[k])||['explain','recall','apply'].find(k=>rows[k].length)||'explain';
   const mins=ms&&ms<60000?'&lt;1':Math.floor(ms/60000);
   const list=rows[metric],extra=list.length-totals[metric];
+  const active=window.readingDesk?.activeSession();
+  const pending=!offset&&active?.reading&&(!filter||active.id===filter)?
+   '<button class="rlPending" data-routine="open" data-value="'+active.id+'">'+icon('timer',17)+readingDuration(active.reading)+' sin guardar · Ir al reloj</button>':'';
   const range=stamp(start)+(start.slice(0,4)===end.slice(0,4)?'':' '+start.slice(0,4))+' – '+stamp(end)+' '+end.slice(0,4);
   const title=offset===0?'Esta semana':offset===-1?'Semana pasada':'Tu semana';
   const evidence=list.filter(r=>r.ok).concat(list.filter(r=>!r.ok));
@@ -115,7 +118,7 @@ function weeklyRecap({today,date,icon,repaint}){
   dlg.innerHTML='<header><div class="lwTop"><h2 id="lwTitle">Resumen semanal</h2><button aria-label="Cerrar resumen" data-lw="close">×</button></div>'+
    '<div class="lwDate"><button data-lw="prev" aria-label="Semana anterior" '+(offset<=-52?'disabled':'')+'>'+icon('arrow')+'</button><div aria-live="polite"><b>'+title+'</b><span>'+range+'</span></div><button data-lw="next" aria-label="Semana siguiente" '+(!offset?'disabled':'')+'>'+icon('arrow')+'</button></div>'+
    '<div class="lwTime">'+icon('timer',16)+mins+' min de lectura · '+days+(days===1?' día':' días')+'</div></header>'+
-   '<div class="lwBody">'+(books.length>1?'<select aria-label="Libro del resumen"><option value="">Todos los libros</option>'+books.map(b=>'<option value="'+b.id+'" '+(b.id===filter?'selected':'')+'>'+E(b.title)+'</option>').join('')+'</select>':'')+
+   '<div class="lwBody">'+pending+(books.length>1?'<select aria-label="Libro del resumen"><option value="">Todos los libros</option>'+books.map(b=>'<option value="'+b.id+'" '+(b.id===filter?'selected':'')+'>'+E(b.title)+'</option>').join('')+'</select>':'')+
    '<div class="lwStats" role="group" aria-label="Ver resultados">'+Object.keys(names).map(k=>'<button data-lw="'+k+'" aria-pressed="'+(k===metric)+'"><b>'+totals[k]+'</b>'+names[k]+'</button>').join('')+'</div>'+
    '<div class="lwList"><p role="status">'+(list.length?insight(list,extra):help)+'</p>'+
    evidence.slice(0,limit).map(entry).join('')+(evidence.length>limit?'<button data-lw="more">Ver más</button>':'')+

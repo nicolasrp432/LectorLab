@@ -11,11 +11,25 @@
   }
  }
  function welcome(){
+  const view=/^#(espacio|formacion|clase-(?:[0-9]|1\d|2[01]|28)|habitos|progreso|biblioteca|entrenador|club|salas)$/.test(location.hash)?location.hash.slice(1):'espacio';
+  const href=parents[0]+'/aula?vista='+view+'&entrada=1';
+  const mobile=matchMedia('(max-width: 820px), (pointer: coarse)').matches;
   busy.className='webEntry';
   busy.innerHTML='<section><small>LECTORLAB &nbsp; / &nbsp; ACADEMIA</small><h1>Tu espacio de lectura</h1><p>Tu libro, el reloj y la próxima clase.</p><button class="primary">Continuar con LectorApp →</button><p class="webHint">Deja abierta la pestaña de LectorApp para sincronizar.</p><a target="_top" href="https://lectorapp.space/aula?vista=espacio&entrada=1">Abrir en LectorApp</a></section>';
+  const direct=busy.querySelector('a');
+  direct.href=href;
+  if(mobile){
+   busy.querySelector('button').remove();
+   busy.querySelector('.webHint').remove();
+   direct.className='primary';direct.textContent='Continuar con LectorApp →';
+   direct.style.cssText='display:flex;justify-content:center;align-items:center;color:white;text-decoration:none;border-radius:14px;font-weight:600';
+   return
+  }
   busy.querySelector('button').onclick=()=>{
    partner=window.open('https://lectorapp.space/aula?vista=conectar&entrada=1','_blank');
-   if(!partner)busy.querySelector('.webHint').textContent='Permite ventanas emergentes o entra directamente en LectorApp.'
+   if(!partner){direct.click();return}
+   busy.querySelector('.webHint').textContent='Conectando… También puedes abrir el aula en esta pestaña.';
+   direct.textContent='Continuar aquí →'
   }
  }
  if(web)welcome();
@@ -53,7 +67,9 @@
     linked:true,uid:info.uid,name:info.name,init:async()=>{},
     sync:async body=>{
      if(first&&!body){const r=first;first=null;return {r,collision:false}}
-     return call('sync',body)
+     const response=await call('sync',body);
+     if(body&&!response.collision&&location.hash==='#foco'&&!web)parent.postMessage('ll:focus-saved',event.origin);
+     return response
     },
     leave:()=>web?location.replace('https://lectorapp.space/'):call('exit'),list:()=>call('list'),stats:()=>call('stats'),
     write:(...args)=>call('write',...args),addBooks:items=>call('addBooks',items)

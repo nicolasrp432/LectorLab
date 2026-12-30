@@ -163,3 +163,50 @@
  .rlModes{margin-top:5px}
  .rlDial span{font-size:9px}
 }
+
+/* Same focus control in the personal space, full coach and embedded clock. */
+#book-modal .rlFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#book-modal .rlFields label{margin:8px 0;font-size:14px}
+#book-modal .rlFields input{min-width:0;width:100%;margin-top:5px;font:550 23px/1.3 var(--sans);text-align:center;min-height:54px}
+.rlPending{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0;border-radius:13px;border:1px solid #eed9c1;background:#fff2df;padding:11px 8px;font-size:14px;color:#784423}
+#home .rpTimes button[data-adjust]{flex:1.55;gap:4px;padding-inline:4px}
+#home .rpTimes button[data-adjust]:after{display:none}
+#home #rpBook{min-height:44px;font-size:16px}
+.rlRoom .rlFoot{flex-wrap:wrap;gap:3px}
+.rlRoom .rlFoot .rlText{min-height:44px}
+.rlRoom .rlButtons{gap:7px;flex-wrap:wrap}
+.rlButtons button{min-width:95px}
+.rlBook>div{min-width:0}
+.rlRoom .rlModes button{min-height:44px}
+.rlRoom .rlModes button:last-child{white-space:nowrap}
+.rlRoom .rlSelect{min-width:54px;min-height:44px}
+.rlCompact{background:#fffef9;padding:0}
+.rlCompact :is(#top,#dock,#habitAlert,.rlTop,.rlBar,.rlPath,.rlBottom,.rlJump,.rlTip,#rlMini){display:none!important}
+body.rlCompact #student{margin:0 auto;width:100%;padding:0}
+.rlCompact .rlRoom{max-width:510px}
+.rlCompact .rlGrid{display:block}
+.rlCompact .rlLeft{position:static}
+.rlCompact .rlBook{margin:0 0 7px;padding:8px 11px;gap:10px;border-radius:16px}
+.rlCompact .rlBook .binding{width:34px;height:49px;flex:none}
+.rlCompact .rlBook strong{font-size:16px;line-height:1.18;display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rlCompact .rlBook>div>span,.rlCompact .rlBook small{display:none}
+.rlCompact .rlTimer{padding:10px 13px 15px;border-radius:19px}
+.rlCompact .rlRoom .rlDial{width:min(70%,162px);margin:16px auto}
+.rlCompact .rlRoom .rlDial span{font-size:10px;max-width:110px}
+.rlCompact .rlModes{margin-top:7px}
+.rlCompact .rlModes button{font-size:12px;padding:3px}
+.rlCompact .rlFoot{padding-top:5px;font-size:12px}
+.rlCompact .rlFoot button{font-size:12px;padding:4px}
+.rlCompact .rlButtons button{padding:8px;font-size:14px;min-height:46px}
+.rlCompact #rlSync{display:block;padding:7px;text-align:center;color:#4a6656;font-size:12px}
+.rlCompact #busy{margin:10px auto;font-size:14px;text-align:center}
+@media(max-width:350px){
+ #home .rpTimes button svg,.rlModes svg{display:none}
+ .rlRoom .rlButtons button{padding:7px;font-size:14px}
+ .rlFoot #rlTotal{font-size:11px}
+ .rlRoom .rlFoot .rlText{padding-inline:4px}
+ .rlRoom .rlModes button{font-size:11px}
+ .rlRoom .rlModes button:last-child{white-space:normal}
+ .rlCompact .rlTimer{padding-inline:7px}
+}
+

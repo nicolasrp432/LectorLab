@@ -171,3 +171,32 @@ test('a due marker clears only after saving, and discard does not count as a ret
  reader.r.quick('book01',5);reader.advance(65000);reader.click('finish');await reader.submit({page:'10',note:''});
  assert.equal(s.bk_book01_nextRead,'');assert.equal(api.readingSessions(s,day,['book01']).today,65000)
 });
+
+test('custom focus and pause saved per book, optional goal, completed block saved once',async()=>{
+ const s=initial(),a=app(s);
+ a.click('custom');await a.submit({minutes:'37',rest:'8',goal:'on'});
+ assert.equal(s.habitGoal20261228,37);
+ assert.match(a.html(),/37:00/);
+ a.click('start');a.advance(37*60000);a.click('rest');
+ assert.equal(JSON.parse(s.bk_book02_readingRun).rest,8);
+ a.advance(8*60000);a.click('saveTime');a.click('saveTime');
+ assert.equal(api.readingSessions(s,day,['book02']).total,37*60000);
+ const b=app(s);assert.match(b.html(),/37:00/);
+ b.click('open','book01');assert.match(b.html(),/25:00/);
+ assert.ok(validState(s))
+});
+test('switch saves elapsed on original book and leaves new timer stopped',async()=>{
+ const s=initial(),a=app(s);a.r.quick('book01',43);a.advance(182000);
+ a.r.open('book02');a.advance(90000);await a.submit({});
+ assert.equal(api.readingSessions(s,day,['book01']).today,182000);
+ assert.equal(api.readingSessions(s,day,['book02']).today,0);
+ assert.equal(s.focusBook,'book02');assert.equal(a.r.activeSession(),null);
+ assert.ok(validState(s))
+});
+test('changing a paused duration keeps elapsed, preserves goal and drops rest time',async()=>{
+ const s=initial(),a=app(s);a.r.quick('book02',90);a.advance(40000);
+ a.click('pause');a.click('custom');await a.submit({minutes:'11',rest:'2'});
+ assert.match(a.html(),/10:20/);assert.equal(s.habitGoal20261228,undefined);
+ a.advance(60000);a.click('resume');a.advance(620000);a.click('saveTime');
+ assert.equal(api.readingSessions(s,day,['book02']).today,660000)
+});

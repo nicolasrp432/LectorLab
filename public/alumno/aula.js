@@ -1,4 +1,6 @@
 (()=>{
+ const compact=location.hash==='#foco'&&window.lectorAccount?.linked;
+ if(compact)document.body.classList.add('rlCompact');
  const pilot=document.body.dataset.host==='piloto';
  const requested=Number(location.hash.replace('#dia-',''));
  const paths={
@@ -41,6 +43,11 @@
  const symbol='<svg width="22" height="22" viewBox="0 0 32 32" stroke="currentColor" stroke-width="4.3" aria-hidden="true"><path d="M16 1v30M1 16h30M5.4 5.4l21.2 21.2M26.6 5.4 4.9 27.1"/></svg>';
  function status(message,tone){
   lastStatus=message;mode=tone;
+  if(compact){
+   let badge=$('rlSync');
+   if(!badge){badge=document.createElement('span');badge.id='rlSync';document.body.append(badge)}
+   badge.textContent=message;
+  }
   if($('net')){$('net').dataset.mode=tone;$('net').innerHTML=icon('cloud')+'<span>'+E(message)+'</span>';$('net').title=message}
   $('notice').hidden=tone!=='warn';$('notice').textContent=message;
  }
@@ -88,7 +95,8 @@
   const id=session?.id||(ids.includes(picked)?picked:due?.id||library.active()||library.routine.preferred()?.id||ids[0]);
   const mark=id?nextRead(data,id):null;
   const resume=mark&&mark.day<=today();
-  const duration=length||(resume?5:[5,10,15,25,50].includes(model.summary.goal)?model.summary.goal:15);
+  const setup=id&&library.routine.settings(id);
+  const duration=length||(setup?.minutes??(resume?5:model.summary.goal));
   const page=id?Number(library.val(id,library.val(id,'state')==='Terminado'?'revisitPage':'page')):0;
   const d=deck?.enabled()?deck.next():choose()||1;
   const title=d?lessons.find(x=>x.day===d)?.title:'El hábito de abrirlo';
@@ -99,10 +107,11 @@
    <div class="rpGrid"><section class="rpFocus">
     <small>${session?'SESIÓN EN CURSO':resume?'RETOMA TU LECTURA':'MI LECTURA'}${page>0?' · PÁG. '+page:''}</small>
     ${id?`<div class="rpBook">${library.picture(id)}<div><h2>${E(library.val(id,'title'))}</h2>
-    ${!session&&ids.length>1?`<select id="rpBook" aria-label="Cambiar libro">${ids.map(i=>`<option value="${i}" ${i===id?'selected':''}>${E(library.val(i,'title'))}</option>`).join('')}</select>`:`<span>${E(library.val(id,'author'))}</span>`}</div></div>
+    ${ids.length>1?`<select id="rpBook" aria-label="Cambiar libro"><option value="" selected disabled>Cambiar libro</option>${ids.map(i=>`<option value="${i}">${E(library.val(i,'title'))}</option>`).join('')}</select>`:`<span>${E(library.val(id,'author'))}</span>`}</div></div>
+    ${session?`<p id="rpLive" class="rlPending">${session.finished?'Por guardar':session.paused?'En pausa':'En curso'} · ${readingDuration(session.reading)} de lectura</p>`:''}
     ${!session?`${mark?window.habitDesk.marker(id):''}
     ${resume&&mark.cue?'':`<label class="rpIntent">¿Qué buscas en estas páginas?<input data-key="bk_${id}_question" maxlength="500" value="${E(ask)}" placeholder="Una pregunta para guiar tu lectura"></label>`}
-    <div class="rpTimes" role="group" aria-label="Minutos de lectura">${[5,10,15,25,50].map(x=>`<button data-length="${x}" aria-pressed="${duration===x}" aria-label="${x} minutos">${x}<span> min</span></button>`).join('')}<button data-routine="open" data-value="${id}" aria-label="Más opciones del reloj">•••</button></div>`:''}
+    <div class="rpTimes" role="group" aria-label="Minutos de lectura">${[5,15,25,50].map(x=>`<button data-length="${x}" aria-pressed="${duration===x}" aria-label="${x} minutos">${x}<span> min</span></button>`).join('')}<button data-adjust="${id}" aria-pressed="${![5,15,25,50].includes(duration)}" aria-label="Ajustar lectura y pausa">${icon('pen',14)} ${![5,15,25,50].includes(duration)?duration?duration+' min':'Libre':'Ajustar'}</button></div>`:''}
     <button class="rpGo" data-read="${id}" data-mins="${duration}">${icon('timer')} ${session?'Volver al reloj':resume?'Retomar la lectura':'Empezar a leer'}</button>
     <div class="rpFoot"><button data-lib="plan" data-id="${id}">Plan de lectura</button><button data-lib="summary" data-id="${id}">Mi resumen ↗</button></div>`:
     '<h2>¿Qué vas a leer?</h2><p>Elige tu libro para poner el reloj.</p><button class="rpGo" data-lib="new">+ Añadir mi libro</button>'}
@@ -115,14 +124,17 @@
     <section class="rpMenu"><button data-view="coach">${icon('timer')} Entrenador <span>→</span></button><button data-view="repeat">${icon('repeat')} Repasos <span>→</span></button>${hasClub?`<button data-view="rooms">${icon('club')} Salas de lectura <span>→</span></button>`:''}</section>
    </div></div></div>`
  }
- document.addEventListener('change',e=>{if(e.target.id==='rpBook'){picked=e.target.value;length=0;library.selectBook(picked);panel('home')}});
+ document.addEventListener('change',e=>{if(e.target.id==='rpBook'){
+   if(library.routine.activeSession()){picked='';length=0;const id=e.target.value;e.target.value='';library.routine.open(id,true);return}
+   picked=e.target.value;length=0;library.selectBook(picked);panel('home')}});
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.adjust&&guard()){length=0;library.routine.adjust(b.dataset.adjust,true);return}
   if(b.dataset.length){
    length=Number(b.dataset.length);document.querySelector('.rpGo').dataset.mins=String(length);
-   for(const el of b.parentElement.children)if(el.dataset.length)el.setAttribute('aria-pressed',String(el===b))
+   for(const el of b.parentElement.children)if(el.dataset.length||el.dataset.adjust)el.setAttribute('aria-pressed',String(el===b))
   }
-  if(b.dataset.read&&guard()){library.selectBook(b.dataset.read);library.routine.quick(b.dataset.read,Number(b.dataset.mins)||5)}
+  if(b.dataset.read&&guard()){library.selectBook(b.dataset.read);library.routine.quick(b.dataset.read,Number(b.dataset.mins))}
  });
  function unit(m,open=false){
   const group=lessons.slice(3*m,3*m+3);
@@ -182,6 +194,7 @@
  if(club&&typeof sharedReading==='function')window.sharedDesk=sharedReading(account.club,visit,icon,()=>data);
  if(typeof readingFocus==='function')window.focusTools=readingFocus();
  const sync=studentSync(pilot?'/api/aula?action=sync':'/api/pack/academia/estado',repaint,status);
+ window.flushClock=()=>sync.refresh();
  window.flushPractice=()=>sync.verified();
  document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -235,15 +248,15 @@
   await account?.init();
   await sync.start();
   await library.start();
-  if(typeof coursePlayer==='function'){
+  if(!compact&&typeof coursePlayer==='function'){
    window.courseDeck=coursePlayer();
    await window.courseDeck.setup()
   }
 
   $('busy').hidden=true;$('student').hidden=false;header();
   current=days.includes(data.last)?data.last:1;
-  panel(window.sharedDesk&&location.hash==='#salas'?'rooms':location.hash==='#espacio'?'home':hasClub&&location.hash==='#club'?'club':location.hash==='#habitos'?'habits':location.hash==='#entrenador'?'coach':location.hash==='#formacion'?'course':location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
-  library.pull();
+  panel(compact?'coach':window.sharedDesk&&location.hash==='#salas'?'rooms':location.hash==='#espacio'?'home':hasClub&&location.hash==='#club'?'club':location.hash==='#habitos'?'habits':location.hash==='#entrenador'?'coach':location.hash==='#formacion'?'course':location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
+  if(!compact||!library.ids().length)library.pull();
   const movie=location.hash.match(/^#clase-(0|[1-9]|1\d|2[01]|28)$/);
   if(movie){if(window.courseDeck?.enabled())window.courseDeck.open(+movie[1]);else if(+movie[1])go(+movie[1]);else panel('course')}
   const rollover=()=>{
@@ -251,7 +264,7 @@
   };
   document.addEventListener('visibilitychange',rollover);
   setInterval(rollover,60000);
-  addEventListener('focus',()=>library.pull());
+  if(!compact)addEventListener('focus',()=>library.pull());
   scrollTo(0,0)
  }).catch(()=>{
   $('busy').innerHTML='<h2>No pudimos abrir tus notas.</h2><p>Revisa la conexión y vuelve a entrar con tu enlace de acceso.</p><button class="primary">Reintentar</button>';
