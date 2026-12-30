@@ -1,5 +1,7 @@
 (()=>{
  const parents=['https://lectorapp.space','https://app-lector-journal.vercel.app'];
+ const web=new URLSearchParams(location.search).get('action')==='web';
+ let partner=web?window.opener:null;
  let connected=false;
  const busy=document.getElementById('busy');
  function failed(error){
@@ -8,10 +10,21 @@
    const button=document.createElement('button');button.textContent='Reintentar';button.onclick=()=>location.reload();busy.append(' ',button)
   }
  }
- setTimeout(()=>{if(!connected)failed(Error('session'))},15000);
+ function welcome(){
+  busy.className='webEntry';
+  busy.innerHTML='<section><small>LECTORLAB &nbsp; / &nbsp; ACADEMIA</small><h1>Tu espacio de lectura</h1><p>Tu libro, el reloj y la próxima clase.</p><button class="primary">Continuar con LectorApp →</button><p class="webHint">Deja abierta la pestaña de LectorApp para sincronizar.</p><a target="_top" href="https://lectorapp.space/aula?vista=espacio&entrada=1">Abrir en LectorApp</a></section>';
+  busy.querySelector('button').onclick=()=>{
+   partner=window.open('https://lectorapp.space/aula?vista=conectar&entrada=1','_blank');
+   if(!partner)busy.querySelector('.webHint').textContent='Permite ventanas emergentes o entra directamente en LectorApp.'
+  }
+ }
+ if(web)welcome();
+ else setTimeout(()=>{if(!connected)failed(Error('session'))},15000);
  addEventListener('message',async event=>{
-  if(connected||event.source!==parent||parent===window||!parents.includes(event.origin)||event.data!=='ll:room:1'||!event.ports[0])return;
+  if(connected||(web?!partner||event.source!==partner:event.source!==parent||parent===window)||!parents.includes(event.origin)||event.data!=='ll:room:1'||!event.ports[0])return;
   connected=true;
+  busy.className='';busy.textContent='Abriendo tu espacio…';
+  if(web)partner.postMessage('ll:connected',event.origin);
   const port=event.ports[0],pending=new Map();
   let seq=0;
   const call=(op,...args)=>new Promise((resolve,reject)=>{
@@ -42,12 +55,23 @@
      if(first&&!body){const r=first;first=null;return {r,collision:false}}
      return call('sync',body)
     },
-    leave:()=>call('exit'),list:()=>call('list'),stats:()=>call('stats'),
+    leave:()=>web?location.replace('https://lectorapp.space/'):call('exit'),list:()=>call('list'),stats:()=>call('stats'),
     write:(...args)=>call('write',...args),addBooks:items=>call('addBooks',items)
    };
    await inject(null,info.script);
    if(typeof window.go!=='function')throw Error('edition');
-   for(const name of ['sync','transfer','retention','habit-core','habits','routine','coach','library','player','studio','club','focus','circle','aula'])await inject(name)
+   for(const name of ['sync','transfer','retention','habit-core','habits','routine','coach','library','player','path','studio','club','focus','circle','aula'])await inject(name)
+   if(web){
+    const watch=setInterval(()=>{
+     if(!partner.closed)return;
+     clearInterval(watch);
+     const notice=document.createElement('div');notice.className='lostLink';notice.setAttribute('role','alert');
+     notice.textContent='Conexión cerrada. Copia las respuestas pendientes antes de volver a entrar. ';
+     const back=document.createElement('button');back.textContent='Volver a conectar';back.onclick=()=>location.reload();
+     notice.append(back);document.body.append(notice)
+    },2000)
+   }
   }catch(e){failed(e)}
  })
+ if(web&&partner)partner.postMessage('ll:web-ready',parents[0]);
 })();

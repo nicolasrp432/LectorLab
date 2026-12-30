@@ -23,11 +23,11 @@ export default async function handle(req,res){
  const {action}=req.query;
  const json=(status,msg)=>res.status(status).json(msg);
  const portal=action==='course'||action==='club'||action==='access'||action==='room'||(action==='sync'&&req.query.scope==='linked');
- if(action==='portal'&&req.method==='GET'){
+ if((action==='portal'||action==='web')&&req.method==='GET'){
   let html=classroom(edition,true);
   html=html.replace('name="referrer" content="no-referrer"','name="referrer" content="strict-origin"');
   const headers=await classHeaders(html);
-  headers['Content-Security-Policy']=headers['Content-Security-Policy'].replace("frame-ancestors 'none'","frame-ancestors "+parents.join(' '));
+  headers['Content-Security-Policy']=headers['Content-Security-Policy'].replace("frame-ancestors 'none'","frame-ancestors "+(action==='web'?'https://lectorlab.space':parents.join(' ')));
   headers['Content-Security-Policy']=headers['Content-Security-Policy'].replace("media-src 'self'","media-src 'self' https://lectorlab.space").replace("img-src 'self'","img-src 'self' https://lectorlab.space");
   headers['Content-Security-Policy']=headers['Content-Security-Policy'].replace("form-action 'self'","form-action 'self' https://lectorlab.space");
   headers['Referrer-Policy']='strict-origin';
@@ -90,6 +90,14 @@ export default async function handle(req,res){
  const path='academy/v1/'+owner+'.json';
  try {
   if(action==='course'){
+   if(req.body?.op==='check'){
+    const group=req.body.group;
+    if(!Number.isInteger(group)||group<0||group>3)return json(400,{error:'invalid'});
+    const state=await accessCourse();
+    if(!state.trial||!state.available)return json(403,{error:'inactive'});
+    const request=input=>courseRequest(email,input,undefined,fetch,digest('class-trial:v1:'+actor));
+    return json(200,await verifyGroup(group,request,state))
+   }
    const result=await accessCourse(req.body);
    return json(200,result)
   }
@@ -162,4 +170,47 @@ export default async function handle(req,res){
   if(/Precondition|already exists/i.test(err.name+' '+err.message)){console.warn('conflicto al guardar',err.name,/already exists/i.test(err.message)?'exists':'precondition');return json(409,action==='club'?{error:'conflict'}:{retry:true})}
   console.error('aula',err.name);return json(503,{error:'sync'})
  }
+}
+
+// Only callable after the trial identity has passed both account checks.
+// Read a bounded byte range, never log URLs, identities, or lesson records.
+async function verifyGroup(group,request,state){
+ const site='https://lectorlab.space',origin='https://lectorlab-aula-piloto.vercel.app';
+ const base=site+'/api/pack/academia/',web=base+'ensayo/';
+ const get=(url,options)=>fetch(url,{redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(6000),...options});
+ const range=async(url,headers)=>{
+  const r=await get(url,{headers:{...headers,Range:'bytes=0-63'}});
+  if(r.status!==206||!/^bytes 0-63\/[1-9]\d+$/.test(r.headers.get('content-range'))||headers.origin&&r.headers.get('access-control-allow-origin')!==origin){
+   await r.body?.cancel();return false
+  }
+  return Buffer.from(await r.arrayBuffer()).toString('ascii',4,8)==='ftyp'
+ };
+ const days=[...Array.from({length:22},(_,i)=>i),28].slice(group*6,group*6+6);
+ const results=await Promise.all(days.map(async day=>{
+  try{
+   const p=await request({op:'play',day});
+   return !!p.trial&&!!p.pass&&await range(base+'video/'+day+'.mp4?pass='+encodeURIComponent(p.pass),{origin})
+  }catch{return false}
+ }));
+ const out={group,checked:days.length,failed:days.filter((_,i)=>!results[i])};
+ if(group===3){
+  let cookie;
+  out.same=false;out.web=false;
+  try{
+   const ticket=await request({op:'screen'});
+   const r=await get(web+'entrar',{method:'POST',headers:{origin},body:new URLSearchParams(ticket)});
+   cookie=r.headers.get('set-cookie')?.match(/^__Host-ll-class-test=[a-f0-9]{64}(?=;)/)?.[0];
+   if(r.status===303&&cookie){
+    const read=await get(web+'avance',{headers:{cookie}});
+    const webState=await read.json(),current=await request({op:'state'});
+    out.same=read.ok&&!!current.trial&&current.last===webState.last&&JSON.stringify(current.items)===JSON.stringify(webState.items);
+    out.hasProgress=!!Object.keys(state.items).length;
+    out.web=await range(web+'clase/1.mp4',{cookie})
+   }
+  }catch{}finally{
+   if(cookie)await get(web+'salir',{method:'POST',headers:{cookie,origin:site}}).catch(()=>{})
+  }
+ }
+ console.info('LL-check-v1 '+JSON.stringify(out));
+ return out
 }

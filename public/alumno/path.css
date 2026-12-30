@@ -1,0 +1,79 @@
+/* Reading desk */
+#busy.webEntry{display:grid;place-items:center;width:100%;margin:0;min-height:100vh;min-height:100dvh;border-radius:0;padding:20px;background:linear-gradient(0deg,#0a2b24bd,#112b2010),url(/assets/lectura/alba.webp) center/cover}
+.webEntry section{width:min(100%,440px);padding:clamp(23px,5vw,44px);border-radius:26px;background:#fffef7f7;box-shadow:0 24px 70px #112c2540}
+.webEntry h1{font:500 clamp(36px,6vw,48px)/1.05 var(--serif);margin:18px 0}
+.webEntry .primary{background:#154936;color:white;min-height:52px;width:100%;margin-top:12px}
+.webEntry :is(a,.webHint){font-size:14px;color:var(--soft)}
+.webEntry a{display:inline-flex;align-items:center;min-height:44px;color:var(--green)}
+.lostLink{position:fixed;z-index:99;inset:0 0 auto;background:#fff1df;padding:14px;text-align:center}
+.rpHome{max-width:1020px;margin:auto}
+.rpLine,.rpFoot,.rpTimes{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#home .rpHome h1{margin:0}
+.rpGrid,.rpStack{display:grid;gap:18px}
+.rpGrid{grid-template-columns:1.15fr 1fr;margin-top:22px}
+.rpGrid *{min-width:0}
+.rpStack{grid-template-rows:1fr auto}
+.rpFocus,.rpRoute,.rpMenu{padding:clamp(22px,3vw,34px);border-radius:24px;border:1px solid #dfe4da;background:#fffefa;box-shadow:0 6px 20px #163c2a05}
+.rpHome small,.rpGuide small{font:650 12px/1.4 var(--sans);letter-spacing:.1em;color:var(--green)}
+.rpBook{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:20px;margin:20px 0}
+.rpBook .binding{width:76px;height:110px;margin:0}
+.rpBook .binding small{font-size:8px;color:inherit}
+#home .rpBook h2,#home .rpFocus h2{font:520 clamp(23px,3vw,30px)/1.1 var(--serif);margin:6px 0}
+.rpBook select,.rpGuide select{width:100%;padding:8px 12px;text-overflow:ellipsis}
+.rpGuide select{width:min(100%,250px);max-width:55%}
+.rpIntent{display:block;color:var(--ink);font:580 15px var(--sans)}
+.rpIntent input{width:100%;min-height:48px;margin:9px 0 0;padding:10px 12px;font:400 16px var(--sans);background:white;border:1px solid #c0cdc4;border-radius:12px}
+.rpTimes{flex-wrap:nowrap;gap:5px;margin:20px 0 12px}
+.rpTimes button{flex:1;padding:4px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.rpTimes button:last-child{flex:0 0 44px}
+.rpTimes button[aria-pressed=true]{color:#124332;background:#e0eddc;border-color:#416b58;box-shadow:inset 0 0 0 1px #416b58}
+.rpGo{width:100%;min-height:54px;background:#154936;color:#fffefa;font-size:16px;border:0;border-radius:15px}
+.rpGo:hover{background:#0b382b}
+.rpFoot{margin-top:6px}
+.rpFoot button{padding:0 2px;background:none;border:0;font-size:14px}
+.rpRoute{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:15px;background:linear-gradient(20deg,#0b2d26 4%,#0b2d26ab 56%,#0b2d260e),url(/assets/lectura/alba.webp) 70% center/cover;color:#fffefa;min-height:248px}
+#home .rpRoute h2{font:500 clamp(26px,3vw,36px)/1.06 var(--serif);color:inherit;max-width:18ch;margin:0}
+.rpRoute small{color:#f3e8cc}
+#home .rpRoute button{color:white;background:#143b324d;border-color:#ffffff75;padding:10px 16px}
+#home .rpRoute .primary{background:#ddf59d;color:#113e2e;border-color:transparent}
+.rpMenu{padding:8px 20px}
+.rpMenu button{border:0;background:none;display:flex;width:100%;justify-content:flex-start;gap:14px;min-height:56px;padding:8px 2px;border-radius:0}
+.rpMenu button+button{border-top:1px solid var(--line)}
+.rpMenu span{margin-left:auto}
+.rpMenu button:hover,.rpFoot button:hover{color:var(--rust)}
+#body .mvPractice{scroll-margin:82px}
+#body .rpGuide{margin:0;padding:0;background:none;box-shadow:none;border:0}
+#body .rpGuide>p{font:510 clamp(18px,2vw,21px)/1.4 var(--sans);margin:16px 0}
+#body .rpAnswer{display:grid;gap:10px;font-size:16px;margin:18px 0 6px}
+#body .rpAnswer textarea{margin:0;min-height:88px;font:430 16px/1.5 var(--sans);padding:14px;resize:vertical;background:#fff}
+#body .rpGuide details,#body .rpFiles,#body .rpMore{background:none;border:0;border-top:1px solid var(--line);box-shadow:none;padding:0;margin:6px 0}
+#body .rpGuide .rpExample{border:0;margin:0}
+#body .rpGuide summary,#body .rpFiles summary,#body .rpMore>summary{cursor:pointer;min-height:44px;padding:12px 0;font:600 15px/1.4 var(--sans);color:var(--green)}
+#body .rpGuide .rpExample summary{color:#85512c;font-size:14px}
+.rpCheck{border-radius:12px;padding:14px 16px;background:#ebf1e7;color:#224c3d;margin:16px 0}
+.rpMsg,#rpReport{font:500 14px/1.5 var(--sans)}
+.rpMsg:not(:empty){padding:12px 0}
+.rpFiles button{margin:4px 6px 4px 0}
+#timed{scroll-margin-top:96px}
+#home .lib .libTools .libFilter{display:flex;align-items:center;justify-content:center;min-height:46px;align-self:center;width:100%}
+#home .lib .libFilter #bookFilter,#home .lib .spine select[data-key$="_state"]{appearance:none;display:block;margin:0;width:100%;height:48px;line-height:1.2;padding:0 34px;text-align:center;text-align-last:center;font-size:15px;color:#153e32;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23153e32' stroke-width='1.7'/%3E%3C/svg%3E") right 12px center no-repeat}
+#home .lib .spine label:has(select[data-key$="_state"]){display:grid;gap:6px;text-align:center;color:var(--soft);margin:12px 0}
+#home .lib .spine .rlRead{display:flex;align-items:center;justify-content:center;margin:10px auto;width:100%;min-height:48px}
+#home .lib .pageTabs button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px}
+@media(max-width:760px){
+ .rpGrid{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:16px}
+ .rpGrid .rpFocus,.rpGrid .rpRoute{padding:19px;border-radius:20px}
+ .rpRoute{min-height:200px}
+ .rpBook{margin:12px 0 16px;grid-template-columns:62px minmax(0,1fr);gap:14px}
+ .rpBook .binding{width:62px;height:92px}
+ .rpTimes button{font-size:12px}
+ .rpFoot button{font-size:13px}
+ #dock{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #dock button{flex:1;min-width:0;padding-inline:0}
+ #body .rpGuide select{width:100%;max-width:100%}
+ #body .rpGuide .rpLine button{flex:auto}
+ #home .lib .libFilter #bookFilter{padding-inline:29px;font-size:14px}
+ #home .lib .libTools .libFilter svg{left:10px;width:16px}
+}
+@media(max-width:390px){#home .lib .libTools .libFilter{grid-column:1/-1;grid-row:auto}.rpTimes{gap:3px}.rpTimes button{font-size:11px}}
+

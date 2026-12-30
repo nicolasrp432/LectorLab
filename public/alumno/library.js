@@ -138,12 +138,15 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
    (entries(current,'note').map(n=>`<div class="excerpt"><div class="bar"><small>${E(get('ref_'+n))} · ${E(get('when_'+n))}</small>${more('Opciones del apunte',btn('editNote',ico('pen')+'Editar',n)+btn('convert',ico('repeat')+'Crear pregunta',n)+(window.clubDesk?.share(current,'note_'+n,'Compartir en el Club')||'')+btn('delNote','Eliminar apunte',n))}</div><p>${E(get('note_'+n))}</p></div>`).join('')||'<p class="quiet">Añade una idea, una cita o una duda.</p>');
  }
  function summary(){
-  return `<h3>Resumen</h3>
-  ${input('take','Idea clave','En una frase')}
-  ${area('summary','En mis palabras','¿Cómo se lo explicaría a alguien?',7)}
+  return `<h3>Mi resumen</h3>
+  ${get('question')?`<p class="rpCheck">${E(get('question'))}</p>`:''}
+  ${input('take','1 · ¿Qué recuerdas sin abrir el libro?','La idea más importante en una frase')}
+  ${area('summary','2 · ¿Cómo lo explicarías con un ejemplo?','Imagina que se lo cuentas a un amigo en 30 segundos.',4)}
+  ${area('action','3 · ¿Qué vas a probar?','Cuándo, dónde y qué harás.',2)}
+  ${fold('Ver un ejemplo','<p>Preparar el entorno facilita empezar. Cuando el libro está en la mesa, leo al desayunar. Hoy lo dejaré junto a la taza.</p>')}
   ${btn('sumCard',ico('repeat')+'Crear pregunta','','primary')}
   ${window.clubDesk?.share(current,'summary','Compartir en el Club')||''}
-  ${fold('Aplicación',area('action','¿Qué voy a probar?','',2)+area('result','¿Qué pasó?','',2))}
+  ${fold('Revisar el resultado',area('result','¿Qué pasó?','',2))}
   ${fold('Valoración y relectura','<div class="pair">'+options('rating','Valoración',['Sin valorar','Imprescindible','Bueno','Correcto','Prescindible'])+options('reread','¿Volvería a leerlo?',['Por decidir','Sí, cada año','Más adelante','No hace falta','No lo terminé'])+'</div>'+input('finished','Terminado el','','date'))}`;
  }
  function schedule(only){
@@ -181,7 +184,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   <div class="shelfProgress">${meter(current)}<b id="bookPercent">${amount(current)}</b></div>
   ${options('state','Estado',states)}${session||get('state')!=='Archivado'?`<button type="button" class="rlRead primary" data-routine="open" data-value="${session?.id||current}" ${session?'title="'+E(session.title)+'"':''}>${icon('timer',17)} ${readingAction}</button>`:''}${window.clubDesk?.bookLink(current)||''}</div></aside>
   <div class="pages"><p id="appStatus" role="status">${E(appState)}</p><div class="pageTabs">${tabs.map((t,i)=>btn('tab',t,i,i===tab?'chosen':'')).join('')}</div>
-  ${studyStrip(current)}<section class="sheet leafPage">${[plan,notes,summary,practice][tab]()}</section></div></div></div>`;
+  <section class="sheet leafPage">${[plan,notes,summary,practice][tab]()}</section>${studyStrip(current)}</div></div></div>`;
  }
  const render=()=>ids().includes(current)?detail():shelf();
  function editor(id){
@@ -519,7 +522,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
  }
 
  const actions={
-  cards,compare,import:importBooks,
+  cards,compare,summary:id=>change(2,id),plan:id=>change(0,id),import:importBooks,
   attach,
   new:()=>editor(''),edit:()=>editor(current),open:id=>change(val(id,'state')==='Terminado'?2:0,id),
   account:()=>document.querySelector('[data-profile]').click(),
@@ -593,5 +596,5 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
  const routine=typeof readingRoutine==='function'?readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog,modal,gradeCard,advance,source}):null;
  if(routine)window.readingDesk=routine;
  const coach=typeof dailyCoach==='function'?dailyCoach({today,date,at,clock,icon,ids:studyIds,val,put,source,entries,pairs:rankedPairs,picture,schedule,gradeCard,uid,repaint}):null;
- return {render,reset,accountCard,now,schedule,pull,start,coach,routine};
+ return {ids,active,val,picture,selectBook:id=>{if(ids().includes(id)){focus(id);save()}},render,reset,accountCard,now,schedule,pull,start,coach,routine};
 }

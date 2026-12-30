@@ -18,7 +18,7 @@
  pin:'M5 3h14v18l-7-5-7 5z'
  };
  const icon=(name,size=20)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
- const links=[['home','Mi espacio'],['library','Biblioteca'],['course','Formación'],['books','Cuadernos'],['repeat','Repasos'],['progress','Progreso']];
+ const links=[['home','Hoy'],['course','Ruta'],['library','Libros'],['repeat','Repasos'],['progress','Progreso']];
  const hasClub=!!window.lectorAccount?.club&&typeof peterClub==='function';
  if(hasClub)links.push(['club','Club']);
  const buttons=links.map(([k,t])=>'<button data-view="'+k+'">'+icon(k)+'<span>'+t+'</span></button>').join('');
@@ -49,7 +49,7 @@
   $('dock').innerHTML=hasClub?buttons.split('<button data-view="club"')[0]:buttons;status(lastStatus,mode);highlight()
  }
  function highlight(){
-  const here=page==='rooms'?'club':page==='habits'?'progress':['practice','coach'].includes(page)?'library':page==='lesson'?'course':page==='work'?'books':page;
+  const here=page==='rooms'?'club':page==='habits'?'progress':['practice','coach'].includes(page)?'library':page==='lesson'?'course':['work','books'].includes(page)?'course':page;
   document.querySelectorAll('.tabs button,#dock button,.cpQuick').forEach(el=>{
    if(el.dataset.view===here)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')
   })
@@ -78,23 +78,43 @@
   const done=count(b);
   return '<button class="journal tint'+((b.id-1)%5)+'" data-volume="'+b.id+'"><span class="jTop">N.º '+fmt(b.id)+icon(['progress','date','pin','timer','course'][((b.id-1)%5)],21)+'</span><strong>'+E(b.name)+'</strong><span class="jEnd">'+done+' / '+b.pages.length+' fichas '+icon('arrow',17)+'</span></button>'
  }
+ let picked='',length=25;
  function overview(){
-  const n=choose(),l=lessons.find(x=>x.day===n),completed=rows(),pct=Math.round(completed*100/22);
-  const review=reviews(),pending=review.filter(r=>!r.done);
-  const relevant=books.slice().sort((x,y)=>Number(y.days.includes(n))-Number(x.days.includes(n)));
-  const dateText=cap(new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}));
-  const moduleTitle=n&&n<=21?'Módulo '+fmt(wrapDay(n))+' · Día '+fmt(n):n?'Control · Día 28':'Ruta completada';
-  const waiting=n===28&&later();
-  const cta=waiting?'Ver mis repasos':n?(data.last===n?'Continuar clase':completed?'Siguiente clase':'Empezar clase'):'Ver resultados';
-  const suggested=pending.filter(r=>r.date&&r.date<=date(today())).length;
-  return '<div class="welcome"><div><p class="eyeline">Academia &nbsp; / &nbsp; Leer con criterio</p><h1>'+(data.reader?'Hola, '+E(String(data.reader).trim().split(/\s+/)[0])+'.':'Mi espacio de lectura')+'</h1></div><div class="today">'+icon('date',18)+dateText+'</div></div>'+
-  '<div class="layout"><div class="feed">'+(window.courseDeck?.enabled()?window.courseDeck.banner():'<section class="next"><div><span class="eyeline">'+moduleTitle+'</span><h2>'+E(waiting?'Tu control será el '+clock(date(data.reviewDate,7)):(l?.title||'Tu próxima lectura'))+'</h2><p>'+icon('timer',16)+' '+(l?l.mins+' min &nbsp; · &nbsp; '+E(l.goal):'Revisa tus cinco habilidades')+'</p><button class="cta" '+(waiting?'data-view="repeat"':n?'data-day="'+n+'"':'data-view="progress"')+'>'+cta+icon('arrow',18)+'</button></div></section>')+
-  '<section class="section">'+heading('Mis cuadernos','books','Ver los 10')+'<div class="journals">'+relevant.slice(0,3).map(shelf).join('')+'</div></section>'+
-  '<section class="section">'+heading('Mi formación','course','Ver ruta')+unit(n?wrapDay(n)-1:6,true)+'</section></div>'+
-  '<div class="side"><section class="sheet">'+heading('Mi progreso','progress','Detalles')+'<div class="stats"><div class="ring" style="--pct:'+pct+'%"><strong>'+pct+'%</strong></div><div><b>'+completed+' de 22</b><p>Prácticas completadas</p></div></div><div class="segments">'+modules.map((m,i)=>'<i><u style="width:'+([1,2,3].filter(k=>data['done'+(3*i+k)]).length*100/3)+'%"></u></i>').join('')+'</div><div class="caption">'+modules.filter((m,i)=>[1,2,3].every(k=>data['done'+(3*i+k)])).length+' de 7 módulos completos</div></section>'+
-  (window.habitDesk?.compact()||'')+(window.sharedDesk?.link()||'')+library.coach.prompt()+library.now()+
-  '<section class="sheet">'+heading('Repasos','repeat','Ver todos')+(suggested?'<p>'+suggested+' pendientes para hoy</p>':'')+(pending.length?pending.slice(0,2).map(reviewItem).join(''):'<p>Has terminado los repasos programados.</p>')+(!data.wb_6_1_date?'<button class="plan" data-view="repeat">Programar mis repasos '+icon('arrow',15)+'</button>':'')+'</section></div></div>'
+  const session=library.routine.activeSession(),deck=window.courseDeck;
+  const ids=library.ids().filter(i=>library.val(i,'state')!=='Archivado');
+  const id=session?.id||(ids.includes(picked)?picked:library.active()||library.routine.preferred()?.id||ids[0]);
+  const d=deck?.enabled()?deck.next():choose()||1;
+  const title=d?lessons.find(x=>x.day===d)?.title:'El hábito de abrirlo';
+  const ask=id?library.val(id,'question'):'';
+  return `<div class="rpHome">
+   <div class="rpLine"><h1>Hoy</h1><button data-view="habits">${icon('date',18)} Calendario</button></div>
+   <div class="rpGrid"><section class="rpFocus">
+    <small>${session?'SESIÓN EN CURSO':'MI LECTURA'}</small>
+    ${id?`<div class="rpBook">${library.picture(id)}<div><h2>${E(library.val(id,'title'))}</h2>
+    ${!session&&ids.length>1?`<select id="rpBook" aria-label="Cambiar libro">${ids.map(i=>`<option value="${i}" ${i===id?'selected':''}>${E(library.val(i,'title'))}</option>`).join('')}</select>`:`<span>${E(library.val(id,'author'))}</span>`}</div></div>
+    ${!session?`<label class="rpIntent">¿Qué buscas en estas páginas?<input data-key="bk_${id}_question" maxlength="500" value="${E(ask)}" placeholder="Una pregunta para guiar tu lectura"></label>
+    <div class="rpTimes" role="group" aria-label="Minutos de lectura">${[10,15,25,50].map(x=>`<button data-length="${x}" aria-pressed="${length===x}">${x} min</button>`).join('')}<button data-routine="open" data-value="${id}" aria-label="Más opciones del reloj">•••</button></div>`:''}
+    <button class="rpGo" data-read="${id}">${icon('timer')} ${session?'Volver al reloj':'Empezar a leer'}</button>
+    <div class="rpFoot"><button data-lib="plan" data-id="${id}">Plan de lectura</button><button data-lib="summary" data-id="${id}">Mi resumen ↗</button></div>`:
+    '<h2>¿Qué vas a leer?</h2><p>Elige tu libro para poner el reloj.</p><button class="rpGo" data-lib="new">+ Añadir mi libro</button>'}
+   </section>
+   <div class="rpStack"><section class="rpRoute">
+    <small>LEER CON CRITERIO · ${d?d===28?'CONTROL':'CLASE '+d:'APERTURA'}</small>
+    <h2>${E(title)}</h2>
+    <div class="rpLine"><button class="primary" ${deck?.enabled()?'data-movie':'data-day'}="${d}">Continuar →</button><button data-view="course">Ver ruta</button></div>
+    </section>
+    <section class="rpMenu"><button data-view="coach">${icon('timer')} Entrenador <span>→</span></button><button data-view="repeat">${icon('repeat')} Repasos <span>→</span></button>${hasClub?`<button data-view="rooms">${icon('club')} Salas de lectura <span>→</span></button>`:''}</section>
+   </div></div></div>`
  }
+ document.addEventListener('change',e=>{if(e.target.id==='rpBook'){picked=e.target.value;library.selectBook(picked);panel('home')}});
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.length){
+   length=Number(b.dataset.length);
+   for(const el of b.parentElement.children)if(el.dataset.length)el.setAttribute('aria-pressed',String(el===b))
+  }
+  if(b.dataset.read&&guard()){library.selectBook(b.dataset.read);library.routine.quick(b.dataset.read,length)}
+ });
  function unit(m,open=false){
   const group=lessons.slice(3*m,3*m+3);
   return '<details class="unit" '+(open?'open':'')+'><summary><span>'+fmt(m+1)+'</span><strong>'+E(modules[m][0])+'</strong><small>'+group.filter(l=>data['done'+l.day]).length+' / 3</small>'+icon('down',16)+'</summary><p>'+E(modules[m][1])+'</p>'+group.map(lessonRow).join('')+'</details>'
@@ -113,7 +133,7 @@
   '<section class="sheet"><h3>Fechas de partida</h3><p>Elige cuándo hiciste el mapa. Los plazos se cuentan desde el intento real.</p>'+dateField('wb_6_1_date','Mapa de memoria · Día 13')+'<button class="plan" data-volume="6" data-leaf="1">Abrir el mapa '+icon('arrow',16)+'</button>'+dateField('reviewDate','Lectura B · Día 21')+'<p>Haz el control siete días después de la lectura B.</p></section></div>'
  }
  function catalog(){
-  return '<p class="eyeline">Biblioteca personal · 52 fichas</p><h1>Mis cuadernos</h1><div class="journals many">'+books.map(shelf).join('')+'</div>'
+  return '<p class="eyeline">Biblioteca personal · 52 fichas</p><h1>Fichas de práctica</h1><div class="journals many">'+books.map(shelf).join('')+'</div>'
  }
  function panel(which){
   if(which!=='lesson')$('body').querySelector('video')?.pause();
@@ -175,7 +195,13 @@
  $('settings').addEventListener('close',repaint);
  document.addEventListener('input',e=>{
   const k=e.target.dataset.key;if(!k)return;
-  if(k==='done13'&&data.done13&&!data.wb_6_1_date)data.wb_6_1_date=today();
+  if(k==='done13'&&data.done13){
+   if(!data.wb_6_1_date)data.wb_6_1_date=today();
+   if(data.n13_7&&!data.n13_1&&!data.wb_6_1_r2){
+    data.n13_1=data.n13_7;data.wb_6_1_r2=data.n13_7;
+    const original=document.querySelector('[data-key="n13_1"]');if(original)original.value=data.n13_1
+   }
+  }
   if(k==='done21'&&data.done21&&!data.reviewDate)data.reviewDate=today();
   if(k==='wb_6_1_ready'&&data[k]&&!data.wb_6_1_date){
    data.wb_6_1_date=today();const input=document.querySelector('#body input[type=date]');
@@ -205,7 +231,7 @@
 
   $('busy').hidden=true;$('student').hidden=false;header();
   current=days.includes(data.last)?data.last:1;
-  panel(window.sharedDesk&&location.hash==='#salas'?'rooms':location.hash==='#espacio'?'home':hasClub&&location.hash==='#club'?'club':location.hash==='#habitos'?'habits':location.hash==='#entrenador'?'coach':location.hash==='#formacion'?'course':location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')||account?.uid?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
+  panel(window.sharedDesk&&location.hash==='#salas'?'rooms':location.hash==='#espacio'?'home':hasClub&&location.hash==='#club'?'club':location.hash==='#habitos'?'habits':location.hash==='#entrenador'?'coach':location.hash==='#formacion'?'course':location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
   library.pull();
   const movie=location.hash.match(/^#clase-(0|[1-9]|1\d|2[01]|28)$/);
   if(movie){if(window.courseDeck?.enabled())window.courseDeck.open(+movie[1]);else if(+movie[1])go(+movie[1]);else panel('course')}

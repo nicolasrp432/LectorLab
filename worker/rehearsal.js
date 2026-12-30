@@ -28,7 +28,11 @@ export async function rehearsal(req,env,route,claim,{json,headers,authenticate,f
   if(!await filmsReady(env))return offline();
   if(!await check({ref,op:'identify'}))return deny();
   if(op==='media')return serveLesson(req,env,day,route.split('.').pop(),{headers:{...headers,...details},json});
-  if(op==='save')return watchState(env,'trial:'+ref,claim.change||{});
+  if(op==='save'){
+   const saved=await watchState(env,'trial:'+ref,claim.change||{});
+   if(!saved.ok&&saved.status!==409)return saved;
+   return json({...await saved.json(),trial:true},saved.status)
+  }
   const result=await watchState(env,'trial:'+ref);
   return result.ok?json({...await result.json(),trial:true,...(op==='play'?{ref}:{})}):offline()
  }
@@ -94,7 +98,7 @@ const shell=`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="vi
 <title>Leer con criterio · Prueba privada</title>
 <link rel="stylesheet" href="/alumno/aula.css"><link rel="stylesheet" href="/alumno/studio.css"><link rel="stylesheet" href="/alumno/player.css">
 <style>@font-face{font-family:Space;src:url(/fonts/SpaceGrotesk.ttf)}*{box-sizing:border-box}body{margin:0}.screenBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px auto;width:92%;max-width:1030px}.screenBar strong{font-size:18px;letter-spacing:-.06em}.screenBar small{display:block;color:#54685d}.screenBar button{min-height:44px;background:#163e32;color:white;border:0;border-radius:22px;padding:8px 14px}#student{padding-bottom:22px}</style>
-<body data-films="1" data-screen="trial" data-view="course"><div class="screenBar"><div><strong>lectorlab ✳</strong><small>Prueba privada</small></div>
+<body data-films="1" data-screen="trial" data-view="course"><div class="screenBar"><div><strong>lectorlab ✳</strong><small><a href="/academia/aula/#espacio">Abrir el aula completa ↗</a></small></div>
 <form action="salir" method="post"><button>Volver a LectorApp →</button></form></div>
 <div id="student"><div id="home">Abriendo las clases…</div><div id="classroom" data-mode="lesson" hidden><main><article id="body"></article></main></div></div>
 <script src="/alumno/player.js"></script><script src="/alumno/ensayo.js"></script></body></html>`;

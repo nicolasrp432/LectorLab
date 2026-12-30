@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin">
+<title>Mi lectura · Academia de LectorLab</title>
+<link rel="icon" href="/assets/mark.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f1;color:#154936;font:16px system-ui}
+main{height:100vh;height:100dvh;display:flex;flex-direction:column}
+iframe{width:100%;flex:1;min-height:0;border:0}
+nav{display:flex;align-items:center;justify-content:space-between;padding-inline:16px;padding-top:env(safe-area-inset-top);background:#143e33}
+a{display:flex;align-items:center;min-height:44px;color:white;text-decoration:none;font-size:14px}
+a:focus-visible{outline:2px solid #e1f3a5}
+</style></head>
+<body><main><nav aria-label="Volver"><a href="/academia/">← LectorLab</a><a href="https://lectorapp.space/aula?vista=espacio&amp;entrada=1">Abrir en LectorApp ↗</a></nav>
+<iframe title="Ruta, libros y reloj de lectura" allow="fullscreen; microphone https://lectorlab-aula-piloto.vercel.app" allowfullscreen></iframe>
+<noscript>Activa JavaScript para entrar al aula.</noscript>
+</main><script>
+const view=/^#(espacio|formacion|clase-(?:[0-9]|1\d|2[01]|28)|habitos|progreso|biblioteca|entrenador|club|salas)$/.test(location.hash)?location.hash:'#espacio';
+document.querySelector('iframe').src='https://lectorlab-aula-piloto.vercel.app/api/aula?action=web'+view;
+</script></body></html>

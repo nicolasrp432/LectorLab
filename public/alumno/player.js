@@ -5,7 +5,7 @@ function coursePlayer(){
  const screenOnly=document.body.dataset.screen==='trial';
  const path='/api/pack/academia/'+(screenOnly?'ensayo/':'');
  const all=[0,...days];
- let practicing=null,state=account?.course,active=null,chosen=null,serial=0,queue=Promise.resolve(),failure=null;
+ let state=account?.course,active=null,chosen=null,serial=0,queue=Promise.resolve(),failure=null;
  const title=d=>d===0?'El hábito de abrirlo':lessons.find(x=>x.day===d)?.title||'';
  const time=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
  const row=d=>state?.items?.[d]||{};
@@ -54,6 +54,24 @@ function coursePlayer(){
   };
   queue=queue.then(task);return queue
  }
+ let report='',checking=false;
+ async function checkMedia(){
+  if(!state?.trial||store||checking)return;
+  checking=true;
+  const show=txt=>{report=txt;if($('rpReport'))$('rpReport').textContent=txt};
+  const failed=[];let total=0;
+  try{
+   for(let group=0;group<4;group++){
+    show('Comprobando… '+total+'/23');
+    const r=await ask({op:'check',group});
+    if(!Array.isArray(r?.failed))throw Error('check');
+    failed.push(...r.failed);total+=r.checked;
+    if(group===3)show((total-failed.length)+'/23 vídeos accesibles'+(failed.length?' · Revisar '+failed.join(', '):'')+(r.web?' · Web disponible':' · Revisar web')+(r.same?(r.hasProgress?' · Avance coincidente':' · Sin avance todavía'):' · Revisar avance'))
+   }
+  }catch{show('No se pudo completar la comprobación. Vuelve a intentarlo.')}
+  finally{checking=false}
+ }
+ document.addEventListener('click',e=>{if(e.target.closest('[data-verify]'))checkMedia()});
  const next=()=>{
   const d=state?.last;
   return all.includes(d)&&!row(d).ended?d:all.find(k=>!row(k).ended)??0
@@ -67,7 +85,7 @@ function coursePlayer(){
   const d=next(),watched=count();
   return `<section class="mvHero"><small>Leer con criterio · ${watched} de 23</small>
    <h1>${E(title(d))}</h1>${btn(d,(watched===23?'Volver a ver':row(d).seconds?'Continuar en '+time(row(d).seconds):'Ver clase')+'  ▶')}
-   ${state?.trial?'<button type="button" class="mvWeb" data-screen-launch>Probar en la web ↗</button>':''}
+   ${state?.trial?'<button type="button" class="mvWeb" data-verify>Comprobar las 23 clases</button><span role="status" id="rpReport">'+E(report)+'</span>':''}
    <progress value="${watched}" max="23" aria-label="Clases vistas"></progress></section>`
  }
  function catalog(){
@@ -101,7 +119,8 @@ function coursePlayer(){
   heading.textContent=title(day);heading.className='mvTitle';
   const content=document.createElement('div');content.className='mvPractice';content.id='mvPractice';
   while(heading.nextSibling)content.append(heading.nextSibling);
-  body.append(content);content.hidden=opening||practicing!==day;
+  body.append(content);content.hidden=screenOnly;
+  if(!screenOnly)window.readingPath?.mount(day,content);
   const note=content.querySelector('p.note');if(note)note.hidden=true;
   const eyebrow=body.querySelector('small');if(eyebrow)eyebrow.hidden=true;
   body.insertBefore(host,heading);
@@ -112,22 +131,21 @@ function coursePlayer(){
   <button type="button" id="mvBack" aria-label="Retroceder diez segundos">↶ 10 s</button>
   <select id="mvRate" aria-label="Velocidad de reproducción">${[.75,1,1.25,1.5,1.75,2].map(x=>`<option value="${x}" ${x===1?'selected':''}>${x}×</option>`).join('')}</select>
   <button type="button" id="mvCC" aria-label="Subtítulos en español" aria-pressed="false">CC</button></div></div>
-  <div class="mvButtons">${opening?'':`<button type="button" id="mvTask" aria-expanded="${!content.hidden}" aria-controls="mvPractice">${content.hidden?'Practicar ↓':'Ocultar práctica ↑'}</button>`}
+  <div class="mvButtons">${opening?'':`<button type="button" id="mvTask" aria-expanded="${!content.hidden}" aria-controls="mvPractice">Practicar ↓</button>`}
   ${nextDay===undefined?'<button data-view="progress">Mi progreso →</button>':btn(nextDay,opening?'Primera clase →':'Siguiente →')}</div>`);
   $('classroom').classList.add('movie');
   $('movieStatus').onclick=()=>{if(failure)send(failure)};
   $('mvWide').onclick=e=>e.currentTarget.setAttribute('aria-pressed',String($('classroom').classList.toggle('cinema')));
-  if(!opening)$('mvTask').onclick=e=>{
-   content.hidden=!content.hidden;practicing=content.hidden?null:day;e.currentTarget.setAttribute('aria-expanded',String(!content.hidden));
-   e.currentTarget.textContent=content.hidden?'Practicar ↓':'Ocultar práctica ↑';
-   if(!content.hidden){active?.video.pause();content.scrollIntoView({block:'start'})}
+  if(!opening)$('mvTask').onclick=()=>{
+   active?.video.pause();content.scrollIntoView({block:'start'});
+   content.querySelector('textarea')?.focus({preventScroll:true})
   };
   if(screenOnly&&!opening){
    const b=$('mvTask');
    b.textContent='Practicar en la app';b.removeAttribute('aria-expanded');b.removeAttribute('aria-controls');
    b.onclick=async()=>{if(active)active.video.pause();await queue;location.assign('https://lectorapp.space/aula?vista=clase-'+day+'&entrada=1')}
   }
-  if(state?.trial)content.insertAdjacentHTML('beforebegin','<button class="mvWeb" type="button" data-screen-launch>Probar en la web ↗</button>');
+  if(state?.trial&&!screenOnly)content.insertAdjacentHTML('afterend','<details class="rpFiles"><summary>Probar en lectorlab.space</summary><button type="button" data-screen-launch>Solo reproductor web ↗</button></details>');
   const screen=host.querySelector('.theater');
   const error=()=>{
    if(seq!==serial||!host.isConnected)return;
@@ -160,7 +178,7 @@ function coursePlayer(){
    start.setAttribute('aria-label','Reproducir '+title(day));
    start.innerHTML=`<span>${resume?'Retomar · '+time(resume):row(day).ended?'Volver a ver':'Reproducir'}</span><i>▶</i>`;
    screen.replaceChildren(v,start);if(cover)v.after(cover);
-   const a=active={video:v,day,started:false,savedAt:Date.now(),stamp:-1};
+   const a=active={video:v,day,resume,started:false,savedAt:Date.now(),stamp:-1};
    let rate=1,captions=false;
    try{rate=Number(localStorage.getItem('ll.speed'))||1;captions=localStorage.getItem('ll.cc')==='1'}catch{}
    if(![.75,1,1.25,1.5,1.75,2].includes(rate))rate=1;
@@ -170,7 +188,7 @@ function coursePlayer(){
    cc.onclick=()=>{captions=!captions;apply();try{localStorage.setItem('ll.cc',captions?'1':'0')}catch{}};
    $('mvBack').onclick=()=>{if(a.started)v.currentTime=Math.max(0,v.currentTime-10)};
    apply();
-   v.onloadedmetadata=()=>{if(resume&&v.duration>resume+1)v.currentTime=resume;apply()};
+   v.onloadedmetadata=()=>{if(a.resume&&v.duration>a.resume+1)v.currentTime=a.resume;apply()};
    start.onclick=()=>{v.controls=true;start.hidden=true;v.play().catch(()=>{if(!v.error)start.hidden=false})};
    v.onplaying=()=>{if(a.stale){v.pause();return}a.started=true;start.hidden=true;v.controls=true};
    v.ontimeupdate=()=>{if(!v.paused&&Date.now()-a.savedAt>20000)persist(a)};
@@ -193,11 +211,14 @@ function coursePlayer(){
    if(!ticket?.body||!ticket.signature)throw Error('access');
    const form=document.createElement('form');
    form.action='https://lectorlab.space/api/pack/academia/ensayo/entrar';
-   form.method='post';form.target='_top';
+   form.method='post';form.target='_blank';form.rel='noopener';
    for(const name of ['body','signature']){
     const input=document.createElement('input');input.type='hidden';input.name=name;input.value=ticket[name];form.append(input)
    }
-   document.body.append(form);form.submit();form.remove()
+   const button=document.createElement('button');button.textContent='Continuar al reproductor ↗';
+   form.append(button);launch.after(form);launch.hidden=true;
+   form.onsubmit=()=>{setTimeout(()=>{form.remove();launch.hidden=false;launch.disabled=false;launch.textContent='Solo reproductor web ↗'},1000)};
+   setTimeout(()=>{if(form.isConnected){form.remove();launch.hidden=false;launch.disabled=false;launch.textContent='Solicitar acceso otra vez'}},40000)
   }catch{launch.textContent='Reintentar en la web';launch.disabled=false}
  });
  document.addEventListener('click',e=>{const b=e.target.closest('button[data-movie]');if(b)open(Number(b.dataset.movie))});
@@ -205,8 +226,44 @@ function coursePlayer(){
   const k=e.target.dataset.key;
   if(enabled()&&/^done(\d+)$/.test(k))send({day:Number(k.slice(4)),practice:!!e.target.checked})
  });
- document.addEventListener('visibilitychange',()=>{if(document.hidden)persist(active)});
+ // Refresh the playhead on a tab switch without interrupting playback or
+ // silently overwriting a newer position with a paused tab's old time.
+ async function refreshWatch(){
+  if(!enabled()||failure||document.hidden)return;
+  await queue;
+  const before=state,serialAtStart=serial,task=queue;
+  try{
+   const fresh=await ask({op:'state'});
+   if(!fresh?.available||before!==state||serialAtStart!==serial||task!==queue||failure)return;
+   if(JSON.stringify(before.items)===JSON.stringify(fresh.items))return;
+   const a=active;
+   if(a&&row(a.day).revision!==fresh.items?.[a.day]?.revision){
+    if(!a.video.paused){a.stale=true;a.video.pause();message('Avance en otro dispositivo · Reabre la clase');return}
+    a.stale=true;
+    const updated=fresh.items?.[a.day];
+    if(updated){
+     a.resume=updated.ended?0:updated.seconds||0;
+     if(a.video.readyState&&a.video.duration>a.resume)a.video.currentTime=a.resume;
+     const cover=document.querySelector('.mvStage .playCover span');
+     if(cover)cover.textContent=a.resume?'Retomar · '+time(a.resume):'Reproducir';
+     a.stamp=a.resume;a.started=false;a.stale=false;
+     message(a.resume?'Retomar en '+time(a.resume):'Progreso actualizado')
+    }
+   }
+   merge(fresh);
+   if(a){
+    const done=document.querySelector('[data-key="done'+a.day+'"]');
+    if(done&&typeof row(a.day).practice==='boolean'){
+     done.checked=row(a.day).practice;
+     const b=document.querySelector('.rpDone');if(b)b.textContent=done.checked?'✓ Practicada':'Marcar práctica hecha'
+    }
+   }else if(document.body.dataset.view==='course'&&$('home')?.querySelector('.mvCatalog'))$('home').innerHTML=catalog();
+   else if(document.body.dataset.view==='home'&&!document.activeElement?.matches('input,select,textarea'))window.panel?.('home')
+  }catch{message('No se pudo consultar el avance')}
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)persist(active);else refreshWatch()});
+ window.addEventListener('focus',refreshWatch);
  window.addEventListener('pagehide',()=>persist(active));
  window.addEventListener('online',()=>{if(failure)send(failure)});
- return {enabled,banner,setup,open,catalog,mount,next,count,finish:async()=>{persist(active);await queue},leave:()=>{practicing=null;leave();$('classroom')?.classList.remove('cinema','movie')}}
+ return {enabled,banner,setup,open,catalog,mount,next,count,finish:async()=>{persist(active);await queue},leave:()=>{leave();$('classroom')?.classList.remove('cinema','movie')}}
 }

@@ -326,7 +326,13 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();else if(document.body.dataset.view==='coach'){const run=readRun(chosen);if(run&&readingTime(run,Date.now()).finished)window.focusTools?.pause()}});
   modal.addEventListener('close',()=>{if(document.body.dataset.view==='coach')refresh()})
  }
- return {render,prompt,stats,tick,preferred:()=>choose(),open,startRoom:(id,room)=>{
+ return {render,prompt,stats,tick,preferred:()=>choose(),open,quick(id,length){
+  if(live())return open(live().id);
+  if(!ids().includes(id)||val(id,'state')==='Archivado')return;
+  minutes=[10,15,25,50].includes(length)?length:25;
+  open(id);
+  if(chosen===id)act('start')
+ },startRoom:(id,room)=>{
   if(live()||!ids().includes(id)||val(id,'state')==='Archivado')return false;
   chosen=id;quiet=false;index=0;
   write(id,{token:uid(),minutes:room.minutes,phase:'read',spent:0,start:Date.now(),total:0,rest:5,round:1,room});

@@ -65,7 +65,7 @@
    <div class="statBox"><small>Últimos resultados · Academia</small>${skills.map(([name,value,day])=>`<button class="skill" data-day="${day}"><span>${name}</span><b>${value?E(value):'Medir'} →</b></button>`).join('')}</div>
    <div class="statBox"><small>Biblioteca</small><div class="metrics">${metric(ids.length,'Libros')+metric(ids.filter(id=>data[id+'state']==='Terminado').length,'Leídos')+metric(total('note'),'Apuntes')}</div>
    <button class="skill" data-view="repeat">${total('ask')} preguntas <b>Repasar →</b></button>
-   <button class="skill" data-view="books">${books.reduce((a,b)=>a+b.pages.filter(q=>data[keyOf(b.id,q.id)+'ready']).length,0)} de 52 fichas <b>Cuadernos →</b></button></div>
+   <button class="skill" data-view="books">${books.reduce((a,b)=>a+b.pages.filter(q=>data[keyOf(b.id,q.id)+'ready']).length,0)} de 52 fichas <b>Fichas →</b></button></div>
   </div><details><summary>Comparar pruebas y practicar</summary>${extra}</details></div>`;
   window.retentionPanel?.draw();
   appStats($('training'))
@@ -126,9 +126,12 @@
    const box=document.createElement('details');box.innerHTML='<summary>Cómo practicar</summary>';
    instructions.replaceWith(box);box.append(instructions)
   }
+  const practice=document.createElement('div');practice.className='mvPractice';
+  while(jump.parentElement.nextSibling)practice.append(jump.parentElement.nextSibling);
+  body.append(practice);window.readingPath.mount(n,practice);
   jump.onclick=()=>{
    video.pause();
-   const target=$('timed')||body.querySelector('textarea')||body.querySelector('input,select');
+   const target=practice.querySelector('textarea')||body.querySelector('input,select');
    if(target){target.style.scrollMarginTop='96px';target.scrollIntoView({block:'start'})}
   };
  };

@@ -109,7 +109,9 @@ test('Private trial plays all 23, independent of Stripe and KV. Web handoff is o
   }
  }
  const change={day:0,revision:0,seconds:28.2,duration:154,ended:false};
- await trial({op:'save',change});
+ const firstSave=await trial({op:'save',change});
+ assert.equal(firstSave.trial,true);
+ assert.equal(firstSave.items[0].seconds,Math.floor(change.seconds));
  assert.equal((await (await web('avance')).json()).items[0].seconds,28);
  const save=(revision,from=site)=>web('avance',{method:'POST',headers:{'content-type':'application/json',origin:from},body:JSON.stringify({...change,seconds:59,revision})});
  assert.equal((await save(1,origin)).status,403);
@@ -128,4 +130,22 @@ test('Private trial plays all 23, independent of Stripe and KV. Web handoff is o
  delete env.COURSE_TRIAL_OFF;
  t.mock.timers.tick(33*86400000);
  assert.equal((await trial({op:'state'})).available,false)
+});
+
+test('Legacy Worker save acknowledgement requires a verified trial readback at the same revision',async()=>{
+ const {send}=await fixture('libro');
+ const ref='c'.repeat(64);
+ const old=async(url,opts)=>{
+  const response=await send(url,opts);
+  if(JSON.parse(opts.body).op!=='save')return response;
+  const {trial,...watch}=await response.json();
+  return Response.json(watch,{status:response.status})
+ };
+ const change={day:1,revision:0,seconds:23.5,duration:200,ended:false};
+ const save=()=>courseRequest('tester@example.invalid',{op:'save',change},secret,old,ref);
+ const result=await save();
+ assert.equal(result.trial,true);
+ assert.equal(result.items[1].seconds,23);
+ assert.equal(result.conflict,false);
+ assert.equal((await save()).conflict,true);
 });

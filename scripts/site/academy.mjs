@@ -13,7 +13,7 @@ const outline = academyGuide.modules.map(({title,goal,lessons}, i) => `
     <summary><span>${two(i+1)}</span><strong>${esc(title)}</strong><i aria-hidden="true"></i></summary>
     <p>${esc(goal)}</p>
     <ol>${lessons.map(lesson).join('')}</ol>
-    <p class="ac-notes">Cuadernos · ${academyGuide.books
+    <p class="ac-notes">Fichas · ${academyGuide.books
       .filter(([,days]) => lessons.some(([d])=>days.includes(d)))
       .map(([name])=>esc(name)).join(' · ')}</p>
   </details>`).join('');
@@ -24,11 +24,11 @@ export function academy(){
       <div><p class="ac-over">Academia de lectura &nbsp; / &nbsp; Ruta 01</p>
         <h1>Leer con<br><em>criterio.</em></h1>
         <p>Elige un libro. Aprende a entenderlo, recordarlo y aplicar una idea esta semana.</p>
-        <div class="ac-actions"><a class="ac-btn" href="https://lectorapp.space/aula?vista=formacion&amp;entrada=1">Mis clases →</a><a href="https://lectorapp.space/aula?vista=espacio&amp;entrada=1">Mi espacio</a><a href="#acceso">Mi pedido</a></div>
+        <div class="ac-actions"><a class="ac-btn" href="/academia/aula/#formacion">Mis clases →</a><a href="/academia/aula/#espacio">Libro y reloj</a><a href="#acceso">Mi pedido</a></div>
       </div>
       <img src="/assets/peter-reading-cutout.webp" alt="Peter leyendo un libro" width="370" height="463" fetchpriority="high">
     </div></section>
-    <nav class="ac-wrap ac-stats" aria-label="Recorrido"><a href="#modulos">7 módulos</a><a href="#modulos">21 sesiones</a><a href="#cuadernos">10 cuadernos</a><a href="#control">Día 28 · Control</a></nav>
+    <nav class="ac-wrap ac-stats" aria-label="Recorrido"><a href="#modulos">7 módulos</a><a href="#modulos">21 sesiones</a><a href="#cuadernos">Fichas prácticas</a><a href="#control">Día 28 · Control</a></nav>
     <section class="ac-wrap ac-split" id="practica">
       <div><p class="ac-over">Un minuto con Peter</p><h2>¿Llegas <em>a tiempo?</em></h2></div>
       <div class="ac-case"><p>La puerta del taller cierra a las 19.00. Para recoger un pase nuevo tienes que llegar antes de las 18.30. Son las 18.40 y es tu primera visita. ¿Puedes conseguir un pase hoy?</p>
@@ -42,13 +42,13 @@ export function academy(){
       <div>${outline}<div id="control"><h3>Una semana después</h3><ol>${lesson([28,'La prueba sin pistas',10])}</ol></div></div>
     </section>
     <section class="ac-books" id="cuadernos"><div class="ac-wrap"><p class="ac-over">Material de trabajo</p>
-      <h2>Tu mesa <em>de lectura.</em></h2>
-      <p>Escribe en el aula o utiliza los PDF rellenables. El espacio personal sincroniza tus fichas, progreso y repasos con el enlace del pedido. Los PDF y la edición descargada guardan sus respuestas por separado.</p>
-      <ol>${academyGuide.books.map(([name,days],i)=>`<li><span>${two(i+1)}</span> ${esc(name)}<small>Desde el día ${days[0]}</small></li>`).join('')}</ol>
+      <h2>Practica <em>en cada clase.</em></h2>
+      <p>Responde con tu libro a mano. Guarda tus ideas en la biblioteca y vuelve a ellas en los repasos. Las fichas y los PDF son opcionales.</p>
+      <details class="ac-unit"><summary>Ver las 10 colecciones de fichas</summary><ol>${academyGuide.books.map(([name,days],i)=>`<li><span>${two(i+1)}</span> ${esc(name)}<small>Desde el día ${days[0]}</small></li>`).join('')}</ol></details>
     </div></section>
     <section class="ac-wrap ac-split" id="acceso">
       <div><p class="ac-over">Mi acceso</p><h2>Después<br><em>de leer.</em></h2>
-        <p><a href="https://lectorapp.space/aula?vista=espacio&amp;entrada=1">Inicia sesión con el correo de tu compra →</a></p><details><summary>Acceso anterior</summary><a href="https://lectorlab-aula-piloto.vercel.app/api/aula#biblioteca">Entrar por invitación</a></details>
+        <p><a href="/academia/aula/#espacio">Continuar con LectorApp →</a></p><details><summary>Acceso anterior</summary><a href="https://lectorlab-aula-piloto.vercel.app/api/aula#biblioteca">Entrar por invitación</a></details>
         <p data-release>Esta ruta está en preparación. Comprueba los contenidos disponibles antes de comprar.</p>
         <div hidden data-lesson-access class="ac-links"><a class="ac-btn" href="/api/pack/academia/aula">Abrir mi espacio →</a>
           <a href="/api/pack/academia/archivo">Guardar el aula y los diez PDF ↓</a></div>

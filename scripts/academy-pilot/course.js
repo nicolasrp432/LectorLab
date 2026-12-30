@@ -16,6 +16,14 @@ export async function courseRequest(email,input={},secret=process.env.COURSE_SIG
  if(response.status===403||response.status===404)return {available:false};
  if(!response.ok&&response.status!==409)throw Error('course');
  const result=await response.json();
+ // Older trial Workers return the plain watch record on save. Verify it
+ // through the signed state endpoint before acknowledging that revision.
+ if(trial&&op==='save'&&result.trial!==true){
+  const confirmed=await courseRequest(email,{op:'state'},secret,send,trial);
+  if(!confirmed.trial)return {available:false};
+  const day=input.change?.day;
+  return {...confirmed,conflict:response.status===409||!confirmed.items?.[day]||confirmed.items[day].revision!==result.items?.[day]?.revision}
+ }
  if(trial&&result.trial!==true)return {available:false};
  if(op!=='play')return {available:true,...(trial?{trial:true}:{}),conflict:response.status===409,items:result.items||{},last:result.last};
  if(!/^[a-f0-9]{64}$/.test(result.ref))throw Error('course');
