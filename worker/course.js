@@ -1,3 +1,4 @@
+import {rehearsal} from './rehearsal.js';
 // Only the Academy backend signs assertions. No Stripe identifiers, purchase emails
 // or Supabase sessions travel in the player's URLs.
 const key='MCowBQYDK2VwAyEA2drlT9DP1uH/h00yasm4Qnz0piYwrnpQpEx/7Xdvb04=';
@@ -51,6 +52,8 @@ export async function courseRoute(req,env,path,{verify,configuration,academyRead
  const media=path.match(/^academia\/video\/(0|[1-9]|1\d|2[01]|28)\.(jpg|mp4|vtt)$/);
  const deny=()=>json({error:'access'},403);
  if(!env.STUDENT_STATE)return json({error:'offline'},503);
+ const test=claim=>rehearsal(req,env,path,claim,{json,headers,authenticate,filmsReady,serveLesson,watchState});
+ if(path.startsWith('academia/ensayo/'))return test(null);
  if(path==='academia/avance'){
   if(req.method!=='GET'&&(req.method!=='POST'||req.headers.get('origin')!==url.origin||req.headers.get('content-type')!=='application/json'))return deny();
   const order=await academyAccess(req,env,['completo','curso']);
@@ -62,12 +65,16 @@ export async function courseRoute(req,env,path,{verify,configuration,academyRead
   if(req.method!=='GET'||req.headers.get('origin')!==player)return deny();
   const [message,sig]=String(url.searchParams.get('pass')).split('.');
   if(!message||message.length>1024)return deny();
-  assertion=await authenticate(new TextDecoder().decode(decode(message)),sig);
+  try{assertion=await authenticate(new TextDecoder().decode(decode(message)),sig)}catch{return deny()}
   if(assertion?.op!=='media'||assertion.day!==Number(media[1])||!/^[a-f0-9]{64}$/.test(assertion.ref))return deny()
  }else{
   if(path!=='academia/enlace'||req.method!=='POST'||Number(req.headers.get('content-length'))>2000)return deny();
   assertion=await authenticate(await req.text(),req.headers.get('x-academy-signature'));
   if(!['state','save','play'].includes(assertion?.op)||!/^[a-f0-9]{64}$/.test(assertion.buyer))return deny()
+ }
+ if(assertion.trial!==undefined){
+  if(media&&assertion.ref!==assertion.trial)return deny();
+  return test(assertion)
  }
  for(const kind of ['completo','curso']){
   const ref=media?assertion.ref:await env.PACKS.get(indexKey(assertion.buyer,kind));

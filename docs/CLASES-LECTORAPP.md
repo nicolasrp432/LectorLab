@@ -28,3 +28,15 @@ El despliegue no requiere habilitar la venta. Con los dos originales fuera de Gi
 2. Con un pedido autorizado, abrir una clase en móvil, activar CC, cambiar velocidad y pausar. Esperar a que se guarde. Abrir la misma clase en la tienda desde otro dispositivo y comprobar el segundo de inicio.
 3. Completar una práctica y comprobar el contador en Perfil. Verificar el indicador de vídeo visto al finalizar. Repetir con la segunda oferta.
 4. Comprobar que una cuenta distinta y un pedido revocado no recuperan los medios. Los ensayos locales usan datos simulados y no generan cargos.
+
+## Prueba privada previa a la venta
+
+La cuenta de prueba debe tener sesión verificada, coincidir con el único identificador de moderación configurado al autorizarla y superar la comprobación de perfil de `COURSE_TRIAL_PROFILE` en el servidor del aula. El primer acceso firmado fija el identificador de esa cuenta en un Durable Object. Si cambia el perfil, hay varios moderadores o el identificador difiere, se deniega la prueba. La aplicación no acepta elegir la cuenta de prueba desde el cliente.
+
+La prueba funciona con LESSONS y STUDENT_STATE. No necesita precios, pedidos ni la publicación de los cuadernos en KV. Las rutas de compra siguen usando los controles habituales. El acceso termina al acabar el 29 de enero de 2027, hora peninsular española. Para cortar el acceso anticipadamente, definir `COURSE_TRIAL_OFF=1` en el Worker y retirar `COURSE_TRIAL_PROFILE` del aula y volver a desplegarla.
+
+1. Abrir [Formación](https://lectorapp.space/aula?vista=formacion&entrada=1). Reproducir la primera clase y pausar a los 20 segundos.
+2. Esperar a que se guarde y pulsar **Probar en la web**. El traspaso de un solo uso dura 45 segundos y crea una sesión de una hora en lectorlab.space, limitada al vídeo y al progreso de prueba.
+3. Reanudar en la web, avanzar unos segundos y pausar. Pulsar **Volver a LectorApp** para cerrar la sesión de prueba de la web. Verificar el nuevo tiempo. Si se dejó otra pestaña abierta, volver a abrir la clase antes de continuar.
+4. Si aparece el aviso de espera, comprobar el despliegue de Cloudflare y la existencia del marcador y los 69 archivos de R2. Una petición anónima a `/api/pack/academia/ensayo/avance` debe responder 403 con `inactive`. Ninguna de estas operaciones abre la venta.
+

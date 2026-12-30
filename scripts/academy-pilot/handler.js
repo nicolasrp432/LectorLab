@@ -24,10 +24,13 @@ export default async function handle(req,res){
  const json=(status,msg)=>res.status(status).json(msg);
  const portal=action==='course'||action==='club'||action==='access'||action==='room'||(action==='sync'&&req.query.scope==='linked');
  if(action==='portal'&&req.method==='GET'){
-  const html=classroom(edition,true);
+  let html=classroom(edition,true);
+  html=html.replace('name="referrer" content="no-referrer"','name="referrer" content="strict-origin"');
   const headers=await classHeaders(html);
   headers['Content-Security-Policy']=headers['Content-Security-Policy'].replace("frame-ancestors 'none'","frame-ancestors "+parents.join(' '));
   headers['Content-Security-Policy']=headers['Content-Security-Policy'].replace("media-src 'self'","media-src 'self' https://lectorlab.space").replace("img-src 'self'","img-src 'self' https://lectorlab.space");
+  headers['Content-Security-Policy']=headers['Content-Security-Policy'].replace("form-action 'self'","form-action 'self' https://lectorlab.space");
+  headers['Referrer-Policy']='strict-origin';
   headers['Cross-Origin-Resource-Policy']='cross-origin';
   for(const [k,v] of Object.entries(headers))res.setHeader(k,v);
   return res.status(200).end(portalShell(html).shell);
@@ -69,15 +72,30 @@ export default async function handle(req,res){
     owner=digest('lectorapp:v1:'+uid).slice(0,32);
    }catch{return json(503,{error:'identity'})}
  }
+ // The single moderator ID was bound to this account before the trial.
+ // No request parameter, editable user name or client claim can opt another ID in.
+ const accessCourse=async input=>{
+  const id=process.env.CLUB_MODERATORS?.trim();
+  const pilot=process.env.COURSE_TRIAL_PROFILE?.trim();
+  if(actor&&email&&pilot&&id&&/^[a-f0-9]{24}$/.test(id)&&clubId(actor)===id&&Date.now()<Date.parse('2027-01-30T00:00:00+01:00')){
+   const me=await clubProfile(actor,req.headers.authorization,process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
+   if(me.id===id&&digest(me.name)===pilot){
+    const result=await courseRequest(email,input,undefined,fetch,digest('class-trial:v1:'+actor)).catch(()=>({error:'offline'}));
+    if(!input&&!result.available)return {available:false,waiting:true};
+    return result
+   }
+  }
+  return courseRequest(email,input)
+ };
  const path='academy/v1/'+owner+'.json';
  try {
   if(action==='course'){
-   const result=await courseRequest(email,req.body);
+   const result=await accessCourse(req.body);
    return json(200,result)
   }
   if(action==='club'){
    const notebook=await snapshot(path);
-   if(!linkedSpace(notebook)||notebook.courseOnly&&!(await courseRequest(email)).available)return json(403,{error:'inactive'});
+   if(!linkedSpace(notebook)||notebook.courseOnly&&!(await accessCourse()).available)return json(403,{error:'inactive'});
    const circle=req.body?.op==='circle';
    const target=circle?'club/v1/circle.json':'club/v1/peter.json';
    const current=await snapshot(target);
@@ -109,7 +127,7 @@ export default async function handle(req,res){
   if(action==='access'){
    const expanded=req.query.preview==='1';
    const row=await snapshot(path);
-   const course=(expanded||row.courseOnly||!linkedSpace(row))?await courseRequest(email).catch(()=>({error:'offline'})):{};
+   const course=(expanded||row.courseOnly||!linkedSpace(row))?await accessCourse().catch(()=>({error:'offline'})):{};
    const enabled=!!(course.available||linkedSpace(row)&&!row.courseOnly);
    const day=typeof req.query.day==='string'&&habitDate(req.query.day);
    if(!enabled||!day)return json(200,{enabled,unavailable:!!course.error});
@@ -119,7 +137,7 @@ export default async function handle(req,res){
   const metadata=req.method==='POST'&&req.body?.version>0?await head(path):null;
   let row=await snapshot(path);
   if(action==='room'){
-   const course=await courseRequest(email).catch(()=>({error:'offline'}));
+   const course=await accessCourse().catch(()=>({error:'offline'}));
    if(!course.available&&(row.courseOnly||!linkedSpace(row)))return json(course.error?503:403,{error:course.error||'inactive'});
    if(!linkedSpace(row)){
     if(row.version!==0)return json(409,{error:'conflict'});
@@ -129,7 +147,7 @@ export default async function handle(req,res){
    return json(200,{script:portalShell(classroom(edition,true)).raw,initial:{owner,version:row.version,data:row.data},course})
   }
   const {tag,version,data}=row;
-  if(portal&&(!linkedSpace(row)||row.courseOnly&&!(await courseRequest(email)).available))return json(403,{error:'inactive'});
+  if(portal&&(!linkedSpace(row)||row.courseOnly&&!(await accessCourse()).available))return json(403,{error:'inactive'});
   if(req.method==='GET')return json(200,{owner,version,data});
   if(req.body?.owner!==owner)return json(403,{error:'account'});
   if(req.body.version!==version)return json(409,{owner,version,data});

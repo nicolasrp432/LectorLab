@@ -58,3 +58,7 @@
 }
 @media(orientation:landscape) and (max-height:550px){.mvStage .theater{width:min(100%,135vh);margin:auto}.mvHead{margin:0}.mvHead button{min-height:38px}}
 @media(prefers-reduced-motion:no-preference){.mvPractice,.mvGrid details[open] .mvLesson{animation:mvIn .22s ease-out}@keyframes mvIn{from{opacity:0;transform:translateY(4px)}}}
+#home .mvHero .mvWeb,#body .mvWeb{font:600 14px var(--sans);min-height:44px;background:transparent;border:1px solid currentColor;border-radius:14px;padding:8px 14px;color:#fbf9ed}
+#body .mvWeb{color:#184936;margin-top:12px}
+#home .mvHero .mvWeb:hover{background:#123a30}
+#body .mvWeb:hover{background:#ebf3e7}

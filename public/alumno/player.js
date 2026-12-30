@@ -2,7 +2,8 @@
 function coursePlayer(){
  const account=window.lectorAccount;
  const store=document.body.dataset.films==='1';
- const path='/api/pack/academia/';
+ const screenOnly=document.body.dataset.screen==='trial';
+ const path='/api/pack/academia/'+(screenOnly?'ensayo/':'');
  const all=[0,...days];
  let practicing=null,state=account?.course,active=null,chosen=null,serial=0,queue=Promise.resolve(),failure=null;
  const title=d=>d===0?'El hábito de abrirlo':lessons.find(x=>x.day===d)?.title||'';
@@ -27,7 +28,7 @@ function coursePlayer(){
  }
  async function setup(){
   if(!store&&!enabled())return;
-  try{merge(store?await ask({op:'state'}):state)}catch{state={available:store,error:true}}
+  try{merge(store?await ask({op:'state'}):state)}catch{state={available:store&&!screenOnly,error:true}}
  }
  function send(change){
   const task=async()=>{
@@ -66,6 +67,7 @@ function coursePlayer(){
   const d=next(),watched=count();
   return `<section class="mvHero"><small>Leer con criterio · ${watched} de 23</small>
    <h1>${E(title(d))}</h1>${btn(d,(watched===23?'Volver a ver':row(d).seconds?'Continuar en '+time(row(d).seconds):'Ver clase')+'  ▶')}
+   ${state?.trial?'<button type="button" class="mvWeb" data-screen-launch>Probar en la web ↗</button>':''}
    <progress value="${watched}" max="23" aria-label="Clases vistas"></progress></section>`
  }
  function catalog(){
@@ -120,6 +122,12 @@ function coursePlayer(){
    e.currentTarget.textContent=content.hidden?'Practicar ↓':'Ocultar práctica ↑';
    if(!content.hidden){active?.video.pause();content.scrollIntoView({block:'start'})}
   };
+  if(screenOnly&&!opening){
+   const b=$('mvTask');
+   b.textContent='Practicar en la app';b.removeAttribute('aria-expanded');b.removeAttribute('aria-controls');
+   b.onclick=async()=>{if(active)active.video.pause();await queue;location.assign('https://lectorapp.space/aula?vista=clase-'+day+'&entrada=1')}
+  }
+  if(state?.trial)content.insertAdjacentHTML('beforebegin','<button class="mvWeb" type="button" data-screen-launch>Probar en la web ↗</button>');
   const screen=host.querySelector('.theater');
   const error=()=>{
    if(seq!==serial||!host.isConnected)return;
@@ -172,6 +180,25 @@ function coursePlayer(){
    message(failure?'Sin guardar · Reintentar':resume?'Guardado en '+time(resume):row(day).ended?'Clase vista':'')
   }catch{error()}
  }
+ document.addEventListener('click',async e=>{
+  const launch=e.target.closest('button[data-screen-launch]');
+  if(!launch||!state?.trial||store||!guard())return;
+  launch.disabled=true;launch.textContent='Abriendo…';
+  try{
+   if(active)active.video.pause();
+   await queue;
+   if(failure||active?.stale)throw Error('save');
+   const ticket=await ask({op:'screen'});
+   if(!ticket?.body||!ticket.signature)throw Error('access');
+   const form=document.createElement('form');
+   form.action='https://lectorlab.space/api/pack/academia/ensayo/entrar';
+   form.method='post';form.target='_top';
+   for(const name of ['body','signature']){
+    const input=document.createElement('input');input.type='hidden';input.name=name;input.value=ticket[name];form.append(input)
+   }
+   document.body.append(form);form.submit();form.remove()
+  }catch{launch.textContent='Reintentar en la web';launch.disabled=false}
+ });
  document.addEventListener('click',e=>{const b=e.target.closest('button[data-movie]');if(b)open(Number(b.dataset.movie))});
  document.addEventListener('input',e=>{
   const k=e.target.dataset.key;

@@ -265,7 +265,7 @@ async function webhook(req,env) {
 }
 
 async function handle(req,env,path) {
-  if(path==='academia/enlace'||path==='academia/avance'||path.startsWith('academia/video/'))
+  if(path==='academia/enlace'||path==='academia/avance'||path.startsWith('academia/video/')||path.startsWith('academia/ensayo/'))
     return courseRoute(req,env,path,{verify,configuration,academyReady,filmsReady,academyAccess,serveLesson,json,headers});
   if(path.startsWith('pruebas/')) return preview(req,env,path,{SITE:PREVIEW_ORIGIN,json,digest,headers,signed,validId});
   if(path==='webhook' && req.method==='POST')return webhook(req,env);

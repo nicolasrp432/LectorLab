@@ -1,22 +1,25 @@
-import {createPrivateKey,sign,createHash} from 'node:crypto';
+import {createPrivateKey,sign,createHash,randomBytes} from 'node:crypto';
 const base='https://lectorlab.space/api/pack/academia/';
 const lesson=n=>Number.isInteger(n)&&(n>=0&&n<=21||n===28);
-export async function courseRequest(email,input={},secret=process.env.COURSE_SIGNING_KEY_V1,send=fetch){
+export async function courseRequest(email,input={},secret=process.env.COURSE_SIGNING_KEY_V1,send=fetch,trial){
  if(!secret||!email)return {available:false};
  const op=input?.op||'state';
- if(!['state','play','save'].includes(op)||op==='play'&&!lesson(input.day))return {error:'invalid'};
+ if(trial&&!/^[a-f0-9]{64}$/.test(trial))return {error:'invalid'};
+ if(!['state','play','save',...(trial?['screen']:[])].includes(op)||op==='play'&&!lesson(input.day))return {error:'invalid'};
  const buyer=createHash('sha256').update('course:v1:'+email.trim().toLowerCase()).digest('hex');
- const body=JSON.stringify({op,buyer,change:op==='save'?input.change:undefined,exp:Date.now()+45000});
+ const body=JSON.stringify({op,buyer,trial,day:op==='play'?input.day:undefined,nonce:op==='screen'?randomBytes(32).toString('hex'):undefined,change:op==='save'?input.change:undefined,exp:Date.now()+45000});
  if(body.length>2000)return {error:'invalid'};
  const key=createPrivateKey({key:Buffer.from(secret,'base64'),type:'pkcs8',format:'der'});
  const signature=s=>sign(null,Buffer.from(s),key).toString('base64url');
+ if(op==='screen')return {body,signature:signature(body)};
  const response=await send(base+'enlace',{method:'POST',headers:{'content-type':'application/json','x-academy-signature':signature(body)},body,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8500)});
  if(response.status===403||response.status===404)return {available:false};
  if(!response.ok&&response.status!==409)throw Error('course');
  const result=await response.json();
- if(op!=='play')return {available:true,conflict:response.status===409,items:result.items||{},last:result.last};
+ if(trial&&result.trial!==true)return {available:false};
+ if(op!=='play')return {available:true,...(trial?{trial:true}:{}),conflict:response.status===409,items:result.items||{},last:result.last};
  if(!/^[a-f0-9]{64}$/.test(result.ref))throw Error('course');
- const msg=JSON.stringify({op:'media',day:input.day,ref:result.ref,exp:Date.now()+7100000});
+ const msg=JSON.stringify({op:'media',trial,day:input.day,ref:result.ref,exp:Date.now()+7100000});
  return {available:true,items:result.items,last:result.last,pass:Buffer.from(msg).toString('base64url')+'.'+signature(msg)}
 }
 export function quickView(data,day,m,shift,course){

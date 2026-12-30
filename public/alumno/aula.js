@@ -104,7 +104,8 @@
  }
  function fullCourse(){
   if(window.courseDeck?.enabled())return window.courseDeck.catalog();
-  return '<p class="eyeline">Mi formación · 7 módulos</p><h1>Leer con criterio</h1><div class="modGrid">'+modules.map((m,i)=>unit(i,i===wrapDay(choose()||1)-1)).join('')+'<div class="sheet"><h3>Una semana después</h3>'+lessonRow(lessons.at(-1))+'</div></div>'
+  const notice=window.lectorAccount?.course?.waiting?'<p role="status">Prueba privada · Las 23 clases aún no están disponibles en la web. <button data-trial-refresh>Comprobar de nuevo</button></p>':'';
+  return notice+'<p class="eyeline">Mi formación · 7 módulos</p><h1>Leer con criterio</h1><div class="modGrid">'+modules.map((m,i)=>unit(i,i===wrapDay(choose()||1)-1)).join('')+'<div class="sheet"><h3>Una semana después</h3>'+lessonRow(lessons.at(-1))+'</div></div>'
  }
  function reviewPage(){
   const dateField=(k,title)=>'<label>'+title+'<input type="date" data-key="'+k+'" value="'+E(data[k])+'"></label>';
@@ -152,6 +153,7 @@
  const sync=studentSync(pilot?'/api/aula?action=sync':'/api/pack/academia/estado',repaint,status);
  document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-trial-refresh')){if(await sync.finish())location.reload();return}
   if(b.dataset.view)visit(b.dataset.view);
   if(b.dataset.act==='library')visit('books');
   if(b.hasAttribute('data-profile'))profile();

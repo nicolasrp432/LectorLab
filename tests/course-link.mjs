@@ -26,7 +26,7 @@ async function fixture(kind='curso'){
  const send=(url,opts)=>courseRoute(new Request(url,opts),env,new URL(url).pathname.replace('/api/pack/',''),options);
  const ask=(input,who=email)=>courseRequest(who,input,secret,send);
  const get=(day,ext,pass,o=origin)=>send(site+'/api/pack/academia/video/'+day+'.'+ext+'?pass='+pass,{headers:{origin:o,Range:'bytes=2-5'}});
- return {check,ask,get,kv,send}
+ return {check,ask,get,kv,send,env,options}
 }
 test('Both offers, 23 titles, private cover, Spanish captions, byte ranges, immediate revocation',async()=>{
  for(const kind of ['curso','completo']){
@@ -73,4 +73,58 @@ test('Preview discloses only calendar counts and course milestones',()=>{
   (d,i)=>new Date(Date.parse(d)+86400000*i).toISOString().slice(0,10),{available:true,items:{2:{practice:true}}});
  assert.equal(preview.calendar.length,28);assert.equal(preview.calendar[19].review,true);
  assert.deepEqual(preview.done,[1,2]);assert.ok(!JSON.stringify(preview).includes('private'))
+});
+
+test('Private trial plays all 23, independent of Stripe and KV. Web handoff is one-use and progress goes both ways',async t=>{
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-30T12:00Z')});
+ const {env,send,get,options,kv}=await fixture('libro');
+ kv.clear();
+ options.verify=options.academyAccess=options.configuration=options.academyReady=()=>assert.fail('commerce called');
+ const ref='c'.repeat(64);
+ const trial=(input,who=ref)=>courseRequest('tester@example.invalid',input,secret,send,who);
+ const page=site+'/api/pack/academia/ensayo/';
+ assert.equal((await send(page+'clase/1.mp4')).status,403);
+ assert.equal((await send(page+'avance')).status,403);
+ assert.equal((await trial({op:'state'})).trial,true);
+ assert.equal((await trial({op:'state'},'e'.repeat(64))).available,false);
+ assert.equal((await trial({op:'play',day:23})).error,'invalid');
+ const entry=async(ticket,from=origin)=>send(page+'entrar',{method:'POST',headers:{origin:from},body:new URLSearchParams(ticket)});
+ const ticket=await trial({op:'screen'});
+ assert.equal((await entry(ticket,'https://different.invalid')).status,403);
+ assert.equal((await entry({...ticket,body:ticket.body+' '})).status,403);
+ const accepted=await entry(ticket);
+ assert.equal(accepted.status,303);
+ assert.equal((await entry(ticket)).status,403);
+ const header=accepted.headers.get('set-cookie');
+ assert.ok(header.includes('HttpOnly')&&header.includes('Secure'));
+ const cookie=header.split(';')[0];
+ const web=(path='',options={})=>send(page+path,{...options,headers:{cookie,...options.headers}});
+ assert.match(await (await web()).text(),/ensayo\.js/);
+ for(const day of ids){
+  const {pass}=await trial({op:'play',day});
+  for(const ext of ['jpg','vtt','mp4']){
+   assert.equal((await get(day,ext,pass)).status,206);
+   const part=await web('clase/'+day+'.'+ext,{headers:{Range:'bytes=0-4'}});
+   assert.equal(part.status,206);assert.equal(await part.text(),'01234')
+  }
+ }
+ const change={day:0,revision:0,seconds:28.2,duration:154,ended:false};
+ await trial({op:'save',change});
+ assert.equal((await (await web('avance')).json()).items[0].seconds,28);
+ const save=(revision,from=site)=>web('avance',{method:'POST',headers:{'content-type':'application/json',origin:from},body:JSON.stringify({...change,seconds:59,revision})});
+ assert.equal((await save(1,origin)).status,403);
+ assert.equal((await save(0)).status,409);
+ assert.equal((await save(1)).status,200);
+ assert.equal((await trial({op:'state'})).items[0].seconds,59);
+ const media=await trial({op:'play',day:0});
+ assert.equal((await get(1,'mp4',media.pass)).status,403);
+ assert.equal((await web('salir',{method:'POST',headers:{origin:site}})).status,303);
+ assert.equal((await web('clase/0.mp4')).status,403);
+ env.COURSE_TRIAL_OFF='1';
+ assert.equal((await get(0,'mp4',media.pass)).status,403);
+ assert.equal((await trial({op:'state'})).available,false);
+ assert.equal(kv.size,0);
+ delete env.COURSE_TRIAL_OFF;
+ t.mock.timers.tick(33*86400000);
+ assert.equal((await trial({op:'state'})).available,false)
 });

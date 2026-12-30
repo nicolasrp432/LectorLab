@@ -1,3 +1,4 @@
+import {screenAccess} from './rehearsal.js';
 import {updateWatch} from './course.js';
 import {validState,studentHeaders} from './student.js';
 
@@ -11,6 +12,10 @@ export class StudentState {
     const owner=req.headers.get('x-reader');
     if(!owner)return reply({error:'access'},403);
     const input=req.method==='POST'?await req.json().catch(()=>null):null;
+    if(new URL(req.url).pathname==='/rehearsal'){
+      const access=await this.storage.transaction(txn=>screenAccess(txn,input));
+      return reply(access||{error:'inactive'},access?200:403)
+    }
     if(new URL(req.url).pathname==='/watch'){
       const {body,status}=await this.storage.transaction(async txn=>{
         const row=await txn.get('watch')||{last:null,items:{}};
