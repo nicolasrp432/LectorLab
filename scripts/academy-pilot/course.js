@@ -20,7 +20,7 @@ export async function courseRequest(email,input={},secret=process.env.COURSE_SIG
  if(op!=='play')return {available:true,...(trial?{trial:true}:{}),conflict:response.status===409,items:result.items||{},last:result.last};
  if(!/^[a-f0-9]{64}$/.test(result.ref))throw Error('course');
  const msg=JSON.stringify({op:'media',trial,day:input.day,ref:result.ref,exp:Date.now()+7100000});
- return {available:true,items:result.items,last:result.last,pass:Buffer.from(msg).toString('base64url')+'.'+signature(msg)}
+ return {available:true,...(trial?{trial:true}:{}),items:result.items,last:result.last,pass:Buffer.from(msg).toString('base64url')+'.'+signature(msg)}
 }
 export function quickView(data,day,m,shift,course){
  const month=day.slice(0,7);

@@ -117,6 +117,7 @@ test('Private trial plays all 23, independent of Stripe and KV. Web handoff is o
  assert.equal((await save(1)).status,200);
  assert.equal((await trial({op:'state'})).items[0].seconds,59);
  const media=await trial({op:'play',day:0});
+ assert.equal(media.trial,true);assert.equal(media.items[0].seconds,59);
  assert.equal((await get(1,'mp4',media.pass)).status,403);
  assert.equal((await web('salir',{method:'POST',headers:{origin:site}})).status,303);
  assert.equal((await web('clase/0.mp4')).status,403);

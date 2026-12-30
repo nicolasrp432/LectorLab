@@ -151,6 +151,7 @@
  if(club&&typeof sharedReading==='function')window.sharedDesk=sharedReading(account.club,visit,icon,()=>data);
  if(typeof readingFocus==='function')window.focusTools=readingFocus();
  const sync=studentSync(pilot?'/api/aula?action=sync':'/api/pack/academia/estado',repaint,status);
+ window.flushPractice=()=>sync.verified();
  document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-trial-refresh')){if(await sync.finish())location.reload();return}

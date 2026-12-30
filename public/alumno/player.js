@@ -185,9 +185,10 @@ function coursePlayer(){
   if(!launch||!state?.trial||store||!guard())return;
   launch.disabled=true;launch.textContent='Abriendo…';
   try{
-   if(active)active.video.pause();
+   if(active){persist(active);active.video.pause()}
    await queue;
    if(failure||active?.stale)throw Error('save');
+   await window.flushPractice?.();
    const ticket=await ask({op:'screen'});
    if(!ticket?.body||!ticket.signature)throw Error('access');
    const form=document.createElement('form');
