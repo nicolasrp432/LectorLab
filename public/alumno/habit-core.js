@@ -6,6 +6,25 @@ function habitDate(s,offset=0){
  if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==s)return '';
  return new Date(ms+offset*86400000).toISOString().slice(0,10)
 }
+// A marker is an invitation to return, never evidence of a reading session.
+function nextRead(data,id){
+ if(!/^[a-z0-9]{6,40}$/.test(id))return null;
+ const pre='bk_'+id+'_',title=data[pre+'title'];
+ if(!title||data[pre+'state']==='Archivado'||!data[pre+'nextRead'])return null;
+ try{
+  const {day,cue}=JSON.parse(data[pre+'nextRead']);
+  if(!habitDate(day)||typeof cue!=='string'||cue.length>160)return null;
+  return {id,title,day,cue}
+ }catch{return null}
+}
+function readingWeek(model){
+ const now=model.today,offset=(new Date(now+'T12:00:00Z').getUTCDay()+6)%7;
+ const days=Array.from({length:7},(_,i)=>{
+  const d=habitDate(now,i-offset);
+  return {day:d,today:d===now,read:model.ms(d)>0,met:model.reached(d),minutes:model.minutes(d),planned:model.returns.some(x=>x.day===d)}
+ });
+ return {days,count:days.filter(d=>d.read).length,met:days.filter(d=>d.met).length}
+}
 function habitModel(data,today){
  const totals=new Map(),rows=new Map(),goals=[],due=[];
  let running=false,focusUntil=0;
@@ -62,11 +81,13 @@ function habitModel(data,today){
   best=Math.max(chain,best);last=d
  }
  const streak=last===today||last===habitDate(today,-1)?chain:0;
+ const returns=bookIds.map(id=>nextRead(data,id)).filter(Boolean)
+  .sort((a,b)=>a.day.localeCompare(b.day)||Number(b.id===data.focusBook)-Number(a.id===data.focusBook));
  const pending=due.filter(d=>d<=today).length;
  const summary={minutes:minutes(today),goal:goal(today),streak,pending};
  const time=(v,fallback)=>v===''?'':typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:fallback;
  const readAt=time(data.habitReadAt,'19:00'),reviewAt=time(data.habitReviewAt,'10:00');
- return {rooms:typeof sharedPlans==='function'?sharedPlans(data):[],today,summary,rows,bookIds,goal,ms,minutes,reached,best,streak,due,pending,running,focusUntil,readAt,reviewAt}
+ return {returns,rooms:typeof sharedPlans==='function'?sharedPlans(data):[],today,summary,rows,bookIds,goal,ms,minutes,reached,best,streak,due,pending,running,focusUntil,readAt,reviewAt}
 }
 function habitReminder(model,state,hhmm,now){
  const {today,focusUntil,summary,readAt,reviewAt}=model;

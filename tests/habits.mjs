@@ -87,3 +87,36 @@ test('two devices can update a goal and a session independently. Concurrent goal
  remote.habitGoal20261228=30;
  assert.equal(combine(before,local,remote).conflict[0],'habitGoal20261228')
 });
+
+test('week stays Monday through Sunday across New Year and distinguishes saved minutes from goals and plans',()=>{
+ const s=newState();
+ s.bk_book01_nextRead=JSON.stringify({day:'2027-01-03',cue:'Texto privado'});
+ add(s,'2026-12-28',900000);add(s,'2026-12-30',300000);add(s,'2026-12-30',60000,'book02');
+ const week=runInNewContext(code+'\nreadingWeek');
+ const model=habitModel(s,'2027-01-01'),w=week(model);
+ assert.equal(w.days[0].day,'2026-12-28');assert.equal(w.days[6].day,'2027-01-03');
+ assert.equal(w.count,2);assert.equal(w.met,1);assert.equal(w.days[6].planned,true);
+ assert.equal(model.streak,0);assert.equal(model.pending,0);assert.equal(w.days[2].minutes,6);
+ assert.ok(validState(s));assert.doesNotMatch(habitCalendar(model,new Date('2027-01-01T10:00:00')),/Texto privado|Uno|book01/);
+ assert.equal(week(habitModel(s,'2027-01-04')).count,0);
+ assert.equal(habitModel(s,'2027-01-04').returns[0].id,'book01')
+});
+test('archived, malformed and impossible markers never prompt a return',()=>{
+ const s=newState();s.bk_book01_nextRead='{';s.bk_book02_nextRead=JSON.stringify({day:'2027-02-29',cue:''});
+ assert.equal(habitModel(s,day).returns.length,0);
+ s.bk_book02_nextRead=JSON.stringify({day,cue:''});s.bk_book02_state='Archivado';
+ assert.equal(habitModel(s,day).returns.length,0)
+});
+test('weekly strip and calendar navigate to the same date and show the prepared question',()=>{
+ const data=newState(),events={};let html='';
+ data.bk_book01_nextRead=JSON.stringify({day:'2026-12-29',cue:'¿Qué estaba buscando?'});
+ const mock={data,window:{panel:()=>{html=desk.render()}},guard:()=>true,E:String,
+  document:{body:{dataset:{view:'habits'},append(){}},createElement:()=>({addEventListener(){}}),addEventListener:(k,fn)=>{events[k]=fn}},
+  setInterval(){},$:()=>({hidden:true}),fmt:n=>String(n).padStart(2,'0'),today:()=>day,clock:()=>day,date:d=>new Date(d+'T12:00:00'),visit:()=>{html=desk.render()}};
+ const desk=runInNewContext(code+'\nhabitCalendarView({today,date,clock,icon:()=>"",reviews:()=>[],visit})',mock);
+ const week=desk.week();
+ assert.equal(week.match(/data-habit="week"/g).length,7);
+ assert.match(week,/rrPlanned/);assert.match(week,/aria-current="date"/);
+ events.click({target:{closest:()=>({dataset:{habit:'week',date:'2026-12-29'}})}});
+ assert.match(html,/Qué estaba buscando/);assert.match(html,/rrBooked/);assert.doesNotMatch(html,/Retomar 5 min/)
+});

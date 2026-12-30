@@ -22,6 +22,44 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
   const m=model(),s=m.summary;
   return button('open',`${svg('date')}<span>Hábitos</span><strong>${s.minutes} / ${s.goal} min</strong>${s.streak?`<span class="hcHeat">${svg('flame',16)}${s.streak}</span>`:''}${svg('next',14)}`,'hcShortcut','Hábitos · '+s.minutes+' de '+s.goal+' minutos · '+days(s.streak)+' de racha')
  }
+ function week(m=model()){
+  const w=readingWeek(m);
+  const title=w.count===0?'Esta semana':w.count===7?'Siete días de lectura':days(w.count)+' de lectura';
+  const subtitle=w.count?'Esta semana · '+m.summary.minutes+' / '+m.summary.goal+' min hoy':'Cada lectura cuenta';
+  return `<section class="rrWeek" aria-label="Lectura de lunes a domingo">
+   <div><b>${title}</b><span>${subtitle}</span></div>
+   <div class="rrDays">${w.days.map((x,i)=>{
+    const what=x.met?'Objetivo cumplido':x.read?'Lectura':x.planned?'Lectura prevista':'';
+    const desc=[full(x.day),what,x.read?amount(m.ms(x.day)):''].filter(Boolean).join(' · ');
+    return `<button type="button" class="${x.met?'rrHit':x.read?'rrPart':x.planned?'rrPlanned':''}" data-habit="week" data-date="${x.day}" aria-label="${E(desc)}" title="${E(desc)}" ${x.today?'aria-current="date"':''}><span>${'LMXJVSD'[i]}</span><i>${x.met?svg('check',15):x.planned&&!x.read?svg('pin',14):Number(x.day.slice(-2))}</i></button>`
+   }).join('')}</div>
+  </section>`
+ }
+ function marker(id,withTitle=false){
+  const item=nextRead(data,id);if(!item)return '';
+  const when=item.day<=today()?'Para retomar':item.day===habitDate(today(),1)?'Mañana':cap(clock(date(item.day)));
+  return `<div class="rrMark"><div>${svg('pin',18)}<div><b>${E(when)}${withTitle?' · '+E(item.title):''}</b>${item.cue?'<span>'+E(item.cue)+'</span>':''}</div></div>
+   <button type="button" data-habit="mark" data-book="${id}" aria-label="Editar próxima lectura de ${E(item.title)}">${svg('pen',17)}</button></div>`
+ }
+ function editMarker(id,proposed){
+  const m=model();
+  if(!m.bookIds.includes(id))return;
+  const current=nextRead(data,id),min=today(),value=proposed||current?.day||habitDate(min,1);
+  form('Próxima lectura',`<p>${E(data['bk_'+id+'_title'])}</p>
+   <label>Volver el<input type="date" name="day" required min="${min}" value="${value<min?min:value}"></label>
+   <label>Una pregunta para retomar<input type="text" name="cue" maxlength="160" value="${E(current?.cue||'')}" placeholder="¿Cómo lo pondría en práctica?"></label>
+   ${current?'<button type="button" class="hcLight" data-habit="unmark">Quitar del calendario</button>':''}`,'Guardar fecha',a=>{
+    if(!habitDate(a.day)||a.day<today()||!model().bookIds.includes(id))throw Error('Comprueba la fecha y el libro.');
+    data['bk_'+id+'_nextRead']=JSON.stringify({day:a.day,cue:a.cue.trim().slice(0,160)});selected=a.day
+   });
+  const done=()=>{
+   if(['coach','home'].includes(document.body.dataset.view))window.panel(document.body.dataset.view)
+  };
+  modal.addEventListener('close',done,{once:true});
+  if(current)modal.querySelector('[data-habit="unmark"]').onclick=()=>{
+   data['bk_'+id+'_nextRead']='';save();modal.close();redraw()
+  }
+ }
  function goalStrip(m){
   const s=m.summary,ratio=Math.min(100,m.ms(day)/(600*s.goal)),left=Math.max(0,s.goal-s.minutes);
   return `<section class="hcBand"><div class="hcGoal"><div><span>${left?'Objetivo de hoy':'Objetivo cumplido'}</span><b>${s.minutes} <em>/ ${s.goal} min</em></b></div>
@@ -33,13 +71,13 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
   const offset=(base.getDay()+6)%7,markers=new Set(m.due.map(d=>d<day?day:d));
   const cells=Array.from({length:last},(_,i)=>{
    const d=habitDate(start,i),met=m.reached(d),read=m.ms(d)>0,dot=markers.has(d);
-   const room=window.sharedDesk?.has(d);
-   const desc=[full(d),room?'Sala de lectura':'',read?amount(m.ms(d)):'',met?'Objetivo cumplido':'',dot?'Con repasos':''].filter(Boolean).join(' · ');
-   return `<button type="button" data-daykey="${d}" aria-label="${E(desc)}" aria-pressed="${selected===d}" ${d===day?'aria-current="date"':''} class="hcDay ${room?'roomDate':''} ${met?'hit':read?'part':''} ${d>day?'future':''}" ${i===0?'style="grid-column:'+(offset+1)+'"':''}><span>${i+1}</span>${dot?'<i></i>':''}</button>`
+   const room=window.sharedDesk?.has(d),booked=m.returns.some(r=>r.day===d);
+   const desc=[full(d),booked?'Lectura prevista':'',room?'Sala de lectura':'',read?amount(m.ms(d)):'',met?'Objetivo cumplido':'',dot?'Con repasos':''].filter(Boolean).join(' · ');
+   return `<button type="button" data-daykey="${d}" aria-label="${E(desc)}" aria-pressed="${selected===d}" ${d===day?'aria-current="date"':''} class="hcDay ${booked?'rrBooked':''} ${room?'roomDate':''} ${met?'hit':read?'part':''} ${d>day?'future':''}" ${i===0?'style="grid-column:'+(offset+1)+'"':''}><span>${i+1}</span>${dot?'<i></i>':''}</button>`
   }).join('');
   return `<section class="hcMonth"><div class="hcNav"><h2 aria-live="polite">${cap(label(start,{month:'long',year:'numeric'}))}</h2><div>${button('today','Hoy')+button('prev',svg('prev'),'hcIcon','Mes anterior')+button('next',svg('next'),'hcIcon','Mes siguiente')}</div></div>
    <div class="hcGrid">${['L','M','X','J','V','S','D'].map(d=>'<b>'+d+'</b>').join('')}${cells}</div>
-   <div class="hcLegend"><span><i></i>Objetivo</span><span><i></i>Lectura</span><span><i></i>Repaso</span>${window.sharedDesk?.any()?'<span><i class="roomLegend"></i>Sala</span>':''}</div></section>`
+   <div class="hcLegend"><span><i></i>Objetivo</span><span><i></i>Lectura</span><span><i></i>Repaso</span>${m.returns.length?'<span><i class="rrLegend"></i>Próxima lectura</span>':''}${window.sharedDesk?.any()?'<span><i class="roomLegend"></i>Sala</span>':''}</div></section>`
  }
  function agenda(m){
   const now=day===selected,future=selected>day,entries=m.rows.get(selected)||[];
@@ -49,9 +87,12 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
   const items=entries.map(r=>`<div class="hcSession"><span>${E(r.title)}${r.manual?'<small>Manual</small>':r.room===25?'<small>Sala Faro</small>':r.room===50?'<small>Sala Bahía</small>':''}</span><b>${E(amount(r.ms))}</b></div>`).join('');
   const review=r=>future?`<div class="hcSession"><span>${E(r.title)}</span></div>`:reviewItem(r);
   const more=pending.length>2?`<details><summary>Ver ${pending.length-2} más</summary>${pending.slice(2).map(review).join('')}</details>`:'';
+  const plans=m.returns.filter(r=>now?r.day<=selected:future&&r.day===selected);
   const empty=now?(m.running?'Vuelve a tu sesión para guardar los minutos.':left>0?'Te faltan '+left+' min para cumplir tu objetivo.':'Has cumplido el objetivo de hoy.'):future?'Objetivo de lectura · '+m.goal(selected)+' min':!ms?'Sin sesiones guardadas.':m.reached(selected)?'Objetivo cumplido.':'Objetivo de ese día · '+m.goal(selected)+' min';
   return `<section class="hcAgenda"><h2>${title}</h2><p>${empty}</p>
-  ${now?m.bookIds.length?button('read',svg('course')+(m.running?'Volver a mi sesión':'Leer ahora'),'primary'):'<button type="button" class="primary" data-lib="new">Añadir libro</button>':''}
+  ${plans.map(r=>marker(r.id,true)+(now&&!m.running?`<button class="primary" data-read="${r.id}" data-mins="5">Retomar 5 min · ${E(r.title)}</button>`:'')).join('')}
+  ${future&&m.bookIds.length&&!plans.length?button('plan',svg('pin')+'Preparar lectura','hcLight'):''}
+  ${now&&(!plans.length||m.running)?m.bookIds.length?button('read',svg('course')+(m.running?'Volver a mi sesión':'Leer ahora'),'primary'):'<button type="button" class="primary" data-lib="new">Añadir libro</button>':''}
   ${window.sharedDesk?.agenda(selected,now||future)||''}
   ${pending.length?`<div class="hcBlock"><h3>${reviewCount(pending.length)} ${now?pending.length===1?'pendiente':'pendientes':pending.length===1?'programado':'programados'}</h3>${pending.slice(0,2).map(review).join('')}${more}</div>`:''}
   ${entries.length?`<div class="hcBlock"><h3>Lectura · ${E(amount(ms))}</h3>${items}</div>`:''}
@@ -141,7 +182,7 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
   const m=model(),s=m.summary;
   const kind=(m.bookIds.length||m.pending)&&['home','library','progress','coach'].includes(view)&&!modal.open&&habitReminder(m,data,clockText(now),+now);
   if(!kind){host.hidden=true;return}
-  const text=[kind!=='review'?(m.running?'Retoma tu sesión':'Te quedan '+(s.goal-s.minutes)+' min de lectura'):'',kind!=='read'?reviewCount(s.pending):''].filter(Boolean).join(' · ');
+  const text=[kind!=='review'?(m.running?'Retoma tu sesión':m.returns.some(r=>r.day<=today())?'Tu próxima lectura está lista':'Te quedan '+(s.goal-s.minutes)+' min de lectura'):'',kind!=='read'?reviewCount(s.pending):''].filter(Boolean).join(' · ');
   host.hidden=false;
   if(lastNotice===text)return;
   lastNotice=text;
@@ -168,6 +209,18 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
    if(matchMedia('(max-width:820px)').matches)document.querySelector('.hcAgenda')?.scrollIntoView({block:'nearest'});
    return
   }
+  if(act==='mark')return editMarker(b.dataset.book);
+  if(act==='plan'){
+   const available=model().bookIds;
+   if(!available.length)return;
+   if(available.length===1)return editMarker(available[0],selected);
+   return form('Elige un libro',`<label>Libro<select name="book">${available.map(id=>`<option value="${id}" ${data.focusBook===id?'selected':''}>${E(data['bk_'+id+'_title'])}</option>`).join('')}</select></label>`,'Continuar',a=>{
+    modal.close();editMarker(a.book,selected);return false
+   })
+  }
+  if(act==='week'){
+   back='home';day=today();selected=b.dataset.date;visit('habits');return
+  }
   if(act==='open'){
    const v=document.body.dataset.view;
    back=['library','home','progress','repeat','coach'].includes(v)?v:'coach';
@@ -175,7 +228,10 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
   }
   if(act==='back')visit(back);
   if(act==='read'){
-   if(!model().bookIds.length)return visit('library');
+   const m=model();
+   if(!m.bookIds.length)return visit('library');
+   const next=m.returns.find(r=>r.day<=today());
+   if(next&&!m.running)return window.readingDesk.open(next.id);
    visit('coach')
   }
   if(act==='prev'||act==='next')move(act==='prev'?-1:1);
@@ -200,5 +256,5 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
  modal.addEventListener('close',()=>notify(true));
  document.addEventListener('visibilitychange',()=>notify(true));
  setInterval(()=>notify(),20000);
- return {render,compact,notify,redraw,select:d=>{selected=d}}
+ return {render,compact,week,marker,notify,redraw,select:d=>{selected=d}}
 }

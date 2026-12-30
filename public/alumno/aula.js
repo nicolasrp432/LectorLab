@@ -78,23 +78,32 @@
   const done=count(b);
   return '<button class="journal tint'+((b.id-1)%5)+'" data-volume="'+b.id+'"><span class="jTop">N.º '+fmt(b.id)+icon(['progress','date','pin','timer','course'][((b.id-1)%5)],21)+'</span><strong>'+E(b.name)+'</strong><span class="jEnd">'+done+' / '+b.pages.length+' fichas '+icon('arrow',17)+'</span></button>'
  }
- let picked='',length=25;
+ let picked='',length=0,renderedDay='';
  function overview(){
   const session=library.routine.activeSession(),deck=window.courseDeck;
   const ids=library.ids().filter(i=>library.val(i,'state')!=='Archivado');
-  const id=session?.id||(ids.includes(picked)?picked:library.active()||library.routine.preferred()?.id||ids[0]);
+  const model=habitModel(data,today());
+  if(renderedDay!==today()){picked='';length=0;renderedDay=today()}
+  const due=model.returns.find(x=>x.day<=today());
+  const id=session?.id||(ids.includes(picked)?picked:due?.id||library.active()||library.routine.preferred()?.id||ids[0]);
+  const mark=id?nextRead(data,id):null;
+  const resume=mark&&mark.day<=today();
+  const duration=length||(resume?5:[5,10,15,25,50].includes(model.summary.goal)?model.summary.goal:15);
+  const page=id?Number(library.val(id,library.val(id,'state')==='Terminado'?'revisitPage':'page')):0;
   const d=deck?.enabled()?deck.next():choose()||1;
   const title=d?lessons.find(x=>x.day===d)?.title:'El hábito de abrirlo';
   const ask=id?library.val(id,'question'):'';
   return `<div class="rpHome">
-   <div class="rpLine"><h1>Hoy</h1><button data-view="habits">${icon('date',18)} Calendario</button></div>
+   <div class="rpLine"><h1>Hoy</h1><button data-habit="open">${icon('date',18)} Calendario</button></div>
+   ${window.habitDesk?.week(model)||''}
    <div class="rpGrid"><section class="rpFocus">
-    <small>${session?'SESIÓN EN CURSO':'MI LECTURA'}</small>
+    <small>${session?'SESIÓN EN CURSO':resume?'RETOMA TU LECTURA':'MI LECTURA'}${page>0?' · PÁG. '+page:''}</small>
     ${id?`<div class="rpBook">${library.picture(id)}<div><h2>${E(library.val(id,'title'))}</h2>
     ${!session&&ids.length>1?`<select id="rpBook" aria-label="Cambiar libro">${ids.map(i=>`<option value="${i}" ${i===id?'selected':''}>${E(library.val(i,'title'))}</option>`).join('')}</select>`:`<span>${E(library.val(id,'author'))}</span>`}</div></div>
-    ${!session?`<label class="rpIntent">¿Qué buscas en estas páginas?<input data-key="bk_${id}_question" maxlength="500" value="${E(ask)}" placeholder="Una pregunta para guiar tu lectura"></label>
-    <div class="rpTimes" role="group" aria-label="Minutos de lectura">${[10,15,25,50].map(x=>`<button data-length="${x}" aria-pressed="${length===x}">${x} min</button>`).join('')}<button data-routine="open" data-value="${id}" aria-label="Más opciones del reloj">•••</button></div>`:''}
-    <button class="rpGo" data-read="${id}">${icon('timer')} ${session?'Volver al reloj':'Empezar a leer'}</button>
+    ${!session?`${mark?window.habitDesk.marker(id):''}
+    ${resume&&mark.cue?'':`<label class="rpIntent">¿Qué buscas en estas páginas?<input data-key="bk_${id}_question" maxlength="500" value="${E(ask)}" placeholder="Una pregunta para guiar tu lectura"></label>`}
+    <div class="rpTimes" role="group" aria-label="Minutos de lectura">${[5,10,15,25,50].map(x=>`<button data-length="${x}" aria-pressed="${duration===x}" aria-label="${x} minutos">${x}<span> min</span></button>`).join('')}<button data-routine="open" data-value="${id}" aria-label="Más opciones del reloj">•••</button></div>`:''}
+    <button class="rpGo" data-read="${id}" data-mins="${duration}">${icon('timer')} ${session?'Volver al reloj':resume?'Retomar la lectura':'Empezar a leer'}</button>
     <div class="rpFoot"><button data-lib="plan" data-id="${id}">Plan de lectura</button><button data-lib="summary" data-id="${id}">Mi resumen ↗</button></div>`:
     '<h2>¿Qué vas a leer?</h2><p>Elige tu libro para poner el reloj.</p><button class="rpGo" data-lib="new">+ Añadir mi libro</button>'}
    </section>
@@ -106,14 +115,14 @@
     <section class="rpMenu"><button data-view="coach">${icon('timer')} Entrenador <span>→</span></button><button data-view="repeat">${icon('repeat')} Repasos <span>→</span></button>${hasClub?`<button data-view="rooms">${icon('club')} Salas de lectura <span>→</span></button>`:''}</section>
    </div></div></div>`
  }
- document.addEventListener('change',e=>{if(e.target.id==='rpBook'){picked=e.target.value;library.selectBook(picked);panel('home')}});
+ document.addEventListener('change',e=>{if(e.target.id==='rpBook'){picked=e.target.value;length=0;library.selectBook(picked);panel('home')}});
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.length){
-   length=Number(b.dataset.length);
+   length=Number(b.dataset.length);document.querySelector('.rpGo').dataset.mins=String(length);
    for(const el of b.parentElement.children)if(el.dataset.length)el.setAttribute('aria-pressed',String(el===b))
   }
-  if(b.dataset.read&&guard()){library.selectBook(b.dataset.read);library.routine.quick(b.dataset.read,length)}
+  if(b.dataset.read&&guard()){library.selectBook(b.dataset.read);library.routine.quick(b.dataset.read,Number(b.dataset.mins)||5)}
  });
  function unit(m,open=false){
   const group=lessons.slice(3*m,3*m+3);
@@ -235,6 +244,11 @@
   library.pull();
   const movie=location.hash.match(/^#clase-(0|[1-9]|1\d|2[01]|28)$/);
   if(movie){if(window.courseDeck?.enabled())window.courseDeck.open(+movie[1]);else if(+movie[1])go(+movie[1]);else panel('course')}
+  const rollover=()=>{
+   if(!document.hidden&&page==='home'&&today()!==renderedDay&&!document.activeElement?.matches('input,textarea,select')&&!document.querySelector('dialog[open]'))panel('home')
+  };
+  document.addEventListener('visibilitychange',rollover);
+  setInterval(rollover,60000);
   addEventListener('focus',()=>library.pull());
   scrollTo(0,0)
  }).catch(()=>{

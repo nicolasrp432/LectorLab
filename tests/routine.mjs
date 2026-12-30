@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {validState} from '../worker/student.js';
-const code=['retention','routine','coach','library'].map(k=>readFileSync(new URL('../public/alumno/'+k+'.js',import.meta.url),'utf8')).join('\n');
+const code=['habit-core','retention','routine','coach','library'].map(k=>readFileSync(new URL('../public/alumno/'+k+'.js',import.meta.url),'utf8')).join('\n');
 const api=runInNewContext(code+'\n;({readingPlans,readingTime,readingSessions,readingDuration})');
 const day='2026-12-28',n='f'.repeat(32),pre='bk_book01_',m='e'.repeat(32);
 const initial=()=>({bk_book01_title:'La práctica',bk_book01_total:'180',bk_book02_title:'Otro libro',bk_book02_state:'Leyendo',focusBook:'book02'});
@@ -144,4 +144,30 @@ test('room clock ends with the group and keeps only personal reading time in his
  assert.equal(result.today,17*60000);assert.equal(result.rows[0].room,25);
  assert.match(reader.r.stats([{id:'book01'}]),/Sala Faro/);
  assert.equal(state.bk_book01_page,'29');assert.ok(validState(state))
+});
+
+test('five minute return uses the selected book and only an explicit opt-in schedules recall',async()=>{
+ const s=initial(),reader=app(s);
+ reader.r.quick('book01',5);assert.match(reader.html(),/05:00/);
+ reader.r.quick('book02',10);assert.equal(reader.r.activeSession().id,'book01');
+ reader.advance(300000);reader.click('finish');
+ await reader.submit({page:'45',note:'Una idea concreta',backDay:'1',cue:'¿Por qué?' ,remember:'on'});
+ assert.deepEqual(JSON.parse(s.bk_book01_nextRead),{day:'2026-12-29',cue:'¿Por qué?'});
+ const key=Object.keys(s).find(k=>k.startsWith(pre+'ask_')).slice(-32);
+ assert.equal(s[pre+'answer_'+key],'Una idea concreta');assert.equal(s[pre+'due_'+key],'2026-12-29');
+ assert.equal(api.readingPlans(s,day).find(b=>b.id==='book01').ready.length,0);
+ assert.equal(api.readingPlans(s,'2026-12-29').find(b=>b.id==='book01').ready.length,1);
+ assert.ok(validState(s));assert.equal(s.bk_book01_page,'45');
+ const other=app(s);other.r.quick('book01',5);other.advance(120000);other.click('finish');
+ await other.submit({note:'Otra idea',page:'46'});
+ assert.equal(Object.keys(s).filter(k=>k.startsWith(pre+'ask_')).length,1);
+ assert.equal(JSON.parse(s.bk_book01_nextRead).day,'2026-12-29')
+});
+test('a due marker clears only after saving, and discard does not count as a return',async()=>{
+ const s=initial();s.bk_book01_nextRead=JSON.stringify({day,cue:'Un detalle'});
+ const reader=app(s);
+ reader.r.quick('book01',5);reader.advance(2000);reader.click('cancel');await reader.submit({});
+ assert.ok(s.bk_book01_nextRead);assert.equal(api.readingSessions(s,day,['book01']).today,0);
+ reader.r.quick('book01',5);reader.advance(65000);reader.click('finish');await reader.submit({page:'10',note:''});
+ assert.equal(s.bk_book01_nextRead,'');assert.equal(api.readingSessions(s,day,['book01']).today,65000)
 });

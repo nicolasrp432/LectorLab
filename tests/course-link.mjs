@@ -69,9 +69,10 @@ test('Book has no course. Account and shop see the same lesson, stale devices ca
  assert.equal(updateWatch(end,{day:22,revision:0,practice:true}),null)
 });
 test('Preview discloses only calendar counts and course milestones',()=>{
- const preview=quickView({reader:'test',done1:true,n1_1:'private'},'2026-02-20',{minutes:()=>0,goal:()=>15,due:['2026-02-20']},
+ const preview=quickView({reader:'test',done1:true,n1_1:'private'},'2026-02-20',{minutes:()=>0,goal:()=>15,due:['2026-02-20'],returns:[{day:'2026-02-20',cue:'private',title:'private'}]},
   (d,i)=>new Date(Date.parse(d)+86400000*i).toISOString().slice(0,10),{available:true,items:{2:{practice:true}}});
  assert.equal(preview.calendar.length,28);assert.equal(preview.calendar[19].review,true);
+ assert.equal(preview.calendar[19].planned,true);assert.equal(preview.returnToday,true);assert.equal(preview.calendar[18].planned,false);
  assert.deepEqual(preview.done,[1,2]);assert.ok(!JSON.stringify(preview).includes('private'))
 });
 

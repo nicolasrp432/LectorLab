@@ -116,13 +116,15 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   const round=run?.round||1;
   lastPhase=run?run.token+run.phase+round+done:'';
   const pause=round%4===0?15:m===50?10:5;
-  const prompt=run&&(book.aim||(!book.explained&&book.unclear?.label));
+  const mark=typeof nextRead==='function'?nextRead(data,book.id):null;
+  const prompt=run&&(mark?.cue||book.aim||val(book.id,'question')||(!book.explained&&book.unclear?.label));
   const reread=finishedBook(book.id),page=Number(val(book.id,reread?'revisitPage':'page'))||0;
   let tip=page?(reread?'Relectura · Página ':'Continúa en la página ')+page:reread?'Vuelve a un pasaje que quieras usar hoy.':'Busca una idea que puedas explicar.';
-  if(!run&&book.ready.length&&!book.tested)tip=action('recall','Antes de leer · Repasar sin mirar →','rlText');
+  if(!run&&mark)tip=E([page?'Pág. '+page:'',mark.cue||'Tu próxima lectura · '+clock(date(mark.day))].filter(Boolean).join(' · '));
+  else if(!run&&book.ready.length&&!book.tested)tip=action('recall','Antes de leer · Repasar sin mirar →','rlText');
   else if(done)tip=rest?'Vuelve al libro cuando estés listo.':'Marca dónde te quedaste y descansa la vista.';
   else if(rest)tip='Deja el libro y estira los hombros.';
-  else if(prompt)tip=E(str(prompt,115));
+  else if(prompt)tip=E(str(String(prompt),115));
   return `<section class="rlTimer${run?.start&&!done?' rlPlaying':''}" aria-label="Temporizador">
    <div class="rlTools"><span>${icon('timer',17)} ${run?.room?m===25?'Faro':'Bahía':m?m===25||m===50?'Pomodoro':'Cuenta atrás':'Cronómetro'}</span><div>
     ${window.focusTools?.musicButton()||''}
@@ -156,6 +158,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   const last=session.rows.filter(r=>r.day===today()&&!r.manual).sort((a,b)=>b.end-a.end)[0];
   const club=last&&!live()&&window.clubDesk?window.clubDesk.share(id,'session_'+last.token,'Compartir aprendizaje'):'';
   return `<section class="rlPath sheet"><div class="rlHeading"><h2>${complete===4?'Rutina completada':'Tu plan de hoy'}</h2><b>${complete} / 4</b></div>
+   ${!live()&&window.habitDesk?.marker?window.habitDesk.marker(id):''}
    ${club?`<div class="cpAfter"><span>${icon('check',16)} Sesión guardada · ${duration(last.ms)}</span>${club}</div>`:''}
    <div class="rlLine"><i style="width:${complete*25}%"></i></div>${before+reading+explain+use}</section>`
  }
@@ -221,17 +224,39 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   const stopped={...run,start:0,spent:measured.elapsed};
   write(id,stopped);
   const total=Number(val(id,'total'))||0,reread=finishedBook(id),marker=reread?'revisitPage':'page';
+  const previous=typeof nextRead==='function'?nextRead(data,id):null;
+  const keep=previous&&previous.day>today();
   dialog('Cierra tu lectura',`<p>${E(val(id,'title'))} · <b>${readingDuration(measured.reading)}</b> de lectura</p>
   <label>${reread?'Página de relectura · Conservas el 100 %':'Última página leída (opcional)'}<input name="page" type="number" inputmode="numeric" min="1" max="${total||99999}" placeholder="${E(val(id,marker)||'Ej. 42')}"></label>
   <label>Una idea para recordar (opcional)<textarea name="note" rows="3" maxlength="1200" placeholder="Se guardará en tus apuntes"></textarea></label>
-  <p>Solo se suma el tiempo de lectura. Si cierras sin guardar, el reloj quedará en pausa.</p>`,'Guardar sesión',a=>{
+  <label>¿Cuándo vuelves?<select name="backDay" class="rrSelect">
+   <option value="">${keep?'Mantener · '+E(clock(date(previous.day))):'Sin fecha'}</option>
+   <option value="1">Mañana</option><option value="2">En dos días</option><option value="7">En una semana</option>
+  </select></label>
+  <div id="rrFields" hidden><label>¿Qué quieres descubrir al volver?<input name="cue" maxlength="160" placeholder="¿Por qué cambió de opinión?" value="${keep?E(previous.cue):''}"></label>
+  <label class="rrToggle"><input name="remember" type="checkbox"> Repasar mi idea ese día sin mirar</label></div>
+  <p class="rrHint">Al salir sin guardar, el reloj queda en pausa.</p>`,'Guardar sesión',a=>{
    const liveRun=readRun(id);
    if(!liveRun||JSON.stringify(liveRun)!==JSON.stringify(stopped)||measured.reading>86400000)throw Error('La sesión cambió. Vuelve a abrirla.');
    const page=a.page?Number(a.page):0;
    if(reread!==finishedBook(id))throw Error('Cambió el estado del libro. Reabre el cierre de sesión.');
    if(page&&(!Number.isInteger(page)||page<1||page>(total||99999)))throw Error('Comprueba la página.');
    if(page&&!reread&&page<Number(val(id,marker))&&!confirm('Esa página es anterior a la guardada. ¿Actualizar el marcador?'))return false;
-   const note=a.note.trim(),day=today();
+   const note=a.note.trim(),day=today(),delay=Number(a.backDay||0);
+   if(![0,1,2,7].includes(delay))throw Error('Elige una fecha para volver.');
+   const cue=String(a.cue||'').trim();
+   if(cue.length>160)throw Error('Usa un máximo de 160 caracteres.');
+   if(delay&&a.remember&&!note)throw Error('Añade una idea para poder compararla al volver.');
+   if(delay){
+    const target=at(delay);
+    put(id,'nextRead',JSON.stringify({day:target,cue}));
+    if(a.remember){
+     const card=uid();
+     put(id,'ask_'+card,'¿Qué idea te llevaste de la lectura del '+clock(date(day))+(page?', en la página '+page:'')+'?');
+     put(id,'answer_'+card,note);
+     put(id,'base_'+card,day);put(id,'due_'+card,target)
+    }
+   }else if(previous&&previous.day<=day)put(id,'nextRead','');
    if(note){
     put(id,'note_'+run.token,note);put(id,'ref_'+run.token,'Lectura'+(page?' · pág. '+page:''));put(id,'when_'+run.token,day)
    }
@@ -243,7 +268,9 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
    put(id,'touched',day);quiet=false;write(id,null);
    if(!reread&&page&&total)advance(id);
    document.querySelector('.rlPath')?.scrollIntoView({block:'nearest'})
-  })
+  });
+  const choice=modal.querySelector('[name="backDay"]');
+  choice.onchange=()=>{modal.querySelector('#rrFields').hidden=!choice.value}
  }
  function recall(id,card){
   const q=val(id,'ask_'+card.n),ref=val(id,'answer_'+card.n);
@@ -329,7 +356,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
  return {render,prompt,stats,tick,preferred:()=>choose(),open,quick(id,length){
   if(live())return open(live().id);
   if(!ids().includes(id)||val(id,'state')==='Archivado')return;
-  minutes=[10,15,25,50].includes(length)?length:25;
+  minutes=[5,10,15,25,50].includes(length)?length:25;
   open(id);
   if(chosen===id)act('start')
  },startRoom:(id,room)=>{

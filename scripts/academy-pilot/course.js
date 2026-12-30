@@ -32,7 +32,7 @@ export async function courseRequest(email,input={},secret=process.env.COURSE_SIG
 }
 export function quickView(data,day,m,shift,course){
  const month=day.slice(0,7);
- const calendar=Array.from({length:31},(_,i)=>shift(month+'-01',i)).filter(d=>d.startsWith(month)).map(d=>({d:d.slice(-2),minutes:m.minutes(d),goal:m.goal(d),review:m.due.includes(d)}));
+ const calendar=Array.from({length:31},(_,i)=>shift(month+'-01',i)).filter(d=>d.startsWith(month)).map(d=>({d:d.slice(-2),minutes:m.minutes(d),goal:m.goal(d),review:m.due.includes(d),planned:!!m.returns?.some(r=>r.day===d)}));
  const done=Array.from({length:22},(_,i)=>i===21?28:i+1).filter(d=>course.items?.[d]?.practice??data['done'+d]);
- return {calendar,done,video:course.available?{items:course.items,last:course.last}:null}
+ return {calendar,returnToday:!!m.returns?.some(r=>r.day<=day),done,video:course.available?{items:course.items,last:course.last}:null}
 }
