@@ -11,13 +11,17 @@
   }
  }
  function welcome(){
-  const view=/^#(espacio|formacion|clase-(?:[0-9]|1\d|2[01]|28)|habitos|progreso|biblioteca|entrenador|club|salas)$/.test(location.hash)?location.hash.slice(1):'espacio';
+  const view=/^#(espacio|formacion|clase-(?:[0-9]|1\d|2[01]|28)|habitos|pasaporte|progreso|biblioteca|entrenador|club|salas)$/.test(location.hash)?location.hash.slice(1):'espacio';
   const href=parents[0]+'/aula?vista='+view+'&entrada=1';
   const mobile=matchMedia('(max-width: 820px), (pointer: coarse)').matches;
   busy.className='webEntry';
   busy.innerHTML='<section><small>LECTORLAB &nbsp; / &nbsp; ACADEMIA</small><h1>Tu espacio de lectura</h1><p>Tu libro, el reloj y la próxima clase.</p><button class="primary">Continuar con LectorApp →</button><p class="webHint">Deja abierta la pestaña de LectorApp para sincronizar.</p><a target="_top" href="https://lectorapp.space/aula?vista=espacio&entrada=1">Abrir en LectorApp</a></section>';
   const direct=busy.querySelector('a');
   direct.href=href;
+  if(view==='pasaporte'){
+   busy.querySelector('h1').textContent='Tu pasaporte de transformación';
+   busy.querySelector('p').textContent='Tus lecturas, tus sellos y lo que llevaste a la práctica.'
+  }
   if(mobile){
    busy.querySelector('button').remove();
    busy.querySelector('.webHint').remove();
@@ -76,7 +80,7 @@
    };
    await inject(null,info.script);
    if(typeof window.go!=='function')throw Error('edition');
-   for(const name of ['sync','transfer','retention','habit-core','habits','routine','coach','library','player','path','studio','club','focus','circle','weekly','aula'])await inject(name)
+   for(const name of ['sync','transfer','retention','habit-core','habits','routine','coach','library','player','path','studio','club','focus','circle','weekly','passport','aula'])await inject(name)
    if(web){
     const watch=setInterval(()=>{
      if(!partner.closed)return;

@@ -145,3 +145,9 @@ html[data-motion=off] .pp *{transition:none!important}
 .pp [data-letter] .post-mini{width:17%;transition:transform .28s}
 .pp [data-letter]:hover .post-mini{transform:rotate(5deg) translateY(-4px)}
 .pp [data-letter][data-unread=false] .post-mini:after{background:#236255;box-shadow:inset 0 0 0 2px #174333,0 1px 3px #50230054}
+
+.pp-paper .pp-academy{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#133e34;color:#fff4db;text-decoration:none;padding:14px 5cqw;font:620 clamp(15px,3.8cqw,20px)/1.2 var(--display)}
+.pp-paper .pp-academy small{display:block;color:#ffca9e;font:600 11px/1.5 var(--display);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px}
+.pp-paper .pp-academy span+span{font-size:24px;color:#ffca9e}
+.pp-paper .pp-academy:hover{background:#215546}
+.pp-paper .pp-academy:focus-visible{outline:3px solid #ffd88e;outline-offset:-5px}

@@ -32,6 +32,7 @@ export function passport() {
           ${sections.map(([key,name,path])=>`<button type="button" data-page-key="${key}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${name}</button>`).join('')}
         </nav>
+        <a class="pp-academy" href="/academia/aula/#pasaporte"><span><small>Academia · Mi evolución</small>Pasaporte de transformación</span><span aria-hidden="true">→</span></a>
         <div class="pp-leaf">
           <div class="pp-goal" hidden>
             <label for="pp-goal">Mi objetivo</label>

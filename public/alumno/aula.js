@@ -116,7 +116,7 @@
   const head='<p class="iwBook">'+E(library.val(id,'title'))+'</p><div class="iwSteps" aria-label="'+n+' de 7 pasos">'+tasks.map((_,i)=>'<i class="'+(i<n?'filled':'')+'"></i>').join('')+'</div>';
   if(done||locked){
    library.dialog(done?'Tu semana en acción':'Por hoy, listo',head+(done?'<p>Compara tu intención con lo que ocurrió. ¿Qué vale la pena repetir?</p>':'<p>Siguiente paso · '+clock(date(w.day,1))+'<br><b>'+tasks[n][0]+'</b></p>')+
-    '<ol class="iwNotes">'+list+'</ol><details class="iwShare"><summary>Invitar a alguien a leer</summary><p>Copia esta invitación. Tus respuestas y tu acceso se quedan aquí.</p><textarea readonly rows="4" aria-label="Invitación pública">'+E(invitation)+'</textarea></details>','Volver a Hoy',()=>true);
+    '<button type="button" class="tpLaunch" data-passport="'+id+'">Ver mi sello en el pasaporte →</button><ol class="iwNotes">'+list+'</ol><details class="iwShare"><summary>Invitar a alguien a leer</summary><p>Copia esta invitación. Tus respuestas y tu acceso se quedan aquí.</p><textarea readonly rows="4" aria-label="Invitación pública">'+E(invitation)+'</textarea></details>','Volver a Hoy',()=>true);
    return
   }
   const [title,prompt,sample]=tasks[n];
@@ -172,7 +172,7 @@
     <h2>${E(title)}</h2>
     <div class="rpLine"><button class="primary" ${deck?.enabled()?'data-movie':'data-day'}="${d}">Continuar →</button><button data-view="course">Ver ruta</button></div>
     </section>
-    <section class="rpMenu">${weekLink(id)}<button data-view="coach">${icon('timer')} Entrenador <span>→</span></button><button data-view="repeat">${icon('repeat')} Repasos <span>→</span></button>${hasClub?`<button data-view="rooms">${icon('club')} Salas de lectura <span>→</span></button>`:''}</section>
+    <section class="rpMenu">${weekLink(id)}${window.passportDesk?.trigger(true)||''}<button data-view="coach">${icon('timer')} Entrenador <span>→</span></button><button data-view="repeat">${icon('repeat')} Repasos <span>→</span></button>${hasClub?`<button data-view="rooms">${icon('club')} Salas de lectura <span>→</span></button>`:''}</section>
    </div></div></div>`
  }
  document.addEventListener('change',e=>{if(e.target.id==='rpBook'){
@@ -239,6 +239,7 @@
  const library=readingLibrary({today,date,clock,icon,show:()=>{panel('library');scrollTo(0,0)},repaint,reviewItem,verified:()=>sync.verified(),finish:()=>sync.finish()});
  if(typeof habitCalendarView==='function')window.habitDesk=habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit});
  if(typeof weeklyRecap==='function')window.weeklyDesk=weeklyRecap({today,date,icon,repaint});
+ if(typeof createPassport==='function')window.passportDesk=createPassport({today,icon,repaint,visit});
  const account=window.lectorAccount;
  const club=hasClub?peterClub(account.club,()=>typeof data==='object'?data:{},()=>visit('club')):null;
  if(club)window.clubDesk=club;
@@ -308,6 +309,7 @@
   current=days.includes(data.last)?data.last:1;
   panel(compact?'coach':window.sharedDesk&&location.hash==='#salas'?'rooms':location.hash==='#espacio'?'home':hasClub&&location.hash==='#club'?'club':location.hash==='#habitos'?'habits':location.hash==='#entrenador'?'coach':location.hash==='#formacion'?'course':location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
   if(!compact||!library.ids().length)library.pull();
+  if(location.hash==='#pasaporte')window.passportDesk?.open();
   const movie=location.hash.match(/^#clase-(0|[1-9]|1\d|2[01]|28)$/);
   if(movie){if(window.courseDeck?.enabled())window.courseDeck.open(+movie[1]);else if(+movie[1])go(+movie[1]);else panel('course')}
   const rollover=()=>{
