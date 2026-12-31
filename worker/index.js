@@ -356,10 +356,15 @@ async function handle(req,env,path) {
   }
   return json({error:'not_found'},404);
 }
-import {peterTick,verifyPeter} from './peter-clock.js';
+import {watchClock,peterTick,verifyPeter} from './peter-clock.js';
 export default {
   async scheduled(event,env){
-    if(event.cron==='*/5 * * * *')return peterTick(env);
+    if(event.cron==='*/5 * * * *'){
+      // Watchdog for missed alarms. The registry also deduplicates sends by ETag.
+      const state=await watchClock(env).catch(()=>null);
+      if(!state||(!state.ready&&state.stage!=='pending'))await peterTick(env);
+      return
+    }
     await dueNotices(env)
   },
   async fetch(req,env) {
@@ -370,6 +375,8 @@ export default {
     const expected=url.pathname.startsWith('/api/pack/pruebas/') ? PREVIEW_ORIGIN : SITE;
     if(url.origin!==expected)return json({mode:'closed',state:'none'},url.pathname.endsWith('/estado')?200:403);
     if(url.pathname==='/api/pack/peter/salud'&&req.method==='GET'){
+      const pulse=await watchClock(env).catch(()=>null);
+      if(pulse)return json({service:'peter',ready:pulse.ready,stage:pulse.stage});
       const at=Number(await env.PACKS.get('peter:tick:v1'));
       const ready=at>0&&Date.now()-at<720000;
       const stage=ready?'ok':await env.PACKS.get('peter:stage:v1')||

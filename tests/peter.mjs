@@ -47,3 +47,20 @@ test('Only a signed clock can run the dispatcher',async t=>{
  await peterTick(env);assert.ok(await verifyPeter(signed,env));
  signed.headers.set('x-peter-at',String(Date.now()+999999));assert.equal(await verifyPeter(signed,env),false)
 });
+
+import { StudentState } from '../worker/student-state.js';
+import { clockName } from '../worker/peter-clock.js';
+test('The watchdog is isolated from student objects, self-rearms and does not send on a status read',async t=>{
+ let at=null,calls=0;
+ const kv=new Map(),storage={getAlarm:async()=>at,setAlarm:async v=>{at=v},get:k=>kv.get(k),put:(k,v)=>kv.set(k,v)};
+ const env={STUDENT_STATE:{idFromName:s=>'id:'+s},PACKS:storage};
+ const actor=new StudentState({id:'id:'+clockName,storage},env);
+ const student=new StudentState({id:'id:123',storage},env);
+ const req=new Request('https://internal/peter-clock');
+ t.mock.method(globalThis,'fetch',async()=>{calls++;return Response.json({ok:true})});
+ assert.equal((await student.fetch(req)).status,403);await student.alarm();assert.equal(at,null);
+ assert.equal((await (await actor.fetch(req)).json()).ready,false);
+ const first=at;await actor.fetch(req);assert.equal(at,first);assert.equal(calls,0);
+ await actor.alarm();assert.equal(calls,1);assert.ok(at>Date.now());
+ assert.equal((await (await actor.fetch(req)).json()).ready,true)
+});

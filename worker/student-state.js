@@ -1,3 +1,4 @@
+import {clockName,armClock,clockAlarm} from './peter-clock.js';
 import {screenAccess} from './rehearsal.js';
 import {updateWatch} from './course.js';
 import {validState,studentHeaders} from './student.js';
@@ -7,8 +8,19 @@ const reply=(body,status=200)=>Response.json(body,{status,headers:studentHeaders
 // Each verified order has a distinct Durable Object. A single transaction compares
 // the previous revision and commits the new state. No customer identifiers are stored.
 export class StudentState {
-  constructor(ctx){this.storage=ctx.storage}
+  constructor(ctx,env){
+    this.storage=ctx.storage;
+    this.internal=!!ctx.id&&!!env?.STUDENT_STATE&&String(ctx.id)===String(env.STUDENT_STATE.idFromName(clockName));
+    if(this.internal)this.clockEnv=env
+  }
+  async alarm(){
+    if(this.internal)await clockAlarm(this.storage,this.clockEnv)
+  }
   async fetch(req){
+    if(this.internal){
+      if(new URL(req.url).pathname!=='/peter-clock')return reply({error:'access'},403);
+      return reply(await armClock(this.storage))
+    }
     const owner=req.headers.get('x-reader');
     if(!owner)return reply({error:'access'},403);
     const input=req.method==='POST'?await req.json().catch(()=>null):null;
