@@ -55,7 +55,7 @@ const reading = `
   <p>Encuentras un consejo. Empieza por una persona y algo que le cuesta hacer. Cierras el libro y lo intentas sin mirar.</p>
   <blockquote>«Cada viernes, Ana pierde dos horas cuadrando turnos. Hice un calendario para que vea los huecos de un vistazo».</blockquote>
   <p>Cuéntaselo esta tarde a alguien y pregúntale qué problema cree que resuelves. Si te habla de los turnos de Ana, la frase ha llegado. Si solo recuerda el calendario, ya sabes qué ajustar.</p>
-  <p>En las 128 páginas de <em>Después de leer</em> encontrarás doce retos como este. El pack incluye el libro, 30 días de LectorApp Premium y los módulos de la Academia de Lectura. También tendrás un cuaderno para probar una idea durante siete días y 36 tarjetas para practicar.</p>`;
+  <p>En las 128 páginas de <em>Después de leer</em> encontrarás doce retos como este. El pack incluye el libro, 30 días de LectorApp Premium y 30 días de la ruta escrita de la Academia. También tendrás un cuaderno para probar una idea durante siete días y 36 tarjetas para practicar.</p>`;
 
 function player() {
   const { poster, src, mobile, captions } = kit.video;
@@ -167,7 +167,7 @@ export function kitPage() {
       </ol>
       <p class="ddl-bonus">También recibes el cuaderno de 7 días, 36 tarjetas interactivas y 12 lecturas en TXT. Descárgalos en 30 días y consérvalos.</p>
       <p class="ddl-price">${kit.price} <small>Pago único · Sin suscripción</small></p>
-      <p class="ddl-bonus">Usa el mismo correo para pagar y entrar en LectorApp. Puedes crear tu cuenta después. El curso en vídeo se vende aparte.</p>
+      <p class="ddl-bonus">Usa el mismo correo para pagar y entrar en LectorApp. Puedes crear tu cuenta después. El curso en vídeo es una oferta aparte.</p>
       ${checkoutBox("libro",kit.price)}
       <div id="book-access" hidden>
         <p role="status"></p>
@@ -197,6 +197,7 @@ export function kitPage() {
   <section class="ddl-grid ddl-faq section-pad" id="preguntas">
     <div><p class="eyebrow">PREGUNTAS FRECUENTES</p><h2>Antes de <em>empezar</em></h2></div>
     <div>
+      <details><summary>¿Cómo funciona el pasaporte?</summary><p>Elige un libro y consulta qué recordaste y qué aplicaste. Guarda una tarjeta como imagen o publica el logro con tu perfil en el Club. Los títulos y las notas quedan fuera de la tarjeta. <a href="/invita/">Prueba un reto con alguien →</a></p></details>
       <details><summary>¿Qué conservo al terminar los 30 días?</summary><p>El enlace de descarga y la Academia escrita duran 30 días desde la compra. Guarda el ZIP y exporta tus notas desde tu perfil antes de que termine el acceso. Los archivos descargados siguen siendo tuyos. Premium tiene su propio plazo y empieza cuando lo activas.</p></details>
       <details><summary>¿Incluye las 23 clases en vídeo?</summary><p>El pack incluye la ruta escrita con prácticas y el espacio sincronizado. Las clases en vídeo pertenecen a <a href="${productUrl(course)}#ofertas">Leer con criterio y su edición completa</a>. El libro del pack es digital.</p></details>
       <details><summary>¿Y si un día no puedo leer?</summary><p>Retoma el paso que dejaste pendiente. El reto admite un paso por día y guarda tus respuestas por libro. Si faltas un día, conservas lo que llevas hecho.</p></details>

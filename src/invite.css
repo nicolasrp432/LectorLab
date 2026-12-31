@@ -1,0 +1,32 @@
+body[data-page=invite]{background:#f6f2e8;color:#173c32}
+.invitePage{display:grid;grid-template-columns:42% 1fr;max-width:1130px;width:92%;margin:0 auto;gap:6%;padding:clamp(36px,4vw,70px) 0 70px;align-items:start;font:470 17px/1.53 var(--sans)}
+.invitePage *{min-width:0;box-sizing:border-box}
+.invitePage [hidden]{display:none!important}
+.inviteArt{isolation:isolate;border-radius:28px;background:radial-gradient(ellipse at 74% 75%,#4a7960,transparent 58%),#0f2c23;padding:36px 36px 0;color:#fffbef;overflow:hidden}
+.inviteArt img{display:block;width:85%;height:auto;margin:-5% 0 0 auto;position:relative;z-index:-1}
+.inviteArt h1,.inviteRead :is(h2,h3){font:520 clamp(54px,7vw,92px)/1 var(--serif);letter-spacing:-.05em;margin:16px 0;text-wrap:balance}
+.inviteArt em{color:#ffb180}
+.invitePage .inviteArt p,.inviteRead small{font:650 12px/1.4 var(--sans);text-transform:uppercase;letter-spacing:.1em;color:#ffbe91}
+.inviteRead small{color:#934322}
+.inviteRead h2{font-size:clamp(34px,4vw,47px)}
+.inviteRead h3{font-size:29px;margin:0}
+.inviteRead p{margin:12px 0 18px;font:inherit;color:#365347}
+.inviteRead :is(button,a,textarea){font:620 16px/1.32 var(--sans);min-height:46px;color:#183d32;border-radius:14px;padding:12px 16px;cursor:pointer;background:#fffef9;border:1px solid #c8d4c7;text-align:left;overflow-wrap:anywhere}
+.inviteRead :is(button,a):hover,.inviteRead [aria-pressed=true]{color:#173c32;background:#e1eed0;border-color:#41664d}
+.inviteRead :focus-visible{outline:3px solid #ac5a32;outline-offset:3px}
+.invitePaths{display:grid;gap:9px}
+.inviteRead .inviteContinue,.inviteMember,#inviteResult{padding:21px 0 0;margin-top:24px;border-top:1px solid #cbd6c9}
+.inviteRead a{display:inline-flex;align-items:center;margin:3px 4px 3px 0}
+.inviteRead .inviteBtn{background:#153f32;color:#fff8e9;border-color:transparent}
+.inviteRead textarea{width:100%;margin-top:8px;resize:vertical;cursor:text;font-weight:470}
+.inviteRead label{font-weight:680}
+.inviteRead .inviteHint,.inviteMember p{font-size:14px;margin-top:6px}
+.inviteRow{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:8px}
+@media(max-width:740px){
+ .invitePage{display:block;padding:20px 0 40px;font-size:16px}
+ .inviteArt{position:relative;padding:22px;margin-bottom:24px}
+ .inviteArt h1{font-size:clamp(38px,10.5vw,56px);margin:14px 0 0}
+ .inviteArt img{position:absolute;width:43%;max-height:144px;object-fit:contain;right:-2%;bottom:-5px}
+ .invitePage .inviteArt p{font-size:10px;letter-spacing:.05em}
+ .inviteRead :is(button,a){width:100%;justify-content:center}
+}

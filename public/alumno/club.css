@@ -182,3 +182,15 @@
  .cpFocus{scroll-margin-top:80px}
 }
 
+
+.cpLinks{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.cpLinks button{display:inline-flex;align-items:center;gap:7px;min-height:44px;flex:1;padding:9px 10px;font-size:14px}
+.cpTopic.milestone{background:#ffead3;color:#86441b}
+.cpBadge{position:relative;isolation:isolate;overflow:hidden;padding:clamp(18px,4vw,27px);border-radius:19px;margin:16px 0;background:radial-gradient(circle at 95% 0,#376351,#153d32 62%,#102d26);color:#fff7e6}
+.cpBadge::before{content:'✧';position:absolute;z-index:-1;right:-12px;top:-30px;color:#ffcb8e52;font:145px/1 Georgia;transform:rotate(12deg)}
+.cpBadge span{display:block;color:#ffcb97;text-transform:uppercase;letter-spacing:.11em;font:650 11px/1.5 var(--sans)}
+.cpBadge strong{font:500 clamp(24px,4vw,32px)/1.13 var(--serif);display:block;margin:12px 0;letter-spacing:-.03em}
+#cpRoom .cpBadge p,#cpDialog .cpBadge p{font-size:15px;line-height:1.5;color:#f4f3e5;margin:0}
+.cpBadge b{display:block;color:#ffcb97;font-size:14px;margin-top:8px}
+#cpDialog #cpInvitation{font-size:16px;width:100%;margin:0}
+@media(max-width:480px){.cpTools>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1;overflow:visible}.cpTools button{min-height:44px;padding-inline:3px}.cpLinks button{font-size:13px;padding:8px;gap:5px}}

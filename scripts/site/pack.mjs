@@ -18,8 +18,8 @@ export function packPreview(){
   <div class="iwTools">
    <details open><summary>Leer con un propósito</summary><p>Elige un libro de tu biblioteca, escribe una pregunta y ajusta el reloj. Solo cuentan los minutos que guardas.</p></details>
    <details><summary>Recordar a tu ritmo</summary><p>Convierte un apunte en pregunta. Responde antes de mirar, compárate con tu nota y vuelve cuando toque repasar.</p></details>
-   <details><summary>Ver qué cambió</summary><p>El resumen semanal separa tus apuntes de las explicaciones, los recuerdos y las aplicaciones que has evaluado. Elige un libro para ver su progreso.</p></details>
-   <details><summary>Leer en compañía</summary><p>En el Club de Peter puedes entrar en una sala de lectura, participar en retos y comentar una idea. Tú eliges qué publicas.</p></details>
+   <details><summary>Mi pasaporte de transformación</summary><p>¿Qué queda de un libro un mes después? Consulta tus aciertos por mes y guarda qué hiciste con cada idea y cómo te fue.</p></details>
+   <details><summary>Leer en compañía</summary><p>Comparte un sello en el Club de Peter, anima a otro lector o invita a un amigo. Tu perfil acompaña al logro y tus apuntes quedan en privado. <a href="/invita/">Probar la invitación →</a></p></details>
   </div>
  </div>
  <div class="iwDemo">

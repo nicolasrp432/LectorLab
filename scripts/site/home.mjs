@@ -26,7 +26,7 @@ export function home() {
       <div>
         <p class="eyebrow">03 / EL ESCRITORIO DE PETER</p>
         <h3>Después <em>de leer</em></h3>
-        <p>Un libro, 36 tarjetas y un cuaderno para empezar. Durante 30 días, practica en la Academia con tu reloj, tu biblioteca y tus repasos. Incluye 30 días de LectorApp Premium.</p>
+        <p>Un libro, 36 tarjetas y un cuaderno para empezar. Durante 30 días, sigue la ruta escrita, mide tu lectura y registra lo que aplicaste en tu pasaporte. Incluye 30 días de LectorApp Premium.</p>
         <div class="book-invite-links">
           <a class="btn" data-buy="libro" href="${productUrl(kit)}#kit">Comprar · ${kit.price} <span aria-hidden="true">↗</span></a>
           <a class="text-link" href="${productUrl(kit)}#semana">Ver el reto de 7 días →</a>
@@ -54,7 +54,7 @@ export function home() {
       <a class="chapter-all" href="/habilidades/">Ver toda la biblioteca <span aria-hidden="true">→</span></a>
     </div>
     <a class="chapter-club" href="/habilidades/#club">
-      ${icon('stamp')} Club de lectura ${icon('arrow')}
+      ${icon('stamp')} Retos gratis ${icon('arrow')}
     </a>
   </section>`;
   return {path:'index.html',html:layout({title:'LectorLab — Que se note lo que lees.',description:'Practica con Peter y Memo. Descubre el libro Después de leer y entrena tu atención, tu memoria y tu ritmo de lectura con LectorApp.',path:'/',body,entry:'/src/main.js',page:'home'})};

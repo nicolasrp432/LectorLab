@@ -215,8 +215,9 @@ function createPassport({today,icon,repaint,visit}){
    <canvas role="img" aria-label="${card.name}. ${card.line}"></canvas>
    <div><h3>Tu tarjeta</h3>
    <select id="tpStamp" aria-label="Logro para compartir">${options([[report.stamps.length,'Mi recorrido · Balance'],...report.stamps.map((s,i)=>[i,s.name]).filter(([i])=>report.stamps[i].date)],index)}</select>
-   <p>Solo se comparte la tarjeta. Tu nombre, los libros y tus respuestas quedan fuera.</p>
+   <p>La imagen no incluye tu nombre, libros ni respuestas.</p>
    ${card.count?'<label><input id="tpCount" type="checkbox"> Mostrar número de aplicaciones</label>':''}
+   ${window.clubDesk?.reviewAward?'<button class="tpPrimary tpFull" data-tp="club">Vista previa en el Club</button>':''}
    <button class="tpPrimary tpFull" data-tp="send" hidden>Compartir imagen</button>
    <a class="tpFull" download="LectorLab-pasaporte.png">Descargar PNG</a>
    <button class="tpFull" data-tp="copy">Copiar texto</button>
@@ -258,6 +259,13 @@ function createPassport({today,icon,repaint,visit}){
   }
   if(tp==='stamp')return preview(+index);
   if(tp==='share')return preview(report.stamps.reduce((best,s,i)=>s.date>(report.stamps[best]?.date||'')?i:best,-1));
+  if(tp==='club'){
+   if(window.clubDesk.busy){q('[role=status]').textContent='Espera a que se actualice el Club.';return}
+   const card=passportCard(report,stamp),showCount=!!q('#tpCount')?.checked;
+   const expected={name:card.name,line:card.line,month:card.month};
+   if(showCount&&card.count)expected.count=card.count;
+   dlg.close();window.clubDesk.reviewAward({index:stamp,filter,day:today(),showCount,expected});return
+  }
   if(tp==='send'){
    if(!shareFile)return;
    const node=q('[role=status]');

@@ -309,6 +309,8 @@
   current=days.includes(data.last)?data.last:1;
   panel(compact?'coach':window.sharedDesk&&location.hash==='#salas'?'rooms':location.hash==='#espacio'?'home':hasClub&&location.hash==='#club'?'club':location.hash==='#habitos'?'habits':location.hash==='#entrenador'?'coach':location.hash==='#formacion'?'course':location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
   if(!compact||!library.ids().length)library.pull();
+  const referral=location.hash.match(/^#invita-([a-f0-9]{32})$/);
+  if(referral&&club)club.welcome(referral[1]);
   if(location.hash==='#pasaporte')window.passportDesk?.open();
   const movie=location.hash.match(/^#clase-(0|[1-9]|1\d|2[01]|28)$/);
   if(movie){if(window.courseDeck?.enabled())window.courseDeck.open(+movie[1]);else if(+movie[1])go(+movie[1]);else panel('course')}

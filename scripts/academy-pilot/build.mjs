@@ -32,6 +32,15 @@ for(const [src,file] of [
  await mkdir(dirname(path),{recursive:true});
  await cp(src,path,{recursive:true});
 }
+// Reuse the same dated evidence rules as the browser, excluding all UI functions.
+const parts=[];
+for(const [file,boundary] of [['retention','createRetention'],['routine','readingRoutine'],['passport','passportArtwork']]){
+ const code=await readFile('public/alumno/'+file+'.js','utf8');
+ const end=code.indexOf('function '+boundary+'(');
+ if(end<0)throw Error('Missing passport source boundary: '+file);
+ parts.push(code.slice(0,end));
+}
+await writeFile(resolve(dest,'lib/proof.js'),parts.join('\n')+'\nexport {transformationPassport,passportCard};\n');
 // The account card and the private classroom must agree on goals, dates and streaks.
 await writeFile(resolve(dest,'lib/habit-core.js'),(await readFile('public/alumno/habit-core.js','utf8'))+'\nexport {habitModel,habitDate};\n');
 await writeFile(resolve(dest,'lib/book.js'),'export const edition='+JSON.stringify(edition)+';');

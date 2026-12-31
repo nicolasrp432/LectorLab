@@ -81,7 +81,7 @@ export function library(){
           <button class="lib-goal" aria-haspopup="dialog"><span>¿Qué quieres mejorar?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           <button class="club-entry" aria-haspopup="dialog">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v14a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2zM12 6v12M6 12h12M8 8l8 8M16 8l-8 8"/></svg>
-            Club de lectura <span class="club-count">0/${rows.flat().length}</span>
+            Retos gratis <span class="club-count">0/${rows.flat().length}</span>
           </button>
         </div>
         <div class="lib-peter" aria-hidden="true"><img src="/assets/biblioteca/peter-0.webp" alt=""><img src="/assets/biblioteca/peter-1.webp" alt=""></div>

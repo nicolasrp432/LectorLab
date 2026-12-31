@@ -61,3 +61,9 @@ body[data-page=academy] {background:#f8f6ef;color:#122d25}
 .ac-books li{font-size:14px;display:grid;grid-template-columns:auto 1fr auto}
 .ac-unit summary{gap:12px}
 }
+
+.acMember{display:flex;align-items:center;gap:4px 20px;flex-wrap:wrap;margin-top:17px;border-top:1px solid #ffffff36;padding-top:6px}
+.ac .acMember a{display:inline-flex;align-items:center;min-height:44px;font:550 14px/1.35 var(--sans);color:#fff3dd;text-decoration:none}
+.ac .acMember a:hover{text-decoration:underline;color:#ffb483}
+.ac #practica{scroll-margin-top:94px}
+@media(max-width:540px){.acMember{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.ac-hero .ac-wrap{padding-top:48px}.ac-hero img{max-height:180px}.ac-hero .ac-actions a{min-height:44px;display:inline-flex;align-items:center}}

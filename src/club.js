@@ -63,7 +63,7 @@ export function setupClub({room, byId, open, detail, motion}) {
   function card(id) {
     const status = {question:'Seguir leyendo', challenge:'Retomar el reto', won:'Ver mi sello'};
     start.innerHTML = `<span class="club-preview">${stamp(id)}</span>
-      <span><small>Club de lectura · ${escape(club[id].seal)}</small>
+      <span><small>Retos gratis · ${escape(club[id].seal)}</small>
       <strong>${status[state.get(id).step] || 'Leer con Peter'} →</strong></span>`;
     start.onclick = () => { detail.close(); resume(id); };
   }
@@ -91,7 +91,7 @@ export function setupClub({room, byId, open, detail, motion}) {
     modal.dataset.view = view;
     const isAlbum = view === 'album';
     caption.innerHTML = isAlbum
-      ? '<span>Biblioteca del faro</span><strong>Club de lectura<br><em>de Peter</em></strong>'
+      ? '<span>Biblioteca del faro</span><strong>Retos gratis<br><em>de Peter</em></strong>'
       : `<span>Lectura ${number(ids.indexOf(active)+1)} / ${ids.length}</span><strong>${title(active)}</strong><small>${escape(byId.get(active).dataset.author)}</small>`;
     stopVoice(page);
     page.innerHTML = content;
@@ -139,7 +139,7 @@ export function setupClub({room, byId, open, detail, motion}) {
       <div class="club-paging"><button class="club-back" aria-label="Página anterior">←</button>
         <span aria-live="polite">Estante ${number(index+1)} / ${number(pages)}</span>
         <button class="club-forward" aria-label="Página siguiente">→</button></div>
-      <p class="club-disclosure"><a href="/pasaporte/">Mi pasaporte ↗</a> · ${note()}</p>`, turn);
+      <p class="club-disclosure"><a href="/pasaporte/">Mis sellos locales ↗</a> · <a href="/academia/aula/#club">Club privado ↗</a><br>${note()}</p>`, turn);
     if (pending) find('.club-resume').onclick = () => resume(pending);
     for(const slot of page.querySelectorAll('.club-slot')) slot.onclick = () => resume(slot.dataset.id);
     find('.club-back').onclick = () => album(index-1,-1);

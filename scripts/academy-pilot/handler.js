@@ -7,6 +7,7 @@ import {habitModel,habitDate} from '../lib/habit-core.js';
 import {courseRequest,quickView} from '../lib/course.js';
 import {circleStep} from '../lib/circle.js';
 import {clubId,clubModerator,clubProfile,clubStep} from '../lib/club.js';
+import * as proof from '../lib/proof.js';
 import {edition} from '../lib/book.js';
 const digest=s=>createHash('sha256').update(s).digest('hex');
 const cookie='__Host-llpilot';
@@ -117,7 +118,7 @@ export default async function handle(req,res){
    }else{
     const me=await clubProfile(actor,req.headers.authorization,process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
     const mod=clubModerator(me.id,process.env.CLUB_MODERATORS);
-    change=clubStep(current.data,me,mod,req.body,Date.now(),notebook.data)
+    change=clubStep(current.data,me,mod,req.body,Date.now(),notebook.data,proof)
    }
    if(change.next){
     const value=JSON.stringify({version:current.version+1,data:change.next});

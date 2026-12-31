@@ -199,7 +199,7 @@ export const course = {
   kicker: "CURSO LECTORLAB · 01",
   skills: ["leer-mejor"],
   short:
-    "Curso en vídeo con Peter. Empieza por crear el hábito y sigue con 21 clases para encontrar, comprender, recordar y poner a prueba lo que lees.",
+    "23 vídeos con Peter. Empieza con el hábito, practica en 21 clases y comprueba el día 28 qué recuerdas.",
   price: "39 €",
   priceNote: "Curso y Academia · pago único",
   status: courseOpen ? "Pago único" : "Próximamente · venta no abierta",
@@ -263,7 +263,7 @@ export const kit = {
   title: "Después de leer", author: "LectorLab",
   price: "9,90 €", bundlePrice: "48,90 €", status: "Pago único", checkoutUrl: "",
   image: "/assets/despues-de-leer/portada.webp",
-  short: "Pon una idea a prueba en 7 días. Libro ilustrado, 36 tarjetas, cuaderno y 30 días de Academia con biblioteca y repasos. Incluye 30 días de LectorApp Premium.",
+  short: "Pon una idea a prueba en 7 días. Libro ilustrado, 36 tarjetas, cuaderno y 30 días de Academia escrita con pasaporte y Club. Incluye 30 días de LectorApp Premium.",
   sample: "/downloads/despues-de-leer-muestra.pdf",
   lab: "/laboratorio/despues-de-leer/",
   samplePages: [
@@ -275,7 +275,7 @@ export const kit = {
   ],
   training: [
     { title: "LectorApp Premium", detail: "30 días desde que lo actives, sin renovación automática. Entrena la atención, el ritmo y la memoria con tu propia cuenta." },
-    { title: "Academia de Lectura", detail: "30 días desde la compra. Sigue la ruta escrita, usa el reloj y guarda tus ideas, repasos y avances en tu biblioteca. Incluye el Club de Peter." },
+    { title: "Academia de Lectura", detail: "30 días desde la compra. Sigue la ruta escrita, usa el reloj y repasa tus ideas. Consulta el pasaporte por libro y comparte tus logros en el Club de Peter." },
   ],
   contents: [
     {

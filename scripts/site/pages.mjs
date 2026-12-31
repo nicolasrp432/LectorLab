@@ -1,3 +1,4 @@
+import { invitePage } from './invite.mjs';
 import { academy } from "./academy.mjs";
 import { skillPage, skillMap } from "./skill-worlds.mjs";
 import { passport } from "./passport.mjs";
@@ -30,13 +31,13 @@ function offers(current) {
   const head = [[kit, "libro"], [course, "curso"], [complete, "completo"]]
     .map(([item, kind]) => `<th scope="col"${kind === current ? ' class="is-current"' : ""}>${item === complete ? "Completo" : esc(item.title)}<strong>${esc(item.price)}</strong></th>`).join("");
   return `<section class="course-offers section-pad" id="ofertas">
-        <div class="section-heading"><h2>Elige qué<br /><em>te llevas.</em></h2><p>Los tres son pagos únicos.${courseOpen ? "" : " El pack ya está a la venta. El curso y la oferta completa abrirán próximamente."} LectorApp Premium también se podrá contratar aparte, dentro de <a href="https://lectorapp.space/premium">LectorApp</a>.</p></div>
-        <div class="offers-scroll" role="region" aria-label="Comparación de ofertas" tabindex="0"><table class="offers-table">
+        <div class="section-heading"><h2>Elige qué<br /><em>te llevas.</em></h2><p>Son tres opciones de pago único.${courseOpen ? "" : " El pack ya está a la venta. El curso y la oferta completa abrirán próximamente."} LectorApp Premium también se podrá contratar aparte, dentro de <a href="https://lectorapp.space/premium">LectorApp</a>.</p></div>
+        <p class="offer-hint">Desliza la tabla para comparar las tres opciones →</p><div class="offers-scroll" role="region" aria-label="Comparación de ofertas" tabindex="0"><table class="offers-table">
           <thead><tr><td></td>${head}</tr></thead>
           <tbody>
             ${row("23 clases en vídeo", ["", "Sin caducidad", "Sin caducidad"])}
             ${row("Ruta escrita y ejercicios", ["30 días desde la compra", "Sin caducidad", "Sin caducidad"])}
-            ${row("Biblioteca, reloj, repasos y Club", ["30 días", true, true])}
+            ${row("Biblioteca, reloj, repasos, pasaporte y Club", ["30 días", true, true])}
             ${row("Reto «Una idea en 7 días»", [true, true, true])}
             ${row("Libro, cuaderno y 36 tarjetas", [true, "", true])}
             ${row("LectorApp Premium", ["30 días", "", "12 meses"])}
@@ -106,6 +107,7 @@ function shop() {
   const items = [kit, notebooks, ...books, ...gadgets];
   const typeFilters = [
     ["all", "Todo"],
+    ["kit", "Pack digital"],
     ["course", "Cursos"],
     ["notebook", "Cuadernos"],
     ["book", "Libros"],
@@ -181,7 +183,7 @@ function coursePage() {
           <div>
             <p class="eyebrow">${esc(course.kicker)} · LA LLAVE MAESTRA</p>
             <h1 class="page-title">Leer con<br /><em>criterio.</em></h1>
-            <p class="page-lead">Aprende a elegir qué leer despacio y qué saltarte. Practica con un libro tuyo y comprueba el día 28 qué recuerdas sin mirar.</p>
+            <p class="page-lead">23 vídeos para elegir qué leer despacio y qué saltarte. Practica con tu libro y comprueba el día 28 qué recuerdas sin mirar.</p>
             <ul class="check-list">${course.promises.map((p, i) => `<li><span>0${i + 1}</span> ${esc(p)}</li>`).join("")}</ul>
             <div class="price"><strong>${esc(priceLabel())}</strong><p>${courseOpen ? "Pago único. Acceso a las clases sin caducidad." : "Pago único, con acceso sin caducidad. Venta aún no abierta."}</p></div>
             <div class="hero-actions">${courseCta()}<a class="text-link" href="${productUrl(kit)}">Empezar hoy con el pack de ${kit.price} →</a></div>
@@ -194,8 +196,8 @@ function coursePage() {
       </section>
 
       <section class="syllabus section-pad" id="temario">
-        <div class="section-top"><p class="eyebrow">TEMARIO · 23 CLASES EN VÍDEO</p><span class="section-index">[ ${course.modules.length} MÓDULOS · ${course.modules.flatMap((m) => m[2]).length} CLASES ]</span></div>
-        <div class="section-heading"><h2>Lo que vas<br /><em>a entrenar.</em></h2><p>Veintiuna clases cortas, una por día. En cada una Peter resuelve un caso y tú practicas con un libro que elijas.</p></div>
+        <div class="section-top"><p class="eyebrow">TEMARIO · 23 CLASES EN VÍDEO</p><span class="section-index">[ ${course.modules.length} MÓDULOS · ${course.modules.flatMap((m) => m[2]).length} PRÁCTICAS ]</span></div>
+        <div class="section-heading"><h2>Lo que vas<br /><em>a entrenar.</em></h2><p>Una apertura, 21 clases prácticas y un control el día 28. Peter resuelve un caso y tú lo pruebas con tu libro.</p></div>
         <div class="course-opening">
           <p class="eyebrow">CLASE DE APERTURA · ANTES DEL DÍA 1</p>
           <h3>${esc(course.opening.title)}</h3>
@@ -238,7 +240,7 @@ function coursePage() {
     path: "tienda/curso-lectura-rapida/index.html",
     html: layout({
       title: "Leer con criterio — Curso de lectura en vídeo | LectorLab",
-      description: "Curso en vídeo con Peter: una clase para crear el hábito de leer y 21 clases, en siete módulos, para comprender, recordar y usar lo que lees.",
+      description: "Curso de 23 vídeos con Peter. Una apertura, 21 clases prácticas en siete módulos y un control el día 28.",
       path: "/tienda/curso-lectura-rapida/",
       entry: "/src/site.js",
       active: "course",
@@ -399,7 +401,7 @@ function affiliates() {
               : "En esta versión los enlaces no generan comisión. Si en el futuro lo hacen, lo indicaremos en cada ficha y en esta página."
           }</p>
           <p>Elegimos las recomendaciones por lo que enseñan, no por la comisión. No publicamos reseñas inventadas ni precios que no podamos mantener actualizados.</p>
-          <p>Nuestros productos propios son el pack Después de leer (edición de laboratorio de 128 páginas), el pack de cuadernos y herramientas (contenido preparado) y el curso en vídeo Leer con criterio, solo o en la oferta completa. Cada ficha indica si el producto está disponible. Las cubiertas ilustradas de nuestra biblioteca son interpretaciones de LectorLab. La edición de la tienda puede tener otra portada.</p>
+          <p>Nuestros productos propios son el pack Después de leer (edición de laboratorio de 128 páginas), los dos cuadernos digitales de Lee y hazlo tuyo y el curso en vídeo Leer con criterio, solo o en la oferta completa. Cada ficha indica si el producto está disponible. Las cubiertas ilustradas de nuestra biblioteca son interpretaciones de LectorLab. La edición de la tienda puede tener otra portada.</p>
           <a class="text-link" href="/tienda/">Volver a la tienda ↗</a>
         </div>
       </section>`;
@@ -438,13 +440,13 @@ function notFound() {
 }
 
 export function allPages() {
-  return [home(), academy(), passport(), kitPage(), notebooksPage(), skillsHub(), ...skills.map(skillPage), shop(), coursePage(), completePage(), lab(), readingLab(), labPlatform(), affiliates(), notFound()];
+  return [home(), invitePage(), academy(), passport(), kitPage(), notebooksPage(), skillsHub(), ...skills.map(skillPage), shop(), coursePage(), completePage(), lab(), readingLab(), labPlatform(), affiliates(), notFound()];
 }
 
 function notebooksPage() {
   const body = `<section class="page-hero notebook-hero section-pad">
     <nav class="crumbs" aria-label="Migas"><a href="/">Inicio</a><span>/</span><a href="/tienda/">Tienda</a><span>/</span><span aria-current="page">Cuadernos</span></nav>
-    <div class="page-hero-grid"><div><p class="eyebrow">TALLER DE LECTURA · DOS CUADERNOS</p><h1 class="page-title">Lee y hazlo<br><em>tuyo.</em></h1><p class="page-lead">${esc(notebooks.short)}</p><div id="kit" class="price"><strong>${esc(notebooks.price)}</strong><p>${esc(notebooks.priceNote)}</p></div>${checkoutBox("cuadernos",notebooks.price)}<a class="text-link" href="/laboratorio/">Probar una página gratis ↗</a></div><div class="notebook-display">${notebookBox()}</div></div>
+    <div class="page-hero-grid"><div><p class="eyebrow">TALLER DE LECTURA · DOS CUADERNOS</p><h1 class="page-title">Lee y hazlo<br><em>tuyo.</em></h1><p class="page-lead">Dos cuadernos PDF para imprimir o rellenar en pantalla con tus propios libros. 33 páginas en total. La Academia y LectorApp Premium se ofrecen aparte.</p><div id="kit" class="price"><strong>${esc(notebooks.price)}</strong><p>${esc(notebooks.priceNote)}</p></div>${checkoutBox("cuadernos",notebooks.price)}<a class="text-link" href="/laboratorio/">Probar una página gratis ↗</a></div><div class="notebook-display">${notebookBox()}</div></div>
   </section><section class="section-pad notebook-includes"><div class="section-heading"><h2>Dos cuadernos.<br><em>Tu propia forma de leer.</em></h2><p>Son 33 páginas de práctica entre los dos. Imprime en A5 o escribe en el PDF rellenable en A4.</p></div><div class="module-list">${notebooks.includes.map(([t,d],i)=>`<article class="module"><span class="module-num">0${i+1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></article>`).join('')}</div><div class="notebook-details">
       <h3>Prueba una página</h3>
       <p>Cierra el libro. Anota una idea que recuerdes sin mirar. Después busca la frase que la sostiene. ¿Qué habías añadido tú?</p>

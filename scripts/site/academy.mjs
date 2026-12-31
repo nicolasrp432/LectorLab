@@ -23,12 +23,13 @@ export function academy(){
     <section class="ac-hero"><div class="ac-wrap">
       <div><p class="ac-over">Academia de lectura &nbsp; / &nbsp; Ruta 01</p>
         <h1>Leer con<br><em>criterio.</em></h1>
-        <p>Trae un libro. Pon el reloj, lee con una pregunta y prueba una idea en 7 días.</p>
-        <div class="ac-actions"><a class="ac-btn" href="/academia/aula/#formacion">Mis clases →</a><a href="/academia/aula/#espacio">Libro y reloj</a><a href="/tienda/despues-de-leer/#semana">Ver el pack · ${kit.price}</a><a href="#acceso">Mi pedido</a></div>
+        <p>Lee con una pregunta y prueba una idea en 7 días. Empieza gratis con un caso de un minuto.</p>
+        <div class="ac-actions"><a class="ac-btn" href="#practica">Probar gratis ↓</a><a href="/academia/aula/#espacio">Entrar al aula →</a><a href="/tienda/despues-de-leer/">Ver pack · ${kit.price}</a>
+        </div><div class="acMember"><a href="/academia/aula/#formacion">Mis clases</a><a href="/academia/aula/#pasaporte">Pasaporte</a><a href="/academia/aula/#club">Club de Peter</a><a href="#acceso">Mi pedido</a></div>
       </div>
       <img src="/assets/peter-reading-cutout.webp" alt="Peter leyendo un libro" width="370" height="463" fetchpriority="high">
     </div></section>
-    <nav class="ac-wrap ac-stats" aria-label="Recorrido"><a href="#modulos">7 módulos</a><a href="#modulos">21 sesiones</a><a href="#cuadernos">Fichas prácticas</a><a href="#control">Día 28 · Control</a></nav>
+    <nav class="ac-wrap ac-stats" aria-label="Recorrido"><a href="#modulos">7 módulos</a><a href="#modulos">21 prácticas</a><a href="#cuadernos">Fichas prácticas</a><a href="#control">Día 28 · Control</a></nav>
     <section class="ac-wrap ac-split" id="practica">
       <div><p class="ac-over">Un minuto con Peter</p><h2>¿Llegas <em>a tiempo?</em></h2></div>
       <div class="ac-case"><p>La puerta del taller cierra a las 19.00. Para recoger un pase nuevo tienes que llegar antes de las 18.30. Son las 18.40 y es tu primera visita. ¿Puedes conseguir un pase hoy?</p>
@@ -55,7 +56,7 @@ export function academy(){
         <p>Si ya compraste el libro, abre el enlace privado de tu correo en este navegador y vuelve aquí. <a href="https://lectorapp.space/academia">Abrir LectorApp ↗</a></p>
       </div>
       <div id="kit" class="ac-case"><h3>Pack · ${esc(kit.price)}</h3>
-        <p>Libro digital, cuaderno y 36 tarjetas. Tienes 30 días de Academia escrita desde la compra, con biblioteca, reloj, retos y Club. Los 30 días de LectorApp Premium empiezan al activarlos. Pago único.</p>
+        <p>Libro digital, cuaderno y 36 tarjetas. Tienes 30 días de Academia escrita desde la compra, con biblioteca, reloj, pasaporte y Club. Los 30 días de LectorApp Premium empiezan al activarlos. Pago único.</p>
         ${checkoutBox('libro',kit.price)}
         <p>¿Quieres también las clases en vídeo? <a href="/tienda/curso-lectura-rapida/#ofertas">Compara las tres ofertas</a></p>
         <p><a href="/tienda/despues-de-leer/#kit">Consultar el pack y sus condiciones ↗</a></p>

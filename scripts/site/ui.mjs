@@ -279,7 +279,7 @@ export function ownProduct(item) {
     <div class="own-copy">
       <p class="eyebrow">${isCourse ? "CURSO EN VÍDEO · " + course.modules.length + " MÓDULOS" : "DOS CUADERNOS · A5 Y A4"}</p>
       <h3>${isCourse ? 'Leer con <em>criterio</em>' : 'Lee y hazlo <em>tuyo</em>'}</h3>
-      <p>${isCourse ? 'Primero, el hábito de abrir el libro. Después, 21 clases con Peter para usar lo que lees.' : 'Una pregunta para antes de leer y una prueba para después. El segundo cuaderno te ayuda a retomar el hábito.'}</p>
+      <p>${isCourse ? '23 vídeos con Peter. Una apertura, 21 clases prácticas y un control el día 28.' : 'Una pregunta para antes de leer y una prueba para después. El segundo cuaderno te ayuda a retomar el hábito.'}</p>
       <div class="own-price"><strong>${esc(item.price)}</strong><span>${isCourse ? courseOpen ? 'Curso y Academia<br>Pago único' : 'Curso y Academia<br>Venta aún no abierta' : 'Pack digital<br>Pago único'}</span></div>
       ${isCourse ? `<a class="text-link" href="${productUrl(item)}">Descubre el temario ↗</a>` :
         `<a class="btn btn-small" data-buy="cuadernos" href="${productUrl(item)}#kit">Comprar · ${esc(item.price)} ↗</a>`}

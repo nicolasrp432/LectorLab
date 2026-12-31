@@ -1786,3 +1786,6 @@ html[data-motion="off"] .spine:hover {
     width: 240px;
   }
 }
+
+.offer-hint{display:none}
+@media(max-width:760px){.course-offers .offer-hint{display:block;font:560 14px/1.5 var(--sans);margin-bottom:8px}.shop-catalog .filter-group .filter-btn{min-height:44px}}

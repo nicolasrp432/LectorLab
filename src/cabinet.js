@@ -109,7 +109,7 @@ function apply(updateUrl=true) {
   filters.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filterType===type)));
   let visible=0;
   cards.forEach(({el,content,container})=>{
-    const match=(type==='all'||el.dataset.type===type) &&
+    const match=(type==='all'||(type==='kit'?el.classList.contains('product-card--kit'):el.dataset.type===type)) &&
       (skill==='all'||el.dataset.skills.split(' ').includes(skill)) && keys.every(k=>content.includes(k));
     container.hidden=!match;
     if(match) visible++;

@@ -43,9 +43,9 @@ function peterClub(api,notebook=()=>({}),visitClub=()=>{}){
  };
  const icon=(k,n=18)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
  const topics={idea:'Idea',question:'Pregunta',applied:'Lo probé'};
- const filters={all:'Todo',idea:'Ideas',question:'Preguntas',applied:'Lo probé',mine:'Mías'};
+ const filters={all:'Todo',milestone:'Logros',idea:'Ideas',question:'Preguntas',applied:'Lo probé',mine:'Mías'};
  const reasons={spam:'Publicidad o spam',abuse:'Acoso o insultos',privacy:'Información privada',other:'Otro motivo'};
- const errors={source:'La ficha o la sesión aún no coincide con la copia sincronizada. Espera a que se guarde o quita el libro desde Editar.',invalid:'Revisa los campos antes de enviar.',slow:'Has enviado varios mensajes. Espera un minuto.',gone:'La conversación ya no está disponible. Actualiza el club.',suspended:'Tu participación está en pausa.',duplicate:'Ya recibimos este mensaje. Actualiza el club.',conflict:'Hay cambios recientes. Inténtalo otra vez.',capacity:'El club ha alcanzado su capacidad. Avisa al equipo.',inactive:'Abre el club desde la Academia con tu cuenta activa.',forbidden:'Esta acción requiere permisos de moderación.'};
+ const errors={evidence:'El logro ha cambiado o aún no se ha sincronizado. Abre de nuevo el pasaporte y revisa la tarjeta.',already:'Este logro ya está en el Club. Puedes verlo en Mías.',expired:'El enlace ha caducado o se ha desactivado. Pide otra invitación.',self:'Es tu propio enlace. Compártelo con otra persona.',joined:'Esta cuenta ya aceptó una invitación.',source:'La ficha o la sesión aún no coincide con la copia sincronizada. Espera a que se guarde o quita el libro desde Editar.',invalid:'Revisa los campos antes de enviar.',slow:'Has enviado varios mensajes. Espera un minuto.',gone:'La conversación ya no está disponible. Actualiza el club.',suspended:'Tu participación está en pausa.',duplicate:'Ya recibimos este mensaje. Actualiza el club.',conflict:'Hay cambios recientes. Inténtalo otra vez.',capacity:'El club ha alcanzado su capacidad. Avisa al equipo.',inactive:'Abre el club desde la Academia con tu cuenta activa.',forbidden:'Esta acción requiere permisos de moderación.'};
  let state=null,filter='all',thread='',offset=0,busy=false,failed='',draft={topic:'idea',body:'',book:''};
  const drafts=new Map();
  const dialog=document.createElement('dialog');dialog.id='cpDialog';dialog.setAttribute('aria-labelledby','cpHeading');document.body.append(dialog);
@@ -77,9 +77,9 @@ function peterClub(api,notebook=()=>({}),visitClub=()=>{}){
   const reply=!!x.parent,open=thread===x.id;
   const vote=(act,ic,label)=>btn(act,icon(ic)+(reply?'':'<span>'+label+'</span>')+(x[act]?' '+x[act]:''),'cpVote',x.id,'aria-label="'+label+' · '+x[act]+'" aria-pressed="'+(x.vote===act)+'"');
   return `<div class="${reply?'cpReply':'cpPost cpCard'}">
-   <div class="cpFlex">${person(x.author,when(x.at))}${reply?'':`<span class="cpTopic ${x.topic}">${topics[x.topic]}</span>`}${circle('options','more','Opciones del mensaje',x.id)}</div>
+   <div class="cpFlex">${person(x.author,when(x.at))}${reply?'':`<span class="cpTopic ${x.topic}">${x.badge?'Logro':topics[x.topic]}</span>`}${circle('options','more','Opciones del mensaje',x.id)}</div>
    ${x.book?btn('book',bookCard(x)+icon('next',16),'cpBookButton',x.id)+(x.fromSession?'<span class="cpOrigin">Desde el entrenador</span>':'')+localSession(x):''}
-   <p class="cpBody">${esc(x.body)}</p>
+   ${x.badge?badgeView(x.badge):`<p class="cpBody">${esc(x.body)}</p>`}
    <div class="cpActions">${vote('inspire','heart','Me inspira')+vote('try','check','Lo probaré')}
    ${reply?'':btn('thread',icon('chat')+(x.total||'<span>Comentar</span>'),'cpChat',x.id,'aria-expanded="'+open+'" aria-label="Comentarios · '+x.total+'"')}</div>
    ${!open||reply?'':`<div class="cpThread">${x.replies.map(row).join('')}${state.blocked?'':`<form id="cpReply"><textarea name="body" aria-label="Comentario" placeholder="Escribe un comentario…" rows="2" required maxlength="600">${esc(drafts.get(x.id)||'')}</textarea><button aria-label="Enviar comentario" class="cpPrimary">${icon('send')}</button></form>`}</div>`}
@@ -91,6 +91,7 @@ function peterClub(api,notebook=()=>({}),visitClub=()=>{}){
   const empty=bookFilter&&filter==='all'?`<div class="cpCard cpFirst"><span class="eyeline">Abre la conversación</span><h2>¿Qué te llevas de este libro?</h2><p>Aún no hay mensajes sobre este título.</p></div>`:filter==='all'&&!offset?`<div class="cpCard cpFirst"><span class="eyeline">Para romper el hielo</span><h2>¿Qué idea de un libro has llevado a tu vida?</h2><p>Cuenta qué probaste y qué pasó, aunque haya salido distinto de lo que esperabas.</p>${s.blocked?'':btn('prompt','Contar mi experiencia '+icon('next'),'cpSoft')}</div>`:`<div class="cpCard">Todavía no hay publicaciones aquí. ${btn('filter','Ver todo','cpSoft','all')}</div>`;
   return `<div class="cpGrid"><div class="cpMain">${filteredBook()}
    ${s.blocked?'<p class="cpCard">Tu participación está en pausa. Puedes seguir leyendo.</p>':btn('new',avatar(s.me)+'<span>'+composerLabel()+'</span><b>'+icon('pen')+'<span>Escribir</span></b>','cpComposer cpCard')}
+   <div class="cpLinks">${btn('passport',icon('flag')+' Mi pasaporte','cpSoft')}${s.blocked?'':btn('invite',icon('send')+' Invitar a leer','cpSoft')}</div>
    <div class="cpTools"><div>${Object.entries(filters).map(([k,v])=>btn('filter',v,'',k,'aria-pressed="'+(filter===k)+'"')).join('')}</div>${circle('refresh','refresh','Actualizar publicaciones')}</div>
    <div id="cpFeed">${s.posts.length?s.posts.map(row).join(''):empty}</div>
    <div class="cpPages">${offset?btn('prev','Anterior','cpSoft'):''}${s.more?btn('next','Siguiente','cpSoft'):''}</div>
@@ -178,6 +179,41 @@ function peterClub(api,notebook=()=>({}),visitClub=()=>{}){
  function postIdentity(){
   return `<div class="cpBy">${avatar(state.me)}<div><b>${esc(state.me.name)}</b><span>Visible para los miembros del club</span></div></div>`
  }
+ let award=null,code='';
+ function badgeView(b){
+  const month=new Date(b.month+'-01T12:00:00').toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+  return `<div class="cpBadge"><span>Pasaporte · ${esc(month)}</span><strong>${esc(b.name)}</strong><p>${esc(b.line)}</p>${b.count?'<b>'+esc(b.count)+(b.count===1?' aplicación registrada':' aplicaciones registradas')+'</b>':''}</div>`
+ }
+ function showAward(){
+  if(state.blocked)return modal('Club de Peter','<p>Tu participación está en pausa.</p>');
+  modal('Tu logro en el Club',`${postIdentity()}${badgeView(award.expected)}
+   <p class="cpPrivate">${icon('lock')}Se verán tu perfil y esta tarjeta. Tus libros y apuntes siguen siendo privados.</p>
+   <div class="cpFlex cpFooter">${btn('close','Cancelar','cpSoft')}${btn('publishAward','Publicar en el Club','cpPrimary')}</div>`)
+ }
+ async function reviewAward(input){
+  if(busy)return;
+  award=input;
+  modal('Club de Peter','<p>Comprobando tu progreso…</p>');
+  try{await window.flushPractice?.()}catch{return notice('Hay cambios sin sincronizar. Espera a que se guarden y vuelve a intentarlo.')}
+  if(dialog.open)request({},'award')
+ }
+ function invite(){
+  const {accepted,key,until}=state.invitation||{};
+  if(state.blocked)return;
+  const url='https://lectorlab.space/invita/#'+key;
+  modal('Invitar a leer',`<p>Invita a un amigo a probar un reto de un minuto. Puede hacerlo sin registro y elegir si te envía su respuesta.</p>
+   <div class="cpBadge"><span>Club de Peter</span><strong>${accepted||0} ${accepted===1?'invitación aceptada':'invitaciones aceptadas'}</strong>
+    <p>Solo cuenta quien acepta en la Academia. La invitación no incluye acceso de pago.</p></div>
+   ${key?`<textarea id="cpInvitation" readonly rows="5" aria-label="Tu invitación">¿Leemos juntos? Prueba este reto de un minuto y cuéntame qué pregunta harías tú. ${url}</textarea>
+    <div class="cpLinks">${btn('copyInvite','Copiar invitación','cpPrimary')}${navigator.share?btn('sendInvite','Compartir','cpSoft'):''}</div>
+    <p>Válido hasta el ${new Date(until).toLocaleDateString('es-ES')} · ${btn('disableInvite','Desactivar enlace','cpSoft')}</p>`:
+    btn('issue','Crear mi enlace de 30 días','cpPrimary')}`)
+ }
+ function welcome(key){
+  code=key;
+  modal('Leer en compañía',`<p>¿Aceptas la invitación al Club de Peter? Se sumará una aceptación al contador de quien te invitó. Tu nombre y tus lecturas no se comparten al aceptar.</p>
+  <p>Solo puedes aceptar una invitación por cuenta.</p><div class="cpLinks">${btn('close','Ahora no','cpSoft')}${btn('accept','Aceptar invitación','cpPrimary')}</div>`)
+ }
  function compose(){
   if(state.blocked)return modal('Club de Peter','<p>Tu participación está en pausa.</p>');
   const shelf=books();
@@ -233,7 +269,7 @@ function peterClub(api,notebook=()=>({}),visitClub=()=>{}){
   const form=dialog.open?dialog.querySelector('form'):root()?.querySelector('#cpReply');
   const controls=[...(form?.elements||[])];
   if(after==='posted'){
-   const publish=dialog.querySelector('[data-cp=publish]');
+   const publish=dialog.querySelector('[data-cp=publish],[data-cp=publishAward]');
    if(publish){publish.textContent='Publicando…';controls.push(publish)}
   }
   controls.forEach(c=>c.disabled=true);
@@ -246,9 +282,12 @@ function peterClub(api,notebook=()=>({}),visitClub=()=>{}){
    state=result;failed='';
    bookFilter=payload.bookFilter;authorFilter=payload.authorFilter;
    filter=payload.filter;offset=payload.offset;thread=payload.thread;
-   if(payload.op==='post'){bank.delete(draftKey);draftKey=null;draft={topic:'idea',body:'',book:''};preview=null}
+   if(payload.op==='post'&&payload.topic!=='milestone'){bank.delete(draftKey);draftKey=null;draft={topic:'idea',body:'',book:''};preview=null}
    if(payload.op==='comment')drafts.delete(payload.id);
-   if(after==='compose'&&dialog.open)compose();
+   if(after==='award'&&dialog.open)showAward();
+   else if(after==='invitation'&&dialog.open)invite();
+   else if(after==='accepted'&&dialog.open)modal('Invitación aceptada',`<p>Ya puedes compartir tu primer logro o sumarte a una sesión de lectura.</p><div class="cpLinks">${btn('passport','Mi pasaporte','cpSoft')}${btn('wall','Ver el Club','cpPrimary')}</div>`);
+   else if(after==='compose'&&dialog.open)compose();
    else if(after==='posted'&&!root()&&dialog.open)done();
    else if((after==='openQueue'&&root()&&state.mod)||(after==='queue'&&dialog.open&&state.mod))queue();
    else if(dialog.open)dialog.close();
@@ -267,6 +306,7 @@ function peterClub(api,notebook=()=>({}),visitClub=()=>{}){
   }catch(e){
    failed=errors[e.message]||'No se pudo actualizar el club. Revisa la conexión e inténtalo de nuevo.';
    if(after==='compose'&&dialog.open)modal('Club de Peter','<p>'+failed+'</p>'+btn('retry','Reintentar','cpPrimary'));
+   else if(dialog.open)notice(failed);
    else if(!state&&root())paint();else notice(failed)
   }finally{
    controls.forEach(c=>{c.disabled=false;if(c.dataset?.cp==='publish')c.innerHTML='Publicar en el Club '+icon('send')});busy=false;root()?.removeAttribute('aria-busy')
@@ -303,11 +343,26 @@ function peterClub(api,notebook=()=>({}),visitClub=()=>{}){
   if(f.id==='cpReply')return request({op:'comment',id:thread,body:values.body},'comment');
   draft.body=values.body;draft.topic=values.topic;if(values.book!==undefined)draft.book=values.book;review()
  });
- document.addEventListener('click',e=>{
+ document.addEventListener('click',async e=>{
   const b=e.target.closest('button[data-cp]');if(!b)return;
   const {cp:a,cid:id}=b.dataset;
   if(a==='close')return dialog.close();
   if(busy)return;
+  if(a==='passport'){dialog.close();return window.passportDesk?.open()}
+  if(a==='invite')return invite();
+  if(a==='issue')return request({op:'issue'},'invitation');
+  if(a==='disableInvite')return modal('¿Desactivar este enlace?',`<p>La práctica seguirá siendo gratuita. El enlace dejará de contar nuevas aceptaciones.</p><div class="cpLinks">${btn('invite','Volver','cpSoft')}${btn('revoke','Desactivar','cpDanger',state.invitation.key)}</div>`);
+  if(a==='revoke')return request({op:'revoke',code:id},'invitation');
+  if(a==='accept')return request({op:'accept',code},'accepted');
+  if(a==='copyInvite'||a==='sendInvite'){
+   const t=dialog.querySelector('#cpInvitation');
+   try{
+    if(a==='sendInvite')await navigator.share({text:t.value});
+    else{await navigator.clipboard.writeText(t.value);notice('Invitación copiada.')}
+   }catch(err){if(err.name!=='AbortError'){t.focus();t.select();notice('Copia el texto seleccionado para enviar la invitación.')}}
+   return
+  }
+  if(a==='publishAward'&&award)return request({op:'post',topic:'milestone',award,filter:'all',offset:0,thread:'',bookFilter:'',authorFilter:''},'posted');
   if(a==='shelf')return fromBook(id);
   if(a==='share')return begin(id,b.dataset.refSource);
   if(a==='book'||a==='clearBook'){
@@ -356,7 +411,7 @@ function peterClub(api,notebook=()=>({}),visitClub=()=>{}){
   if(a==='confirmSuspend')return modal('¿Suspender participación?','<p>Podrá leer y denunciar, pero no publicar, comentar ni reaccionar.</p>'+btn('suspend','Suspender','cpDanger',id));
   if(['hide','dismiss','restore','delete','allow','suspend'].includes(a))return request({op:a,id},a==='delete'?'':'queue')
  });
- return {share,bookLink,render(){
+ return {share,bookLink,welcome,reviewAward,get busy(){return busy},render(){
   if(!busy&&!dialog.open)queueMicrotask(()=>request());
   return `<div id="cpRoom">${header()}${typeof window!=='undefined'&&window.sharedDesk?window.sharedDesk.link():''}<div role="status"></div><div class="cpContent">${feed()}</div></div>`
  }}

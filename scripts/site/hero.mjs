@@ -78,7 +78,7 @@ export function coverScene(){
     <div class="chapter-copy">
       <div class="hero-prelude">${star} Lectura activa</div>
       <h1 id="hero-title"><span>Que se note</span> <em>lo que lees.</em></h1>
-      <p class="chapter-lead">Con el pack <i>Después de leer</i>, elige una idea y pruébala en 7 días. Libro, Academia de Lectura y 30 días de LectorApp Premium.</p>
+      <p class="chapter-lead">Pon una idea a prueba en 7 días con <i>Después de leer</i>. Libro digital, 30 días de Academia escrita y 30 días de LectorApp Premium.</p>
       <div class="return-card" hidden>
         <a class="return-main">
           <span class="return-cover" aria-hidden="true"></span>
@@ -89,7 +89,7 @@ export function coverScene(){
         </a>
       </div>
       <div class="hero-actions">
-        <a class="btn" data-buy="libro" href="${product}#kit" id="hero-cta">Comprar pack · ${kit.price} ${arrow}</a>
+        <a class="btn" data-buy="libro" href="${product}#kit" id="hero-cta">Comprar pack · · ${kit.price} ${arrow}</a>
         <a class="dusk-sample" data-browse href="${product}#adelanto">${bookIcon} Ver muestra</a>
       </div>
       <button type="button" class="ll-saved" hidden>Ver mi sello del faro</button>
