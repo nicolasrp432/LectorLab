@@ -1,6 +1,6 @@
 // Playback starts only on demand. No audio is uploaded to the Academy or sent to its tutor.
 function readingFocus(scope=document){
- let song,field,recognizer,consented=false,asked=false;
+ let song,field,recognizer;
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
  const svg=path=>`<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
  const note=svg('M9 17V5l12-2v12M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0');
@@ -233,140 +233,80 @@ function readingFocus(scope=document){
   if(e.target.closest('[data-mix]'))return openMix();
   if(e.target.closest('[data-mix-close]'))panel.close()
  });
+ // The sheet is a separate draft. The note, the selection and auto-save remain
+ // untouched until the reader accepts the completed transcript.
  const bar=document.createElement('div');bar.className='voiceBar';
  bar.innerHTML=`<button type="button">${mic}<span>Dictar</span></button><span aria-live="polite"></span>`;
  const btn=bar.querySelector('button'),status=bar.lastElementChild;
- const local=window.LectorVoice?.supportsLocalVoice();
- if(local && location.hash!=='#foco')window.LectorVoice.scheduleVoice();
- let localConsent=local&&window.LectorVoice.usedVoice(),preferLocal=!!local,mode;
- if(local&&Speech){
-  mode=document.createElement('button');mode.type='button';
-  mode.textContent='Local';mode.setAttribute('aria-label','Método de dictado. Cambiar al navegador');
-  mode.onclick=()=>{
-   if(recognizer)return;
-   preferLocal=!preferLocal;asked=false;
-   mode.textContent=preferLocal?'Local':'Navegador';
-   mode.setAttribute('aria-label','Método de dictado. Cambiar a '+(preferLocal?'navegador':'local'));
-   show(preferLocal?'El audio se procesa aquí.':'El navegador puede enviar audio a su servicio de voz.');
-  };
-  bar.insertBefore(mode,status)
+ const voice=window.LectorVoice,local=voice?.supportsLocalVoice();
+ if(local && location.hash!=='#foco')voice.scheduleVoice();
+ function remove(){
+  recognizer?.close();recognizer=null;field=null;bar.remove()
  }
- const discard=local?document.createElement('button'):null;
- if(discard){
-  discard.type='button';discard.textContent='Cancelar';discard.hidden=true;
-  discard.onclick=()=>{abort();show('Dictado cancelado.')};
-  bar.insertBefore(discard,status)
- }
- function show(message=''){
-  btn.disabled=false;
-  if(discard)discard.hidden=!recognizer||!preferLocal||!recognizer.live?.();
-  if(mode)mode.hidden=!!recognizer;
-  if(mode)mode.disabled=!!recognizer;
-  btn.setAttribute('aria-pressed',String(!!recognizer));
-  btn.querySelector('span').textContent=recognizer?'Detener':'Dictar';
-  status.textContent=message
- }
- function abort(){
-  const sr=recognizer;recognizer=null;asked=false;
-  try{sr?.abort()}catch{}
-  show()
- }
- function remove(){abort();field=null;bar.remove()}
  function attach(target){
-  if(!target||target===field||(scope!==document&&!scope.contains(target))||!target.matches('textarea:not([disabled]):not([readonly])'))return;
+  if(!target||target===field||recognizer||(scope!==document&&!scope.contains(target))||
+     !target.matches('textarea:not([disabled]):not([readonly])')||target.closest('.llVoice2'))return;
   remove();
-  if(local&&preferLocal)window.LectorVoice.scheduleVoice();
+  if(local)voice.scheduleVoice();
   field=target;
+  status.textContent='';
   (field.closest('label')||field).after(bar)
  }
- document.addEventListener('focusin',e=>{
-  if(bar.contains(e.target)||e.target===field||(scope!==document&&!scope.contains(e.target)))return;
-  if(!e.target.matches('textarea:not([disabled]):not([readonly])')){
-   if(field)abort();
-   return
-  }
-  attach(e.target)
- });
+ document.addEventListener('focusin',e=>{if(!recognizer)attach(e.target)});
  document.addEventListener('close',e=>{if(field&&e.target.contains(field))remove()},true);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)abort()});
- window.addEventListener('pagehide',()=>{pause(false,true);remove()});
- btn.onclick=()=>{
-  if(recognizer){try{recognizer.stop();if(recognizer&&!preferLocal)show('Terminando…')}catch{abort()}return}
-  if(!field||!field.isConnected||field.readOnly||field.disabled)return remove();
-  if(preferLocal){
-   field.blur?.();
-   if(!localConsent&&!asked){
-    asked=true;
-    show('Tu voz se procesa aquí. Hasta 90 s por toma. Toca Activar para empezar.');
-    btn.querySelector('span').textContent='Activar';
-    return
-   }
-   asked=false;localConsent=true;pause(false,true);
-   const target=field;
-   const session=window.LectorVoice.localVoice((phase,text,message)=>{
-    if(recognizer!==control)return;
-    if(!target.isConnected||target!==field||target.readOnly||target.disabled)return remove();
-    if(phase!=='idle'){
-     running=phase==='listening';
-     show(phase==='listening'&&text?message+' · '+text.slice(-110):message);
-     if(phase==='stopping')btn.disabled=true;
-     if(phase==='starting')btn.querySelector('span').textContent='Cancelar';
-     return
-    }
-    recognizer=null;
-    if(!text)return show(message);
-    const a=target.selectionStart,b=target.selectionEnd;
-    const phrase=(a&&!/\s/.test(target.value[a-1])?' ':'')+text+
-     (b<target.value.length&&/[^\s,.!?;:]/.test(target.value[b])?' ':'');
-    if(target.maxLength>=0&&target.value.length+phrase.length-b+a>target.maxLength){
-     show('No cabe en el campo. Copia la parte que quieras conservar.');
-     const copy=document.createElement('textarea');
-     copy.value=text;copy.readOnly=true;copy.setAttribute('aria-label','Texto dictado');
-     status.append(copy);copy.select();return
-    }
-    target.setRangeText(phrase,a,b,'end');
-    target.dispatchEvent(new Event('input',{bubbles:true}));
-    show(message||'Revisa el texto.')
-   });
-   let running=false;
-   const control=recognizer={live:()=>running,abort:session.cancel,stop:()=>{if(running)session.stop();else abort()}};
-   void session.start();
-   return
+ window.addEventListener('pagehide',()=>pause(false,true));
+ function browser(update){
+  const sr=new Speech();
+  let active=true,transcript='',timer,phase='starting';
+  function cancel(){
+   active=false;clearTimeout(timer);
+   sr.onstart=sr.onend=sr.onresult=sr.onerror=null;
+   try{sr.abort()}catch{}
   }
-  if(!Speech)return show('Usa el micrófono del teclado. Este navegador no admite el dictado directo.');
-  if(!consented&&!asked){
-   asked=true;
-   show('Tu navegador puede enviar el audio a su servicio de voz. LectorLab solo recibe el texto. Pulsa Activar para empezar.');
-   btn.querySelector('span').textContent='Activar';
-   return
+  function finish(msg){
+   if(!active)return;
+   cancel();
+   update('idle',transcript,msg||(transcript?'':'No se detectó voz.'))
   }
-  asked=false;consented=true;pause(false,true);
-  const target=field;
-  try{
-   const sr=recognizer=new Speech();sr.lang='es-ES';sr.interimResults=true;sr.continuous=false;
-   let text='',finalIndex=0;
-   const complete=message=>{if(recognizer===sr){recognizer=null;show(message)}};
+  return {cancel,start(){
+   sr.lang='es-ES';sr.interimResults=true;sr.continuous=true;
+   update(phase,'');
+   sr.onstart=()=>{clearTimeout(timer);phase='listening';update(phase,transcript)};
    sr.onresult=e=>{
-    if(recognizer!==sr||!target.isConnected||target!==field||target.readOnly||target.disabled)return;
-    for(let i=Math.max(e.resultIndex,finalIndex);i<e.results.length;i++){
-     const line=e.results[i][0].transcript.trim();
-     if(!e.results[i].isFinal){status.textContent=line;continue}
-     finalIndex=i+1;
-     const a=target.selectionStart,b=target.selectionEnd;
-     const remaining=target.maxLength<0?Infinity:target.maxLength-target.value.length+b-a;
-     const phrase=(a&&!/\s/.test(target.value[a-1])?' ':'')+line+(b<target.value.length&&/\w/.test(target.value[b])?' ':'');
-     text=phrase.length>remaining?'Límite de caracteres alcanzado.':'Revisa el texto.';
-     if(remaining>0&&line){
-      target.setRangeText(phrase.slice(0,remaining),a,b,'end');
-      target.dispatchEvent(new Event('input',{bubbles:true}))
-     }
-     status.textContent=text
-    }
+    transcript=Array.from(e.results,r=>r[0].transcript.trim()).filter(Boolean).join(' ')||transcript;
+    update(phase,transcript)
    };
-   sr.onerror=e=>complete(['not-allowed','service-not-allowed'].includes(e.error)?'Permite el micrófono o usa el dictado del teclado.':'No se pudo escuchar. Prueba otra vez o dicta con el teclado.');
-   sr.onend=()=>complete(text||'No se detectó voz.');
-   sr.start();show('Escuchando…')
-  }catch{recognizer=null;show('Usa el dictado del teclado en este dispositivo.')}
+   sr.onerror=()=>finish('Comprueba el permiso de micrófono y vuelve a intentarlo.');
+   sr.onend=()=>finish();
+   timer=setTimeout(()=>finish('No se pudo iniciar el micrófono.'),30000);
+   sr.start()
+  },stop(){
+   phase='stopping';update(phase,transcript);
+   timer=setTimeout(()=>finish('Revisa las últimas palabras.'),6000);
+   try{sr.stop()}catch{finish()}
+  }}
+ }
+ btn.onclick=()=>{
+  if(recognizer)return;
+  if(!field||!field.isConnected||field.readOnly||field.disabled)return remove();
+  if(!voice?.openVoiceSheet||(!Speech&&!local)){
+   status.textContent='Toca el campo y usa el micrófono del teclado.';return
+  }
+  const target=field,initial=target.value,a=target.selectionStart,b=target.selectionEnd;
+  const phrase=text=>(a&&!/\s/.test(initial[a-1])&&!/^[,.;:!?]/.test(text)?' ':'')+text+
+   (b<initial.length&&/[^\s,.!?;:]/.test(initial[b])?' ':'');
+  const excess=text=>target.maxLength<0?0:initial.length+phrase(text.trim()).length-b+a-target.maxLength;
+  pause(false,true);
+  recognizer=voice.openVoiceSheet({
+   browser:Speech?browser:undefined,excess,
+   accept(text){
+    if(!target.isConnected||target!==field||target.readOnly||target.disabled||initial!==target.value||excess(text)>0)return false;
+    target.setRangeText(phrase(text),a,b,'end');
+    target.dispatchEvent(new Event('input',{bubbles:true}));
+    return true
+   },
+   onClose(){recognizer=null}
+  })
  };
  return {attach,musicButton,pause,prime,detent,bell,resume,page(which){remove();if(which!=='coach'){if(panel?.open)panel.close();pause()}}}
 }
