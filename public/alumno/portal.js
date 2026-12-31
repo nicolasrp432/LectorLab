@@ -84,6 +84,8 @@
    };
    await inject(null,info.script);
    if(typeof window.go!=='function')throw Error('edition');
+   // A missing dictation helper must not block access to the classroom.
+   await inject('local-voice').catch(()=>{});
    for(const name of ['sync','transfer','retention','habit-core','habits','routine','coach','library','player','path','studio','club','focus','circle','weekly','passport','duo','aula'])await inject(name)
    if(web){
     const watch=setInterval(()=>{

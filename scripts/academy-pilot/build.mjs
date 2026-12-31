@@ -27,9 +27,10 @@ for(const [src,file] of [
  ['scripts/academy-pilot/identity.js','lib/identity.js'],
  ['scripts/academy-pilot/portal.js','lib/portal.js'],
  ['scripts/academy-pilot/account.js','account.js'],
+ ['scripts/prepare-voice.mjs','prepare-voice.mjs'],
  ['scripts/academy-pilot/compile.mjs','compile.mjs'],
  ['worker/student.js','lib/student.js'],
- ...['alumno','assets/lectura','assets/club/peter.webp','assets/mark.svg','assets/peter-reading-cutout.webp','assets/planos/lago.webp','fonts/SpaceGrotesk.ttf','fonts/SpaceGrotesk-OFL.txt','fonts/Fraunces-OFL.txt','fonts/fraunces-latin-full-normal.woff2'].map(n=>['public/'+n,'public/'+n])
+ ...['voz','alumno','assets/lectura','assets/club/peter.webp','assets/mark.svg','assets/peter-reading-cutout.webp','assets/planos/lago.webp','fonts/SpaceGrotesk.ttf','fonts/SpaceGrotesk-OFL.txt','fonts/Fraunces-OFL.txt','fonts/fraunces-latin-full-normal.woff2'].map(n=>['public/'+n,'public/'+n])
 ]){
  const path=resolve(dest,file);
  await mkdir(dirname(path),{recursive:true});
@@ -47,4 +48,4 @@ await writeFile(resolve(dest,'lib/proof.js'),parts.join('\n')+'\nexport {transfo
 // The account card and the private classroom must agree on goals, dates and streaks.
 await writeFile(resolve(dest,'lib/habit-core.js'),(await readFile('public/alumno/habit-core.js','utf8'))+'\nexport {habitModel,habitDate};\n');
 await writeFile(resolve(dest,'lib/book.js'),'export const edition='+JSON.stringify(edition)+';');
-await writeFile(resolve(dest,'package.json'),JSON.stringify({name:'lectorlab-piloto',private:true,type:'module',scripts:{build:'node compile.mjs'},dependencies:{'web-push':'3.6.7','@vercel/blob':'latest','@supabase/supabase-js':'2.105.4','esbuild':'0.25.12'}}));
+await writeFile(resolve(dest,'package.json'),JSON.stringify({name:'lectorlab-piloto',private:true,type:'module',scripts:{build:'node compile.mjs && node prepare-voice.mjs'},dependencies:{'web-push':'3.6.7','@vercel/blob':'latest','@supabase/supabase-js':'2.105.4','esbuild':'0.25.12'}}));
