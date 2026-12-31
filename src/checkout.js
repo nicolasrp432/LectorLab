@@ -19,6 +19,9 @@ async function openStripe(base, payload, testing = false) {
   const url = new URL(result.url);
   if (testing ? url.origin!=='https://buy.stripe.com' || !url.pathname.startsWith('/test_') :
       url.origin!=='https://checkout.stripe.com') throw Error('redirect');
+  if(!testing && payload.mode==='live' && result.conversion){
+    document.dispatchEvent(new CustomEvent('ll:checkout',{detail:result.conversion}));
+  }
   location.assign(url.href);
   leaving = true;
 }
@@ -169,6 +172,9 @@ function setupCheckout() {
         }
       }
       const result = await api('estado');
+      if(!testing && !delivery && returned==='volver' && result.state==='paid' && result.paidMode==='live' && result.conversion){
+        document.dispatchEvent(new CustomEvent('ll:purchase',{detail:result.conversion}));
+      }
       mode = result.mode;
       if (document.body.dataset.page === 'academy' && !testing && result.academy !== undefined && result.paidMode !== 'live') {
         // A course order also opens this classroom.

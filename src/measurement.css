@@ -1,0 +1,19 @@
+.ll-choice:not([hidden]) {
+  display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+  position:fixed; z-index:9999; bottom:max(12px,env(safe-area-inset-bottom)); left:12px;
+  width:min(440px,calc(100vw - 24px)); max-height:75dvh; overflow:auto;
+  padding:18px; border-radius:18px; background:#fffaf0; color:#142821;
+  border:1px solid #14282133; box-shadow:0 6px 38px #09110f38;
+  font:500 14px/1.35 "Space Grotesk",sans-serif; text-align:left;
+}
+.ll-choice[hidden] {display:none!important}
+.ll-choice strong {font-size:17px; font-weight:700}
+.ll-choice p {color:inherit; font:inherit; margin:4px 0}
+.ll-choice summary,.ll-choice a,.ll-edit {cursor:pointer; color:inherit; text-decoration:underline; text-underline-offset:3px}
+.ll-choice summary {padding-top:4px}
+.ll-actions {display:flex; gap:10px; width:100%}
+.ll-actions button {cursor:pointer; flex:1; min-height:44px; border:0; border-radius:11px; background:#153d34; color:white; font:700 15px/1.2 "Space Grotesk",sans-serif}
+.ll-actions button:hover {background:#23594c}
+.ll-choice :focus-visible {outline:3px solid #c45100; outline-offset:2px}
+.ll-edit {border:0; background:none; font:inherit; padding:0 2px; min-height:44px}
+@media(max-width:480px){.ll-choice:not([hidden]){padding:14px;gap:8px;font-size:13px}}

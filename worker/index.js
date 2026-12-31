@@ -22,6 +22,10 @@ const headers = {'Cache-Control':'private, no-store', 'X-Content-Type-Options':'
 const json = (body,status=200,extra={}) => Response.json(body,{status,headers:{...headers,...extra}});
 const hex = data => Array.from(new Uint8Array(data), b=>b.toString(16).padStart(2,'0')).join('');
 const digest = async data => hex(await crypto.subtle.digest('SHA-256',data));
+// Public conversion reference only. Never return the private order key or checkout ID.
+const conversion = (id,offer) => digest(enc.encode('ll-conversion-v1:'+id)).then(eventID=>({
+  eventID, sku:offer.sku, value:offer.amount/100
+})).catch(()=>undefined);
 
 function configuration(env, kind) {
   const match = /^(?:rk|sk)_(test|live)_[A-Za-z0-9]{12,}$/.exec(env.STRIPE_SECRET_KEY || '');
@@ -238,7 +242,7 @@ async function create(req,env,cfg,id) {
   },cfg.offer.sku+'-'+cfg.price+'-'+attempt);
   if(!matches(s,cfg) || s.status!=='open' || !allowedURL(s.url))throw Error('checkout');
   // Only an HttpOnly cookie carries the checkout ID back to this site.
-  return json({url:s.url},200,{'Set-Cookie':cfg.cookie+'='+s.id+'; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax'});
+  return json({url:s.url,conversion:cfg.live ? await conversion(s.id,cfg.offer) : undefined},200,{'Set-Cookie':cfg.cookie+'='+s.id+'; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax'});
 }
 
 async function signed(raw,signature,secret) {
@@ -356,6 +360,7 @@ async function handle(req,env,path) {
     if(check.state==='paid'){
       result.paidMode=cfg.mode;
       if(cfg.live){
+        result.conversion=await conversion(id,check.offer);
         const {file,size,hash}=cfg.offer;
         if(file)result.archive={file,size,hash};
         if(!check.forever)result.expires=check.expires;

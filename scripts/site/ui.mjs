@@ -1,3 +1,5 @@
+import { packs } from '../../worker/packs.js';
+const products = Object.fromEntries(Object.entries(packs).map(([kind, {sku,amount}]) => [kind, {sku,value:amount/100}]));
 import { lightHint } from './daylight.mjs';
 import { navigation } from './navigation.mjs';
 /**
@@ -158,6 +160,8 @@ export function layout({ title, description, path, body, entry, active = "", pag
     <link rel="preload" href="/fonts/bricolage-grotesque-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
     ${lightHint(page)}
     ${extraHead}
+    ${["home","shop","kit","course","notebooks"].includes(page) ? `<script type="application/json" id="ll-products">${JSON.stringify(products)}</script>
+    <script type="module" src="/src/measurement.js"></script>` : ""}
     <script type="module" src="${entry}"></script>
   </head>
   <body data-page="${page}">

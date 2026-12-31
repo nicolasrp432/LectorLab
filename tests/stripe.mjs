@@ -658,9 +658,15 @@ test('new edition: require an informed checkout, reject a mismatched unit amount
   const old=await call('iniciar',{method:'POST',headers:{origin:site,cookie:'__Host-ll-live-attempt='+crypto.randomUUID(),'Content-Type':'application/json'},body:JSON.stringify({mode:'live'})});
   assert.equal(old.status,409);
   const headers={cookie};
-  assert.equal((await (await call('estado',{headers})).json()).premium,'12 meses');
+  const status=async ()=>(await (await call('estado',{headers})).json());
+  const paid=await status();
+  assert.equal(paid.premium,'12 meses');
+  assert.match(paid.conversion.eventID,/^[a-f0-9]{64}$/);
+  assert.deepEqual(paid.conversion,{sku:'despues-de-leer-anual',value:12,eventID:(await status()).conversion.eventID});
+  assert.ok(!cookie.includes(paid.conversion.eventID));
   assert.equal((await call('academia/clase/1.mp4',{headers})).status,403);
   s.line_items.data[0].price.unit_amount=990;
+  assert.equal((await status()).conversion,undefined);
   assert.equal((await call('descargar',{headers})).status,403);
 });
 test('canonical classroom serves a verified order on LectorLab; no private data for guests or refunded purchases',{skip:!process.env.PACK_DIR},async t=>{
