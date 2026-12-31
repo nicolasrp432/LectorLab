@@ -91,6 +91,7 @@ function peterClub(api,notebook=()=>({}),visitClub=()=>{}){
   const empty=bookFilter&&filter==='all'?`<div class="cpCard cpFirst"><span class="eyeline">Abre la conversación</span><h2>¿Qué te llevas de este libro?</h2><p>Aún no hay mensajes sobre este título.</p></div>`:filter==='all'&&!offset?`<div class="cpCard cpFirst"><span class="eyeline">Para romper el hielo</span><h2>¿Qué idea de un libro has llevado a tu vida?</h2><p>Cuenta qué probaste y qué pasó, aunque haya salido distinto de lo que esperabas.</p>${s.blocked?'':btn('prompt','Contar mi experiencia '+icon('next'),'cpSoft')}</div>`:`<div class="cpCard">Todavía no hay publicaciones aquí. ${btn('filter','Ver todo','cpSoft','all')}</div>`;
   return `<div class="cpGrid"><div class="cpMain">${filteredBook()}
    ${s.blocked?'<p class="cpCard">Tu participación está en pausa. Puedes seguir leyendo.</p>':btn('new',avatar(s.me)+'<span>'+composerLabel()+'</span><b>'+icon('pen')+'<span>Escribir</span></b>','cpComposer cpCard')}
+   ${globalThis.duoDesk?.banner(s.duo,s.blocked)||''}
    <div class="cpLinks">${btn('passport',icon('flag')+' Mi pasaporte','cpSoft')}${s.blocked?'':btn('invite',icon('send')+' Invitar a leer','cpSoft')}</div>
    <div class="cpTools"><div>${Object.entries(filters).map(([k,v])=>btn('filter',v,'',k,'aria-pressed="'+(filter===k)+'"')).join('')}</div>${circle('refresh','refresh','Actualizar publicaciones')}</div>
    <div id="cpFeed">${s.posts.length?s.posts.map(row).join(''):empty}</div>

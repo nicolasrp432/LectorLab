@@ -18,7 +18,7 @@ a:focus-visible{outline:2px solid #e1f3a5}
 <iframe title="Ruta, libros y reloj de lectura" allow="fullscreen; web-share; microphone https://lectorlab-aula-piloto.vercel.app" allowfullscreen></iframe>
 <noscript>Activa JavaScript para entrar al aula.</noscript>
 </main><script>
-const view=/^#(espacio|formacion|clase-(?:[0-9]|1\d|2[01]|28)|habitos|pasaporte|progreso|biblioteca|entrenador|club|salas)$/.test(location.hash)?location.hash:'#espacio';
+const view=/^#(espacio|formacion|clase-(?:[0-9]|1\d|2[01]|28)|habitos|pasaporte|duo(?:-[a-f0-9]{32})?|progreso|biblioteca|entrenador|club|salas)$/.test(location.hash)?location.hash:'#espacio';
 document.querySelector('nav a:last-child').href='https://lectorapp.space/aula?vista='+view.slice(1)+'&entrada=1';
 document.querySelector('iframe').src='https://lectorlab-aula-piloto.vercel.app/api/aula?action=web'+view;
 </script></body></html>

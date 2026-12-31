@@ -2,12 +2,25 @@ import './common.js';
 import './invite.css';
 
 const get=id=>document.getElementById(id);
-const token=location.hash.match(/^#([a-f0-9]{32})$/)?.[1];
-if(token){
- get('inviteJoin').href='https://lectorapp.space/aula?vista=invita-'+token+'&entrada=1';
- get('inviteJoin').textContent='Ya soy miembro · Revisar invitación →';
- get('inviteInfo').textContent='Puedes aceptar dentro de la Academia. Si compras el pack, vuelve a este enlace después de activar tu acceso.'
+const join=get('inviteJoin'),info=get('inviteInfo'),duoJoin=get('inviteDuoJoin');
+const original={href:join.href,label:join.textContent,info:info.textContent,title:document.title};
+function routeInvitation(){
+ const duo=location.hash.match(/^#(duo-[a-f0-9]{32})$/)?.[1];
+ const token=location.hash.match(/^#([a-f0-9]{32})$/)?.[1];
+ const incomplete=location.hash.startsWith('#duo-')&&!duo;
+ // Only following the link and confirming inside the Club can start a challenge.
+ for(const section of ['inviteCase','inviteContinue','inviteMember'])get(section).hidden=!!duo;
+ get('inviteIncomplete').hidden=!incomplete;
+ get('inviteDuo').hidden=!duo;
+ document.title=duo?'Reto de 7 días entre amigos · Club de Peter':original.title;
+ if(duo)duoJoin.href='https://lectorapp.space/aula?vista='+duo+'&entrada=1';
+ else duoJoin.removeAttribute('href');
+ join.href=token?'https://lectorapp.space/aula?vista=invita-'+token+'&entrada=1':original.href;
+ join.textContent=token?'Ya soy miembro · Revisar invitación →':original.label;
+ info.textContent=token?'Puedes aceptar dentro de la Academia. Si compras el pack, vuelve a este enlace después de activar tu acceso.':original.info
 }
+routeInvitation();
+window.addEventListener('hashchange',routeInvitation);
 const result=get('inviteResult'),message=get('inviteMessage'),answer=get('inviteTry'),draft=message.querySelector('textarea'),status=message.querySelector('[role=status]');
 const choices=[...document.querySelectorAll('[data-path]')];
 for(const b of choices)b.onclick=()=>{

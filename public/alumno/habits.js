@@ -1,3 +1,88 @@
+// Static prompts only. Never copy a book title, answer or note into an alert.
+const readingTips={
+ start:[
+  ['Convierte el título en una pregunta.','Antes de leer el capítulo, pregúntate qué necesitas entender. Al acabar, responde sin consultar el texto.'],
+  ['Busca una idea que puedas explicar hoy.','Elige a quién se lo contarías. Lee hasta encontrar una idea útil para esa persona y explícasela con un ejemplo.'],
+  ['Elige dónde vas a parar antes de leer.','Localiza el próximo subtítulo. Cuando llegues, haz una pausa y resume lo que has leído en una frase.']
+ ],
+ brief:[
+  ['Una página, una pregunta.','Elige el párrafo más útil de la página. Cúbrelo y explica con tus palabras qué cambia gracias a esa idea.'],
+  ['Lee un párrafo y ponle título.','Elige un título de cinco palabras. Vuelve al texto y comprueba si el título conserva la idea más importante.']
+ ],
+ focus:[
+  ['Cambia de ritmo cuando aparezca una idea nueva.','Avanza por lo que ya conoces y frena en los conceptos nuevos. Después de cada sección di un ejemplo propio.'],
+  ['Divide el capítulo en preguntas.','Convierte dos subtítulos en preguntas. Al terminar cada apartado, trata de responder la suya sin mirar.']
+ ],
+ resume:[
+  ['Recuerda dónde lo dejaste antes de abrir el libro.','Di lo último que recuerdas. Lee las últimas líneas de la sesión anterior y corrige un detalle antes de continuar.'],
+  ['Vuelve a tu última pregunta.','Intenta responderla primero. Después busca en el libro la frase que confirma o corrige tu respuesta.']
+ ],
+ review:[
+  ['Responde antes de mirar tus notas.','Elige un solo repaso. Contesta en voz alta, comprueba la respuesta y corrige el detalle que faltaba.'],
+  ['Prueba con un ejemplo distinto al del libro.','Intenta recordar la idea con una situación de tu vida. Comprueba después si tu ejemplo respeta lo que decía el texto.'],
+  ['Empieza por una tarjeta que te costó.','Dale unos segundos a tu memoria. Si necesitas consultar la solución, tápala y vuelve a explicarla una vez más.']
+ ],
+ clarify:[
+  ['Busca el punto exacto donde te perdiste.','Vuelve a la frase difícil. Separa la afirmación del ejemplo y reescribe la afirmación con palabras más sencillas.'],
+  ['Aclara una duda con un contraejemplo.','Piensa en un caso en el que la idea no funcionaría. Vuelve al texto para comprobar si el autor puso alguna condición.']
+ ],
+ apply:[
+  ['Decide cuándo probarás la idea.','Completa esta frase con algo concreto. «Cuando ocurra ___, probaré ___». Luego anota qué pasó.'],
+  ['Haz una prueba pequeña hoy.','Elige algo que puedas probar en menos de cinco minutos. Anota qué esperas que ocurra y compáralo con el resultado.']
+ ],
+ end:[
+  ['Cierra el libro y cuenta una idea sin mirar.','Explícalo en una frase. Vuelve a la página para comprobar un detalle y guarda dónde quieres retomar la lectura.'],
+  ['¿Qué recordarás de este bloque mañana?','Escribe una pregunta que quieras recuperar mañana. Prueba a responderla sin mirar y marca la página donde puedes comprobarla.'],
+  ['Guarda un ejemplo antes de descansar.','Cuenta un caso de tu día en el que esa idea habría ayudado. Anota una sola frase para volver a él en el próximo repaso.']
+ ]
+};
+function tipsEnabled(state,day,now){
+ return state.habitTips!=='off'&&state.habitTipQuiet!==day&&state.habitQuiet!==day&&!(Number(state.habitSnooze)>now)
+}
+function readingTipGroup({book,minutes,phase,review,returning}){
+ if(phase==='rest')return 'resume';
+ if(phase==='read')return book?.explained?.ok&&!book.applied?'apply':'end';
+ if(review||book?.tested?.weak)return 'review';
+ if(book?.unclear&&!book.explained)return 'clarify';
+ if(book?.attempt?.length&&!book.applied)return 'apply';
+ if(returning)return 'resume';
+ if(minutes>0&&minutes<=10)return 'brief';
+ if(minutes>=40)return 'focus';
+ return 'start'
+}
+function readingTip(group,day,shift=0){
+ const items=readingTips[group];
+ const index=(Math.floor(Date.parse(day+'T00:00:00Z')/86400000)+shift)%items.length;
+ return items[index<0?index+items.length:index]
+}
+// Preserve the normal local calendar export and add a short prompt to existing
+// reminders only. Shared room notices keep their original schedules and labels.
+function habitCalendarWithTips(model,now,enabled){
+ const cal=habitCalendar(model,now);
+ if(!cal||!enabled)return cal;
+ function fold(line){
+  let bytes=0,text='';
+  for(const char of line){
+   const size=char.codePointAt(0)<128?1:char.codePointAt(0)<2048?2:char.codePointAt(0)<65536?3:4;
+   if(bytes+size>75){text+='\r\n ';bytes=1}
+   text+=char;bytes+=size
+  }
+  return text
+ }
+ let day='',alarm=false;
+ return cal.split('\r\n').map(line=>{
+  if(line==='BEGIN:VEVENT'){day='';alarm=false}
+  const dt=line.match(/^DTSTART:(\d{4})(\d\d)(\d\d)T\d{6}$/);
+  if(dt)day=dt.slice(1).join('-');
+  if(line==='BEGIN:VALARM')alarm=true;
+  if(day&&alarm&&line.startsWith('DESCRIPTION:')){
+   const group=readingTipGroup({review:/repasar/i.test(line),minutes:model.goal(day)});
+   const [tip]=readingTip(group,day);
+   return fold(line+' · '+tip.replace(/[\\,;]/g,'\\$&'))
+  }
+  return line
+ }).join('\r\n')
+}
 function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
  let day=today(),selected=day,back='coach',lastNotice='',lastCheck=0;
  const model=()=>habitModel(data,today());
@@ -10,6 +95,7 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
  const days=n=>n+(n===1?' día':' días');
  const reviewCount=n=>n+(n===1?' repaso':' repasos');
  const symbols={
+  light:'M9 17h6m-5 4h4M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9m-3 0v-6m-2-2 2 2 2-2',
   prev:'m14 5-7 7 7 7',next:'m10 5 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',
   flame:'M12 2c1 6-7 8-7 13a7 7 0 0 0 14 0c0-4-1-6-3-8l-1 4c0-4-1-7-3-9Zm0 20c-5-3-1-6 0-8 1 2 5 5 0 8Z',
   settings:'M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0m8 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
@@ -115,6 +201,7 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
   notify(true)
  }
  function form(title,inside,submit,onSave){
+  modal.ariaLabel=title;
   modal.innerHTML=`<div class="hcDialogTop"><h2>${title}</h2>${button('close',svg('close'),'hcIcon','Cerrar')}</div>
   <form>${inside}<div role="alert"></div><button type="submit" class="primary">${submit}</button></form>`;
   modal.querySelector('form').onsubmit=e=>{
@@ -152,6 +239,29 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
   };
   select.onchange=update;update()
  }
+ function cue(group,cls,shift=0){
+  const [text]=readingTip(group,today(),shift);
+  return `<button type="button" class="${cls}" data-habit="tip" data-group="${group}" data-shift="${shift}" aria-label="Consejo de Peter. ${E(text)} Ver cómo hacerlo" aria-haspopup="dialog">${svg('light',17)}<span>${E(text)}</span>${svg('next',14)}</button>`
+ }
+ function tip(book,run,done,fallback,minutes){
+  if(run&&!done)return fallback;
+  if(!tipsEnabled(data,today(),Date.now()))return done?(run?.phase==='rest'?'Pausa completada':'Guarda tu sesión'):'Listo para empezar';
+  const group=readingTipGroup({book,minutes,phase:run?.phase,returning:!!book.last});
+  return cue(group,'hcDialTip',run?.round||0)
+ }
+ function showTip(group,shift){
+  if(!Object.hasOwn(readingTips,group)||!Number.isSafeInteger(shift))return;
+  const [title,detail]=readingTip(group,today(),shift);
+  modal.ariaLabel='Consejo de Peter';
+  modal.innerHTML=`<div class="hcDialogTop"><span class="hcTipLabel">${svg('light')} Consejo de Peter</span>${button('close',svg('close'),'hcIcon','Cerrar')}</div>
+   <div class="hcTipBody" aria-live="polite"><h2>${E(title)}</h2><p>${E(detail)}</p></div>
+   <div class="hcTipActions">${button('anotherTip','Otro consejo','hcLight')}${button('close','Entendido','primary')}</div>
+   <details><summary>Configurar consejos</summary><div class="hcTipActions">${button('laterTip','Silenciar hoy','hcLight')}${button('offTip','Desactivar','hcLight')}</div><p>Puedes volver a activarlos en Hábitos → Objetivo y avisos.</p></details>`;
+  modal.querySelector('[data-habit="anotherTip"]').onclick=()=>{
+   showTip(group,shift+1);modal.querySelector('[data-habit="anotherTip"]').focus({preventScroll:true})
+  };
+  if(!modal.open)modal.showModal()
+ }
  function settings(){
   const m=model(),s=m.summary;
   const field=(k,title,v)=>`<div class="hcTime"><label><input name="${k}On" type="checkbox" ${v?'checked':''}>${title}</label><input type="time" aria-label="${title}" name="${k}" required value="${v||(k==='read'?'19:00':'10:00')}" ${v?'':'disabled'}></div>`;
@@ -159,17 +269,21 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
    <p>Desde hoy. Los días anteriores conservan su objetivo.</p>
    <h3>Avisos en el aula</h3>${field('read','Lectura',m.readAt)+field('review','Repasos',m.reviewAt)}
    <p>En tu hora local, solo si tienes algo pendiente. Puedes posponerlos 30 minutos.</p>
+   <div class="hcTipsSetting"><label><input name="tipsOn" type="checkbox" ${data.habitTips!=='off'?'checked':''}>Consejos de Peter</label>
+    <p>En los avisos y al empezar o terminar un bloque. Sin interrupciones mientras lees.</p>
+    ${data.habitTips!=='off'&&data.habitTipQuiet===today()?'<p>Silenciados hasta mañana. Guarda para reactivarlos.</p>':''}</div>
    <details><summary>Llevar al calendario del móvil</summary>
-   <p>Usa los horarios de este formulario. Incluye los próximos 30 días y las salas y los repasos programados, sin títulos ni apuntes. Importa el archivo en tu calendario y comprueba sus alertas. Es una copia fija.</p>
+   <p>Usa los horarios de este formulario. Incluye los próximos 30 días y las salas y los repasos programados, sin títulos ni apuntes. Si activas los consejos, también irán en las alertas del archivo. Es una copia fija. Comprueba los avisos en tu calendario.</p>
    ${button('export',svg('date')+'Descargar .ics')}</details>`,'Guardar cambios',a=>{
     const goal=Number(a.goal),read=a.readOn?a.read:'',review=a.reviewOn?a.review:'';
     if(!Number.isInteger(goal)||goal<1||goal>240)throw Error('Elige entre 1 y 240 minutos.');
     if([read,review].some(v=>v!==''&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(v)))throw Error('Comprueba los horarios.');
     data['habitGoal'+today().replaceAll('-','')]=goal;
     data.habitReadAt=read;data.habitReviewAt=review;
+    data.habitTips=a.tipsOn?'on':'off';data.habitTipQuiet='';
     if(read!==m.readAt||review!==m.reviewAt){data.habitQuiet='';data.habitSnooze=0}
    });
-  for(const toggle of modal.querySelectorAll('input[type=checkbox]'))toggle.onchange=()=>{
+  for(const toggle of modal.querySelectorAll('.hcTime input[type=checkbox]'))toggle.onchange=()=>{
    modal.querySelector('[name="'+toggle.name.slice(0,-2)+'"]').disabled=!toggle.checked
   }
  }
@@ -181,14 +295,19 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
   if(!force&&+now-lastCheck<15000)return;
   lastCheck=+now;
   const m=model(),s=m.summary;
-  const kind=(m.bookIds.length||m.pending)&&['home','library','progress','coach'].includes(view)&&!modal.open&&habitReminder(m,data,clockText(now),+now);
+  const due=!m.running&&(m.bookIds.length||m.pending)&&['home','library','progress','coach'].includes(view)&&!modal.open&&habitReminder(m,data,clockText(now),+now);
+  // The timer is already in view. Only pending reviews need a banner here.
+  const kind=view==='coach'?(due==='read'?'':due==='both'?'review':due):due;
   if(!kind){host.hidden=true;return}
-  const text=[kind!=='review'?(m.running?'Retoma tu sesión':m.returns.some(r=>r.day<=today())?'Tu próxima lectura está lista':'Te quedan '+(s.goal-s.minutes)+' min de lectura'):'',kind!=='read'?reviewCount(s.pending):''].filter(Boolean).join(' · ');
+  const text=[kind!=='review'?(m.returns.some(r=>r.day<=today())?'Tu próxima lectura está lista':'Te quedan '+(s.goal-s.minutes)+' min de lectura'):'',kind!=='read'?reviewCount(s.pending):''].filter(Boolean).join(' · ');
+  const group=readingTipGroup({review:kind!=='read',minutes:s.goal-s.minutes,returning:m.returns.some(r=>r.day<=today())});
+  const prompt=view!=='coach'&&tipsEnabled(data,today(),+now)?cue(group,'hcAlertTip'):'';
   host.hidden=false;
-  if(lastNotice===text)return;
-  lastNotice=text;
+  const key=text+prompt;
+  if(lastNotice===key)return;
+  lastNotice=key;
   host.innerHTML=button(kind==='read'?'read':'open',svg('bell')+E(text)+svg('next',15),'hcAlertLink')+
-   button('snooze','+30 min','hcSnooze','Posponer 30 minutos')+button('hide',svg('close',17),'hcIcon','Silenciar por hoy')
+   button('snooze','+30 min','hcSnooze','Posponer 30 minutos')+button('hide',svg('close',17),'hcIcon','Silenciar por hoy')+prompt
  }
  function move(offset){
   const target=date(selected);target.setDate(1);target.setMonth(target.getMonth()+offset);
@@ -237,6 +356,13 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
   }
   if(act==='prev'||act==='next')move(act==='prev'?-1:1);
   if(act==='today'){selected=day=today();redraw(true)}
+  if(act==='tip')return showTip(b.dataset.group,Number(b.dataset.shift));
+  if(act==='laterTip'||act==='offTip'){
+   if(act==='offTip')data.habitTips='off';else data.habitTipQuiet=today();
+   save();modal.close();
+   if(document.body.dataset.view==='coach')window.panel('coach');
+   return notify(true)
+  }
   if(act==='settings')settings();
   if(act==='log')manual();
   if(act==='close')modal.close();
@@ -245,17 +371,19 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
    if(!editor.reportValidity())return;
    const a=Object.fromEntries(new FormData(editor));
    const snapshot={...data,habitReadAt:a.readOn?a.read:'',habitReviewAt:a.reviewOn?a.review:'',['habitGoal'+today().replaceAll('-','')]:Number(a.goal)};
-   const cal=habitCalendar(habitModel(snapshot,today()),new Date());
+   const cal=habitCalendarWithTips(habitModel(snapshot,today()),new Date(),!!a.tipsOn);
    if(cal)download('LectorLab-lecturas.ics',cal,'text/calendar;charset=utf-8');
    else modal.querySelector('[role=alert]').textContent='No hay avisos programados. Activa un horario y guarda los cambios.'
   }
   if(act==='hide'||act==='snooze'){
    if(act==='hide')data.habitQuiet=today();else data.habitSnooze=Date.now()+1800000;
-   save();notify(true)
+   save();
+   if(document.body.dataset.view==='coach')window.panel('coach');
+   else notify(true)
   }
  });
  modal.addEventListener('close',()=>notify(true));
  document.addEventListener('visibilitychange',()=>notify(true));
  setInterval(()=>notify(),20000);
- return {render,compact,week,marker,notify,redraw,select:d=>{selected=d}}
+ return {render,compact,week,marker,notify,redraw,tip,select:d=>{selected=d}}
 }

@@ -81,6 +81,150 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   minutes=m;pauseMins=r;custom=isCustom;lastBook=id;
   put(id,'focusSetup',JSON.stringify({minutes:m,rest:r,custom:isCustom}))
  }
+ // A turn is one hour. The tabbed editor reuses the same tactile control.
+ function faceDial({value,min=1,max=240,editor=false,run=null,face=value*60000,label='',info=''}){
+  const angle=minuteSweep(face/60000);
+  const mid=editor?'rdEditTime':'rlTime';
+  const ticks=Array.from({length:60},(_,i)=>`<path d="M100 8v${i%5?5:10}" transform="rotate(${6*i} 100 100)" stroke="${i%5?'#9eb1ab':'#405e55'}" stroke-width="${i%5?1.15:1.75}"/>`).join('');
+  const step=(d,label)=>`<button type="button" class="rdStep" aria-label="${label} un minuto" data-step="${d}">${d>0?'+':'−'}</button>`;
+  return `<div class="rdDialRow ${run?'rdActive':''}">
+    ${run?'':step(-1,'Restar')}
+    <div class="rlDial rdDial" style="--sweep:${angle}deg" ${run?'':`data-dial="${editor?'edit':'clock'}" tabindex="0" role="slider" aria-label="Minutos de lectura" aria-description="Usa las flechas para ajustar un minuto o pulsa Intro para escribir el tiempo." title="Gira el aro o toca el centro para escribir los minutos" aria-valuemin="${value?min:0}" aria-valuemax="${max}" aria-valuenow="${value}" aria-valuetext="${value?value+' min':'Libre'}"`}>
+     <svg aria-hidden="true" viewBox="0 0 200 200" stroke-linecap="round">${ticks}</svg>
+     <i aria-hidden="true" class="rdHand"></i>
+     <div class="rdGlass">
+      <small role="status">${run?label:editor?'Lectura':value?'Lectura':'Libre'}</small>
+      <strong id="${mid}" class="${face>=3600000?'long':''}" ${run?'role="timer"':''}>${readingDuration(face)}</strong>
+      <span>${run?info:value?'Gira el aro':'Hasta 12 horas'}</span>
+     </div>
+    </div>
+    ${run?'':step(1,'Sumar')}
+   </div>`
+ }
+ function paintDial(dial,n){
+  dial.style.setProperty('--sweep',minuteSweep(n)+'deg');
+  dial.setAttribute('aria-valuenow',String(n));
+  dial.setAttribute('aria-valuetext',n?n+' min':'Libre');
+  const label=dial.querySelector('strong');
+  label.textContent=readingDuration(n*60000);
+  label.classList.toggle('long',n>=60);
+  const editor=dial.dataset.dial==='edit';
+  const field=editor&&modal.querySelector('.rdInput.isChosen input');
+  const rest=field&&field.name==='rest';
+  dial.setAttribute('aria-label',rest?'Minutos de pausa':'Minutos de lectura');
+  dial.querySelector('small').textContent=rest?'Pausa':n?'Lectura':'Libre';
+  dial.querySelector('span').textContent=dial.classList.contains('rdTurning')?n+' min':n?'Gira el aro':'Hasta 12 horas';
+  if(editor)return;
+  dial.closest('.rlTimer').querySelector('.rdModeName').textContent=n?'Pomodoro':'Cronómetro'
+ }
+ function commitDial(dial,n){
+  if(!dial.isConnected||!guard())return;
+  paintDial(dial,n);
+  if(dial.dataset.dial==='edit'){
+   modal.querySelector('.rdInput.isChosen input').value=String(n);
+   return
+  }
+  if(!n||n===minutes||live()||!chosen||!ids().includes(chosen)||val(chosen,'state')==='Archivado')return;
+  remember(chosen,n,pauseMins,true);dial.setAttribute('aria-valuemin','1');save();
+  const modes=dial.closest('.rlTimer').querySelector('.rlModes');
+  for(const button of modes.querySelectorAll('button')){
+   const custom=button.dataset.routine==='custom';
+   button.setAttribute('aria-pressed',String(custom));
+   if(custom){
+    button.setAttribute('aria-label','Ajustar lectura y pausa, '+n+' y '+pauseMins+' minutos');
+    button.innerHTML=icon('pen',15)+n+' / '+pauseMins
+   }
+  }
+ }
+ function editField(field){
+  const dial=modal.querySelector('[data-dial="edit"]');
+  if(!dial)return;
+  for(const item of modal.querySelectorAll('.rdInput')){
+   const active=item.contains(field);
+   item.classList.toggle('isChosen',active);
+   item.querySelector('button').setAttribute('aria-pressed',String(active))
+  }
+  dial.setAttribute('aria-valuemin',field.min);
+  dial.setAttribute('aria-valuemax',field.max);
+  paintDial(dial,Math.max(+field.min,Math.min(+field.max,Math.round(Number(field.value)||1))))
+ }
+ const dialValue=dial=>Number(dial.getAttribute('aria-valuenow'));
+ const bound=(dial,n)=>Math.max(+dial.getAttribute('aria-valuemin'),Math.min(+dial.getAttribute('aria-valuemax'),Math.round(n)));
+ let drag=null;
+ function point(e,box){
+  const dx=e.clientX-box.left-box.width/2,dy=e.clientY-box.top-box.height/2;
+  return {minute:(Math.atan2(dx,-dy)*30/Math.PI+60)%60,r:Math.hypot(dx,dy)/box.width}
+ }
+ document.addEventListener('pointerdown',e=>{
+  const dial=e.target.closest('[data-dial]');
+  if(drag&&!drag.dial.isConnected)drag=null;
+  if(!dial||drag||!e.isPrimary||e.button!==0||!guard())return;
+  const box=dial.getBoundingClientRect(),at=point(e,box);
+  const base=dialValue(dial);
+  const centre=at.r<.30;
+  drag={dial,id:e.pointerId,x:e.clientX,y:e.clientY,box,base,centre,moved:false,last:at.minute,n:base};
+  if(!centre){
+   drag.n=bound(dial,minuteAtTap(base,at.minute));
+   dial.classList.add('rdTurning');paintDial(dial,drag.n)
+  }
+  dial.setPointerCapture(e.pointerId);
+  dial.focus({preventScroll:true});
+  e.preventDefault()
+ });
+ document.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const {dial,box,centre,x,y,base}=drag;
+  if(!drag.moved&&Math.hypot(x-e.clientX,y-e.clientY)<4)return;
+  drag.moved=true;
+  const at=point(e,box);
+  if(centre)drag.n=bound(dial,base+Math.round((y-e.clientY)/4));
+  else if(at.r>.16){
+   const delta=minuteArc(drag.last,at.minute);
+   drag.n=Math.max(+dial.getAttribute('aria-valuemin'),Math.min(+dial.getAttribute('aria-valuemax'),drag.n+delta));
+   drag.last=at.minute
+  }
+  dial.classList.add('rdTurning');paintDial(dial,Math.round(drag.n))
+ });
+ function release(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const {dial,centre,moved,n,base}=drag;
+  drag=null;
+  dial.classList.remove('rdTurning');
+  if(!dial.isConnected)return;
+  if(e.type!=='pointerup')return paintDial(dial,base);
+  if(centre&&!moved){
+   if(dial.dataset.dial==='clock')return act('custom');
+   return modal.querySelector('.rdInput.isChosen input').focus()
+  }
+  commitDial(dial,bound(dial,n))
+ }
+ for(const evt of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(evt,release);
+ document.addEventListener('keydown',e=>{
+  const dial=e.target.closest('[data-dial]');
+  if(!dial||drag||e.ctrlKey||e.altKey||e.metaKey)return;
+  if((e.key==='Enter'||e.key===' ')&&!e.repeat){
+   e.preventDefault();
+   if(dial.dataset.dial==='clock')return act('custom');
+   return modal.querySelector('.rdInput.isChosen input').focus()
+  }
+  const steps={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-5,PageUp:5,Home:-240,End:240};
+  if(!Object.hasOwn(steps,e.key))return;
+  e.preventDefault();
+  commitDial(dial,bound(dial,dialValue(dial)+steps[e.key]))
+ });
+ document.addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(button?.dataset?.step){
+   const dial=button.closest('.rdDialRow')?.querySelector('[data-dial]');
+   if(dial)commitDial(dial,bound(dial,dialValue(dial)+Number(button.dataset.step)))
+  }
+  const field=e.target.closest('.rdInput');
+  if(field?.classList?.contains('rdInput'))editField(field.querySelector('input'))
+ });
+ for(const evt of ['input','focusin'])document.addEventListener(evt,e=>{
+  if(e.target.matches?.('.rdInput input'))editField(e.target)
+ });
+
  function adjust(id,fromHome=false){
   const pref=settings(id),run=readRun(id);
   if(run?.room||run?.phase==='rest')return;
@@ -90,11 +234,12 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   if(min>240)return alert('Guarda esta lectura antes de ajustar el siguiente bloque.');
   const m=Math.max(min,run?.minutes||pref?.minutes||(fromHome?habitModel(data,today()).summary.goal:minutes)||25);
   const r=run?.breakMinutes||pref?.rest||(m===50?10:5);
-  dialog('Tu reloj de lectura',`<p>${E(val(id,'title'))}</p>
-   <div class="rlFields"><label>Lectura · min<input type="number" min="${min}" max="240" inputmode="numeric" name="minutes" value="${m}" required></label>
-   <label>Pausa · min<input type="number" min="1" max="60" inputmode="numeric" name="rest" value="${r}" required></label></div>
-   <label class="rrToggle"><input type="checkbox" name="goal"> Usar este tiempo como objetivo diario</label>
-   <p class="rrHint">${run?'Se conserva el tiempo leído.':'Recordaremos estos tiempos para este libro.'} Las pausas no suman minutos.</p>`,'Aplicar',a=>{
+  const field=(k,label,v,min,max)=>`<div class="rdInput ${k==='minutes'?'isChosen':''}"><button type="button" data-rd-field="${k}" aria-pressed="${k==='minutes'}">${label}</button><input type="number" aria-label="${label} en minutos" min="${min}" max="${max}" inputmode="numeric" name="${k}" value="${v}" required><span>min</span></div>`;
+  dialog('Ajustar reloj',`<div class="rdEditor">
+   <div class="rdFields">${field('minutes','Lectura',m,min,240)}${field('rest','Pausa',r,1,60)}</div>
+   ${faceDial({value:m,min,editor:true})}
+   <label class="rrToggle"><input type="checkbox" name="goal"> Usar la lectura como meta diaria</label>
+   <p class="rrHint">${run?'Se conserva el tiempo leído.':'Se guarda para este libro.'} La pausa no suma minutos.</p></div>`,'Aplicar',a=>{
     const n=Number(a.minutes),rest=Number(a.rest);
     if(!Number.isInteger(n)||n<1||n>240||!Number.isInteger(rest)||rest<1||rest>60)throw Error('Elige de 1 a 240 min de lectura y de 1 a 60 de pausa.');
     if(snapshot!==JSON.stringify(readRun(id))||!ids().includes(id)||val(id,'state')==='Archivado')throw Error('La sesión cambió. Vuelve a abrir el reloj.');
@@ -147,7 +292,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
  }
  function timer(run,book){
   const m=run?.minutes??minutes,now=Date.now(),state=run&&readingTime(run,now),rest=run?.phase==='rest',done=state?.finished;
-  const mode=(n,label)=>`<button type="button" aria-pressed="${m===n&&!custom}" data-routine="mode" data-value="${n}">${label}</button>`;
+  const mode=(n,label)=>`<button type="button" aria-pressed="${m===n&&!custom}" data-routine="mode" data-value="${n}" aria-label="${n?n+' minutos de lectura y '+n/5+' de pausa':'Cronómetro libre'}">${label}</button>`;
   const label=!run?'Sesión de lectura':done?rest?'Descanso terminado':'Bloque completado':!run.start?'En pausa':rest?'Descanso':'Leyendo';
   const face=state?state.left:m*60000;
   const round=run?.round||1;
@@ -162,15 +307,15 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   else if(done)tip=rest?'Vuelve al libro cuando estés listo.':'Marca dónde te quedaste y descansa la vista.';
   else if(rest)tip='Deja el libro y estira los hombros.';
   else if(prompt)tip=E(str(String(prompt),115));
+  if(!quiet&&!compact&&(done||!run&&!mark&&!page&&!reread&&!book.ready.length))tip=window.habitDesk?.tip?.(book,run,done,tip,m)||tip;
+  const info=run?.room?`<span id="srLive" data-kind="${m}">Sala compartida</span>`:m?'Bloque '+round:'Tiempo leído';
   return `<section class="rlTimer${run?.start&&!done?' rlPlaying':''}" aria-label="Temporizador">
-   <div class="rlTools"><span>${icon('timer',17)} ${run?.room?m===25?'Faro':'Bahía':m?'Pomodoro':'Cronómetro'}</span><div>
+   <div class="rlTools"><span>${icon('timer',17)} <span class="rdModeName">${run?.room?m===25?'Faro':'Bahía':m?'Pomodoro':'Cronómetro'}</span></span><div>
     ${window.focusTools?.musicButton()||''}
     <button type="button" class="rlText" data-routine="sound" aria-label="Aviso al terminar" title="Aviso al terminar" aria-pressed="${beep}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3Zm5 11h4${beep?'':' M3 3l18 18'}"/></svg></button>
     ${compact?'':action('quiet',quiet?'Salir':'Concentración','rlText')}</div></div>
-   ${!run?`<div class="rlModes">${mode(25,'25 / 5')+mode(50,'50 / 10')+mode(0,'Libre')+`<button type="button" aria-pressed="${custom}" data-routine="custom">${icon('pen',15)}${custom?m+' / '+pause:'Ajustar'}</button>`}</div>`:''}
-   <div class="rlDial" style="--sweep:${state?state.part*360:0}deg"><div><small role="status">${label}</small><strong id="rlTime" class="${face>=3600000?'long':''}" role="timer">${readingDuration(face)}</strong>
-   <span>${run?.room?`<span id="srLive" data-kind="${m}">Sala compartida</span>`:run?m?'Bloque '+round:'Tiempo de lectura':m?m+' min de lectura · '+pause+' de pausa':'Hasta 12 horas'}</span></div></div>
-   <div class="rlTip">${tip}</div>
+   ${!run?`<div class="rlModes">${mode(25,'25 / 5')+mode(50,'50 / 10')+mode(0,'Libre')+`<button type="button" aria-pressed="${custom}" data-routine="custom" aria-label="Ajustar lectura y pausa${custom?', '+m+' y '+pause+' minutos':''}">${icon('pen',15)}${custom?m+' / '+pause:'Ajustar'}</button>`}</div>`:''}
+   ${faceDial({value:m,min:1,run,face,label,info})}
    <div class="rlButtons">${!run?action('start',nm(reread?'Empezar relectura':'Empezar a leer','course'),'rlMain'):
     done?action('saveTime',run.room?'Guardar sesión':'Guardar '+duration(state.reading),'rlMain'):
     action(run.start?'pause':'resume',run.start?'Pausar':'Continuar','rlMain')}
@@ -178,6 +323,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
    ${run?`<div class="rlFoot"><span id="rlTotal">Leído · ${readingDuration(state.reading)}</span>
     ${done?action('finish','Añadir nota','rlText'):rest?action('next','Saltar pausa','rlText'):!run.room?action('custom','Ajustar','rlText'):''}
     ${action('cancel','Descartar','rlText')}</div>`:''}
+    <div class="rlTip">${tip}</div>
     </section>`
  }
  function task(number,title,meta,summary,controls,done){
@@ -217,10 +363,10 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   const session=readingSessions(data,lastDay,[chosen]);
   return `<div class="rlRoom ${quiet?'rlQuiet':''}">
    <div class="rlTop"><div><small>${E(date(lastDay).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))}</small><h1>Entrenador personal</h1></div>
+   ${action('path',`<span>${nm('Tu plan de hoy','check')}</span><span>${book.progress} / 4 ${icon('down',16)}</span>`,'rlJump')}
    <button data-ret="open" data-ref="${chosen}">${nm('Progreso','progress')}</button></div>
    <div class="rlBook">${picture(chosen)}<div><small>${run?'Sesión en curso':'Tu libro de hoy'}</small><strong>${E(book.title)}</strong><span>${E(book.author)}</span></div>
     ${books.length>1?`<label class="rlSelect">${icon('library',18)} Cambiar libro<select id="rlBook" aria-label="Cambiar libro">${books.map(b=>`<option value="${b.id}" ${chosen===b.id?'selected':''}>${E(b.title)}</option>`).join('')}</select></label>`:''}</div>
-   ${action('path',`<span>${nm('Tu plan de hoy','check')}</span><span>${book.progress} / 4 ${icon('down',16)}</span>`,'rlJump')}
    <div class="rlGrid"><div class="rlLeft">${timer(run?.run,book)}
    <div class="rlBar">${window.habitDesk?.compact()||`<span>${icon('date',18)} ${duration(session.last7)} en 7 días</span>`}<button data-lib="open" data-id="${chosen}">Ver ficha ${icon('arrow',16)}</button></div></div>
    ${path(book,session)}</div>
@@ -259,7 +405,10 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
    mini.textContent=(state.finished?'Bloque terminado':!run.start?'En pausa':run.phase==='rest'?'Descanso':'Lectura')+' · '+time+' ↗';return}
   if(!$('rlTime'))return;
   $('rlTime').textContent=time;$('rlTime').classList.toggle('long',time.length>5);
-  $('rlTime').closest('.rlDial').style.setProperty('--sweep',360*state.part+'deg');
+  const dial=$('rlTime').closest('.rlDial'),angle=minuteSweep(state.left/60000);
+  // Never animate backwards across the hour mark or after resuming a tab.
+  if(dial.classList)dial.classList.toggle('rdSkip',Math.abs(parseFloat(dial.style.getPropertyValue('--sweep'))-angle)>10);
+  dial.style.setProperty('--sweep',angle+'deg');
   if($('rlTotal'))$('rlTotal').textContent='Leído · '+readingDuration(state.reading)
  }
  function open(id,pin=false){
@@ -442,3 +591,15 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   return active?{id:active.id,...(active.run.room?{room:active.run.room}:{}),title:val(active.id,'title'),...readingTime(active.run,Date.now()),phase:active.run.phase,paused:!active.run.start}:null
  }}
 }
+
+
+// Keep the scale fixed at one minute per division even above an hour.
+function minuteSweep(n){return n?(n%60||60)*6:0}
+function minuteAtTap(n,tick){
+ // Near the pointer, keep the same revolution when crossing twelve.
+ const distance=minuteArc(n%60,tick);
+ if(Math.abs(distance)<2.5)return n+Math.round(distance);
+ const turn=Math.max(0,Math.ceil(n/60)-1);
+ return turn*60+(Math.round(tick)||60)
+}
+function minuteArc(from,to){return (to-from+90)%60-30}

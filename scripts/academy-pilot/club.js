@@ -1,4 +1,5 @@
 import {createHash,randomUUID} from 'node:crypto';
+import {duoStep,duoView,duoCard} from './duo.js';
 import {origin} from './identity.js';
 
 export const clubId=uid=>createHash('sha256').update('peter:member:v1:'+uid).digest('hex').slice(0,24);
@@ -61,6 +62,7 @@ export function clubStep(previous,me,mod,input,now=Date.now(),privateState={},pr
  if(!input||typeof input!=='object'||Array.isArray(input)||JSON.stringify(input).length>9000)return error('invalid');
  const {op,id}=input,uid=me.id;
  const db=structuredClone(previous?.items?previous:{people:{},items:[],rates:{},suspended:[],audit:[]});
+ if(op==='duo')return duoStep(db,me,mod,input,now,privateState);
  const byId=new Map(db.items.map(x=>[x.id,x]));
  const target=byId.get(id);
  const visible=x=>!!x&&!x.hidden&&(!x.parent||!!byId.get(x.parent)&&!byId.get(x.parent).hidden);
@@ -99,7 +101,9 @@ export function clubStep(previous,me,mod,input,now=Date.now(),privateState={},pr
    if(reply&&target.parent)return error('invalid');
    const milestone=!reply&&input.topic==='milestone';
    if((!!input.award!==milestone)||(milestone&&(input.book||input.writer||input.source)))return error('invalid');
-   const badge=milestone?achievement(input.award,privateState,now,proof):null;
+   const paired=milestone&&input.award.index==='duo';
+   const badge=paired?duoCard(db,uid):milestone?achievement(input.award,privateState,now,proof):null;
+   if(paired&&JSON.stringify(input.award.expected)!==JSON.stringify(badge))return error('evidence',409);
    if(milestone&&!badge)return error('evidence',409);
    const body=badge?badge.line:clean(input.body,reply?600:1800);
    const book=reply?'':clean(input.book||'',500);
@@ -154,7 +158,7 @@ export function clubStep(previous,me,mod,input,now=Date.now(),privateState={},pr
   const replies=rows.filter(c=>c.parent===x.id);
   return {...pack(x),total:replies.length,replies:x.id===input.thread?replies.reverse().map(pack):[]}
  });
- const result={me,mod,blocked,posts:page,more:posts.length>offset+count,mine:rows.filter(x=>!x.parent&&x.author===uid).length};
+ const result={me,mod,blocked,duo:duoView(db,uid,now),posts:page,more:posts.length>offset+count,mine:rows.filter(x=>!x.parent&&x.author===uid).length};
  if(!blocked){
   result.invitation={accepted:Object.values(db.referrals||{}).filter(x=>x===uid).length,...(validInvite(ownInvite())?ownInvite():{})}
  }

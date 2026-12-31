@@ -222,3 +222,139 @@ body.rlCompact #student{margin:0 auto;width:100%;padding:0}
 .iwNotes li::marker{font-weight:bold;color:#8f4a2e}
 .iwShare summary{cursor:pointer;min-height:44px;padding-block:12px;color:#17503f;font-weight:600}
 .iwShare textarea{width:100%;font-size:16px}
+/* Same minute wheel on the main clock, quick panel and time editor. */
+#home .rlTimer{
+ --rd-ink:#173f34;--rd-edge:#b8cec5;--rd-accent:#d4702e;
+ color:var(--rd-ink);background:linear-gradient(140deg,#f9fbf5,#dfebe6 68%,#cedfd7);
+ border:1px solid #d5e0d9;box-shadow:0 12px 30px #2444370a,inset 0 1px 0 #fff;
+}
+#home .rlTimer:before{opacity:.065;background:url(/assets/lectura/bahia.webp) center/cover}
+#home .rlTools .rlText{color:var(--rd-ink);background:#ffffff80;border-color:#26443624;min-height:44px;min-width:44px}
+#home .rlTools .rlText[aria-pressed=true],#home .rlTools .rlText:hover{background:#d2e7dc;color:#173c31}
+#home .rlTimer .rlModes{background:#c9dbd480;border-color:#bacdc55c;box-shadow:inset 0 1px 3px #2547380c}
+#home .rlTimer .rlModes button{color:#295444;font-size:13px;font-weight:590}
+#home .rlTimer .rlModes button[aria-pressed=true]{background:#fffef9;color:#123629;box-shadow:0 2px 6px #1937291f}
+#home .rlTimer .rlModes button:hover{background:#ffffffab}
+#home .rlTimer .rlMain,#book-modal:has(.rdEditor) .primary{
+ background:linear-gradient(178deg,#24634f,#124534);color:#fffdf6;
+ box-shadow:inset 0 1px 2px #ffffff57,0 6px 12px #163d301c
+}
+#home .rlTimer .rlMain:hover{background:#1d5845}
+#home .rlTimer .rlGhost,#home .rlTimer .rlFoot .rlText{color:#1e463a;border-color:#21463a27;background:#ffffff8c}
+#home .rlTimer .rlFoot,#home .rlTimer .rlTip{color:#2e5548;text-shadow:none}
+#home .rlTimer .rlTip .rlText{color:#1c523f;font-size:14px;min-height:32px}
+.rdDialRow{display:flex;align-items:center;justify-content:center;max-width:414px;gap:clamp(5px,2.4vw,25px);margin:auto}
+.rdDialRow .rdStep,#home .rlTimer .rdStep{
+ width:44px;height:44px;min-height:44px;flex:none;border-radius:50%;font:470 25px/1 var(--sans);padding:0;
+ background:linear-gradient(145deg,#fff,#edf3ed);color:#254437;border:1px solid #ffffffec;
+ box-shadow:0 3px 7px #25473921,0 1px 2px #16372d1a
+}
+.rdDialRow .rdStep:active,#home .rlTimer .rdStep:active{background:#deebe4;transform:scale(.94);box-shadow:inset 0 2px 4px #1e453429}
+.rdDialRow .rdDial{
+ --rd-accent:#d57330;--rd-angle:var(--sweep);
+ width:min(72%,clamp(214px,30dvh,282px));min-width:0;display:grid;place-items:center;isolation:isolate;
+ color:#152e27;padding:0;position:relative;aspect-ratio:1;border-radius:50%;
+ border:1px solid #fff;background:linear-gradient(135deg,#fff,#eef2f0 54%,#fff);
+ box-shadow:0 11px 22px #27413426,0 3px 5px #2447361a,-5px -5px 16px #fff9,inset 0 1px 0 white,inset 0 -3px 4px #2445361a;
+ font-variant-numeric:tabular-nums;margin:23px 0;animation:none;transition:none
+}
+.rdDialRow .rdDial[data-dial]{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.rdDialRow .rdDial:focus-visible{outline:3px solid #b75b23;outline-offset:4px}
+.rdDialRow .rdDial[data-dial].rdTurning{cursor:grabbing}
+.rdDialRow .rdDial>*{pointer-events:none}
+.rdDialRow .rdDial:before{
+ content:'';position:absolute;inset:2%;border-radius:50%;box-shadow:inset 2px 3px 7px #13372723,inset -2px -3px 6px #fff;
+ background:linear-gradient(145deg,#ecf1ef,#fdfdfd)
+}
+.rdDialRow .rdDial:after{
+ inset:2.4%;mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+ background:conic-gradient(var(--rd-accent) var(--rd-angle),transparent 0)
+}
+.rdDialRow .rdDial svg{position:absolute;width:100%;height:100%;inset:0;overflow:visible}
+.rdDialRow .rdDial .rdGlass{
+ position:absolute;inset:14%;gap:3%;width:auto;height:auto;
+ background:radial-gradient(ellipse at 29% 15%,#fff,#edf2ef);
+ box-shadow:3px 5px 10px #2c493e24,-3px -4px 10px #fff,inset 1px 1px 2px #fff,inset -1px -1px 2px #cad6ce57;
+ border:1px solid #fff9;container-type:inline-size;text-align:center
+}
+.rdDialRow .rdDial strong{font:500 27cqw/1.1 var(--sans);letter-spacing:-.08em;font-variant-numeric:tabular-nums;white-space:nowrap;margin-right:.05em}
+.rdDialRow .rdDial strong.long{font-size:18cqw}
+.rdDialRow .rdDial .rdGlass small{font:620 clamp(9px,7cqw,12px)/1.1 var(--sans);letter-spacing:.025em;color:#3d6155;text-transform:none;text-wrap:balance;max-width:85%}
+.rdDialRow .rdDial .rdGlass span{font:550 clamp(10px,7.3cqw,13px)/1.12 var(--sans);color:#516a61;max-width:89%;text-wrap:balance}
+.rdDialRow .rdHand{
+ position:absolute;inset:0;border-radius:50%;transform:rotate(var(--rd-angle));z-index:2;
+}
+.rdHand:before{content:'';position:absolute;left:50%;top:1.6%;transform:translateX(-50%);height:12%;width:4%;min-width:7px;box-shadow:0 0 0 2px #fff,0 3px 5px #74330b51,inset 1px 1px 2px #ffcc9b;background:linear-gradient(90deg,#fba954,#dc6b1c);border-radius:99px}
+.rdActive .rdDial{width:min(82%,clamp(218px,31dvh,298px))}
+.rlRoom.rlQuiet .rdDialRow .rdDial{width:min(72%,38dvh,326px)}
+.rlRoom.rlQuiet .rdDialRow.rdActive .rdDial{width:min(87%,45dvh,360px)}
+#book-modal:has(.rdEditor){width:min(432px,94vw);max-width:100%;max-height:94dvh;padding:20px;overscroll-behavior:contain;color:#193e34;background:linear-gradient(150deg,#fffefa,#edf3ef)}
+#book-modal:has(.rdEditor)>small{display:none}
+#book-modal:has(.rdEditor) h2{font-size:28px;line-height:44px;margin:0 0 12px}
+#book-modal:has(.rdEditor) .primary{width:100%;min-height:48px;display:flex;justify-content:center;margin-top:12px}
+#book-modal:has(.rdEditor) [role=alert]:empty{display:none}
+#book-modal .rdFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#book-modal .rdInput{display:grid;align-items:center;justify-content:center;grid-template-columns:auto auto;gap:0 4px;padding:0 5px 4px;border:1px solid #c9d8cf;border-radius:16px;background:#ffffff91}
+#book-modal .rdInput.isChosen{background:#dfede6;border-color:#548873;box-shadow:inset 0 0 0 1px #548873}
+#book-modal .rdInput button{grid-column:1/-1;color:inherit;min-height:42px;width:100%;font-size:15px;border:0;background:transparent}
+#book-modal .rdInput input{display:block;width:60px;height:42px;min-height:42px;padding:0;margin:0;text-align:center;font:590 25px/1 var(--sans);appearance:textfield;border-color:#b9cfc5}
+#book-modal .rdInput input::-webkit-inner-spin-button,#book-modal .rdInput input::-webkit-outer-spin-button{appearance:none}
+#book-modal .rdInput span{font-size:13px;color:#425f53}
+#book-modal .rdEditor .rrToggle{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;line-height:1.3;margin:0}
+#book-modal .rdEditor .rrHint{margin:0;color:#51695f;font-size:13px;line-height:1.35}
+#book-modal .rdEditor .rdDial{width:min(70%,34dvh,244px)}
+#book-modal .rdDialRow{gap:12px}
+@media(min-width:861px) and (prefers-reduced-motion:no-preference){.rlPlaying .rdDialRow .rdDial:not(.rdSkip){transition:--sweep 1s linear}}
+@media(max-width:600px){
+ .rdDialRow .rdDial,.rlRoom:not(.rlQuiet) .rdDialRow .rdDial{width:min(73%,26dvh,224px);margin:17px 0}
+ .rlRoom:not(.rlQuiet) .rdDialRow.rdActive .rdDial{width:min(90%,29dvh,230px)}
+ #home .rlTimer .rlModes button{padding:5px;font-size:12px}
+ #home .rlTimer .rlTools{flex-wrap:nowrap}
+ #home .rlTimer .rlTools button{padding:5px}
+}
+@media(max-width:375px){
+ #home .rlTimer .rlTools{font-size:11px}
+ #home .rlTimer .rlTools .rlText{font-size:10px}
+ #home .rlTimer .rlModes button{font-size:11px;padding-inline:3px}
+ #book-modal:has(.rdEditor){padding:15px}
+ #book-modal .rdDialRow{gap:5px}
+}
+@media(max-height:650px){
+ #book-modal .rdEditor .rdDial{width:min(73%,30dvh,180px);margin:12px 0}
+ #book-modal:has(.rdEditor){padding:11px 16px}
+ #book-modal:has(.rdEditor) h2{font-size:24px;margin-bottom:6px}
+}
+.rlCompact .rlRoom:not(.rlQuiet) .rdDialRow .rdDial{width:min(65%,168px);margin:13px 0}
+.rlCompact .rdDialRow{gap:7px}
+.rlCompact #home .rlModes button{padding-inline:3px}
+
+
+#home .rlTimer .rlTip{margin:11px auto 0}
+#home .rlTimer .rlTip:has(.hcDialTip){margin-top:5px}
+#book-modal .rdInput{cursor:pointer}
+@media(max-width:860px){
+ .rlTop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:9px}
+ .rlRoom:not(.rlQuiet) .rlTop .rlJump{margin:0;gap:3px;padding-inline:12px}
+ .rlTop>div{grid-column:1/-1}
+}
+@media(max-width:860px) and (max-height:900px){
+ .rlTop>div{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .rlRoom:not(.rlQuiet) .rlBook>div>span,.rlRoom:not(.rlQuiet) .rlBook small{display:none}
+ .rlRoom:not(.rlQuiet) .rlBook .binding{width:37px}
+ .rlRoom:not(.rlQuiet) .rlBook{padding:7px 11px;margin-bottom:8px}
+ .rlRoom:not(.rlQuiet) .rlTimer{padding-top:10px}
+ .rlRoom:not(.rlQuiet) .rlModes{margin-top:6px}
+}
+@media(min-width:601px) and (max-width:860px) and (max-height:900px){
+ .rlRoom:not(.rlQuiet) .rdDialRow .rdDial{width:min(72%,25dvh,230px);margin:15px 0}
+ .rlRoom .rlBook strong{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:19px}
+}
+@media(max-width:375px){
+ .rlTop .rlJump{font-size:13px}
+ .rlTop .rlJump span{gap:4px}
+}
+@media(max-width:860px) and (max-height:765px){
+ body:not(.rlCompact) .rlRoom:not(.rlQuiet) .rdDialRow .rdDial{width:min(72%,clamp(142px,23dvh,188px));margin:12px 0}
+ body:has(#habitAlert:not([hidden])) .rlRoom:not(.rlQuiet) .rdDialRow .rdDial{width:min(72%,clamp(130px,20dvh,170px));margin:10px 0}
+}
+

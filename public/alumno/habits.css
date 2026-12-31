@@ -128,3 +128,28 @@ button.hcShortcut,.rlRoom .rlBar .hcShortcut{display:inline-flex;align-items:cen
  .hcDay span{width:30px;height:30px}
  .rlRoom .rlBar .hcShortcut strong{display:none}
 }
+
+/* Tips share one existing reminder. They never interrupt an active focus block. */
+body:has(.rlQuiet,.rlPlaying) #habitAlert{display:none!important}
+#habitAlert{flex-wrap:wrap}
+#habitAlert .hcAlertLink{min-width:0;flex:1}
+#habitAlert .hcAlertTip{width:100%;justify-content:flex-start;border-radius:0 0 11px 11px;border-top:1px solid #73442725;color:#683916;font-weight:510;gap:8px;line-height:1.35;padding:9px 8px;white-space:normal}
+#habitAlert .hcAlertTip svg:last-child{margin-left:auto}
+.rlTimer .rlTip .hcDialTip{display:inline-flex;align-items:center;justify-content:center;max-width:100%;gap:6px;min-height:44px;background:transparent;color:inherit;border:0;padding:3px 4px;font:inherit;line-height:1.3;text-align:center;white-space:normal}
+.hcDialTip span,.hcAlertTip span{min-width:0;text-wrap:balance}
+.rlTip .hcDialTip:hover span,#habitAlert .hcAlertTip:hover span{text-decoration:underline;text-underline-offset:3px}
+#habitDialog .hcTipLabel,#habitDialog .hcTipsSetting label,#habitDialog .hcTipActions{display:flex;align-items:center;gap:10px}
+#habitDialog .hcTipLabel{font-size:14px;color:#8e421d;font-weight:650}
+#habitDialog .hcTipsSetting{margin:12px 0;padding-top:5px;border-top:1px solid #dfe4da}
+#habitDialog .hcTipsSetting label{min-height:44px;margin:0}
+#habitDialog .hcTipsSetting p{margin:0 0 4px}
+#habitDialog .hcTipBody p{margin:14px 0 18px;font:460 16px/1.49 var(--sans);color:#395547}
+#habitDialog .hcTipActions button{flex:1;min-width:0;margin:0;min-height:46px;padding:8px 6px;white-space:normal;border-radius:13px;font-size:14px}
+#habitDialog .hcTipActions .hcLight{background:#edf3e9;color:#204d3c;border:0}
+#habitDialog .hcTipActions .hcLight:hover{background:#dfebdd}
+#habitDialog summary{min-height:44px}
+@media(max-width:600px){
+ #habitAlert .hcAlertTip{font-size:13px}
+ #habitDialog .hcTipActions{gap:7px}
+ #habitDialog .hcTipActions button{font-size:13px}
+}

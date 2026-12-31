@@ -116,7 +116,7 @@
   const head='<p class="iwBook">'+E(library.val(id,'title'))+'</p><div class="iwSteps" aria-label="'+n+' de 7 pasos">'+tasks.map((_,i)=>'<i class="'+(i<n?'filled':'')+'"></i>').join('')+'</div>';
   if(done||locked){
    library.dialog(done?'Tu semana en acción':'Por hoy, listo',head+(done?'<p>Compara tu intención con lo que ocurrió. ¿Qué vale la pena repetir?</p>':'<p>Siguiente paso · '+clock(date(w.day,1))+'<br><b>'+tasks[n][0]+'</b></p>')+
-    '<button type="button" class="tpLaunch" data-passport="'+id+'">Ver mi sello en el pasaporte →</button><ol class="iwNotes">'+list+'</ol><details class="iwShare"><summary>Invitar a alguien a leer</summary><p>Copia esta invitación. Tus respuestas y tu acceso se quedan aquí.</p><textarea readonly rows="4" aria-label="Invitación pública">'+E(invitation)+'</textarea></details>','Volver a Hoy',()=>true);
+    ''+(done?'<button type="button" class="tpLaunch" data-passport="'+id+'">Ver mi sello en el pasaporte →</button>':'')+'<ol class="iwNotes">'+list+'</ol><details class="iwShare"><summary>Invitar a alguien a leer</summary><p>Copia esta invitación. Tus respuestas y tu acceso se quedan aquí.</p><textarea readonly rows="4" aria-label="Invitación pública">'+E(invitation)+'</textarea></details>','Volver a Hoy',()=>true);
    return
   }
   const [title,prompt,sample]=tasks[n];
@@ -172,7 +172,7 @@
     <h2>${E(title)}</h2>
     <div class="rpLine"><button class="primary" ${deck?.enabled()?'data-movie':'data-day'}="${d}">Continuar →</button><button data-view="course">Ver ruta</button></div>
     </section>
-    <section class="rpMenu">${weekLink(id)}${window.passportDesk?.trigger(true)||''}<button data-view="coach">${icon('timer')} Entrenador <span>→</span></button><button data-view="repeat">${icon('repeat')} Repasos <span>→</span></button>${hasClub?`<button data-view="rooms">${icon('club')} Salas de lectura <span>→</span></button>`:''}</section>
+    <section class="rpMenu">${weekLink(id)}${window.duoDesk?.shortcut()||''}${window.passportDesk?.trigger(true)||''}<button data-view="coach">${icon('timer')} Entrenador <span>→</span></button><button data-view="repeat">${icon('repeat')} Repasos <span>→</span></button>${hasClub?`<button data-view="rooms">${icon('club')} Salas de lectura <span>→</span></button>`:''}</section>
    </div></div></div>`
  }
  document.addEventListener('change',e=>{if(e.target.id==='rpBook'){
@@ -243,6 +243,7 @@
  const account=window.lectorAccount;
  const club=hasClub?peterClub(account.club,()=>typeof data==='object'?data:{},()=>visit('club')):null;
  if(club)window.clubDesk=club;
+ if(club&&typeof createDuo==='function')window.duoDesk=createDuo({api:account.club,today,icon,visit,read:()=>data});
  if(club&&typeof sharedReading==='function')window.sharedDesk=sharedReading(account.club,visit,icon,()=>data);
  if(typeof readingFocus==='function')window.focusTools=readingFocus();
  const sync=studentSync(pilot?'/api/aula?action=sync':'/api/pack/academia/estado',repaint,status);
@@ -309,6 +310,8 @@
   current=days.includes(data.last)?data.last:1;
   panel(compact?'coach':window.sharedDesk&&location.hash==='#salas'?'rooms':location.hash==='#espacio'?'home':hasClub&&location.hash==='#club'?'club':location.hash==='#habitos'?'habits':location.hash==='#entrenador'?'coach':location.hash==='#formacion'?'course':location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
   if(!compact||!library.ids().length)library.pull();
+  const duo=location.hash.match(/^#duo(?:-([a-f0-9]{32}))?$/);
+  if(duo)window.duoDesk?.open(duo[1]);
   const referral=location.hash.match(/^#invita-([a-f0-9]{32})$/);
   if(referral&&club)club.welcome(referral[1]);
   if(location.hash==='#pasaporte')window.passportDesk?.open();

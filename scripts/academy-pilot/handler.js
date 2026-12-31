@@ -122,7 +122,7 @@ export default async function handle(req,res){
    }
    if(change.next){
     const value=JSON.stringify({version:current.version+1,data:change.next});
-    if(Buffer.byteLength(value)>3400000&&!['delete','hide','dismiss','allow','restore','suspend'].includes(req.body.op))return json(413,{error:'capacity'});
+    if(Buffer.byteLength(value)>3400000&&!(req.body.op==='duo'&&req.body.cmd==='leave')&&!['delete','hide','dismiss','allow','restore','suspend'].includes(req.body.op))return json(413,{error:'capacity'});
     let options={allowOverwrite:false};
     if(current.version){
      const latest=await head(target);

@@ -67,6 +67,7 @@ function passportMonths(events,today,kind,offset){
 
 // Export only fixed labels, a month and counts. Never export events or user text.
 function passportCard(report,index){
+ if(index==='duo')return report.sharedCard||null;
  if(index===report.stamps.length&&report.events.length){
   const {use,clear,recall,note,read}=report.totals;
   const line=[[use,'aplicación','aplicaciones'],[recall,'acierto diferido','aciertos diferidos'],[clear,'explicación clara','explicaciones claras'],[note,'apunte','apuntes'],[read,'sesión de lectura','sesiones de lectura']]
@@ -97,11 +98,23 @@ function passportArtwork(canvas,card,withCount){
  for(let i=0;i<60;i++){
   g.rotate(Math.PI/30);g.fillStyle=gold;g.fillRect(-2,-204,4,i%5?7:15)
  }
+ if(card.shared){
+  g.lineWidth=7;g.strokeStyle=gold;
+  g.beginPath();g.moveTo(-113,-67);g.quadraticCurveTo(-51,-88,0,-52);g.quadraticCurveTo(51,-88,113,-67);
+  g.lineTo(113,64);g.quadraticCurveTo(51,46,0,81);g.quadraticCurveTo(-51,46,-113,64);g.closePath();g.stroke();
+  g.beginPath();g.moveTo(0,-52);g.lineTo(0,81);g.stroke();
+  for(const sign of [-1,1])for(const offset of [-30,1,32]){
+   g.beginPath();g.moveTo(24*sign,offset);g.quadraticCurveTo(52*sign,offset-15,87*sign,offset-9);g.stroke()
+  }
+  g.beginPath();g.moveTo(0,-151);g.lineTo(9,-121);g.lineTo(37,-113);g.lineTo(9,-105);g.lineTo(0,-76);g.lineTo(-9,-105);g.lineTo(-37,-113);g.lineTo(-9,-121);g.closePath();g.fill();
+ }else{
  for(let i=0;i<8;i++){
   g.beginPath();g.moveTo(-28,0);g.lineTo(0,i%2?-87:-148);g.lineTo(28,0);g.closePath();g.stroke();
   g.beginPath();g.moveTo(-28,0);g.lineTo(0,i%2?-87:-148);g.lineTo(0,0);g.fill();g.rotate(Math.PI/4)
  }
- g.beginPath();g.arc(0,0,16,0,Math.PI*2);g.fillStyle=paper;g.fill();g.restore();
+ g.beginPath();g.arc(0,0,16,0,Math.PI*2);g.fillStyle=paper;g.fill();
+ }
+ g.restore();
  const month=new Date(card.month+'-01T12:00:00Z').toLocaleDateString('es-ES',{month:'long',year:'numeric',timeZone:'UTC'});
  label((card.balance?'HASTA ':'')+month.toUpperCase(),714,'bold 32px sans-serif',gold);
  label(card.name,843,'italic 94px Georgia, serif');
@@ -136,10 +149,24 @@ function createPassport({today,icon,repaint,visit}){
  function trigger(menu=false){
   return `<button type="button" class="${menu?'':'tpLaunch'}" data-passport>${icon('pin')} ${menu?'Mi pasaporte':'Pasaporte de transformación'} <span>→</span></button>`
  }
- function open(id=''){
+ let pair=null;
+ function shared(){
+  if(!window.duoDesk)return '';
+  const win=pair?.win;
+  return `<button type="button" class="duoBanner" ${win?'data-tp="pair" data-index="duo"':'data-duo="open"'}>${window.duoDesk.seal}<span><b>${win?'A dos voces':'Reto entre amigos'}</b><span>${win?'Sello compartido · '+stampDate(win.date):pair?.stage==='active'?'Tú '+pair.steps+'/7 · '+E(pair.name)+' '+pair.other+'/7':pair?.stage==='waiting'?'Esperando a tu amigo':'Descubre el sello compartido'}</span></span>${icon('arrow',17)}</button>`
+ }
+ function open(id='',prize=null){
+  pair=prize?{win:prize}:null;
   filter=id;offset=0;limit=4;metric='';stamp=-1;training='';position=0;
   refresh();dlg.showModal();dlg.scrollTop=0;
   const account=window.lectorAccount,session=++current;
+  if(prize)preview('duo');
+  if(window.duoDesk&&!prize)window.duoDesk.load().then(p=>{
+   if(current!==session||!dlg.open||!p)return;
+   pair=p;
+   if(p.win)report.sharedCard={...p.win.card,shared:true};
+   const node=q('.tpPair');if(node)node.innerHTML=shared()
+  }).catch(()=>{});
   if(!account?.uid||!account.stats)return;
   Promise.resolve().then(()=>account.stats()).then(({times})=>{
    if(current!==session||!dlg.open||!Array.isArray(times))return;
@@ -152,6 +179,7 @@ function createPassport({today,icon,repaint,visit}){
  function refresh(){
   report=transformationPassport(data,today(),filter);
   if(filter&&!report.books.some(b=>b.id===filter)){filter='';report=transformationPassport(data,today())}
+  if(pair?.win)report.sharedCard={...pair.win.card,shared:true};
   metric=Object.keys(keys).find(k=>report.totals[k])||'use';
   draw()
  }
@@ -186,7 +214,7 @@ function createPassport({today,icon,repaint,visit}){
   const book=books.find(b=>b.id===filter)||books.find(b=>b.id===data.focusBook)||books[0];
   const next=stamps.find(s=>!s.date);
   dlg.innerHTML=toolbar('Pasaporte de transformación')+`<div class="tpPad">
-   <div class="tpCover">${seal}<div class="tpKicker">LectorLab &nbsp; / &nbsp; ${earned.length} de ${stamps.length} sellos</div>
+   <div class="tpCover">${seal}<div class="tpKicker">LectorLab &nbsp; / &nbsp; ${earned.length} de ${stamps.length} sellos individuales</div>
     <div class="tpHero">Mi recorrido</div>
     <select aria-label="Filtrar por libro" id="tpBook">${options([['','Todos mis libros'],...books.map(b=>[b.id,b.title])],filter)}</select>
     <div class="tpStats">${['clear','recall','use'].map((k,i)=>`<button data-tp="metric" data-type="${k}" aria-pressed="${metric===k}"><b>${totals[k]}</b>${['Explicaciones claras','Aciertos diferidos','Aplicaciones'][i]}</button>`).join('')}</div>
@@ -198,6 +226,7 @@ function createPassport({today,icon,repaint,visit}){
    </div><div>
     <div class="tpPanel"><div class="tpRow"><h3>Mis sellos</h3>${report.events.length?'<button class="tpPrimary" data-tp="share">Compartir logro</button>':''}</div>
      <div class="tpStamps">${stamps.map((s,i)=>`<button data-tp="stamp" data-index="${i}" aria-label="${s.name} · ${s.date?stampDate(s.date)+'. Ver tarjeta':s.hint}" aria-disabled="${!s.date}" ${s.date?'':'disabled'}><span>${icon(s.icon,23)}</span>${s.name}</button>`).join('')}</div>
+     <div class="tpPair">${shared()}</div>
      ${next?`<p><b>Siguiente sello · ${next.name}</b><br>${next.hint}</p>`:'<p>Has reunido todos los sellos de este recorrido.</p>'}
      <details><summary>Cómo se consiguen</summary>${stamps.map(s=>`<p><b>${s.name}</b> · ${s.date?stampDate(s.date):s.hint}</p>`).join('')}<p>Los totales incluyen registros con fecha de libros sin archivar. Cada acierto corresponde a una tarjeta y un día de repaso posterior al inicio.</p></details>
     </div>
@@ -214,7 +243,7 @@ function createPassport({today,icon,repaint,visit}){
   dlg.innerHTML=toolbar('Vista previa',true)+`<div class="tpPad tpPreview">
    <canvas role="img" aria-label="${card.name}. ${card.line}"></canvas>
    <div><h3>Tu tarjeta</h3>
-   <select id="tpStamp" aria-label="Logro para compartir">${options([[report.stamps.length,'Mi recorrido · Balance'],...report.stamps.map((s,i)=>[i,s.name]).filter(([i])=>report.stamps[i].date)],index)}</select>
+   <select id="tpStamp" aria-label="Logro para compartir">${options([...(report.sharedCard?[['duo','A dos voces · Compartido']]:[]),...(report.events.length?[[report.stamps.length,'Mi recorrido · Balance']]:[]),...report.stamps.map((s,i)=>[i,s.name]).filter(([i])=>report.stamps[i].date)],index)}</select>
    <p>La imagen no incluye tu nombre, libros ni respuestas.</p>
    ${card.count?'<label><input id="tpCount" type="checkbox"> Mostrar número de aplicaciones</label>':''}
    ${window.clubDesk?.reviewAward?'<button class="tpPrimary tpFull" data-tp="club">Vista previa en el Club</button>':''}
@@ -244,7 +273,7 @@ function createPassport({today,icon,repaint,visit}){
   },'image/png')
  }
  dlg.addEventListener('change',e=>{
-  if(e.target.id==='tpStamp')preview(+e.target.value);
+  if(e.target.id==='tpStamp')preview(e.target.value==='duo'?'duo':+e.target.value);
   if(e.target.id==='tpCount')renderCard(passportCard(report,stamp));
   if(e.target.id==='tpBook'){filter=e.target.value;offset=0;limit=4;refresh();q('#tpBook').focus();dlg.scrollTop=0}
   if(e.target.id==='tpMetric'){metric=e.target.value;limit=4;draw('#tpMetric')}
@@ -257,6 +286,7 @@ function createPassport({today,icon,repaint,visit}){
   if(tp==='back'){
    shareFile=null;const focus=stamp===report.stamps.length?'[data-tp=share]':'[data-index="'+stamp+'"]';stamp=-1;draw(focus);dlg.scrollTop=position;return
   }
+  if(tp==='pair')return preview('duo');
   if(tp==='stamp')return preview(+index);
   if(tp==='share')return preview(report.stamps.reduce((best,s,i)=>s.date>(report.stamps[best]?.date||'')?i:best,-1));
   if(tp==='club'){

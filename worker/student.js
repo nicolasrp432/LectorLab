@@ -3,7 +3,7 @@ export function classroom(edition, pilot=false, films=false){
  const script = edition.split('<script>')[1].split('</script>')[0]
    .replace(/^try\{data=JSON.parse\(localStorage.*$/m,'')
    .replace(/^function save\(\).*$/m,'function save(){window.queueSave?.()}')
-   .replace('(?:wb_', '(?:reader|reading|question|startDate|reviewDate|focusBook|roomAt[0-9]{13}|habit(?:Goal[0-9]{8}|ReadAt|ReviewAt|Quiet|Snooze)|bk_[a-z0-9]{6,40}_[A-Za-z0-9_]{1,60}|wb_')
+   .replace('(?:wb_', '(?:reader|reading|question|startDate|reviewDate|focusBook|roomAt[0-9]{13}|habit(?:Goal[0-9]{8}|ReadAt|ReviewAt|Quiet|Snooze|Tips|TipQuiet)|bk_[a-z0-9]{6,40}_[A-Za-z0-9_]{1,60}|wb_')
    .replace('view+=p(q.lead);', "view+=details('Cómo hacerlo',p(q.lead));")
    .replace('‹ Los diez cuadernos','‹ Todas las fichas')
    .replace('En tu cuaderno','Ejercicio de la clase')
@@ -25,7 +25,7 @@ export function classroom(edition, pilot=false, films=false){
  return `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <title>Mi espacio · Academia de LectorLab</title>
  <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
- <link rel="icon" href="/assets/mark.svg"><style>${styles}</style><link rel="stylesheet" href="/alumno/aula.css"><link rel="stylesheet" href="/alumno/library.css"><link rel="stylesheet" href="/alumno/studio.css"><link rel="stylesheet" href="/alumno/retention.css"><link rel="stylesheet" href="/alumno/coach.css"><link rel="stylesheet" href="/alumno/routine.css"><link rel="stylesheet" href="/alumno/habits.css"><link rel="stylesheet" href="/alumno/club.css"><link rel="stylesheet" href="/alumno/focus.css"><link rel="stylesheet" href="/alumno/player.css"><link rel="stylesheet" href="/alumno/path.css"><link rel="stylesheet" href="/alumno/weekly.css"><link rel="stylesheet" href="/alumno/passport.css">
+ <link rel="icon" href="/assets/mark.svg"><style>${styles}</style><link rel="stylesheet" href="/alumno/aula.css"><link rel="stylesheet" href="/alumno/library.css"><link rel="stylesheet" href="/alumno/studio.css"><link rel="stylesheet" href="/alumno/retention.css"><link rel="stylesheet" href="/alumno/coach.css"><link rel="stylesheet" href="/alumno/routine.css"><link rel="stylesheet" href="/alumno/habits.css"><link rel="stylesheet" href="/alumno/club.css"><link rel="stylesheet" href="/alumno/focus.css"><link rel="stylesheet" href="/alumno/player.css"><link rel="stylesheet" href="/alumno/path.css"><link rel="stylesheet" href="/alumno/weekly.css"><link rel="stylesheet" href="/alumno/passport.css"><link rel="stylesheet" href="/alumno/duo.css">
  <body data-host="${pilot?'piloto':'tienda'}"${films?' data-films="1"':''}>
  <div id="top"></div><div id="busy" role="status">Abriendo tu espacio…</div>
  <div id="student" hidden>
@@ -42,12 +42,12 @@ export function classroom(edition, pilot=false, films=false){
  </dialog></div>
  <button type="button" id="rlMini" data-view="coach" hidden></button><div id="dock"></div><div id="notice" role="status" hidden></div></div>
  <div id="msg" role="status" hidden></div><script>${script}</script>
- <script src="/alumno/sync.js"></script>${pilot?'<script src="/alumno/account.js"></script>':''}<script src="/alumno/transfer.js"></script><script src="/alumno/retention.js"></script><script src="/alumno/habit-core.js"></script><script src="/alumno/habits.js"></script><script src="/alumno/routine.js"></script><script src="/alumno/coach.js"></script><script src="/alumno/library.js"></script><script src="/alumno/player.js"></script><script src="/alumno/path.js"></script><script src="/alumno/studio.js"></script><script src="/alumno/weekly.js"></script><script src="/alumno/passport.js"></script><script src="/alumno/aula.js"></script></body></html>`;
+ <script src="/alumno/sync.js"></script>${pilot?'<script src="/alumno/account.js"></script>':''}<script src="/alumno/transfer.js"></script><script src="/alumno/retention.js"></script><script src="/alumno/habit-core.js"></script><script src="/alumno/habits.js"></script><script src="/alumno/routine.js"></script><script src="/alumno/coach.js"></script><script src="/alumno/library.js"></script><script src="/alumno/player.js"></script><script src="/alumno/path.js"></script><script src="/alumno/studio.js"></script><script src="/alumno/weekly.js"></script><script src="/alumno/passport.js"></script><script src="/alumno/duo.js"></script><script src="/alumno/aula.js"></script></body></html>`;
 }
 
 export function validState(data,limit=650000){
  return data && typeof data==='object' && !Array.isArray(data) && Object.keys(data).length<38000 &&
-  Object.entries(data).every(([key,v])=>/^(?:reader|reading|question|startDate|reviewDate|focusBook|roomAt[0-9]{13}|habit(?:Goal[0-9]{8}|ReadAt|ReviewAt|Quiet|Snooze)|bk_[a-z0-9]{6,40}_[A-Za-z0-9_]{1,60}|wb_\d{1,2}_\d_(?:[rc]\d|date|history|ready)|extra[0-4]|last|n\d{1,2}_\d|(?:done|mem)\d{1,2}|[A-D]\d|(?:ended|free|time|score|guess|first|invalid)[A-D]|plan|acted|reviewed|case28|sawB|pred14)$/.test(key) &&
+  Object.entries(data).every(([key,v])=>/^(?:reader|reading|question|startDate|reviewDate|focusBook|roomAt[0-9]{13}|habit(?:Goal[0-9]{8}|ReadAt|ReviewAt|Quiet|Snooze|Tips|TipQuiet)|bk_[a-z0-9]{6,40}_[A-Za-z0-9_]{1,60}|wb_\d{1,2}_\d_(?:[rc]\d|date|history|ready)|extra[0-4]|last|n\d{1,2}_\d|(?:done|mem)\d{1,2}|[A-D]\d|(?:ended|free|time|score|guess|first|invalid)[A-D]|plan|acted|reviewed|case28|sawB|pred14)$/.test(key) &&
   ['string','boolean','number'].includes(typeof v) && (key!=='last'||Number.isInteger(v)&&((v>0&&v<=21)||v===28)) &&
   (!key.startsWith('time')||v===''||typeof v==='number')) &&
   new TextEncoder().encode(JSON.stringify(data)).length<=limit;
