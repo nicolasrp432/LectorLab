@@ -1,3 +1,4 @@
+import { contact } from "./contact.mjs";
 import { packPreview } from './pack.mjs';
 import { studio } from './studio.mjs';
 import { course, kit, notebooks, productUrl } from "../../src/data/catalog.js";
@@ -174,6 +175,7 @@ export function kitPage() {
       <p><b>12 lecturas + 12 retos</b>Llévalos a la app y al laboratorio.</p>
     </div>
     <div class="pack-decision"><a class="btn btn-lime" data-buy="libro" href="#kit">Quiero el pack · ${kit.price} ↗</a>
+      ${contact("benefits", kit.price)}
       <p>Sin suscripción. Descarga los archivos en 30 días y consérvalos. <br>Las 23 videoclases se venden aparte.</p></div>
   </section>
   ${packPreview()}
@@ -195,6 +197,7 @@ export function kitPage() {
       <p class="ddl-price">${kit.price} <small>Pago único · Sin suscripción</small></p>
       <p class="ddl-bonus">Usa el mismo correo para pagar y entrar en LectorApp. Puedes crear tu cuenta después. El curso en vídeo es una oferta aparte.</p>
       ${checkoutBox("libro",kit.price)}
+      ${contact("order", kit.price)}
       <div id="book-access" hidden>
         <p role="status"></p>
         <div class="packStart"><strong>Empieza aquí</strong><br>En «Hoy», añade <em>Después de leer</em> o elige otro libro. Abre «Una idea en 7 días» y guarda tu primera respuesta.</div>

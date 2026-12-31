@@ -81,3 +81,6 @@
 .pack-decision .btn{min-height:50px}
 @media(max-width:900px){.pack-spread{grid-template-columns:1fr;max-width:620px}.pack-art{width:min(78%,380px);margin:auto}.pack-art span{font-size:clamp(15px,4.5vw,25px)}.pack-gifts{grid-template-columns:1fr 1fr}.pack-decision{text-align:center}.pack-unfold li{padding-left:36px}}
 @media(max-width:560px){.pack-gifts{grid-template-columns:1fr;gap:18px}.pack-gifts h3{font-size:30px}.pack-unfold h2{font-size:clamp(35px,9vw,48px)}}
+.pack-decision .pack-inquiry,.ddl-purchase .pack-inquiry{display:inline-flex;align-items:center;min-height:48px;max-width:100%;font:600 16px/1.35 var(--sans);text-decoration:underline;text-underline-offset:4px;color:inherit}
+.ddl-purchase .pack-inquiry{color:#fff3d4;margin-top:8px}
+.pack-inquiry:focus-visible{outline:2px solid currentColor;outline-offset:3px}

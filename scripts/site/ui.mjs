@@ -47,6 +47,7 @@ export const icon = (name, cls = "icon") =>
 /* ------------------------------------------------------------------ */
 /* Layout                                                              */
 /* ------------------------------------------------------------------ */
+import { contact } from "./contact.mjs";
 const star = '<svg class="brand-star" viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><path d="M16 1v30M1 16h30M5.4 5.4l21.2 21.2M26.6 5.4 5.4 26.6" stroke="currentColor" stroke-width="4.3"/></svg>';
 export function header(active, page) {
   return navigation(active, star, productUrl(kit), page === "notebooks" ? notebooks : kit);
@@ -61,6 +62,7 @@ function homeFooter() {
         <a href="/tienda/">Tienda</a>
         <a href="/academia/">Academia</a>
         <a href="/pasaporte/">Mi pasaporte</a>
+        ${contact("footer", kit.price)}
       </nav>
       <a id="cohete" href="#inicio" aria-label="Volver arriba">
         <span>Volver arriba</span>${icon('rocket', 'return-rocket')}
@@ -109,6 +111,7 @@ function footer() {
         <li><a href="/laboratorio/">Laboratorio gratis</a></li>
         <li><a href="${kit.lab}">Practicar con el libro</a></li>
         <li><a href="/#peter">Peter</a></li>
+        <li>${contact("footer", kit.price)}</li>
         <li><a href="/afiliados/">Enlaces y afiliados</a></li>
       </ul></nav>
       <div class="footer-bottom">
