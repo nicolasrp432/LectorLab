@@ -69,6 +69,7 @@
    const info=await call('room');
    let first=info.initial;
    window.lectorAccount={
+    voiceFiles:()=>call('voice-files-v1'),
     course:info.course, watching:input=>call('course',input),
     club:info.club?input=>call('club',input):undefined,
     tutor:info.tutor?input=>call('tutor',input):undefined,
@@ -84,6 +85,8 @@
    };
    await inject(null,info.script);
    if(typeof window.go!=='function')throw Error('edition');
+   // A missing dictation helper must not block access to the classroom.
+   await inject('local-voice').catch(()=>{});
    for(const name of ['sync','transfer','retention','habit-core','habits','routine','coach','library','player','path','studio','club','focus','circle','weekly','passport','duo','aula'])await inject(name)
    if(web){
     const watch=setInterval(()=>{
