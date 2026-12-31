@@ -308,7 +308,15 @@
 
   $('busy').hidden=true;$('student').hidden=false;header();
   current=days.includes(data.last)?data.last:1;
-  panel(compact?'coach':window.sharedDesk&&location.hash==='#salas'?'rooms':location.hash==='#espacio'?'home':hasClub&&location.hash==='#club'?'club':location.hash==='#habitos'?'habits':location.hash==='#entrenador'?'coach':location.hash==='#formacion'?'course':location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
+  const quickBook=location.hash.match(/^#leer-(ll_[a-f0-9]{32})$/)?.[1];
+  const linked=()=>library.ids().find(i=>library.val(i,'remote')===quickBook&&library.val(i,'state')!=='Archivado');
+  if(quickBook&&!linked())await library.pull(true);
+  panel(compact?'coach':window.sharedDesk&&location.hash==='#salas'?'rooms':location.hash==='#espacio'?'home':hasClub&&location.hash==='#club'?'club':location.hash==='#habitos'?'habits':(location.hash==='#entrenador'||quickBook)?'coach':location.hash==='#formacion'?'course':location.hash==='#biblioteca'||location.hash.startsWith('#ficha-')?'library':'home');if(days.includes(requested))go(requested);else if(location.hash==='#progreso')go(0);
+  if(quickBook&&library.routine){
+   const id=linked();
+   if(id)library.routine.open(id,true);
+   else {panel('library');status('No encontramos ese libro activo. Elige otro en tu biblioteca.')}
+  }
   if(!compact||!library.ids().length)library.pull();
   const duo=location.hash.match(/^#duo(?:-([a-f0-9]{32}))?$/);
   if(duo)window.duoDesk?.open(duo[1]);
