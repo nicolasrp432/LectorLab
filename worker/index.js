@@ -356,8 +356,12 @@ async function handle(req,env,path) {
   }
   return json({error:'not_found'},404);
 }
+import {peterTick,verifyPeter} from './peter-clock.js';
 export default {
-  async scheduled(_event,env){await dueNotices(env);},
+  async scheduled(event,env){
+    if(event.cron==='*/5 * * * *')return peterTick(env);
+    await dueNotices(env)
+  },
   async fetch(req,env) {
     const url=new URL(req.url);
     if (filmSizes.has(url.pathname))
@@ -365,6 +369,10 @@ export default {
     if(!url.pathname.startsWith('/api/pack/'))return env.ASSETS.fetch(req);
     const expected=url.pathname.startsWith('/api/pack/pruebas/') ? PREVIEW_ORIGIN : SITE;
     if(url.origin!==expected)return json({mode:'closed',state:'none'},url.pathname.endsWith('/estado')?200:403);
+    if(url.pathname==='/api/pack/peter/verify'){
+      const valid=req.method==='POST'&&await verifyPeter(req,env);
+      return json({valid},valid?200:403)
+    }
     try{return await handle(req,env,url.pathname.slice('/api/pack/'.length));}
     catch{return json({error:'temporarily_unavailable'},503);}
   }

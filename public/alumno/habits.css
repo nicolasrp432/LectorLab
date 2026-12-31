@@ -153,3 +153,4 @@ body:has(.rlQuiet,.rlPlaying) #habitAlert{display:none!important}
  #habitDialog .hcTipActions{gap:7px}
  #habitDialog .hcTipActions button{font-size:13px}
 }
+#habitDialog #hcPeter{width:100%;margin:12px 0 6px;padding:12px 14px;min-height:46px;color:#174939;background:#edf3ec;border-radius:14px;border:1px solid #c8dacf;font-weight:650;font-size:15px}

@@ -5,7 +5,8 @@
   "main": "worker/index.js",
   "triggers": {
     "crons": [
-      "17 * * * *"
+      "17 * * * *",
+      "*/5 * * * *"
     ]
   },
   "observability": {

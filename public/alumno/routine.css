@@ -358,3 +358,38 @@ body.rlCompact #student{margin:0 auto;width:100%;padding:0}
  body:has(#habitAlert:not([hidden])) .rlRoom:not(.rlQuiet) .rdDialRow .rdDial{width:min(72%,clamp(130px,20dvh,170px));margin:10px 0}
 }
 
+
+/* Local listening controls */
+#home .rlTools [data-music][aria-pressed=true]{background:#194f3f;color:white;box-shadow:0 2px 6px #234d3921}
+#home .rlTools [data-music][aria-pressed=true]:hover{background:#236147;color:white}
+[data-rd-alert]:empty{display:none}
+[data-rd-alert]{font:540 13px/1.45 var(--sans);margin:.7em 0;color:#7a3918}
+#rdSound{background:#fbfbf6;color:#193e34;border:0;border-radius:26px;width:min(410px,94vw);max-width:100%;margin:auto;padding:20px;max-height:92dvh;overscroll-behavior:contain;box-sizing:border-box;font:550 15px/1.42 var(--sans)}
+#rdSound::backdrop{background:#10251c88;backdrop-filter:blur(7px)}
+#rdSound :is(label,.rdSoundHead,.rdScene){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:0;color:inherit;font:inherit}
+#rdSound button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:#fff;border:1px solid #d5dfd9;color:#193d32;border-radius:15px;min-width:44px;min-height:44px;width:auto;padding:8px 14px;font:620 14px/1.25 var(--sans)}
+#rdSound .rdSoundHead h2{color:#193d32;letter-spacing:-.03em;font:500 27px/1.15 var(--serif);margin:0}
+#rdSound .rdSoundHead button{padding:0;font:500 24px/1 var(--sans);border-radius:50%}
+#rdSound .rdScene{min-height:132px;margin:14px 0;padding:16px;border-radius:19px;color:white;background:linear-gradient(90deg,#082b24c9,#082b2426),url(/assets/lectura/bahia.webp) center 52%/cover;flex-direction:column;justify-content:center;align-items:flex-start}
+#rdSound .rdScene b{font:500 28px/1.15 var(--serif);letter-spacing:-.03em;text-shadow:0 2px 4px #06281ec4}
+#rdSound .rdScene [aria-pressed=true]{color:white;background:#16332de0;border-color:#fff8}
+#rdSound label.rdLevel{display:grid;grid-template-columns:4.3em 1fr 3.2em;gap:8px}
+#rdSound .rdLevel span{color:#48645c;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+#rdSound input[type=range]{appearance:auto;flex:1;background:none;border:0;padding:0;width:100%;margin:0;min-width:0;height:44px;cursor:pointer;accent-color:#196048}
+#rdSound .rdSoundOptions{border-top:1px solid #dfe5dc;margin:7px 0 0;padding-top:7px}
+#rdSound .rdCheck{cursor:pointer}
+#rdSound input[type=checkbox]{appearance:auto;margin:0;padding:0;accent-color:#1b5844;width:21px;height:21px;min-height:0;cursor:pointer}
+#rdSound .rdSoundDone{background:#164837;width:100%;min-height:48px;color:white;margin-top:12px}
+#rdSound :is(button,input):focus-visible{outline:3px solid #ad5421;outline-offset:3px}
+#rdSound button:active{transform:scale(.98)}
+@media(max-width:370px),(max-height:560px){
+ #rdSound{padding:14px;font-size:14px}
+ #rdSound .rdSoundHead h2{font-size:23px}
+ #rdSound .rdScene{min-height:102px;padding:12px;margin:9px 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .rdDial[data-dial] .rdGlass,.rdDial[data-dial] .rdHand:before{transition:box-shadow .16s ease,scale .16s ease}
+ .rdDial.rdTurning .rdGlass{scale:.973;box-shadow:inset 1px 2px 6px #16392f14,1px 1px 6px #29453d24}
+ .rdDial.rdTurning .rdHand:before{scale:1.15;box-shadow:0 0 0 2px #fff,0 4px 12px #9f3c065e,inset 1px 1px 2px #ffcc9b}
+}
+

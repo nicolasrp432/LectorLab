@@ -19,6 +19,8 @@ for(const [src,file] of [
  ['scripts/academy-pilot/course.js','lib/course.js'],
  ['scripts/academy-pilot/circle.js','lib/circle.js'],
  ['scripts/academy-pilot/club.js','lib/club.js'],
+ ['scripts/academy-pilot/peter.js','lib/peter.js'],
+ ['scripts/academy-pilot/avisos.js','api/avisos.js'],
  ['scripts/academy-pilot/duo.js','lib/duo.js'],
  ['scripts/academy-pilot/handler.js','api/aula.js'],
  ['scripts/academy-pilot/login.html','public/index.html'],
@@ -45,4 +47,4 @@ await writeFile(resolve(dest,'lib/proof.js'),parts.join('\n')+'\nexport {transfo
 // The account card and the private classroom must agree on goals, dates and streaks.
 await writeFile(resolve(dest,'lib/habit-core.js'),(await readFile('public/alumno/habit-core.js','utf8'))+'\nexport {habitModel,habitDate};\n');
 await writeFile(resolve(dest,'lib/book.js'),'export const edition='+JSON.stringify(edition)+';');
-await writeFile(resolve(dest,'package.json'),JSON.stringify({name:'lectorlab-piloto',private:true,type:'module',scripts:{build:'node compile.mjs'},dependencies:{'@vercel/blob':'latest','@supabase/supabase-js':'2.105.4','esbuild':'0.25.12'}}));
+await writeFile(resolve(dest,'package.json'),JSON.stringify({name:'lectorlab-piloto',private:true,type:'module',scripts:{build:'node compile.mjs'},dependencies:{'web-push':'3.6.7','@vercel/blob':'latest','@supabase/supabase-js':'2.105.4','esbuild':'0.25.12'}}));

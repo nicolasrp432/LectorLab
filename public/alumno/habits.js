@@ -272,6 +272,7 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
    <div class="hcTipsSetting"><label><input name="tipsOn" type="checkbox" ${data.habitTips!=='off'?'checked':''}>Consejos de Peter</label>
     <p>En los avisos y al empezar o terminar un bloque. Sin interrupciones mientras lees.</p>
     ${data.habitTips!=='off'&&data.habitTipQuiet===today()?'<p>Silenciados hasta mañana. Guarda para reactivarlos.</p>':''}</div>
+   <button type="button" class="hcLight" id="hcPeter">Avisos con la app cerrada →</button>
    <details><summary>Llevar al calendario del móvil</summary>
    <p>Usa los horarios de este formulario. Incluye los próximos 30 días y las salas y los repasos programados, sin títulos ni apuntes. Si activas los consejos, también irán en las alertas del archivo. Es una copia fija. Comprueba los avisos en tu calendario.</p>
    ${button('export',svg('date')+'Descargar .ics')}</details>`,'Guardar cambios',a=>{
@@ -283,6 +284,14 @@ function habitCalendarView({today,date,clock,icon,reviews,reviewItem,visit}){
     data.habitTips=a.tipsOn?'on':'off';data.habitTipQuiet='';
     if(read!==m.readAt||review!==m.reviewAt){data.habitQuiet='';data.habitSnooze=0}
    });
+  const pushButton=modal.querySelector('#hcPeter');
+  if(pushButton)pushButton.onclick=()=>{
+   const peer=new URLSearchParams(location.search).get('action')==='web'?window.opener:window.parent;
+   if(peer&&peer!==window&&!peer.closed){
+    for(const origin of ['https://lectorapp.space','https://app-lector-journal.vercel.app'])peer.postMessage('ll:peter',origin);
+    if(peer===window.opener)peer.focus()
+   }else window.open('https://lectorapp.space/aula?vista=habitos&avisos=1&entrada=1','_blank','noopener')
+  };
   for(const toggle of modal.querySelectorAll('.hcTime input[type=checkbox]'))toggle.onchange=()=>{
    modal.querySelector('[name="'+toggle.name.slice(0,-2)+'"]').disabled=!toggle.checked
   }

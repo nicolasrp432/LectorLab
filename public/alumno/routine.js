@@ -70,7 +70,7 @@ function readingSessions(state,day,ids){
  return {rows,week,total:sum(rows),last7:sum(week),today:sum(week.filter(r=>r.day===day)),days:new Set(week.map(r=>r.day)).size}
 }
 function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog,modal,gradeCard,advance,source}){
- let chosen='',minutes=25,index=0,currentPlan=null,lastBook='',pauseMins=5,custom=false,quiet=false,beep=false,audio,lastPhase='',lastDay='';
+ let chosen='',minutes=25,index=0,currentPlan=null,lastBook='',pauseMins=5,custom=false,quiet=false,lastPhase='',lastDay='';
  const compact=location.hash==='#foco';
  const settings=id=>{
   const pref=retentionJSON(val(id,'focusSetup'));
@@ -117,9 +117,13 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   if(editor)return;
   dial.closest('.rlTimer').querySelector('.rdModeName').textContent=n?'Pomodoro':'Cronómetro'
  }
+ function previewDial(dial,n,touch=false){
+  if(n!==dialValue(dial))window.focusTools?.detent?.(n,touch);
+  paintDial(dial,n)
+ }
  function commitDial(dial,n){
   if(!dial.isConnected||!guard())return;
-  paintDial(dial,n);
+  previewDial(dial,n);
   if(dial.dataset.dial==='edit'){
    modal.querySelector('.rdInput.isChosen input').value=String(n);
    return
@@ -159,13 +163,14 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   const dial=e.target.closest('[data-dial]');
   if(drag&&!drag.dial.isConnected)drag=null;
   if(!dial||drag||!e.isPrimary||e.button!==0||!guard())return;
+  window.focusTools?.prime?.();
   const box=dial.getBoundingClientRect(),at=point(e,box);
   const base=dialValue(dial);
   const centre=at.r<.30;
   drag={dial,id:e.pointerId,x:e.clientX,y:e.clientY,box,base,centre,moved:false,last:at.minute,n:base};
   if(!centre){
    drag.n=bound(dial,minuteAtTap(base,at.minute));
-   dial.classList.add('rdTurning');paintDial(dial,drag.n)
+   dial.classList.add('rdTurning');previewDial(dial,drag.n,e.pointerType==='touch')
   }
   dial.setPointerCapture(e.pointerId);
   dial.focus({preventScroll:true});
@@ -183,7 +188,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
    drag.n=Math.max(+dial.getAttribute('aria-valuemin'),Math.min(+dial.getAttribute('aria-valuemax'),drag.n+delta));
    drag.last=at.minute
   }
-  dial.classList.add('rdTurning');paintDial(dial,Math.round(drag.n))
+  dial.classList.add('rdTurning');previewDial(dial,Math.round(drag.n),e.pointerType==='touch')
  });
  function release(e){
   if(!drag||drag.id!==e.pointerId)return;
@@ -196,6 +201,8 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
    if(dial.dataset.dial==='clock')return act('custom');
    return modal.querySelector('.rdInput.isChosen input').focus()
   }
+  // Some touch browsers permit audio only at the end of the first gesture.
+  window.focusTools?.prime?.();
   commitDial(dial,bound(dial,n))
  }
  for(const evt of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(evt,release);
@@ -312,7 +319,6 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   return `<section class="rlTimer${run?.start&&!done?' rlPlaying':''}" aria-label="Temporizador">
    <div class="rlTools"><span>${icon('timer',17)} <span class="rdModeName">${run?.room?m===25?'Faro':'Bahía':m?'Pomodoro':'Cronómetro'}</span></span><div>
     ${window.focusTools?.musicButton()||''}
-    <button type="button" class="rlText" data-routine="sound" aria-label="Aviso al terminar" title="Aviso al terminar" aria-pressed="${beep}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3Zm5 11h4${beep?'':' M3 3l18 18'}"/></svg></button>
     ${compact?'':action('quiet',quiet?'Salir':'Concentración','rlText')}</div></div>
    ${!run?`<div class="rlModes">${mode(25,'25 / 5')+mode(50,'50 / 10')+mode(0,'Libre')+`<button type="button" aria-pressed="${custom}" data-routine="custom" aria-label="Ajustar lectura y pausa${custom?', '+m+' y '+pause+' minutos':''}">${icon('pen',15)}${custom?m+' / '+pause:'Ajustar'}</button>`}</div>`:''}
    ${faceDial({value:m,min:1,run,face,label,info})}
@@ -323,7 +329,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
    ${run?`<div class="rlFoot"><span id="rlTotal">Leído · ${readingDuration(state.reading)}</span>
     ${done?action('finish','Añadir nota','rlText'):rest?action('next','Saltar pausa','rlText'):!run.room?action('custom','Ajustar','rlText'):''}
     ${action('cancel','Descartar','rlText')}</div>`:''}
-    <div class="rlTip">${tip}</div>
+    <div role="status" data-rd-alert></div><div class="rlTip">${tip}</div>
     </section>`
  }
  function task(number,title,meta,summary,controls,done){
@@ -374,14 +380,6 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
    <button class="rlNext" data-view="practice"><span><small>Entrenamiento adicional</small>Práctica guiada · Tutor opcional</span>${icon('arrow',19)}</button></div></div>`
  }
 
- function sound(){
-  if(!beep||!audio)return;
-  try{
-   const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime;
-   osc.frequency.value=740;gain.gain.setValueAtTime(.08,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.75);
-   osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.8)
-  }catch{}
- }
  function tick(){
   const here=document.body.dataset.view==='coach',mini=$('rlMini');
   if(!mini||$('student').hidden)return;
@@ -394,7 +392,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   const key=run.token+run.phase+run.round+state.finished;
   if(lastPhase!==key){
    if(state.finished)window.focusTools?.pause();
-   if(lastPhase&&state.finished&&!modal.open)sound();
+   if(lastPhase&&state.finished&&!modal.open)window.focusTools?.bell?.();
    if(here&&modal.open)return;
    lastPhase=key;
    if(here&&!modal.open)return refresh()
@@ -515,25 +513,22 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   if(lastDay!==today()){index=0;refresh();return}
   if(kind==='path'){document.querySelector('.rlPath')?.scrollIntoView({block:'start'});return}
   if(kind==='quiet'){quiet=!quiet;refresh();scrollTo(0,0);return}
-  if(kind==='sound'){
-   try{
-    if(!audio)audio=new AudioContext();
-    audio.resume();beep=!beep;sound();refresh()
-   }catch{alert('El sonido no está disponible en este navegador.')}
-   return
-  }
   if(kind==='mode'&&!run){
    const m=Number(value);if(![0,25,50].includes(m))return;
+   if(m!==minutes)window.focusTools?.detent?.(m);
    remember(id,m,m===50?10:5,false);save();return refresh()
   }
   if(kind==='custom')return adjust(id);
   if(kind==='start'&&!live()){
+   window.focusTools?.prime?.();
    data.focusBook=id;data.reading=val(id,'title');data.question=val(id,'question');
    return write(id,{token:uid(),minutes,breakMinutes:custom?pauseMins:undefined,phase:'read',spent:0,start:now,total:0,rest:5,round:1})
   }
   if(run){
    const state=readingTime(run,now);
-   if(['pause','finish','cancel'].includes(kind))window.focusTools?.pause();
+   if(['pause','finish','cancel'].includes(kind))window.focusTools?.pause(kind==='pause');
+   if(kind==='resume'&&!run.start&&!state.finished)window.focusTools?.resume?.();
+   if(kind==='rest'||kind==='next')window.focusTools?.prime?.();
    if(kind==='pause'&&run.start&&!state.finished)return write(id,{...run,start:0,spent:state.elapsed});
    if(kind==='resume'&&!run.start&&!state.finished)return write(id,{...run,start:now});
    if(kind==='rest'&&!run.room&&run.phase==='read'&&state.finished)return write(id,{...run,phase:'rest',total:state.reading,rest:run.breakMinutes||(run.round%4===0?15:run.minutes===50?10:5),spent:0,start:now});
