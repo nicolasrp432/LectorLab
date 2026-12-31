@@ -95,3 +95,11 @@
 #home .srLink small{line-height:1.55;text-transform:none}
 .srButtons .srPrimary:disabled{background:#e5ebe8;color:#506158;cursor:default}
 @media(max-width:370px){.rlTop{gap:6px}.rlTop>div{min-width:0}.rlTop h1{font-size:21px}.rlTop small{letter-spacing:.04em}.rlTimer .rlTools{gap:3px}.rlTools>div{gap:4px}}
+
+.voiceBar button[hidden]{display:none!important}
+.voiceBar:has([aria-pressed=true])>[aria-live]{flex-basis:100%;line-height:1.55;font-size:15px}
+.voiceBar button:focus-visible{outline:3px solid #ca7441;outline-offset:3px}
+@media(max-width:600px){
+ .voiceBar button{touch-action:manipulation}
+ .voiceBar>[aria-live]:not(:empty){flex-basis:100%;font-size:15px}
+}

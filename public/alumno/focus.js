@@ -1,5 +1,5 @@
 // Playback starts only on demand. No audio is uploaded to the Academy or sent to its tutor.
-function readingFocus(){
+function readingFocus(scope=document){
  let song,field,recognizer,consented=false,asked=false;
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
  const svg=path=>`<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -250,7 +250,16 @@ function readingFocus(){
   };
   bar.insertBefore(mode,status)
  }
+ const discard=local?document.createElement('button'):null;
+ if(discard){
+  discard.type='button';discard.textContent='Cancelar';discard.hidden=true;
+  discard.onclick=()=>{abort();show('Dictado cancelado.')};
+  bar.insertBefore(discard,status)
+ }
  function show(message=''){
+  btn.disabled=false;
+  if(discard)discard.hidden=!recognizer||!preferLocal||!recognizer.live?.();
+  if(mode)mode.hidden=!!recognizer;
   if(mode)mode.disabled=!!recognizer;
   btn.setAttribute('aria-pressed',String(!!recognizer));
   btn.querySelector('span').textContent=recognizer?'Detener':'Dictar';
@@ -262,26 +271,31 @@ function readingFocus(){
   show()
  }
  function remove(){abort();field=null;bar.remove()}
+ function attach(target){
+  if(!target||target===field||(scope!==document&&!scope.contains(target))||!target.matches('textarea:not([disabled]):not([readonly])'))return;
+  remove();
+  field=target;
+  (field.closest('label')||field).after(bar)
+ }
  document.addEventListener('focusin',e=>{
-  if(bar.contains(e.target)||e.target===field)return;
+  if(bar.contains(e.target)||e.target===field||(scope!==document&&!scope.contains(e.target)))return;
   if(!e.target.matches('textarea:not([disabled]):not([readonly])')){
    if(field)abort();
    return
   }
-  remove();
-  field=e.target;
-  (field.closest('label')||field).after(bar)
+  attach(e.target)
  });
  document.addEventListener('close',e=>{if(field&&e.target.contains(field))remove()},true);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)abort()});
  window.addEventListener('pagehide',()=>{pause(false,true);remove()});
  btn.onclick=()=>{
-  if(recognizer){try{recognizer.stop();if(recognizer)show('Terminando…')}catch{abort()}return}
+  if(recognizer){try{recognizer.stop();if(recognizer&&!preferLocal)show('Terminando…')}catch{abort()}return}
   if(!field||!field.isConnected||field.readOnly||field.disabled)return remove();
   if(preferLocal){
+   field.blur?.();
    if(!localConsent&&!asked){
     asked=true;
-    show('El audio se procesa aquí. Descarga inicial de 35 MB. Toca Activar para dictar.');
+    show('Tu voz se procesa aquí. Primera descarga de 35 MB. Hasta 90 s por toma. Toca Activar.');
     btn.querySelector('span').textContent='Activar';
     return
    }
@@ -292,7 +306,8 @@ function readingFocus(){
     if(!target.isConnected||target!==field||target.readOnly||target.disabled)return remove();
     if(phase!=='idle'){
      running=phase==='listening';
-     show(phase==='listening'&&text?text.slice(-100):message);
+     show(phase==='listening'&&text?message+' · '+text.slice(-110):message);
+     if(phase==='stopping')btn.disabled=true;
      if(phase==='starting')btn.querySelector('span').textContent='Cancelar';
      return
     }
@@ -312,7 +327,7 @@ function readingFocus(){
     show(message||'Revisa el texto.')
    });
    let running=false;
-   const control=recognizer={abort:session.cancel,stop:()=>{if(running)session.stop();else abort()}};
+   const control=recognizer={live:()=>running,abort:session.cancel,stop:()=>{if(running)session.stop();else abort()}};
    void session.start();
    return
   }
@@ -351,5 +366,5 @@ function readingFocus(){
    sr.start();show('Escuchando…')
   }catch{recognizer=null;show('Usa el dictado del teclado en este dispositivo.')}
  };
- return {musicButton,pause,prime,detent,bell,resume,page(which){remove();if(which!=='coach'){if(panel?.open)panel.close();pause()}}}
+ return {attach,musicButton,pause,prime,detent,bell,resume,page(which){remove();if(which!=='coach'){if(panel?.open)panel.close();pause()}}}
 }
