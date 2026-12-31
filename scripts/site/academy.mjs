@@ -6,7 +6,7 @@ const two = n => String(n).padStart(2, '0');
 const lesson = ([day, title, minutes]) => `<li>
   <span>Día ${two(day)}</span><strong>${esc(title)}</strong>
   <span>${minutes} min</span>
-  <a hidden data-lesson-access href="/api/pack/academia/aula#dia-${day}" aria-label="Abrir el día ${day}">Abrir ↗</a>
+  <a hidden data-lesson-access href="/academia/aula/#dia-${day}" aria-label="Abrir el día ${day}">Abrir ↗</a>
 </li>`;
 const outline = academyGuide.modules.map(({title,goal,lessons}, i) => `
   <details class="ac-unit" ${i===0?'open':''}>
@@ -25,7 +25,7 @@ export function academy(){
         <h1>Leer con<br><em>criterio.</em></h1>
         <p>Lee con una pregunta y prueba una idea en 7 días. Empieza gratis con un caso de un minuto.</p>
         <div class="ac-actions"><a class="ac-btn" href="#practica">Probar gratis ↓</a><a href="/academia/aula/#espacio">Entrar al aula →</a><a href="/tienda/despues-de-leer/">Ver pack · ${kit.price}</a>
-        </div><div class="acMember"><a href="/academia/aula/#formacion">Mis clases</a><a href="/academia/aula/#pasaporte">Pasaporte</a><a href="/academia/aula/#club">Club de Peter</a><a href="#acceso">Mi pedido</a></div>
+        </div><div class="acMember"><a href="/academia/aula/#formacion">Mis clases</a><a href="/academia/aula/#pasaporte">Pasaporte</a><a href="/academia/aula/?cuenta=1#club">Club de Peter</a><a href="#acceso">Mi pedido</a></div>
       </div>
       <img src="/assets/peter-reading-cutout.webp" alt="Peter leyendo un libro" width="370" height="463" fetchpriority="high">
     </div></section>
@@ -49,14 +49,14 @@ export function academy(){
     </div></section>
     <section class="ac-wrap ac-split" id="acceso">
       <div><p class="ac-over">Mi acceso</p><h2>Después<br><em>de leer.</em></h2>
-        <p><a href="/academia/aula/#espacio">Continuar con LectorApp →</a></p><details><summary>Acceso anterior</summary><a href="https://lectorlab-aula-piloto.vercel.app/api/aula#biblioteca">Entrar por invitación</a></details>
+        <p><a href="/academia/aula/#espacio">Entrar en mi Academia →</a></p><a href="/academia/aula/?cuenta=1#biblioteca">Abrir mi biblioteca vinculada</a>
         <p data-release>Entra con el correo verificado de tu compra para sincronizar tu biblioteca y el reto.</p>
-        <div hidden data-lesson-access class="ac-links"><a class="ac-btn" href="/api/pack/academia/aula">Abrir aula del pedido →</a>
+        <div hidden data-lesson-access class="ac-links"><a class="ac-btn" href="/academia/aula/#espacio">Abrir aula del pedido →</a>
           <a href="/api/pack/academia/archivo">Guardar el aula y los diez PDF ↓</a></div>
-        <p>Si ya compraste el libro, abre el enlace privado de tu correo en este navegador y vuelve aquí. <a href="https://lectorapp.space/academia">Abrir LectorApp ↗</a></p>
+        <p>Si ya compraste el libro, abre el enlace privado de tu correo en este navegador y vuelve aquí. <a href="/academia/aula/#espacio">Abrir mi aula →</a></p>
       </div>
       <div id="kit" class="ac-case"><h3>Pack · ${esc(kit.price)}</h3>
-        <p>Libro digital, cuaderno y 36 tarjetas. Tienes 30 días de Academia escrita desde la compra, con biblioteca, reloj, pasaporte y Club. Los 30 días de LectorApp Premium empiezan al activarlos. Pago único.</p>
+        <p>Libro digital, cuaderno y 36 tarjetas. Tienes 30 días de Academia escrita desde la compra, con biblioteca, reloj, pasaporte y Club. Los 12 meses de LectorApp Premium empiezan al activarlos. Pago único.</p>
         ${checkoutBox('libro',kit.price)}
         <p>¿Quieres también las clases en vídeo? <a href="/tienda/curso-lectura-rapida/#ofertas">Compara las tres ofertas</a></p>
         <p><a href="/tienda/despues-de-leer/#kit">Consultar el pack y sus condiciones ↗</a></p>

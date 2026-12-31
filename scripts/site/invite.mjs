@@ -54,7 +54,7 @@ export function invitePage(){
     <a href="${productUrl(kit)}#adelanto">Leer 12 páginas gratis</a>
    </div>
    <div class="inviteMember" id="inviteMember">
-    <a id="inviteJoin" href="/academia/aula/#club" rel="noreferrer">Ya soy miembro · Abrir el Club →</a>
+    <a id="inviteJoin" href="/academia/aula/?cuenta=1#club" rel="noreferrer">Ya soy miembro · Abrir el Club →</a>
     <p id="inviteInfo">Entrar en el Club requiere acceso a la Academia.</p>
    </div>
   </div>

@@ -2,6 +2,7 @@ const query = new URLSearchParams(location.search);
 const area = document.querySelector('#ddl-pay');
 const shortcuts = [...document.querySelectorAll('a[data-buy]')];
 const demo = query.get('demo') === '1' || query.get('prueba') === 'stripe';
+const purchase=(mode,kind)=>kind==='libro' && mode==='live' ? {mode,edition:'despues-de-leer-anual'} : {mode};
 const packBase = kind => ['cuadernos','curso','completo'].includes(kind) ? '/api/pack/'+kind+'/' : '/api/pack/';
 
 async function request(base, endpoint, options = {}) {
@@ -56,7 +57,7 @@ if (!area && !demo) {
       try {
         const {mode, state} = await request(base, 'estado');
         if (mode === 'live' && ['none','open','expired'].includes(state)) {
-          await openStripe(base, {mode});
+          await openStripe(base, purchase(mode,link.dataset.buy));
           return;
         }
       } catch { /* The product page offers recovery and support. */ }
@@ -182,12 +183,12 @@ function setupCheckout() {
           el.hidden = testing || !(courseAccess || (result.paidMode === 'live' && result.academy === true));
         });
         document.querySelector('[data-release]').textContent = !testing && (courseAccess || result.academy)
-          ? courseAccess ? 'Tu curso incluye este espacio, sin caducidad. Entra cuando quieras.' : 'Para usar la biblioteca sincronizada, entra con LectorApp. El aula del pedido tiene su propio progreso.'
-          : 'Con el pack, entra en LectorApp con el correo verificado de compra. Tu espacio de lectura dura 30 días desde el pago. Si ya pagaste, no repitas la compra.';
+          ? courseAccess ? 'Tu curso incluye este espacio, sin caducidad. Entra cuando quieras.' : 'Abre tu pedido en este navegador para continuar en LectorLab. El Club y la biblioteca de tu cuenta tienen su propio progreso.'
+          : 'Abre el enlace privado de tu correo y vuelve a entrar en LectorLab. Tu espacio de lectura dura 30 días desde el pago. Si ya pagaste, no repitas la compra.';
       }
       if (result.state === 'paid' && course) {
         const ready = result.academy === true;
-        download.href = ready ? '/api/pack/academia/aula' : '#kit';
+        download.href = ready ? '/academia/aula/#formacion' : '#kit';
         download.textContent = 'Entrar en mi curso →';
         const sent = result.mail==='accepted' ? 'Hemos enviado tu enlace privado al correo de compra. Guárdalo para entrar desde otro dispositivo.' :
           'Estamos preparando el correo con tu enlace privado.';
@@ -221,7 +222,7 @@ function setupCheckout() {
         if(access && !testing && result.paidMode==='live' && result.book){
           access.hidden=false;
           access.querySelector('p').textContent=result.book==='ready'
-            ? 'Verifica el correo de compra en LectorApp y pulsa «Activar mis 30 días». Sin renovación automática. Si ya tienes Premium, podrás canjearlo al terminar tu acceso actual.'
+            ? 'Tu compra incluye '+result.premium+' de Premium. Verifica tu correo de compra en LectorApp y pulsa «Activar mi Premium». Sin renovación automática. Si ya tienes Premium, podrás canjearlo al terminar tu acceso actual.'
             : 'Estamos preparando tu acceso a LectorApp. Puedes descargar el libro ya. Actualiza tu cuenta en unos minutos o escribe a pedidos@lectorlab.space. No vuelvas a pagar.';
         }
         if(!testing && !receipt && (result.mail==='pending'||result.book==='pending') && checks++<4)timer=setTimeout(check,6000);
@@ -301,7 +302,7 @@ function setupCheckout() {
     buy.disabled = true;
     status.textContent = 'Abriendo Stripe…';
     try {
-      const payload = testing ? {code:code.value.trim()} : {mode};
+      const payload = testing ? {code:code.value.trim()} : purchase(mode,kind);
       code.value = '';
       await openStripe(base, payload, testing);
     } catch (error) {

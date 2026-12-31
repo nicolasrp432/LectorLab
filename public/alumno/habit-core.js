@@ -122,7 +122,7 @@ function habitCalendar(model,now){
  for(const [key,slot] of slots){
   const n=slot.read?model.goal(slot.day):0;
   const title=slot.read?'Leer '+n+' min'+(slot.review?' y repasar':''):'Repasar ideas';
-  const url='https://lectorapp.space/aula?vista='+(slot.review?'habitos':'entrenador');
+  const url='https://lectorlab.space/academia/aula/#'+(slot.review?'habitos':'entrenador');
   lines.push('BEGIN:VEVENT','UID:ll-'+slot.day+'-'+key.slice(9)+'@lectorlab.space','DTSTAMP:'+stamp,'DTSTART:'+key,
    'DURATION:PT'+(n+(slot.review?5:0))+'M','SUMMARY:LectorLab · '+title,'URL:'+url,'DESCRIPTION:'+url,
    'BEGIN:VALARM','TRIGGER:PT0S','ACTION:DISPLAY','DESCRIPTION:'+title,'END:VALARM','END:VEVENT');
@@ -133,7 +133,7 @@ function habitCalendar(model,now){
   const instant=new Date(start).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
   const title='Club de Peter · Sala '+(minutes===25?'Faro':'Bahía');
   lines.push('BEGIN:VEVENT','UID:ll-room-'+start+'@lectorlab.space','DTSTAMP:'+stamp,'DTSTART:'+instant,
-   'DURATION:PT'+minutes+'M','SUMMARY:'+title,'URL:https://lectorapp.space/aula?vista=salas',
+   'DURATION:PT'+minutes+'M','SUMMARY:'+title,'URL:https://lectorlab.space/academia/aula/?cuenta=1#salas',
    'BEGIN:VALARM','TRIGGER:-PT5M','ACTION:DISPLAY','DESCRIPTION:'+title,'END:VALARM','END:VEVENT');
   count++
  }

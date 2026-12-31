@@ -35,10 +35,10 @@ export async function testPurchaseActions(browser, base) {
       await locate(selector).click();
       await page.waitForURL(mock);
       const notebooks = path===notes || selector.includes('cuadernos');
-      assert.deepEqual(starts.slice(previous), [[notebooks?'/api/pack/cuadernos/iniciar':'/api/pack/iniciar','POST',{mode:'live'}]]);
+      assert.deepEqual(starts.slice(previous), [[notebooks?'/api/pack/cuadernos/iniciar':'/api/pack/iniciar','POST',notebooks?{mode:'live'}:{mode:'live',edition:'despues-de-leer-anual'}]]);
     }
     const before = starts.length;
-    order = {mode:'live',state:'paid',paidMode:'live',book:'ready',mail:'accepted'};
+    order = {mode:'live',state:'paid',paidMode:'live',book:'ready',premium:'12 meses',mail:'accepted'};
     await page.goto(base+book);
     await locate('#ddl-download').waitFor();
     await locate('#studio-0 [data-buy]').click();
@@ -46,6 +46,7 @@ export async function testPurchaseActions(browser, base) {
     await page.goto(base+'/');
     await locate('#hero-cta').click();
     await locate('#ddl-download').waitFor();
+    assert.match(await locate('#book-access').innerText(),/12 meses/);
     await page.goto(base+book+'?demo=1');
     await locate('#studio-0 [data-buy]').click();
     assert.equal(starts.length,before,'Do not start a new purchase for a paid order or simulation');

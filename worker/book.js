@@ -1,7 +1,13 @@
 // Fixed receiver. Never accept a buyer, target, entitlement or duration from the browser.
 const endpoint='https://bxrofvzuvjxefpjcplof.supabase.co/functions/v1/lectorlab-book';
 // The receiver decides the term from the signed product.
-const products=['despues-de-leer-128','leer-con-criterio-completo'];
+// The receiver's two voucher codes grant only 30/365 days of Premium.
+// The shop independently authorizes video via the actual paid SKU.
+const vouchers=new Map([
+  ['despues-de-leer-128','despues-de-leer-128'],
+  ['despues-de-leer-anual','leer-con-criterio-completo'],
+  ['leer-con-criterio-completo','leer-con-criterio-completo']
+]);
 const enc=new TextEncoder();
 const chargeId=value=>typeof value==='string' && /^ch_[a-zA-Z0-9]{10,100}$/.test(value);
 
@@ -46,10 +52,10 @@ async function receipt(env,digest,id,email,revoked,product) {
 }
 
 export async function grantBook(env,digest,check) {
-  if(check.state!=='paid'||check.order.mode!=='live'||!products.includes(check.order.sku))throw Error('book_order');
+  if(check.state!=='paid'||check.order.mode!=='live'||!vouchers.has(check.order.sku))throw Error('book_order');
   const key='book:v1:'+check.ref;
   if(await env.PACKS.get(key))return;
-  await receipt(env,digest,check.chargeId,check.email,false,check.order.sku);
+  await receipt(env,digest,check.chargeId,check.email,false,vouchers.get(check.order.sku));
   await env.PACKS.put(key,'1',check.forever?undefined:{expiration:check.expires});
 }
 
@@ -64,7 +70,7 @@ export async function revokeBook(env,digest,event,stripe) {
   const charge=dispute ? await stripe(env,'charges/'+id) : object;
   if(!charge||charge.id!==id||charge.livemode!==true)throw Error('book_source');
   const product=charge.metadata?.sku;
-  if(!products.includes(product))return;
+  if(!vouchers.has(product))return;
   if(!dispute && !charge.refunded && !(charge.amount_refunded>0))return;
-  await receipt(env,digest,id,null,true,product);
+  await receipt(env,digest,id,null,true,vouchers.get(product));
 }

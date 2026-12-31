@@ -41,7 +41,7 @@ function offers(current) {
             ${row("Biblioteca, reloj, repasos, pasaporte y Club", ["30 días", true, true])}
             ${row("Reto «Una idea en 7 días»", [true, true, true])}
             ${row("Libro, cuaderno y 36 tarjetas", [true, "", true])}
-            ${row("LectorApp Premium", ["30 días", "", "12 meses"])}
+            ${row("LectorApp Premium", ["12 meses", "", "12 meses"])}
           </tbody>
           <tfoot><tr><td></td>
             <td><a class="text-link" href="${productUrl(kit)}">Pack disponible →</a></td>
@@ -457,7 +457,7 @@ function notebooksPage() {
       <p>Cierra el libro. Anota una idea que recuerdes sin mirar. Después busca la frase que la sostiene. ¿Qué habías añadido tú?</p>
       <a class="text-link" href="/laboratorio/">Escribir en el laboratorio gratuito ↗</a>
       <details><summary>¿Qué necesito para usar los cuadernos?</summary><p>Un libro tuyo y un lápiz o un visor de PDF compatible con formularios. Para guardar una copia digital, descarga el PDF antes de rellenarlo.</p></details>
-      <details><summary>¿Me convienen los cuadernos o el pack de 9,90 €?</summary><p>Elige estos dos cuadernos si prefieres trabajar en papel o en PDF con tus propios libros. Si quieres la biblioteca con reloj, los repasos y 30 días de Premium, elige el pack. El <a href="${productUrl(kit)}#kit">cuaderno de siete días</a> acompaña al libro Después de leer y forma parte de otra edición.</p></details>
+      <details><summary>¿Me convienen los cuadernos o el pack de ${kit.price}?</summary><p>Elige estos dos cuadernos si prefieres trabajar en papel o en PDF con tus propios libros. Si quieres la biblioteca con reloj, los repasos y 12 meses de Premium, elige el pack. El <a href="${productUrl(kit)}#kit">cuaderno de siete días</a> acompaña al libro Después de leer y forma parte de otra edición.</p></details>
       <details><summary>¿Se guardan mis notas?</summary><p>El laboratorio gratuito guarda tus notas en este navegador si lo eliges. Exporta una copia para llevarlas a otro dispositivo. Los libros, el curso audiovisual y la tutoría quedan fuera del pack.</p></details>
       <a class="btn btn-lime" href="#kit" data-buy="cuadernos">Comprar · ${esc(notebooks.price)} ↗</a>
     </div></section>`;

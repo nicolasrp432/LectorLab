@@ -78,7 +78,7 @@ export function coverScene(){
     <div class="chapter-copy">
       <div class="hero-prelude">${star} Lectura activa</div>
       <h1 id="hero-title"><span>Que se note</span> <em>lo que lees.</em></h1>
-      <p class="chapter-lead">Pon una idea a prueba en 7 días con <i>Después de leer</i>. Libro digital, 30 días de Academia escrita y 30 días de LectorApp Premium.</p>
+      <p class="chapter-lead">Pon una idea a prueba en 7 días con <i>Después de leer</i>. Libro digital, 30 días de Academia escrita y 12 meses de LectorApp Premium.</p>
       <div class="return-card" hidden>
         <a class="return-main">
           <span class="return-cover" aria-hidden="true"></span>

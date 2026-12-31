@@ -25,7 +25,7 @@ export function navigation(active,star,book,pack){
   const current = key=>key===active?' aria-current="page"':'';
   const shortcuts = [
     ['home','/','Inicio'],['story','/#historia','Método'],['kit',book,'El pack'],
-    ['club','/academia/aula/#club','Club de Peter'],['lab','/laboratorio/','Laboratorio'],['app','/#lectorapp','LectorApp'],['academy','/academia/','Academia']
+    ['club','/academia/aula/?cuenta=1#club','Club de Peter'],['lab','/laboratorio/','Laboratorio'],['app','/#lectorapp','LectorApp'],['academy','/academia/','Academia']
   ];
   const primary = [shortcuts[6],shortcuts[2],['skills','/habilidades/','Biblioteca'],
     ['shop','/tienda/','Tienda'],['app','/#viaje','LectorApp']];

@@ -297,6 +297,9 @@
  });
  Promise.resolve().then(async()=>{
   if(pilot&&!account)throw Error('config');
+  if(!pilot && !hasClub && /^#(?:club|salas|duo(?:-[a-f0-9]{32})?)$/.test(location.hash)){
+    location.replace('/academia/aula/?cuenta=1'+location.hash);return;
+  }
   if(account?.linked)$('logout').textContent='Volver a LectorApp';
   await account?.init();
   await sync.start();

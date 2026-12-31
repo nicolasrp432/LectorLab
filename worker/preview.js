@@ -1,10 +1,10 @@
 import { deliver, redeem } from './delivery.js';
-import { packs, archive } from './packs.js';
+import { packs, legacyBook, archive } from './packs.js';
 // Private QA only. The test Payment Link and its reference are public identifiers.
 // Private checkouts require an issued reference and a signed test event.
 const offers = {
   "libro": {
-    ...packs.libro,
+    ...legacyBook,
     "price": "price_1Uo44aHEDV8FYrLZQ5w6YEGu",
     "link": "plink_1Uo46yHEDV8FYrLZyeAhDZbu",
     "url": "https://buy.stripe.com/test_3cI6oHfOZedefbQbqB8bS00"

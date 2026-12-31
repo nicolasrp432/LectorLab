@@ -37,11 +37,12 @@ export function message(order,token,type='purchase'){
   const steps=course?'Tu enlace es tu acceso. Ábrelo sin contraseña y pulsa «Entrar en mi curso».'+(offer.file?' En la misma página puedes descargar el ZIP con el libro.':''):'Tu enlace es tu acceso. Ábrelo sin contraseña, descarga el ZIP y descomprímelo. Los archivos que guardes son tuyos aunque el enlace caduque.';
   const help='¿Te falta algún archivo o necesitas ayuda? Responde a este correo y cuéntanos qué ocurrió. No envíes datos de tu tarjeta.';
   const book=mode==='live' && !!offer.premium && type!=='expiry';
-  const instructions='Entra o crea tu cuenta en LectorApp con el mismo correo de compra. Verifícalo y pulsa «'+(course?'Activar mi Premium':'Activar mis 30 días')+'». El plazo empieza al activar el beneficio y termina sin renovación automática. Si ya tienes Premium, podrás activarlo cuando termine tu acceso actual.'+
+  const activate='Activar mi Premium';
+  const instructions='Entra o crea tu cuenta en LectorApp con el mismo correo de compra. Verifícalo y pulsa «'+activate+'». El plazo empieza al activar el beneficio y termina sin renovación automática. Si ya tienes Premium, podrás activarlo cuando termine tu acceso actual.'+
     (course?'':' Los 30 días de Academia escrita se cuentan desde la compra, independientemente de cuándo actives Premium. Las videoclases se venden aparte.');
   const startWeek=book&&!course;
-  const weekURL='https://lectorapp.space/aula?vista=espacio&entrada=1';
-  const access=book?[instructions,(course?'Activar mi Premium':'Activar mis 30 días')+' → https://lectorapp.space/cuenta',...(startWeek?['Empezar mi semana → '+weekURL]:[]),'Entrar en la Academia de Lectura → https://lectorapp.space/academia']:[];
+  const weekURL='https://lectorlab.space/academia/aula/#espacio';
+  const access=book?[instructions,activate+' → https://lectorapp.space/cuenta',...(startWeek?['Empezar mi semana → '+weekURL]:[]),'Entrar en la Academia de Lectura → https://lectorlab.space/academia/']:[];
   const text=[subject,intro,offer.description,(course?'Entrar en mi curso → ':'Abrir mi pack → ')+link,steps,notice,...access,'Para empezar',offer.first,help,'LectorLab'].join('\n\n');
   const html=`<!doctype html><html lang="es"><body style="margin:0;background:#f4efe4;color:#12352c;font:16px/1.55 Arial,sans-serif">
   <div style="max-width:530px;margin:auto;padding:24px 12px">
@@ -58,9 +59,9 @@ export function message(order,token,type='purchase'){
       ${book?`<div style="margin:22px 0;padding:18px;background:#e6ecd9;border-radius:12px">
         <strong>LectorApp Premium · ${offer.premium} incluidos</strong>
         <p>${instructions}</p>
-        <p><a style="color:#12352c;font-weight:bold" href="https://lectorapp.space/cuenta">${course?'Activar mi Premium':'Activar mis 30 días'} →</a></p>
+        <p><a style="color:#12352c;font-weight:bold" href="https://lectorapp.space/cuenta">${activate} →</a></p>
         ${startWeek?'<p><a style="color:#12352c;font-weight:bold" href="'+weekURL.replace('&','&amp;')+'">Empezar mi semana →</a></p>':''}
-        <a style="color:#12352c" href="https://lectorapp.space/academia">Entrar en la Academia de Lectura →</a>
+        <a style="color:#12352c" href="https://lectorlab.space/academia/">Entrar en la Academia de Lectura →</a>
       </div>`:''}
       <div style="border-top:1px solid #d5c6a9;padding-top:16px"><strong>Para empezar</strong><br>${offer.first}</div>
       <p style="font-size:14px;color:#445953">${help}</p>
@@ -140,7 +141,7 @@ export async function notification(env,order,type,slot='once'){
   return true;
 }
 
-export async function redeem(req,env,offer,mode,site,digest){
+export async function redeem(req,env,offer,mode,site,digest,legacy=null){
   if(req.headers.get('Origin')!==site || req.headers.get('Content-Type')!=='application/json' ||
     Number(req.headers.get('Content-Length'))>512)return null;
   const input=await req.json().catch(()=>null);
@@ -149,7 +150,7 @@ export async function redeem(req,env,offer,mode,site,digest){
   const raw=await env.PACKS.get(key);
   if(!raw)return null;
   const data=JSON.parse(raw);
-  if(!data || data.mode!==mode || data.sku!==offer.sku || !Number.isSafeInteger(data.expires) ||
+  if(!data || data.mode!==mode || (data.sku!==offer.sku && (!legacy || data.sku!==legacy.sku)) || !Number.isSafeInteger(data.expires) ||
     data.expires<=now())return null;
   return data;
 }

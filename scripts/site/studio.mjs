@@ -46,10 +46,10 @@ export function studio(){
       <div id="studio-0">
         <p class="studio-kicker">Pack digital · Pago único · ${kit.price}</p>
         <h1>Después<br> <em>de leer</em></h1>
-        <p>¿Qué hiciste con el último libro que leíste? <strong>Pon una idea a prueba en 7 días.</strong></p>
-        <p class="studio-includes">Libro digital, cuaderno y 36 tarjetas. Incluye 30 días de <strong>Academia escrita con Club</strong> y 30 días de <strong>LectorApp Premium</strong>.</p>
+        <p>¿Subrayas frases que luego olvidas? <strong>Esta semana, pon una en práctica.</strong></p>
+        <p class="studio-includes">Libro digital de 128 páginas + <strong>30 días de Academia escrita</strong> + <strong>12 meses de LectorApp Premium</strong>. De regalo, tu cuaderno y 36 tarjetas.</p>
         <div class="ddl-actions">${pack}<a class="studio-price" data-browse href="#adelanto">${icon(0)} Ver muestra</a></div>
-        <small><a href="#semana">Explorar el reto de 7 días ↓</a> · Sin suscripción</small>
+        <small><a href="#incluido">Ver todo lo que recibes ↓</a> · Sin renovación</small>
         <a id="ddl-play" class="studio-film" href="${kit.video.src}">
           <span class="studio-frame"><img src="${kit.video.thumbnail}" width="320" height="180" alt="" decoding="async" fetchpriority="low"></span>
           <span class="film-label">Ver el vídeo con Peter<small>1:27</small></span>

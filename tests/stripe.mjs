@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, createHmac } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import {packs} from '../worker/packs.js';
+import {packs,legacyBook} from '../worker/packs.js';
 import worker from '../worker/index.js';
 import {releaseKey} from '../worker/academy.js';
 import {academyAssets} from '../worker/academy-assets.js';
@@ -38,7 +38,12 @@ function setup(t,live=false,kind='libro'){
     env.LECTORLAB_BOOK_SECRET=crypto.randomUUID();
     env.LECTORLAB_BOOK_MODE='live';
   }
+  const annual=live&&kind==='libro';
   s.metadata.sku=item.sku;
+  if(annual){
+    s.metadata.product='prod_LectorLab';
+    Object.assign(s.line_items.data[0].price,{product:s.metadata.product,unit_amount:1200,type:'one_time',tax_behavior:'inclusive',currency:'eur'});
+  }
   s.metadata.price=s.line_items.data[0].price.id=ownPrice;
   s.amount_total=s.payment_intent.amount_received=item.amount;
   s.id=s.id.replace('test',mode);
@@ -62,7 +67,7 @@ function setup(t,live=false,kind='libro'){
       return env.failMail?new Response(null,{status:503}):Response.json({id:'msg_fixture'});
     }
     assert.ok(url.startsWith('https://api.stripe.com/v1/'));
-    if(url.endsWith('/prices/'+s.metadata.price))return Response.json({id:s.metadata.price,active:true,unit_amount:item.amount,
+    if(url.endsWith('/prices/'+s.metadata.price))return Response.json({id:s.metadata.price,active:true,unit_amount:annual?990:item.amount,product:s.metadata.product,
       currency:'eur',livemode:live,type:'one_time',tax_behavior:'inclusive'});
     if(opts.method==='POST')return Response.json({...s,status:'open',payment_status:'unpaid',url:target});
     assert.ok(url.includes('latest_charge')&&url.includes('line_items'));
@@ -81,7 +86,7 @@ function setup(t,live=false,kind='libro'){
   const name='__Host-ll-'+mode+(kind==='libro'?'':'-'+kind);
   const cookie=name+'='+s.id;
   const start=(cookie,origin=site)=>call(prefix+'iniciar',{method:'POST',headers:{origin,cookie,'Content-Type':'application/json'},
-    body:JSON.stringify({mode,amount:1,price:'price_attack',success_url:'https://example.org/'})});
+    body:JSON.stringify({mode,edition:item.sku,amount:1,price:'price_attack',success_url:'https://example.org/'})});
   const event=(type='checkout.session.completed',object=s)=>{
     const stamp=Math.floor(Date.now()/1000);
     const raw=JSON.stringify({type,livemode:live,data:{object}});
@@ -243,7 +248,11 @@ for(const [kind,item] of Object.entries(packs)){
     assert.equal(body.get('mode'),'payment');
     assert.equal(body.get('payment_intent_data[metadata][sku]'),item.sku);
     assert.equal(body.get('metadata[sku]'),item.sku);
-    assert.equal(body.get('line_items[0][price]'),{libro:price,cuadernos:env.STRIPE_NOTEBOOKS_PRICE_ID,completo:env.STRIPE_COMPLETE_PRICE_ID}[kind]);
+    if(kind==='libro'){
+      assert.equal(body.get('line_items[0][price_data][product]'),'prod_LectorLab');
+      assert.equal(body.get('line_items[0][price_data][unit_amount]'),'1200');
+      assert.equal(body.get('line_items[0][price_data][tax_behavior]'),'inclusive');
+    }else assert.equal(body.get('line_items[0][price]'),{cuadernos:env.STRIPE_NOTEBOOKS_PRICE_ID,completo:env.STRIPE_COMPLETE_PRICE_ID}[kind]);
     assert.equal(body.get('success_url'),site+'/tienda/'+item.slug+'/?pago=volver#kit');
     assert.equal((await event()).status,200);
     const grant=await recover(mail[0].body.text.match(/#entrega=(\w+)/)[1]);
@@ -377,13 +386,15 @@ test('book: scoped LIVE-only voucher, hashed address and charge, duplicate callb
   assert.equal((await event('checkout.session.async_payment_succeeded')).status,200);
   const state=await (await call('estado',{headers:{cookie}})).json();
   assert.equal(state.book,'ready');
-  assert.deepEqual(bookMessages(calls),[{mode:'live',product:packs.libro.sku,revoked:false,
+  assert.deepEqual(bookMessages(calls),[{mode:'live',product:packs.completo.sku,revoked:false,
     charge:hash(s.payment_intent.latest_charge.id),buyer:hash('reader@example.org')}]);
   assert.equal(mail.length,1);
   for(const part of [mail[0].body.html,mail[0].body.text]){
     assert.match(part,/lectorapp.space\/cuenta/);
-    assert.match(part,/lectorapp.space\/academia/);
-    assert.match(part,/lectorapp.space\/aula\?vista=espacio/);
+    assert.match(part,/lectorlab.space\/academia/);
+    assert.match(part,/lectorlab.space\/academia\/aula\/#espacio/);
+    assert.match(part,/12 meses/);
+    assert.match(part,/12,00 €/);
     assert.match(part,/Una idea en 7 días/);
     assert.match(part,/sin renovación automática/);
   }
@@ -411,7 +422,7 @@ test('book: refunds and disputes refer to the paid charge and carry no buyer',as
   assert.equal((await event('charge.refunded',{...ch,livemode:true,metadata:s.metadata,amount_refunded:1})).status,200);
   assert.equal((await event('charge.dispute.created',{charge:ch.id})).status,200);
   assert.equal(bookMessages(calls).length,2);
-  for(const msg of bookMessages(calls))assert.deepEqual(msg,{mode:'live',product:packs.libro.sku,
+  for(const msg of bookMessages(calls))assert.deepEqual(msg,{mode:'live',product:packs.completo.sku,
     charge:hash(ch.id),buyer:null,revoked:true});
   env.failBook=true;
   assert.equal((await event('charge.dispute.created',{charge:ch.id})).status,503);
@@ -426,7 +437,7 @@ test('notebooks never issue book access or send activation links',async t=>{
 test('no voucher for unpaid, refunded, wrong price or wrong quantity',async t=>{
   const {s,event,calls}=setup(t,true);
   for(const mutate of [s=>s.payment_status='unpaid',s=>s.payment_intent.latest_charge.refunded=true,
-    s=>s.line_items.data[0].price.id='price_invalid',s=>s.line_items.data[0].quantity=2]){
+    s=>s.line_items.data[0].price.product='prod_invalid',s=>s.line_items.data[0].quantity=2]){
     const backup=structuredClone(s);
     mutate(s);
     await event();
@@ -620,4 +631,51 @@ test('course: only the complete offer sends Premium, with its own signed product
     assert.equal((await event('charge.refunded',charge)).status,200);
     assert.deepEqual(bookMessages(calls).filter(m=>m.revoked).map(m=>m.product),expected);
   });
+});
+
+test('legacy purchase: recover the original link and monthly benefit without video; never reuse an old unpaid session',async t=>{
+  const {s,cookie,call,start,calls,event,recover,mail}=setup(t,true);
+  s.metadata.sku=legacyBook.sku;
+  s.amount_total=s.payment_intent.amount_received=990;
+  s.line_items.data[0].price={id:price};
+  const attempt='__Host-ll-live-attempt='+crypto.randomUUID();
+  s.status='open';s.url=target;
+  assert.equal((await (await call('estado',{headers:{cookie}})).json()).state,'expired');
+  assert.equal((await start(attempt+'; '+cookie)).status,503); // Missing ZIP, not the old checkout.
+  s.status='complete';
+  assert.equal((await event()).status,200);
+  assert.match(mail[0].body.text,/9,90 €/);
+  assert.doesNotMatch(mail[0].body.text,/12 meses/);
+  assert.equal(bookMessages(calls)[0].product,legacyBook.sku);
+  const grant=await recover(mail[0].body.text.match(/#entrega=(\w+)/)[1]);
+  assert.equal(grant.status,200);
+  const headers={cookie:grant.headers.get('set-cookie').split(';')[0]};
+  assert.equal((await (await call('estado',{headers})).json()).premium,'30 días');
+  assert.equal((await call('academia/clase/1.mp4',{headers})).status,403);
+});
+test('new edition: require an informed checkout, reject a mismatched unit amount and keep video separate',async t=>{
+  const {call,cookie,s}=setup(t,true);
+  const old=await call('iniciar',{method:'POST',headers:{origin:site,cookie:'__Host-ll-live-attempt='+crypto.randomUUID(),'Content-Type':'application/json'},body:JSON.stringify({mode:'live'})});
+  assert.equal(old.status,409);
+  const headers={cookie};
+  assert.equal((await (await call('estado',{headers})).json()).premium,'12 meses');
+  assert.equal((await call('academia/clase/1.mp4',{headers})).status,403);
+  s.line_items.data[0].price.unit_amount=990;
+  assert.equal((await call('descargar',{headers})).status,403);
+});
+test('canonical classroom serves a verified order on LectorLab; no private data for guests or refunded purchases',{skip:!process.env.PACK_DIR},async t=>{
+  const {cookie,env,map,s}=setup(t,true);
+  const {academyKey}=await import('../worker/academy.js');
+  const bytes=await readFile(process.env.PACK_DIR+'/LectorLab-Academia-interactiva.html');
+  map.set(academyKey(academyAssets.aula),bytes);
+  env.STUDENT_STATE={};
+  env.ASSETS={fetch:()=>new Response('public entrance')};
+  const get=(cookie='',suffix='')=>worker.fetch(new Request(site+'/academia/aula/'+suffix,{headers:{cookie}}),env);
+  assert.equal(await (await get()).text(),'public entrance');
+  const active=await get(cookie);
+  assert.match(active.headers.get('cache-control'),/no-store/);
+  assert.match(await active.text(),/data-host="tienda"/);
+  assert.equal(await (await get(cookie,'?cuenta=1')).text(),'public entrance');
+  s.payment_intent.latest_charge.refunded=true;
+  assert.equal(await (await get(cookie)).text(),'public entrance');
 });

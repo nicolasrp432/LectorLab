@@ -869,7 +869,7 @@ try {
     await page.locator('[data-panel="offer"]').click();
     await page.locator('[data-panel="'+plan+'"]').click();
     const view=page.locator('[data-view="'+plan+'"]');
-    assert.ok((await view.innerText()).includes(plan==='base'?'9,90':'58,90'));
+    assert.ok((await view.innerText()).includes(plan==='base'?'12 €':'51 €'));
   }
   await page.locator('[data-view="base"] .btn').click();
   await page.waitForURL(base+'/laboratorio/?ruta=despues-de-leer#laboratorio',{waitUntil:'networkidle'});

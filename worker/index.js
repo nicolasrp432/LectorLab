@@ -5,7 +5,7 @@ import { lessonRoute, serveLesson, filmsReady } from './lessons.js';
 import { bookReady, checkReceiver, grantBook, revokeBook } from './book.js';
 import { preview } from './preview.js';
 import { filmSizes, serveFilm } from './film.js';
-import { packs, archive } from './packs.js';
+import { packs, legacyBook, archive } from './packs.js';
 import { deliver, mailReady, redeem, deliveryKey, notification } from './delivery.js';
 import { STORE_ORIGIN as SITE, PREVIEW_ORIGIN } from '../src/data/origins.js';
 
@@ -64,9 +64,12 @@ function getId(req,cfg) {
   const id=cookie?.slice(cfg.cookie.length+1);
   return validId(id,cfg) ? id : null;
 }
-function matches(s,cfg) {
-  return s?.mode==='payment' && s.livemode===cfg.live && s.currency==='eur' && s.amount_total===cfg.offer.amount &&
-    s.metadata?.sku===cfg.offer.sku && s.metadata.price===cfg.price && validId(s.id,cfg);
+function orderOffer(s,cfg) {
+  return cfg.kind==='libro' && s?.metadata?.sku===legacyBook.sku ? legacyBook : cfg.offer;
+}
+function matches(s,cfg,offer=cfg.offer) {
+  return s?.mode==='payment' && s.livemode===cfg.live && s.currency==='eur' && s.amount_total===offer.amount &&
+    s.metadata?.sku===offer.sku && s.metadata.price===cfg.price && validId(s.id,cfg);
 }
 function allowedURL(url) {
   return typeof url==='string' && url.startsWith('https://checkout.stripe.com/');
@@ -79,29 +82,36 @@ async function verify(env,cfg,id) {
   params.append('expand[]','line_items');
   const s=await stripe(env,'checkout/sessions/'+id+'?'+params);
   if (!s || s.status==='expired')return {state:'expired'};
-  if (s.id!==id || !matches(s,cfg))return {state:'blocked'};
-  if (s.status==='open' && allowedURL(s.url))return {state:'open',url:s.url};
+  const offer=orderOffer(s,cfg);
+  if (s.id!==id || !matches(s,cfg,offer))return {state:'blocked'};
+  if (s.status==='open' && allowedURL(s.url))return offer===legacyBook?{state:'expired'}:{state:'open',url:s.url};
   if (s.status!=='complete' || s.payment_status!=='paid')return {state:'pending'};
   const pi=s.payment_intent, charge=pi?.latest_charge, items=s.line_items;
-  if (items?.has_more!==false || items.data?.length!==1 || items.data[0]?.price?.id!==cfg.price ||
-      items.data[0].quantity!==1 || pi?.status!=='succeeded' || pi.amount_received!==cfg.offer.amount ||
+  const line=items?.data?.[0]?.price;
+  // A new one-time price on the existing book product. Old orders keep their exact price ID.
+  const validPrice=offer===packs.libro && cfg.live
+    ? /^prod_[a-zA-Z0-9]+$/.test(s.metadata.product||'') && line?.product===s.metadata.product &&
+      line.type==='one_time' && line.unit_amount===offer.amount && line.currency==='eur' && line.tax_behavior==='inclusive'
+    : line?.id===cfg.price;
+  if (!validPrice || items?.has_more!==false || items.data?.length!==1 ||
+      items.data[0].quantity!==1 || pi?.status!=='succeeded' || pi.amount_received!==offer.amount ||
       pi.currency!=='eur' || pi.livemode!==cfg.live || charge?.paid!==true || charge.captured!==true ||
       charge.refunded!==false || charge.amount_refunded!==0 || charge.disputed!==false) return {state:'blocked'};
   const start=charge.created ?? s.created, forever=!!cfg.offer.forever;
   const expires=start+(forever?century:lifetime);
   if(cfg.live && (!Number.isSafeInteger(expires) || expires<=now() || s.created>now()+300))return {state:'expired'};
   const ref=await digest(enc.encode(id));
-  const order={sku:cfg.offer.sku,amount:cfg.offer.amount,currency:'eur',created:s.created,mode:cfg.mode};
+  const order={sku:offer.sku,amount:offer.amount,currency:'eur',created:s.created,mode:cfg.mode};
   // Deterministic writes make simultaneous redirects and Stripe retries harmless.
   // Download access still works during a transient KV write failure. Webhooks retry.
-  return {state:'paid', orderKey:'order:'+ref,order,ref,expires,start,forever,chargeId:charge.id,email:s.customer_details?.email};
+  return {state:'paid', offer,orderKey:'order:'+ref,order,ref,expires,start,forever,chargeId:charge.id,email:s.customer_details?.email};
 }
 
 async function record(env,check) {
   if (!await env.PACKS.get(check.orderKey))await env.PACKS.put(check.orderKey,JSON.stringify(check.order));
 }
 
-const privateOrder=(check,cfg,id)=>({...check,offer:cfg.offer,id,site:SITE,mode:'live'});
+const privateOrder=(check,cfg,id)=>({...check,offer:check.offer,id,site:SITE,mode:'live'});
 const noticeTime=(check,type)=>type==='review'?check.start+7*day:check.expires-3*day;
 const until=check=>check.forever?undefined:{expiration:check.expires};
 const jobKey=(check,type)=>'follow:'+noticeTime(check,type)+':'+type+':'+check.ref;
@@ -196,21 +206,32 @@ async function create(req,env,cfg,id) {
   const input=await req.json().catch(()=>null);
   const attempt=attemptCookie(req,cfg);
   if(!attempt || input?.mode!==cfg.mode)return json({error:'invalid'},400);
+  if(cfg.live && cfg.kind==='libro' && input.edition!==cfg.offer.sku)return json({error:'refresh'},409);
   if(id){
     const previous=await verify(env,cfg,id);
     if(previous.state==='open')return json({url:previous.url});
     if(previous.state!=='expired')return json({state:previous.state},409);
   }
+  const annual=cfg.live && cfg.kind==='libro';
   const price=await stripe(env,'prices/'+cfg.price);
   if(price?.id!==cfg.price || !price.active || price.type!=='one_time' || price.currency!=='eur' ||
-      price.unit_amount!==cfg.offer.amount || price.tax_behavior!=='inclusive' || price.livemode!==cfg.live)throw Error('price');
+      price.unit_amount!==(annual?legacyBook.amount:cfg.offer.amount) || price.tax_behavior!=='inclusive' || price.livemode!==cfg.live)throw Error('price');
+  if(annual && !/^prod_[A-Za-z0-9]+$/.test(price.product||''))throw Error('product');
   if(cfg.live && cfg.offer.file)await archive(env,cfg.offer,digest);
   if(cfg.live && cfg.offer.premium)await checkReceiver(env);
   const page=SITE+'/tienda/'+cfg.offer.slug+'/';
   const s=await stripe(env,'checkout/sessions',{
     mode:'payment',locale:'es','automatic_tax[enabled]':'true','adaptive_pricing[enabled]':'false',
     integration_identifier:'lectorlab_packs_mzqkvhpa',
-    'line_items[0][price]':cfg.price,'line_items[0][quantity]':'1',
+    ...(annual?{
+      'line_items[0][price_data][product]':price.product,
+      'line_items[0][price_data][currency]':'eur',
+      'line_items[0][price_data][tax_behavior]':'inclusive',
+      'line_items[0][price_data][unit_amount]':String(cfg.offer.amount),
+      'metadata[product]':price.product,
+      'custom_text[submit][message]':'Pago único. Libro digital, 30 días de Academia escrita y 12 meses de LectorApp Premium desde la activación. Sin renovación automática.'
+    }:{'line_items[0][price]':cfg.price}),
+    'line_items[0][quantity]':'1',
     'metadata[sku]':cfg.offer.sku,'metadata[price]':cfg.price,
     'payment_intent_data[metadata][sku]':cfg.offer.sku,
     success_url:page+'?pago=volver#kit',cancel_url:page+'?pago=cancelado#kit'
@@ -247,11 +268,11 @@ async function webhook(req,env) {
   }
   if(!['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type))return json({received:true});
   const s=event.data?.object;
-  const kind=Object.keys(packs).find(k=>packs[k].sku===s?.metadata?.sku);
+  const kind=s?.metadata?.sku===legacyBook.sku?'libro':Object.keys(packs).find(k=>packs[k].sku===s?.metadata?.sku);
   if(!kind || s.metadata?.channel==='sandbox-preview')return json({ignored:true});
   const cfg=configuration(env,kind);
   if(!cfg)return json({error:'configuration'},503);
-  if(event.livemode!==cfg.live || !matches(s,cfg))return json({ignored:true});
+  if(event.livemode!==cfg.live || !matches(s,cfg,orderOffer(s,cfg)))return json({ignored:true});
   const check=await verify(env,cfg,s.id);
   if(check.state==='pending')return json({error:'pending'},503);
   if(check.state==='paid'){
@@ -306,10 +327,10 @@ async function handle(req,env,path) {
   path=route[2];
   if(path==='recuperar' && req.method==='POST'){
     if(!cfg?.live)return json({error:'closed'},503);
-    const grant=await redeem(req,env,cfg.offer,'live',SITE,digest);
+    const grant=await redeem(req,env,cfg.offer,'live',SITE,digest,cfg.kind==='libro'?legacyBook:null);
     if(!grant || !validId(grant.id,cfg))return json({error:'link'},403);
     const check=await verify(env,cfg,grant.id);
-    if(check.state!=='paid')return json({error:'revoked'},403);
+    if(check.state!=='paid'||check.order.sku!==grant.sku)return json({error:'revoked'},403);
     const age=Math.min(grant.expires-now(),check.expires-now(),longest);
     if(age<=0)return json({error:'expired'},403);
     return json({ok:true},200,{'Set-Cookie':cfg.cookie+'='+grant.id+'; Path=/; Max-Age='+age+'; Secure; HttpOnly; SameSite=Lax'});
@@ -339,6 +360,7 @@ async function handle(req,env,path) {
         if(file)result.archive={file,size,hash};
         if(!check.forever)result.expires=check.expires;
         if(cfg.offer.premium){
+          result.premium=check.offer.premium;
           result.book=await grantBook(env,digest,check).then(()=> 'ready',()=> 'pending');
         }
         result.mail=await env.PACKS.get(deliveryKey('live',check.ref)).catch(()=>null) ? 'accepted' : 'pending';
@@ -374,6 +396,22 @@ export default {
   },
   async fetch(req,env) {
     const url=new URL(req.url);
+    if(url.origin===SITE && url.pathname==='/academia/aula/' && req.method==='GET'){
+      // Serve the paid classroom at its canonical URL. Never cache purchase-specific HTML.
+      if(url.searchParams.get('cuenta')!=='1'){
+        try{
+          const access=await academyAccess(req,env,['completo','curso','libro']);
+          if(access){
+            const room=await serveAcademy('aula',env,{headers,digest,json,films:access.films});
+            if(room.ok)return room;
+          }
+        }catch{ /* Provide recovery links if a dependency is temporarily unavailable. */ }
+      }
+      const fallback=await env.ASSETS.fetch(req);
+      const page=new Response(fallback.body,fallback);
+      page.headers.set('Cache-Control','private, no-store');
+      return page;
+    }
     if (filmSizes.has(url.pathname))
       return serveFilm(req,env.ASSETS);
     if(!url.pathname.startsWith('/api/pack/'))return env.ASSETS.fetch(req);

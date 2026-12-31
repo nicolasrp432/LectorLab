@@ -39,7 +39,10 @@ packs.completo = {
   description: 'Las 23 clases en vídeo, la Academia, el pack Después de leer y 12 meses de LectorApp Premium.',
   first: packs.curso.first, films: true, forever: true, premium: '12 meses'
 };
-packs.libro.premium = '30 días';
+// The original Stripe sessions and private email links remain valid until expiry.
+export const legacyBook = {...packs.libro, premium:'30 días'};
+packs.libro = {...legacyBook, sku:'despues-de-leer-anual', amount:1200, premium:'12 meses',
+  description:'Libro digital de 128 páginas, cuaderno de 7 días, 36 tarjetas y 12 lecturas. Incluye 30 días de Academia escrita desde la compra y 12 meses de LectorApp Premium desde la activación.'};
 
 export async function archive(env, offer, digest) {
   const bytes = new Uint8Array(offer.size);

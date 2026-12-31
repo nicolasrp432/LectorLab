@@ -13,7 +13,7 @@ function routeInvitation(){
  get('inviteIncomplete').hidden=!incomplete;
  get('inviteDuo').hidden=!duo;
  document.title=duo?'Reto de 7 días entre amigos · Club de Peter':original.title;
- if(duo)duoJoin.href='https://lectorapp.space/aula?vista='+duo+'&entrada=1';
+ if(duo)duoJoin.href='/academia/aula/?cuenta=1#'+duo;
  else duoJoin.removeAttribute('href');
  join.href=token?'https://lectorapp.space/aula?vista=invita-'+token+'&entrada=1':original.href;
  join.textContent=token?'Ya soy miembro · Revisar invitación →':original.label;
