@@ -21,5 +21,7 @@ export async function peterTick(env){
  const r=await fetch('https://lectorlab-aula-piloto.vercel.app/api/avisos',{
   method:'POST',redirect:'error',headers:{'x-peter-at':t,'x-peter-proof':proof},signal:AbortSignal.timeout(45000)
  });
- if(!r.ok||!(await r.json()).ok)throw Error('peter_clock_'+r.status)
+ if(!r.ok||!(await r.json()).ok)throw Error('peter_clock_'+r.status);
+ // Short-lived health pulse only. Never report identities or notification counts.
+ await env.PACKS.put('peter:tick:v1',t,{expirationTtl:1200})
 }

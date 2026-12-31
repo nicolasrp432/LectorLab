@@ -369,6 +369,10 @@ export default {
     if(!url.pathname.startsWith('/api/pack/'))return env.ASSETS.fetch(req);
     const expected=url.pathname.startsWith('/api/pack/pruebas/') ? PREVIEW_ORIGIN : SITE;
     if(url.origin!==expected)return json({mode:'closed',state:'none'},url.pathname.endsWith('/estado')?200:403);
+    if(url.pathname==='/api/pack/peter/salud'&&req.method==='GET'){
+      const at=Number(await env.PACKS.get('peter:tick:v1'));
+      return json({service:'peter',ready:at>0&&Date.now()-at<720000})
+    }
     if(url.pathname==='/api/pack/peter/verify'){
       const valid=req.method==='POST'&&await verifyPeter(req,env);
       return json({valid},valid?200:403)
