@@ -382,6 +382,8 @@ test('book: scoped LIVE-only voucher, hashed address and charge, duplicate callb
   for(const part of [mail[0].body.html,mail[0].body.text]){
     assert.match(part,/lectorapp.space\/cuenta/);
     assert.match(part,/lectorapp.space\/academia/);
+    assert.match(part,/lectorapp.space\/aula\?vista=espacio/);
+    assert.match(part,/Una idea en 7 días/);
     assert.match(part,/sin renovación automática/);
   }
   env.LECTORLAB_BOOK_MODE='test';

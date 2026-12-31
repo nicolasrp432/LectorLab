@@ -185,3 +185,9 @@ body:has(#cabinet[open]){overflow:hidden}
   .cab-drawers a{gap:6px}
 }
 html[data-motion=off] .cab *{animation:none!important;transition:none!important}
+.shop-pack{display:flex;align-items:center;justify-content:space-between;gap:26px;flex-wrap:wrap;background:#153e34;color:#fff8df;padding-block:clamp(34px,4vw,70px)}
+.shop-pack>div{max-width:640px;flex:1 1 420px}
+.shop-pack .eyebrow{color:#ffd69d}
+.shop-pack h2{font:500 clamp(40px,4vw,65px)/1.06 var(--serif);margin:14px 0}
+.shop-pack p:last-child{font:450 17px/1.53 var(--sans);margin:0}
+.shop-pack a.btn{color:#102b20;background:var(--lime);border-color:transparent}

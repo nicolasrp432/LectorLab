@@ -26,10 +26,10 @@ export function home() {
       <div>
         <p class="eyebrow">03 / EL ESCRITORIO DE PETER</p>
         <h3>Después <em>de leer</em></h3>
-        <p>El libro ilustrado, 36 tarjetas y un cuaderno para tu primera semana. Incluye 30 días de Premium y la Academia de Lectura.</p>
+        <p>Un libro, 36 tarjetas y un cuaderno para empezar. Durante 30 días, practica en la Academia con tu reloj, tu biblioteca y tus repasos. Incluye 30 días de LectorApp Premium.</p>
         <div class="book-invite-links">
           <a class="btn" data-buy="libro" href="${productUrl(kit)}#kit">Comprar · ${kit.price} <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="${kit.sample}" download>Muestra gratis · PDF ↓</a>
+          <a class="text-link" href="${productUrl(kit)}#semana">Ver el reto de 7 días →</a>
         </div>
       </div>
     </article>

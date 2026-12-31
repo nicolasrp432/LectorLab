@@ -86,6 +86,57 @@
   return '<button class="journal tint'+((b.id-1)%5)+'" data-volume="'+b.id+'"><span class="jTop">N.º '+fmt(b.id)+icon(['progress','date','pin','timer','course'][((b.id-1)%5)],21)+'</span><strong>'+E(b.name)+'</strong><span class="jEnd">'+done+' / '+b.pages.length+' fichas '+icon('arrow',17)+'</span></button>'
  }
  let picked='',length=0,renderedDay='';
+ // Store only references here. The answers are ordinary editable library notes.
+ const tasks=[
+  ['Elige una ocasión','¿En qué situación concreta de esta semana te gustaría usar algo de este libro?','El jueves voy a explicar mi proyecto a un cliente.'],
+  ['Encuentra una idea','Lee unas páginas. Cierra el libro. ¿Qué idea te sirve para esa situación?','Empezar por el problema de la persona que me escucha.'],
+  ['Recuerda sin mirar','Antes de volver al texto, ¿cómo explicarías la idea con un ejemplo tuyo?','Si mi cliente pierde horas cuadrando turnos, empiezo por ahí.'],
+  ['Diseña una prueba','¿Qué vas a hacer, cuándo y qué señal te dirá si funcionó?','Abriré la reunión con una historia. Después preguntaré qué problema recuerda.'],
+  ['Pruébala fuera del libro','¿Qué hiciste y qué ocurrió? Si no pudiste probarlo, apunta el obstáculo.','Conté la historia. Me preguntaron por los turnos antes de ver la demo.'],
+  ['Ajusta una cosa','¿Qué repetirías y qué cambiarías en el siguiente intento?','Mantendría la historia y quitaría dos cifras que distraen.'],
+  ['Cuéntalo en un minuto','Sin consultar tus notas, ¿qué aprendiste y dónde lo volverás a usar?','Al presentar una idea, empezaré por quien la necesita. Lo probaré en mi próxima entrevista.']
+ ];
+ function weekState(id){
+  const entry=retentionJSON(library.val(id,'ideaWeek'));
+  if(!Array.isArray(entry?.refs)||entry.refs.length>7||!entry.refs.every(n=>/^[a-f0-9]{32}$/.test(n))||!date(entry.day))return {refs:[],day:''};
+  return entry
+ }
+ function weekLink(id){
+  if(!id)return '';
+  const w=weekState(id),n=w.refs.length;
+  const title=n===7?'Mi semana en 7 apuntes':n?'Día '+(n+1)+' · '+tasks[n][0]:'Una idea en 7 días';
+  return '<button class="ideaLink" data-idea="'+id+'">'+icon('pen')+'<b>'+E(title)+'</b><span>'+(n===7?'Ver':n&&w.day>=today()?'Mañana':'Abrir')+' →</span></button>'
+ }
+ const invitation='¿Probamos una idea de un libro esta semana? Elige una página y el domingo nos contamos qué pasó. https://lectorlab.space/tienda/despues-de-leer/#semana';
+ function openWeek(id){
+  if(!library.ids().includes(id)||!guard())return;
+  const w=weekState(id),n=w.refs.length,done=n===7,locked=n>0&&w.day>=today();
+  const field='bk_'+id+'_',before=data[field+'ideaWeek'];
+  const list=w.refs.map((ref,i)=>'<li><b>'+tasks[i][0]+'</b><br>'+E(library.val(id,'note_'+ref)||'Apunte eliminado')+'</li>').join('');
+  const head='<p class="iwBook">'+E(library.val(id,'title'))+'</p><div class="iwSteps" aria-label="'+n+' de 7 pasos">'+tasks.map((_,i)=>'<i class="'+(i<n?'filled':'')+'"></i>').join('')+'</div>';
+  if(done||locked){
+   library.dialog(done?'Tu semana en acción':'Por hoy, listo',head+(done?'<p>Compara tu intención con lo que ocurrió. ¿Qué vale la pena repetir?</p>':'<p>Siguiente paso · '+clock(date(w.day,1))+'<br><b>'+tasks[n][0]+'</b></p>')+
+    '<ol class="iwNotes">'+list+'</ol><details class="iwShare"><summary>Invitar a alguien a leer</summary><p>Copia esta invitación. Tus respuestas y tu acceso se quedan aquí.</p><textarea readonly rows="4" aria-label="Invitación pública">'+E(invitation)+'</textarea></details>','Volver a Hoy',()=>true);
+   return
+  }
+  const [title,prompt,sample]=tasks[n];
+  library.dialog('Día '+(n+1)+' · '+title,head+
+    '<label>'+prompt+'<textarea name="body" required maxlength="700" rows="4" placeholder="En tus palabras…"></textarea></label>'+
+    '<details class="iwShare"><summary>Ver un ejemplo</summary><p>'+sample+'</p></details><p>Un paso al día. Tu respuesta quedará en los apuntes de este libro.</p>',
+    n===6?'Cerrar mi semana':'Guardar mi paso',a=>{
+     if(!a.body.trim())throw Error('Escribe una frase para volver a ella.');
+     if(!library.ids().includes(id)||data[field+'ideaWeek']!==before)throw Error('El libro cambió. Vuelve a abrir el reto.');
+     const ref=crypto.randomUUID().replaceAll('-',''),day=today();
+     data[field+'note_'+ref]=a.body.trim();data[field+'when_'+ref]=day;
+     data[field+'ref_'+ref]='Mi semana · '+(n+1)+' / 7 · '+title;
+     data[field+'ideaWeek']=JSON.stringify({refs:[...w.refs,ref],day});
+     save();sync.refresh();panel('home');
+     setTimeout(()=>{if(page==='home'&&!document.querySelector('dialog[open]'))openWeek(id)},0)
+    })
+ }
+ document.addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-idea]');if(btn)openWeek(btn.dataset.idea)
+ });
  function overview(){
   const session=library.routine.activeSession(),deck=window.courseDeck;
   const ids=library.ids().filter(i=>library.val(i,'state')!=='Archivado');
@@ -121,7 +172,7 @@
     <h2>${E(title)}</h2>
     <div class="rpLine"><button class="primary" ${deck?.enabled()?'data-movie':'data-day'}="${d}">Continuar →</button><button data-view="course">Ver ruta</button></div>
     </section>
-    <section class="rpMenu"><button data-view="coach">${icon('timer')} Entrenador <span>→</span></button><button data-view="repeat">${icon('repeat')} Repasos <span>→</span></button>${hasClub?`<button data-view="rooms">${icon('club')} Salas de lectura <span>→</span></button>`:''}</section>
+    <section class="rpMenu">${weekLink(id)}<button data-view="coach">${icon('timer')} Entrenador <span>→</span></button><button data-view="repeat">${icon('repeat')} Repasos <span>→</span></button>${hasClub?`<button data-view="rooms">${icon('club')} Salas de lectura <span>→</span></button>`:''}</section>
    </div></div></div>`
  }
  document.addEventListener('change',e=>{if(e.target.id==='rpBook'){

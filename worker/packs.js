@@ -9,8 +9,8 @@ export const packs = {
     "amount": 990,
     "title": "Después de leer",
     "slug": "despues-de-leer",
-    "description": "Libro ilustrado, cuaderno de siete días, 36 tarjetas y materiales de práctica.",
-    "first": "Abre el primer capítulo. Después, cierra el libro y cuenta qué le pasó a Inés."
+    "description": "Libro, cuaderno y 36 tarjetas. Incluye 30 días de Academia escrita desde la compra y 30 días de LectorApp Premium desde la activación.",
+    "first": "Abre «Hoy» en la Academia. Añade Después de leer o elige otro libro y pulsa «Una idea en 7 días». Empieza por una situación que quieras mejorar esta semana."
   },
   "cuadernos": {
     "file": "LectorLab-Cuadernos-v2.zip",

@@ -24,7 +24,7 @@ const icons = {
 export function navigation(active,star,book,pack){
   const current = key=>key===active?' aria-current="page"':'';
   const shortcuts = [
-    ['home','/','Inicio'],['story','/#historia','Método'],['kit',book,'El libro'],
+    ['home','/','Inicio'],['story','/#historia','Método'],['kit',book,'El pack'],
     ['club','/habilidades/#club','Club de lectura'],['lab','/laboratorio/','Laboratorio'],['app','/#lectorapp','LectorApp'],['academy','/academia/','Academia']
   ];
   const primary = [shortcuts[6],shortcuts[2],['skills','/habilidades/','Biblioteca'],
@@ -34,7 +34,7 @@ export function navigation(active,star,book,pack){
     <div class="port-bar">
       <a class="brand" href="/" aria-label="LectorLab, inicio">lectorlab${star}</a>
       <nav class="port-direct" aria-label="Principal">${links(primary)}</nav>
-      <a class="port-try" data-buy="${pack.type==='kit'?'libro':'cuadernos'}" href="/tienda/${pack.slug}/#kit" id="header-cta">Comprar ${pack.type==='kit'?'libro':'cuadernos'} ${win}</a>
+      <a class="port-try" data-buy="${pack.type==='kit'?'libro':'cuadernos'}" href="/tienda/${pack.slug}/#kit" id="header-cta">Comprar ${pack.type==='kit'?'pack':'cuadernos'} ${win}</a>
       <a class="port-pass" href="/pasaporte/"${current('passport')} aria-label="Mi pasaporte">${svg(passport)}
         <span>Pasaporte</span> <b hidden></b>
       </a>

@@ -596,5 +596,5 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
  const routine=typeof readingRoutine==='function'?readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog,modal,gradeCard,advance,source}):null;
  if(routine)window.readingDesk=routine;
  const coach=typeof dailyCoach==='function'?dailyCoach({today,date,at,clock,icon,ids:studyIds,val,put,source,entries,pairs:rankedPairs,picture,schedule,gradeCard,uid,repaint}):null;
- return {ids,active,val,picture,selectBook:id=>{if(ids().includes(id)){focus(id);save()}},render,reset,accountCard,now,schedule,pull,start,coach,routine};
+ return {ids,active,val,picture,dialog,selectBook:id=>{if(ids().includes(id)){focus(id);save()}},render,reset,accountCard,now,schedule,pull,start,coach,routine};
 }

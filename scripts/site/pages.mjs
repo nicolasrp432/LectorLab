@@ -35,12 +35,14 @@ function offers(current) {
           <thead><tr><td></td>${head}</tr></thead>
           <tbody>
             ${row("23 clases en vídeo", ["", "Sin caducidad", "Sin caducidad"])}
-            ${row("Academia: ejercicios y cuadernos", ["30 días", "Sin caducidad", "Sin caducidad"])}
+            ${row("Ruta escrita y ejercicios", ["30 días desde la compra", "Sin caducidad", "Sin caducidad"])}
+            ${row("Biblioteca, reloj, repasos y Club", ["30 días", true, true])}
+            ${row("Reto «Una idea en 7 días»", [true, true, true])}
             ${row("Libro, cuaderno y 36 tarjetas", [true, "", true])}
             ${row("LectorApp Premium", ["30 días", "", "12 meses"])}
           </tbody>
           <tfoot><tr><td></td>
-            <td><a class="text-link" href="${productUrl(kit)}">Ver el pack</a></td>
+            <td><a class="text-link" href="${productUrl(kit)}">Pack disponible →</a></td>
             <td>${current === "curso" ? (courseOpen ? '<a class="text-link" href="#kit">Comprar</a>' : "Próximamente") : `<a class="text-link" href="${productUrl(course)}">Ver el curso</a>`}</td>
             <td>${current === "completo" ? (courseOpen ? '<a class="text-link" href="#kit">Comprar</a>' : "Próximamente") : `<a class="text-link" href="${productUrl(complete)}">Ver la oferta</a>`}</td>
           </tr></tfoot></table></div>
@@ -114,6 +116,7 @@ function shop() {
   const skillOptions = skills.map((s) => `<option value="${s.slug}">${esc(s.name)}</option>`).join("");
   const body = `
       ${cabinet()}
+      <section class="shop-pack section-pad"><div><p class="eyebrow">PACK DIGITAL · DISPONIBLE HOY</p><h2>Después de leer</h2><p>${esc(kit.short)}</p></div><a class="btn btn-lime" href="${productUrl(kit)}">Ver el pack · ${kit.price} →</a></section>
       <section class="shop-catalog section-pad" id="catalogo" aria-labelledby="catalog-title">
         <div class="cab-intro"><div><p class="eyebrow">LA SELECCIÓN DE PETER</p><h2 id="catalog-title">El catálogo</h2></div>
           <p>En los libros y accesorios externos, el vendedor se encarga del cobro y la entrega. Comprueba el modelo, el precio y los gastos de envío en su web.</p></div>
@@ -178,10 +181,10 @@ function coursePage() {
           <div>
             <p class="eyebrow">${esc(course.kicker)} · LA LLAVE MAESTRA</p>
             <h1 class="page-title">Leer con<br /><em>criterio.</em></h1>
-            <p class="page-lead">Trae un libro y una pregunta real. Peter empieza por lo primero, conseguir abrirlo, y te acompaña hasta una decisión que puedas defender.</p>
+            <p class="page-lead">Aprende a elegir qué leer despacio y qué saltarte. Practica con un libro tuyo y comprueba el día 28 qué recuerdas sin mirar.</p>
             <ul class="check-list">${course.promises.map((p, i) => `<li><span>0${i + 1}</span> ${esc(p)}</li>`).join("")}</ul>
             <div class="price"><strong>${esc(priceLabel())}</strong><p>${courseOpen ? "Pago único. Acceso a las clases sin caducidad." : "Pago único, con acceso sin caducidad. Venta aún no abierta."}</p></div>
-            <div class="hero-actions">${courseCta()}<a class="text-link" href="/academia/">Conoce la ruta interactiva de la Academia →</a></div>
+            <div class="hero-actions">${courseCta()}<a class="text-link" href="${productUrl(kit)}">Empezar hoy con el pack de ${kit.price} →</a></div>
           </div>
           <div class="course-viewer-wrap">
             <div class="course-scene course-scene--large" id="course-scene" aria-hidden="true">${courseBox()}</div>
@@ -257,6 +260,7 @@ function completePage() {
             <p class="page-lead">${esc(complete.short)}</p>
             <div class="price"><strong>${esc(complete.price)}</strong><p>${courseOpen ? "Pago único, sin renovación automática." : "Pago único, sin renovación automática. Venta aún no abierta."}</p></div>
             <div class="hero-actions">${courseOpen ? `<a class="btn btn-lime" data-buy="completo" href="#kit">Comprar · ${esc(complete.price)} <span aria-hidden="true">↗</span></a>` : '<a class="btn btn-lime" href="#incluye">Ver lo que incluye <span aria-hidden="true">↓</span></a>'}<a class="text-link" href="${productUrl(course)}#temario">Ver el temario →</a></div>
+            <p><a class="text-link" href="${productUrl(kit)}">Disponible hoy · Pack sin vídeos por ${kit.price} →</a></p>
           </div>
           <div class="course-viewer-wrap">${courseBox()}</div>
         </div>
@@ -446,7 +450,7 @@ function notebooksPage() {
       <p>Cierra el libro. Anota una idea que recuerdes sin mirar. Después busca la frase que la sostiene. ¿Qué habías añadido tú?</p>
       <a class="text-link" href="/laboratorio/">Escribir en el laboratorio gratuito ↗</a>
       <details><summary>¿Qué necesito para usar los cuadernos?</summary><p>Un libro tuyo y un lápiz o un visor de PDF compatible con formularios. Para guardar una copia digital, descarga el PDF antes de rellenarlo.</p></details>
-      <details><summary>¿Qué diferencia hay con Después de leer?</summary><p>Estos dos cuadernos funcionan con cualquier lectura. El <a href="${productUrl(kit)}#kit">cuaderno de siete días</a> acompaña al libro Después de leer y forma parte de otra edición.</p></details>
+      <details><summary>¿Me convienen los cuadernos o el pack de 9,90 €?</summary><p>Elige estos dos cuadernos si prefieres trabajar en papel o en PDF con tus propios libros. Si quieres la biblioteca con reloj, los repasos y 30 días de Premium, elige el pack. El <a href="${productUrl(kit)}#kit">cuaderno de siete días</a> acompaña al libro Después de leer y forma parte de otra edición.</p></details>
       <details><summary>¿Se guardan mis notas?</summary><p>El laboratorio gratuito guarda tus notas en este navegador si lo eliges. Exporta una copia para llevarlas a otro dispositivo. Los libros, el curso audiovisual y la tutoría quedan fuera del pack.</p></details>
       <a class="btn btn-lime" href="#kit" data-buy="cuadernos">Comprar · ${esc(notebooks.price)} ↗</a>
     </div></section>`;

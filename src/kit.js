@@ -1,5 +1,6 @@
 import { motion } from "./common.js";
 import "./kit.css";
+import "./pack.js";
 import "./checkout.js";
 import { setupStudio } from "./studio.js";
 import { backup, downloadFile, emptyIdea } from "./learning-core.js";

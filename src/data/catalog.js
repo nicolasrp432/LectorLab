@@ -252,7 +252,7 @@ export const complete = {
   includes: [
     ["23 clases en vídeo", "El hábito de abrirlo, 21 clases con Peter y la prueba del día 28. Con subtítulos y sin caducidad."],
     ["Academia de LectorLab", "Ejercicios, cuadernos y tu progreso, en el mismo espacio que las clases. Sin caducidad."],
-    ["Después de leer", "El libro ilustrado de 128 páginas, el cuaderno de siete días y las 36 tarjetas, para descargar."],
+    ["Después de leer", "Libro ilustrado, cuaderno y 36 tarjetas para descargar. Practica con el reto «Una idea en 7 días» en tu biblioteca."],
     ["12 meses de LectorApp Premium", "Desde que los actives con tu correo de compra. Terminan solos, sin renovación automática."],
   ],
 };
@@ -263,7 +263,7 @@ export const kit = {
   title: "Después de leer", author: "LectorLab",
   price: "9,90 €", bundlePrice: "48,90 €", status: "Pago único", checkoutUrl: "",
   image: "/assets/despues-de-leer/portada.webp",
-  short: "Recuerda lo que lees y llévalo a la práctica. El pack incluye el libro ilustrado, 30 días de LectorApp Premium y los módulos de la Academia de Lectura.",
+  short: "Pon una idea a prueba en 7 días. Libro ilustrado, 36 tarjetas, cuaderno y 30 días de Academia con biblioteca y repasos. Incluye 30 días de LectorApp Premium.",
   sample: "/downloads/despues-de-leer-muestra.pdf",
   lab: "/laboratorio/despues-de-leer/",
   samplePages: [
@@ -275,7 +275,7 @@ export const kit = {
   ],
   training: [
     { title: "LectorApp Premium", detail: "30 días desde que lo actives, sin renovación automática. Entrena la atención, el ritmo y la memoria con tu propia cuenta." },
-    { title: "Academia de Lectura", detail: "En los módulos prácticos aprenderás cuándo acelerar, dónde frenar y cómo explicar lo leído con tus propias palabras, sin mirar." },
+    { title: "Academia de Lectura", detail: "30 días desde la compra. Sigue la ruta escrita, usa el reloj y guarda tus ideas, repasos y avances en tu biblioteca. Incluye el Club de Peter." },
   ],
   contents: [
     {

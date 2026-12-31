@@ -1,3 +1,4 @@
+import { packPreview } from './pack.mjs';
 import { studio } from './studio.mjs';
 import { course, kit, notebooks, productUrl } from "../../src/data/catalog.js";
 import { checkoutBox, esc, layout } from "./ui.mjs";
@@ -28,7 +29,7 @@ function sampleViewer() {
       <button class="text-link" type="button" id="ddl-transcript" data-panel="intro" hidden>Leer la presentación de Peter →</button>
       <noscript><details><summary>Leer la presentación de Peter</summary>${reading}</details></noscript>
       <div class="ddl-sample-links">
-        <a href="#kit" class="btn btn-lime" data-buy="libro">Comprar · ${kit.price} ↗</a>
+        <a href="#kit" class="btn btn-lime" data-buy="libro">Comprar pack · ${kit.price} ↗</a>
         <a href="${sample}" class="text-link" download>Descargar muestra <span aria-hidden="true">↓</span></a>
         <a class="text-link" href="${kit.lab}">Practicar con Inés ↗</a>
         <a class="text-link" href="#capitulo" id="ddl-read">Leer en texto</a>
@@ -70,7 +71,7 @@ function player() {
     <p role="status" hidden>No se pudo reproducir el vídeo. <a href="${mobile}" target="_blank" rel="noopener">Abrir en otra pestaña</a></p>
     <footer>
       <a href="#adelanto">Hojear gratis</a>
-      <a class="btn btn-lime" data-buy="libro" href="#kit">Comprar · ${kit.price} ↗</a>
+      <a class="btn btn-lime" data-buy="libro" href="#kit">Comprar pack · ${kit.price} ↗</a>
     </footer>
   </dialog>`;
 }
@@ -105,7 +106,7 @@ function exercise() {
         <button class="btn" id="ddl-export">Guardar mi prueba</button>
         <button class="text-link" data-next="1">Editar mi frase</button>
         <p class="ddl-small">Puedes importar tu archivo JSON en <a href="/laboratorio/mesa/">Mi laboratorio</a>. La página no guarda ni envía tu respuesta.</p>
-        <a class="btn btn-lime" data-buy="libro" href="#kit">Comprar · ${kit.price} ↗</a>
+        <a class="btn btn-lime" data-buy="libro" href="#kit">Comprar pack · ${kit.price} ↗</a>
       </div>
     </div>
   </section>`;
@@ -118,7 +119,7 @@ function dialogs() {
     <div data-view="intro" data-title="El método, con Peter" hidden>
       <span class="p-scene p-lago"><img class="p-back" loading="lazy" src="/assets/planos/lago.webp" alt=""><img class="p-actor" loading="lazy" src="/assets/planos/lago-peter.webp" alt="Peter cruza el lago en un libro abierto"></span>
       ${reading}
-      <a class="btn btn-lime" data-buy="libro" href="#kit">Comprar · ${kit.price} ↗</a>
+      <a class="btn btn-lime" data-buy="libro" href="#kit">Comprar pack · ${kit.price} ↗</a>
       <a class="text-link" href="#muestra">Probar el ejercicio</a>
     </div>
     <div data-view="cart" data-title="Tu pack digital" hidden>
@@ -149,29 +150,31 @@ export function kitPage() {
   const url = productUrl(kit);
   const body = `${studio()}
   ${player()}
+  ${packPreview()}
   <section class="ddl-grid ddl-dark section-pad" id="kit">
     <div class="ddl-offer">
-      <p class="eyebrow">EL PACK DIGITAL</p>
-      <h2>Que puedas <em>contarlo</em> mañana.</h2>
+      <p class="eyebrow">DESPUÉS DE LEER · EL PACK</p>
+      <h2>Del primer capítulo <em>a tu vida.</em></h2>
       <div class="ddl-books" aria-hidden="true">
       <img class="ddl-workbook" src="/assets/cuadernos/portada-alba.svg" width="368" height="544" alt="" loading="lazy">
       <img src="${kit.image}" alt="" width="660" height="990" loading="lazy">
       </div>
     </div>
     <div class="ddl-purchase">
-      <h3>Todo lo que incluye</h3>
+      <h3>Qué recibes por ${kit.price}</h3>
       <ol class="ddl-pillars">
         ${pillars.map(({title,detail}, i) => `<li><span aria-hidden="true">0${i+1}</span><div><h4>${esc(title)}</h4><p>${esc(detail)}</p></div></li>`).join('')}
       </ol>
-      <p class="ddl-bonus">Además, un cuaderno de 7 días y 36 tarjetas interactivas.</p>
-      <p class="ddl-price">${kit.price} <small>Un solo pago por todo el pack</small></p>
-      <p class="ddl-bonus">Usa el correo de tu cuenta de LectorApp al pagar. También puedes crearla después con esa misma dirección.</p>
+      <p class="ddl-bonus">También recibes el cuaderno de 7 días, 36 tarjetas interactivas y 12 lecturas en TXT. Descárgalos en 30 días y consérvalos.</p>
+      <p class="ddl-price">${kit.price} <small>Pago único · Sin suscripción</small></p>
+      <p class="ddl-bonus">Usa el mismo correo para pagar y entrar en LectorApp. Puedes crear tu cuenta después. El curso en vídeo se vende aparte.</p>
       ${checkoutBox("libro",kit.price)}
       <div id="book-access" hidden>
         <p role="status"></p>
-        <a class="btn btn-lime" href="/academia/#acceso">Ir a la Academia de LectorLab →</a>
+        <div class="packStart"><strong>Empieza aquí</strong><br>En «Hoy», añade <em>Después de leer</em> o elige otro libro. Abre «Una idea en 7 días» y guarda tu primera respuesta.</div>
+        <a class="btn btn-lime" href="https://lectorapp.space/aula?vista=espacio&amp;entrada=1" rel="noreferrer">Empezar mi semana →</a>
         <a class="btn btn-lime" href="https://lectorapp.space/cuenta" rel="noreferrer">Ir a mi cuenta de LectorApp ↗</a>
-        <p><a class="text-link" href="https://lectorapp.space/academia" rel="noreferrer">Continuar en LectorApp ↗</a></p>
+        <p><a class="text-link" href="/academia/#acceso">Ver mi ruta y mis accesos →</a></p>
       </div>
       <a class="ddl-try" href="#adelanto" data-browse>Leer 12 páginas gratis →</a>
       <button class="btn btn-lime" id="ddl-demo" data-panel="cart" hidden>Probar compra simulada</button>
@@ -185,7 +188,7 @@ export function kitPage() {
   <details class="ddl-reader section-pad" id="capitulo">
     <summary>Capítulo 1 <em>El margen de las ocho</em></summary>
     <article>${firstChapter}
-      <a href="#kit" class="btn btn-lime" data-buy="libro">Comprar · ${kit.price} ↗</a>
+      <a href="#kit" class="btn btn-lime" data-buy="libro">Comprar pack · ${kit.price} ↗</a>
         <a href="${sample}" class="text-link" download>${sampleLabel}</a>
       <a class="text-link" href="${kit.week}">Empezar mi semana</a>
     </article>
@@ -194,7 +197,9 @@ export function kitPage() {
   <section class="ddl-grid ddl-faq section-pad" id="preguntas">
     <div><p class="eyebrow">PREGUNTAS FRECUENTES</p><h2>Antes de <em>empezar</em></h2></div>
     <div>
-      <details><summary>¿Qué incluye el precio de ${kit.price}?</summary><p>El libro digital <em>Después de leer</em>, 30 días de LectorApp Premium y los módulos de la Academia de Lectura. El cuaderno de siete días y las 36 tarjetas también están incluidos. La edición en papel queda fuera del pack.</p></details>
+      <details><summary>¿Qué conservo al terminar los 30 días?</summary><p>El enlace de descarga y la Academia escrita duran 30 días desde la compra. Guarda el ZIP y exporta tus notas desde tu perfil antes de que termine el acceso. Los archivos descargados siguen siendo tuyos. Premium tiene su propio plazo y empieza cuando lo activas.</p></details>
+      <details><summary>¿Incluye las 23 clases en vídeo?</summary><p>El pack incluye la ruta escrita con prácticas y el espacio sincronizado. Las clases en vídeo pertenecen a <a href="${productUrl(course)}#ofertas">Leer con criterio y su edición completa</a>. El libro del pack es digital.</p></details>
+      <details><summary>¿Y si un día no puedo leer?</summary><p>Retoma el paso que dejaste pendiente. El reto admite un paso por día y guarda tus respuestas por libro. Si faltas un día, conservas lo que llevas hecho.</p></details>
       <details><summary>¿Cómo activo los 30 días de Premium?</summary><p>Tras el pago, entra en <a href="https://lectorapp.space/cuenta">tu cuenta de LectorApp</a> con el correo que usaste al comprar. Si aún no tienes cuenta, créala y verifica esa dirección. Pulsa «Activar mis 30 días». El plazo empieza entonces y termina sin renovación automática. Si ya tienes Premium, el beneficio te espera hasta que termine tu acceso actual. Abre la <a href="https://lectorapp.space/academia">Academia de Lectura</a> para empezar las clases.</p></details>
       <details><summary>¿Qué voy a practicar en la Academia?</summary><p>En las clases aprenderás a adaptar el ritmo al texto. Por ejemplo, pasa rápido por una escena conocida, frena en la idea clave, cierra el libro y explícasela a alguien sin releerla. Luego puedes entrenar con los retos de LectorApp.</p></details>
       <details><summary>¿Necesito estar leyendo un libro?</summary><p>Puedes trabajar con los ejemplos del propio libro o elegir ese libro que tienes a medias.</p></details>
@@ -207,12 +212,12 @@ export function kitPage() {
   </section>
   <section class="ddl-end section-pad"><h2>¿Qué idea quieres <em>poner a prueba?</em></h2>
     <div class="ddl-sample-links">
-      <a class="btn btn-lime" data-buy="libro" href="#kit">Comprar · ${kit.price} ↗</a>
+      <a class="btn btn-lime" data-buy="libro" href="#kit">Comprar pack · ${kit.price} ↗</a>
       <a class="text-link" href="${kit.week}">Empezar siete días gratis en el laboratorio</a>
     </div>
   </section>`;
   return { path: url.slice(1) + "index.html", html: layout({
-    title: `Después de leer · Libro, LectorApp Premium y Academia de Lectura — LectorLab`, description: kit.short,
+    title: `Después de leer · Pack de lectura activa por ${kit.price} — LectorLab`, description: kit.short,
     path: url, active: "kit", page: "kit", entry: "/src/kit.js", body, after: dialogs(),
   }) };
 }

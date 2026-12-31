@@ -6,7 +6,7 @@
  const busy=document.getElementById('busy');
  function failed(error){
   busy.textContent=error.message==='inactive'?'Usa el correo verificado de tu compra para abrir el aula.':error.message==='session'?'Abre el aula con tu sesión de LectorApp.':'No se pudo abrir el aula. Comprueba tu conexión.';
-  if(error.message==='inactive'){const a=document.createElement('a');a.textContent='Ver el curso';a.href='https://lectorlab.space/tienda/curso-lectura-rapida/';a.target='_top';busy.append(' ',a)}else{
+  if(error.message==='inactive'){const a=document.createElement('a');a.textContent='Ver el pack';a.href='https://lectorlab.space/tienda/despues-de-leer/';a.target='_top';busy.append(' ',a)}else{
    const button=document.createElement('button');button.textContent='Reintentar';button.onclick=()=>location.reload();busy.append(' ',button)
   }
  }

@@ -182,8 +182,8 @@ function setupCheckout() {
           el.hidden = testing || !(courseAccess || (result.paidMode === 'live' && result.academy === true));
         });
         document.querySelector('[data-release]').textContent = !testing && (courseAccess || result.academy)
-          ? courseAccess ? 'Tu curso incluye este espacio, sin caducidad. Entra cuando quieras.' : 'Durante 30 días desde la compra, usa el enlace del pedido para sincronizar tu espacio. Descarga una copia para seguir después sin conexión.'
-          : 'La nueva ruta interactiva está en preparación. El pack actual incluye los módulos de LectorApp. Si ya tienes acceso, continúa allí sin repetir el pago.';
+          ? courseAccess ? 'Tu curso incluye este espacio, sin caducidad. Entra cuando quieras.' : 'Para usar la biblioteca sincronizada, entra con LectorApp. El aula del pedido tiene su propio progreso.'
+          : 'Con el pack, entra en LectorApp con el correo verificado de compra. Tu espacio de lectura dura 30 días desde el pago. Si ya pagaste, no repitas la compra.';
       }
       if (result.state === 'paid' && course) {
         const ready = result.academy === true;

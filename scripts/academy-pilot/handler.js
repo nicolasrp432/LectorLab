@@ -87,6 +87,7 @@ export default async function handle(req,res){
   }
   return courseRequest(email,input)
  };
+ const canRead=c=>c.available===true||c.written===true;
  const path='academy/v1/'+owner+'.json';
  try {
   if(action==='course'){
@@ -103,7 +104,7 @@ export default async function handle(req,res){
   }
   if(action==='club'){
    const notebook=await snapshot(path);
-   if(!linkedSpace(notebook)||notebook.courseOnly&&!(await accessCourse()).available)return json(403,{error:'inactive'});
+   if(!linkedSpace(notebook)||notebook.courseOnly&&!canRead(await accessCourse()))return json(403,{error:'inactive'});
    const circle=req.body?.op==='circle';
    const target=circle?'club/v1/circle.json':'club/v1/peter.json';
    const current=await snapshot(target);
@@ -136,7 +137,7 @@ export default async function handle(req,res){
    const expanded=req.query.preview==='1';
    const row=await snapshot(path);
    const course=(expanded||row.courseOnly||!linkedSpace(row))?await accessCourse().catch(()=>({error:'offline'})):{};
-   const enabled=!!(course.available||linkedSpace(row)&&!row.courseOnly);
+   const enabled=!!(canRead(course)||linkedSpace(row)&&!row.courseOnly);
    const day=typeof req.query.day==='string'&&habitDate(req.query.day);
    if(!enabled||!day)return json(200,{enabled,unavailable:!!course.error});
    const m=habitModel(row.data,day);
@@ -146,7 +147,7 @@ export default async function handle(req,res){
   let row=await snapshot(path);
   if(action==='room'){
    const course=await accessCourse().catch(()=>({error:'offline'}));
-   if(!course.available&&(row.courseOnly||!linkedSpace(row)))return json(course.error?503:403,{error:course.error||'inactive'});
+   if(!canRead(course)&&(row.courseOnly||!linkedSpace(row)))return json(course.error?503:403,{error:course.error||'inactive'});
    if(!linkedSpace(row)){
     if(row.version!==0)return json(409,{error:'conflict'});
     row={version:1,data:{},courseOnly:true};
@@ -155,7 +156,7 @@ export default async function handle(req,res){
    return json(200,{script:portalShell(classroom(edition,true)).raw,initial:{owner,version:row.version,data:row.data},course})
   }
   const {tag,version,data}=row;
-  if(portal&&(!linkedSpace(row)||row.courseOnly&&!(await accessCourse()).available))return json(403,{error:'inactive'});
+  if(portal&&(!linkedSpace(row)||row.courseOnly&&!canRead(await accessCourse())))return json(403,{error:'inactive'});
   if(req.method==='GET')return json(200,{owner,version,data});
   if(req.body?.owner!==owner)return json(403,{error:'account'});
   if(req.body.version!==version)return json(409,{owner,version,data});

@@ -227,3 +227,8 @@ html[data-motion=off]{scroll-behavior:auto}
 @media(max-width:580px){.port-bar{gap:8px}.port-menu summary span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.port-menu summary{width:44px;padding:0;justify-content:center}.port a.port-login{padding:0 12px}.port-pass b{position:absolute;right:-5px;top:-2px;min-width:17px;height:17px;font-size:11px}.port-pass{min-width:34px}}
 @media(max-width:390px){.port a.port-login{padding:0}.port-login span{display:none}}
 
+@media(max-width:350px){
+ .port .port-bar{gap:4px;padding-left:9px;padding-right:6px}
+ .port .brand{font-size:20px;gap:3px}
+ .port .brand-star{width:17px}
+}

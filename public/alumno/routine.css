@@ -210,3 +210,15 @@ body.rlCompact #student{margin:0 auto;width:100%;padding:0}
  .rlCompact .rlTimer{padding-inline:7px}
 }
 
+.rpMenu .ideaLink{color:#164936;text-align:left;gap:10px}
+.ideaLink b{font-size:15px;line-height:1.35;flex:1}
+.ideaLink span{font-size:13px;font-weight:600;white-space:nowrap}
+#book-modal .iwBook{margin:0;color:#415c51;overflow-wrap:anywhere}
+.iwSteps{display:flex;gap:5px;margin:14px 0 20px}
+.iwSteps i{height:5px;border-radius:4px;background:#dce4da;flex:1}
+.iwSteps .filled{background:#237355}
+.iwNotes{padding-inline-start:24px;line-height:1.5;overflow-wrap:anywhere}
+.iwNotes li{margin:0 0 13px;padding-left:4px}
+.iwNotes li::marker{font-weight:bold;color:#8f4a2e}
+.iwShare summary{cursor:pointer;min-height:44px;padding-block:12px;color:#17503f;font-weight:600}
+.iwShare textarea{width:100%;font-size:16px}

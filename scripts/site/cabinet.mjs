@@ -2,7 +2,7 @@ import { kit, notebooks, getProduct, productUrl } from '../../src/data/catalog.j
 import { esc } from './ui.mjs';
 
 const objects = [
-  [kit, 'El libro', 'Pack digital · LectorLab', kit.short, 'Comprar · '+kit.price],
+  [kit, 'El pack', 'Libro + Academia + Premium', kit.short, 'Comprar · '+kit.price],
   [notebooks, 'Cuadernos', 'Cuadernos digitales · LectorLab', 'Dos cuadernos para leer con una pregunta y volver a tus notas. Puedes probar el laboratorio gratis.', 'Comprar · '+notebooks.price],
   [getProduct('luz-escritorio'), 'Lámpara', 'Luz de escritorio · Relaxdays', 'La pantalla verde y el interruptor de cadena recuerdan a las bibliotecas de antes. Comprueba las medidas y el tipo de bombilla en la tienda.'],
   [getProduct('e-reader'), 'Lector digital', 'Lectura digital · Amazon', 'Un lector de tinta electrónica de 16 GB para llevar tus libros de viaje. Revisa las características de esta edición antes de elegir.'],
@@ -24,7 +24,7 @@ function sheet([item, label, category, description, action], index) {
       <a class="btn cab-buy" href="${esc(productUrl(item))}" ${store ? 'target="_blank" rel="noopener noreferrer"' : `data-buy="${item === kit ? 'libro' : 'cuadernos'}"`}>
         ${esc(action || 'Ver en '+store)} <span aria-hidden="true">↗</span>${store ? '<span class="visually-hidden"> (pestaña nueva)</span>' : ''}
       </a>
-      ${item===kit ? `<a class="cab-second" href="${productUrl(kit)}">Ver el libro y la muestra</a>` :
+      ${item===kit ? `<a class="cab-second" href="${productUrl(kit)}">Explorar el pack y la muestra</a>` :
         item===notebooks ? '<a class="cab-second" href="/tienda/cuadernos-lectorlab/">Ver los cuadernos</a>' :
         '<a class="cab-second" href="#catalogo" data-accessories>Ver más accesorios ↓</a>'}
     </div>

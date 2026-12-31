@@ -38,7 +38,9 @@ export function message(order,token,type='purchase'){
   const help='¿Te falta algún archivo o necesitas ayuda? Responde a este correo y cuéntanos qué ocurrió. No envíes datos de tu tarjeta.';
   const book=mode==='live' && !!offer.premium && type!=='expiry';
   const instructions='Entra o crea tu cuenta en LectorApp con el mismo correo de compra. Verifícalo y pulsa «'+(course?'Activar mi Premium':'Activar mis 30 días')+'». El plazo empieza al activar el beneficio y termina sin renovación automática. Si ya tienes Premium, podrás activarlo cuando termine tu acceso actual.';
-  const access=book?[instructions,(course?'Activar mi Premium':'Activar mis 30 días')+' → https://lectorapp.space/cuenta','Entrar en la Academia de Lectura → https://lectorapp.space/academia']:[];
+  const startWeek=book&&!course;
+  const weekURL='https://lectorapp.space/aula?vista=espacio&entrada=1';
+  const access=book?[instructions,(course?'Activar mi Premium':'Activar mis 30 días')+' → https://lectorapp.space/cuenta',...(startWeek?['Empezar mi semana → '+weekURL]:[]),'Entrar en la Academia de Lectura → https://lectorapp.space/academia']:[];
   const text=[subject,intro,offer.description,(course?'Entrar en mi curso → ':'Abrir mi pack → ')+link,steps,notice,...access,'Para empezar',offer.first,help,'LectorLab'].join('\n\n');
   const html=`<!doctype html><html lang="es"><body style="margin:0;background:#f4efe4;color:#12352c;font:16px/1.55 Arial,sans-serif">
   <div style="max-width:530px;margin:auto;padding:24px 12px">
@@ -56,6 +58,7 @@ export function message(order,token,type='purchase'){
         <strong>LectorApp Premium · ${offer.premium} incluidos</strong>
         <p>${instructions}</p>
         <p><a style="color:#12352c;font-weight:bold" href="https://lectorapp.space/cuenta">${course?'Activar mi Premium':'Activar mis 30 días'} →</a></p>
+        ${startWeek?'<p><a style="color:#12352c;font-weight:bold" href="'+weekURL.replace('&','&amp;')+'">Empezar mi semana →</a></p>':''}
         <a style="color:#12352c" href="https://lectorapp.space/academia">Entrar en la Academia de Lectura →</a>
       </div>`:''}
       <div style="border-top:1px solid #d5c6a9;padding-top:16px"><strong>Para empezar</strong><br>${offer.first}</div>

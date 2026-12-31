@@ -22,11 +22,15 @@ export async function authentic(body,signature,pub=key){
  }catch{return null}
 }
 export async function indexCourse(env,cfg,check,id){
- if(!cfg?.live||!cfg.offer.films||check.state!=='paid'||!check.email)return;
+ const book=cfg?.kind==='libro';
+ if(!cfg?.live||(!book&&!cfg.offer.films)||check.state!=='paid'||!check.email)return;
  const key=indexKey(await address(check.email),cfg.kind);
+ // Keep the book lookup only for the existing 30-day order lifetime.
+ if(book&&(!Number.isSafeInteger(check.expires)||check.expires<=Date.now()/1000+60))return;
+ const policy=book?{expiration:check.expires}:undefined;
  if(await env.PACKS.get(key)===check.ref)return;
- await env.PACKS.put(orderKey(check.ref),JSON.stringify({id,kind:cfg.kind}));
- await env.PACKS.put(key,check.ref)
+ await env.PACKS.put(orderKey(check.ref),JSON.stringify({id,kind:cfg.kind}),policy);
+ await env.PACKS.put(key,check.ref,policy)
 }
 export function updateWatch(before,change){
  const {day,seconds,duration,ended,practice,revision}=change||{};
@@ -76,7 +80,9 @@ export async function courseRoute(req,env,path,{verify,configuration,academyRead
   if(media&&assertion.ref!==assertion.trial)return deny();
   return test(assertion)
  }
- for(const kind of ['completo','curso']){
+ // A written pass can only answer a signed state request from a compatible classroom.
+ const written=!media&&assertion.op==='state'&&assertion.includeWritten===true;
+ for(const kind of written?['completo','curso','libro']:['completo','curso']){
   const ref=media?assertion.ref:await env.PACKS.get(indexKey(assertion.buyer,kind));
   if(!ref)continue;
   const stored=JSON.parse(await env.PACKS.get(orderKey(ref))||'null');
@@ -84,6 +90,11 @@ export async function courseRoute(req,env,path,{verify,configuration,academyRead
   if(stored?.kind!==kind||!cfg?.live||await sha(stored.id)!==ref)continue;
   const check=await verify(env,cfg,stored.id);
   if(check.state!=='paid'||(!media&&(!check.email||await address(check.email)!==assertion.buyer)))continue;
+  if(kind==='libro'){
+   if(!Number.isSafeInteger(check.expires)||check.expires<=Date.now()/1000)continue;
+   return json({written:true,expires:check.expires})
+  }
+  if(!cfg.offer.films)continue;
   if(!await academyReady(env)||!await filmsReady(env))return json({error:'offline'},503);
   if(media)return serveLesson(req,env,assertion.day,media[2],{json,headers:{...headers,'Access-Control-Allow-Origin':player,'Vary':'Origin','Access-Control-Expose-Headers':'Content-Range, Accept-Ranges'}});
   if(assertion.op==='play'){

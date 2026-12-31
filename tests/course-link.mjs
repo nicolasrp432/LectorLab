@@ -17,7 +17,7 @@ async function fixture(kind='curso'){
  const env={PACKS:{get:k=>kv.get(k),put:(k,v)=>kv.set(k,v)},STUDENT_STATE:{idFromName:s=>s,get:()=>({fetch:(url,opts)=>state.fetch(new Request(url,opts))})},
  LESSONS:{head:async k=>media.has(k)?{size:media.get(k).length}:null,get:async(k,o)=>({body:o?.range?media.get(k).subarray(o.range.offset,o.range.offset+o.range.length):media.get(k)})}};
  const id='cs_live_testonly',email='reader@example.org',ref=createHash('sha256').update(id).digest('hex');
- const check={email,ref,state:'paid'};
+ const check={email,ref,state:'paid',expires:Math.floor(Date.now()/1000)+86400};
  const cfg={live:true,offer:{films:kind!=='libro'},kind};
  await indexCourse(env,cfg,check,id);
  const options={configuration:()=>cfg,verify:async(e,c,i)=>{assert.equal(i,id);return check},
@@ -167,4 +167,15 @@ test('Reopening Ruta fetches the playhead saved by the other tab without losing 
  await Promise.all([player.refreshCatalog(),player.refreshCatalog()]);
  assert.equal(calls,1);assert.match(root.innerHTML,/Continuar en 0:08/);
  assert.equal(open[0].open,true);assert.equal(open[1].open,false)
+});
+test('Written pack opens only the private workspace, for the verified buyer and the paid term',async()=>{
+ const {ask,check,kv}=await fixture('libro');
+ const state=await ask({op:'state'},' READER@example.org ');
+ assert.deepEqual(state,{available:false,written:true,expires:check.expires});
+ assert.equal(quickView({},'2026-12-31',{minutes:()=>0,goal:()=>15,due:[]},d=>d,state).video,null);
+ assert.ok(!JSON.stringify([...kv]).includes(check.email));
+ for(const op of ['play','save'])assert.deepEqual(await ask({op,day:1}),{available:false});
+ assert.deepEqual(await ask({op:'state'},'other@example.org'),{available:false});
+ check.state='blocked';assert.deepEqual(await ask({op:'state'}),{available:false});
+ check.state='paid';check.expires=1;assert.deepEqual(await ask({op:'state'}),{available:false});
 });

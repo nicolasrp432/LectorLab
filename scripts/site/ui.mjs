@@ -213,7 +213,7 @@ function affiliateFlag(item) {
 export function productCard(item, { heading = "h3", artwork } = {}) {
   const itemSkills = skillsOf(item.id);
   const skillNames = itemSkills.map((s) => getSkill(s)?.name).filter(Boolean);
-  const typeLabel = { kit: "EDICIÓN DE LABORATORIO", book: "LIBRO", gadget: "ACCESORIO", course: "CURSO", notebook: "CUADERNOS" }[item.type];
+  const typeLabel = { kit: "PACK DE LECTURA ACTIVA", book: "LIBRO", gadget: "ACCESORIO", course: "CURSO", notebook: "CUADERNOS" }[item.type];
   const href = productUrl(item);
   const external = !href.startsWith("/");
   const packKind = item === kit ? "libro" : item === notebooks ? "cuadernos" : null;
@@ -225,7 +225,7 @@ export function productCard(item, { heading = "h3", artwork } = {}) {
         : item.type === "notebook" ? notebookBox() : courseBox());
   const cta = packKind
     ? `<a class="btn btn-small" data-buy="${packKind}" href="${href}#kit">Comprar · ${esc(item.price)} ↗</a>
-       <a class="pack-more" href="${href}">${item === kit ? 'Ver libro y muestra' : 'Ver los cuadernos'}</a>`
+       <a class="pack-more" href="${href}">${item === kit ? 'Ver pack y muestra' : 'Ver los cuadernos'}</a>`
     : !external
       ? `<a class="btn btn-small" href="${href}">Ver el curso <span aria-hidden="true">↗</span></a>`
       : `<a class="btn btn-small" href="${esc(href)}" target="_blank" rel="${isAffiliate() && !item.buyUrl ? "sponsored " : ""}noopener noreferrer">${item.buyUrl ? "Ver en " + esc(item.retailer) : "Buscar en Amazon"} <span aria-hidden="true">↗</span><span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>`;

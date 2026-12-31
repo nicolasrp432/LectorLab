@@ -23,8 +23,8 @@ export function academy(){
     <section class="ac-hero"><div class="ac-wrap">
       <div><p class="ac-over">Academia de lectura &nbsp; / &nbsp; Ruta 01</p>
         <h1>Leer con<br><em>criterio.</em></h1>
-        <p>Elige un libro. Aprende a entenderlo, recordarlo y aplicar una idea esta semana.</p>
-        <div class="ac-actions"><a class="ac-btn" href="/academia/aula/#formacion">Mis clases →</a><a href="/academia/aula/#espacio">Libro y reloj</a><a href="#acceso">Mi pedido</a></div>
+        <p>Trae un libro. Pon el reloj, lee con una pregunta y prueba una idea en 7 días.</p>
+        <div class="ac-actions"><a class="ac-btn" href="/academia/aula/#formacion">Mis clases →</a><a href="/academia/aula/#espacio">Libro y reloj</a><a href="/tienda/despues-de-leer/#semana">Ver el pack · ${kit.price}</a><a href="#acceso">Mi pedido</a></div>
       </div>
       <img src="/assets/peter-reading-cutout.webp" alt="Peter leyendo un libro" width="370" height="463" fetchpriority="high">
     </div></section>
@@ -49,13 +49,13 @@ export function academy(){
     <section class="ac-wrap ac-split" id="acceso">
       <div><p class="ac-over">Mi acceso</p><h2>Después<br><em>de leer.</em></h2>
         <p><a href="/academia/aula/#espacio">Continuar con LectorApp →</a></p><details><summary>Acceso anterior</summary><a href="https://lectorlab-aula-piloto.vercel.app/api/aula#biblioteca">Entrar por invitación</a></details>
-        <p data-release>Esta ruta está en preparación. Comprueba los contenidos disponibles antes de comprar.</p>
-        <div hidden data-lesson-access class="ac-links"><a class="ac-btn" href="/api/pack/academia/aula">Abrir mi espacio →</a>
+        <p data-release>Entra con el correo verificado de tu compra para sincronizar tu biblioteca y el reto.</p>
+        <div hidden data-lesson-access class="ac-links"><a class="ac-btn" href="/api/pack/academia/aula">Abrir aula del pedido →</a>
           <a href="/api/pack/academia/archivo">Guardar el aula y los diez PDF ↓</a></div>
         <p>Si ya compraste el libro, abre el enlace privado de tu correo en este navegador y vuelve aquí. <a href="https://lectorapp.space/academia">Abrir LectorApp ↗</a></p>
       </div>
       <div id="kit" class="ac-case"><h3>Pack · ${esc(kit.price)}</h3>
-        <p>Libro digital, cuaderno de siete días, 36 tarjetas, ruta escrita de la Academia y 30 días de LectorApp Premium desde la activación. Pago único, sin renovación automática.</p>
+        <p>Libro digital, cuaderno y 36 tarjetas. Tienes 30 días de Academia escrita desde la compra, con biblioteca, reloj, retos y Club. Los 30 días de LectorApp Premium empiezan al activarlos. Pago único.</p>
         ${checkoutBox('libro',kit.price)}
         <p>¿Quieres también las clases en vídeo? <a href="/tienda/curso-lectura-rapida/#ofertas">Compara las tres ofertas</a></p>
         <p><a href="/tienda/despues-de-leer/#kit">Consultar el pack y sus condiciones ↗</a></p>
