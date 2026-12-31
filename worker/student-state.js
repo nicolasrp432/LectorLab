@@ -1,4 +1,4 @@
-import {clockName,armClock,clockAlarm} from './peter-clock.js';
+import {clockName,armClock,clockAlarm,verifyPeter} from './peter-clock.js';
 import {screenAccess} from './rehearsal.js';
 import {updateWatch} from './course.js';
 import {validState,studentHeaders} from './student.js';
@@ -18,6 +18,10 @@ export class StudentState {
   }
   async fetch(req){
     if(this.internal){
+      if(new URL(req.url).pathname==='/peter-proof'){
+        const ok=await verifyPeter(req,this.clockEnv,this.storage);
+        return new Response(null,{status:ok?204:403})
+      }
       if(new URL(req.url).pathname!=='/peter-clock')return reply({error:'access'},403);
       return reply(await armClock(this.storage))
     }
