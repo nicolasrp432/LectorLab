@@ -237,7 +237,8 @@ function readingFocus(scope=document){
  bar.innerHTML=`<button type="button">${mic}<span>Dictar</span></button><span aria-live="polite"></span>`;
  const btn=bar.querySelector('button'),status=bar.lastElementChild;
  const local=window.LectorVoice?.supportsLocalVoice();
- let localConsent=false,preferLocal=!!local,mode;
+ if(local && location.hash!=='#foco')window.LectorVoice.scheduleVoice();
+ let localConsent=local&&window.LectorVoice.usedVoice(),preferLocal=!!local,mode;
  if(local&&Speech){
   mode=document.createElement('button');mode.type='button';
   mode.textContent='Local';mode.setAttribute('aria-label','Método de dictado. Cambiar al navegador');
@@ -274,6 +275,7 @@ function readingFocus(scope=document){
  function attach(target){
   if(!target||target===field||(scope!==document&&!scope.contains(target))||!target.matches('textarea:not([disabled]):not([readonly])'))return;
   remove();
+  if(local&&preferLocal)window.LectorVoice.scheduleVoice();
   field=target;
   (field.closest('label')||field).after(bar)
  }
@@ -295,7 +297,7 @@ function readingFocus(scope=document){
    field.blur?.();
    if(!localConsent&&!asked){
     asked=true;
-    show('Tu voz se procesa aquí. Primera descarga de 35 MB. Hasta 90 s por toma. Toca Activar.');
+    show('Tu voz se procesa aquí. Hasta 90 s por toma. Toca Activar para empezar.');
     btn.querySelector('span').textContent='Activar';
     return
    }

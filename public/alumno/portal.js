@@ -69,6 +69,7 @@
    const info=await call('room');
    let first=info.initial;
    window.lectorAccount={
+    voiceFiles:()=>call('voice-files-v1'),
     course:info.course, watching:input=>call('course',input),
     club:info.club?input=>call('club',input):undefined,
     tutor:info.tutor?input=>call('tutor',input):undefined,
