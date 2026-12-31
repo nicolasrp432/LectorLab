@@ -371,7 +371,10 @@ export default {
     if(url.origin!==expected)return json({mode:'closed',state:'none'},url.pathname.endsWith('/estado')?200:403);
     if(url.pathname==='/api/pack/peter/salud'&&req.method==='GET'){
       const at=Number(await env.PACKS.get('peter:tick:v1'));
-      return json({service:'peter',ready:at>0&&Date.now()-at<720000})
+      const ready=at>0&&Date.now()-at<720000;
+      const stage=ready?'ok':await env.PACKS.get('peter:stage:v1')||
+        (await env.PACKS.get('peter:clock:v1')?'starting':'pending');
+      return json({service:'peter',ready,stage})
     }
     if(url.pathname==='/api/pack/peter/verify'){
       const valid=req.method==='POST'&&await verifyPeter(req,env);
