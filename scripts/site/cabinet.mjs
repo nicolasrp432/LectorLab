@@ -50,7 +50,8 @@ export function cabinet(){
         <p class="eyebrow">LECTORLAB &nbsp; / &nbsp; TIENDA</p>
         <h1 id="cab-title">El gabinete<br><em>de Peter</em></h1>
         <p class="cab-lead">Toca un objeto para<br>descubrir su historia.</p>
-        <a class="cab-go" href="#catalogo">Ver catálogo <span aria-hidden="true">↓</span></a>
+        <a class="cab-go" href="#selecciones">Ver selecciones <span aria-hidden="true">↓</span></a>
+        <a class="cab-index" href="#catalogo">Ver catálogo</a>
       </div>
       <button class="cab-pause" aria-label="Pausar animaciones" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
     </div>

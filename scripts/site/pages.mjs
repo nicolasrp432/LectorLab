@@ -2,6 +2,7 @@ import { invitePage } from './invite.mjs';
 import { academy } from "./academy.mjs";
 import { skillPage, skillMap } from "./skill-worlds.mjs";
 import { passport } from "./passport.mjs";
+import { trios } from "./trios.mjs";
 import { cabinet } from "./cabinet.mjs";
 import { library, jacket } from './library.mjs';
 import { readingLab } from "./reading-lab.mjs";
@@ -118,12 +119,16 @@ function shop() {
   const skillOptions = skills.map((s) => `<option value="${s.slug}">${esc(s.name)}</option>`).join("");
   const body = `
       ${cabinet()}
+      ${trios()}
       <section class="shop-pack section-pad"><div><p class="eyebrow">PACK DIGITAL · DISPONIBLE HOY</p><h2>Después de leer</h2><p>${esc(kit.short)}</p></div><a class="btn btn-lime" href="${productUrl(kit)}">Ver el pack · ${kit.price} →</a></section>
       <section class="shop-catalog section-pad" id="catalogo" aria-labelledby="catalog-title">
         <div class="cab-intro"><div><p class="eyebrow">LA SELECCIÓN DE PETER</p><h2 id="catalog-title">El catálogo</h2></div>
           <p>En los libros y accesorios externos, el vendedor se encarga del cobro y la entrega. Comprueba el modelo, el precio y los gastos de envío en su web.</p></div>
         <div class="filter-bar" role="search" aria-label="Filtrar productos">
           <div class="filter-group" role="group" aria-label="Tipo de producto">${typeFilters}</div>
+          <label class="filter-select" id="accessory-filter" hidden><span>Uso</span>
+            <select id="accessory-use"><option value="all">Todos los usos</option><option value="noche">Leer de noche</option><option value="mesa">En el escritorio</option><option value="estudio">Estudiar un texto</option></select>
+          </label>
           <label class="filter-select"><span>Habilidad</span>
             <select id="filter-skill"><option value="all">Todas</option>${skillOptions}</select>
           </label>

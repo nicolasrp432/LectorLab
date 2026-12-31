@@ -92,6 +92,19 @@ modal.onclose=()=>{
 };
 
 // Catalog filters share the existing category and skill URLs. Free text stays local.
+const choices=all('.trio-head button');
+choices.forEach(button=>button.onclick=()=>{
+  for(const item of choices) {
+    item.setAttribute('aria-pressed',String(item===button));
+    document.getElementById(item.getAttribute('aria-controls')).hidden=item!==button;
+  }
+});
+const use=one('#accessory-use');
+const uses={
+  noche:['lampara','e-reader','luz-escritorio'],
+  mesa:['atril','luz-escritorio','temporizador'],
+  estudio:['notas-transparentes','guia-lectura','atril','temporizador'],
+};
 const filters=all('[data-filter-type]');
 const select=one('#filter-skill');
 const search=one('#cab-query');
@@ -103,13 +116,18 @@ const cards=all('#product-grid .product-card,.featured-course').map(el=>({
 let type=filters.find(b=>b.dataset.filterType===params.get('tipo'))?.dataset.filterType || 'all';
 if([...select.options].some(o=>o.value===params.get('habilidad'))) select.value=params.get('habilidad');
 
+if(type==='gadget' && Object.hasOwn(uses,params.get('uso'))) use.value=params.get('uso');
 function apply(updateUrl=true) {
+  one('#accessory-filter').hidden=type!=='gadget';
+  if(type!=='gadget')use.value='all';
   const keys=clean(search.value).split(/\s+/);
   const skill=select.value;
   filters.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filterType===type)));
   let visible=0;
   cards.forEach(({el,content,container})=>{
-    const match=(type==='all'||(type==='kit'?el.classList.contains('product-card--kit'):el.dataset.type===type)) &&
+    const category=el.classList.contains('product-card--kit')?'kit':el.dataset.type;
+    const match=(type==='all'||type===category) &&
+      (use.value==='all'||uses[use.value].includes(el.dataset.product)) &&
       (skill==='all'||el.dataset.skills.split(' ').includes(skill)) && keys.every(k=>content.includes(k));
     container.hidden=!match;
     if(match) visible++;
@@ -118,7 +136,7 @@ function apply(updateUrl=true) {
   one('#filter-empty').hidden=visible>0;
   if(updateUrl && location.protocol.startsWith('http')){
     const url=new URL(location.href);
-    for(const [key,value] of [['tipo',type],['habilidad',skill]]){
+    for(const [key,value] of [['tipo',type],['habilidad',skill],['uso',use.value]]){
       if(value==='all') url.searchParams.delete(key);
       else url.searchParams.set(key,value);
     }
@@ -127,12 +145,13 @@ function apply(updateUrl=true) {
 }
 function reset(category){
   type=category;
+  use.value='all';
   select.value='all';
   search.value='';
   apply();
 }
 filters.forEach(b=>b.onclick=()=>{type=b.dataset.filterType;apply();});
-select.onchange=()=>apply();
+select.onchange=use.onchange=()=>apply();
 search.oninput=()=>apply(false);
 one('#filter-reset').onclick=()=>{reset('all');search.focus();};
 for(const link of all('[data-accessories]')){

@@ -37,7 +37,8 @@ export function message(order,token,type='purchase'){
   const steps=course?'Tu enlace es tu acceso. Ábrelo sin contraseña y pulsa «Entrar en mi curso».'+(offer.file?' En la misma página puedes descargar el ZIP con el libro.':''):'Tu enlace es tu acceso. Ábrelo sin contraseña, descarga el ZIP y descomprímelo. Los archivos que guardes son tuyos aunque el enlace caduque.';
   const help='¿Te falta algún archivo o necesitas ayuda? Responde a este correo y cuéntanos qué ocurrió. No envíes datos de tu tarjeta.';
   const book=mode==='live' && !!offer.premium && type!=='expiry';
-  const instructions='Entra o crea tu cuenta en LectorApp con el mismo correo de compra. Verifícalo y pulsa «'+(course?'Activar mi Premium':'Activar mis 30 días')+'». El plazo empieza al activar el beneficio y termina sin renovación automática. Si ya tienes Premium, podrás activarlo cuando termine tu acceso actual.';
+  const instructions='Entra o crea tu cuenta en LectorApp con el mismo correo de compra. Verifícalo y pulsa «'+(course?'Activar mi Premium':'Activar mis 30 días')+'». El plazo empieza al activar el beneficio y termina sin renovación automática. Si ya tienes Premium, podrás activarlo cuando termine tu acceso actual.'+
+    (course?'':' Los 30 días de Academia escrita se cuentan desde la compra, independientemente de cuándo actives Premium. Las videoclases se venden aparte.');
   const startWeek=book&&!course;
   const weekURL='https://lectorapp.space/aula?vista=espacio&entrada=1';
   const access=book?[instructions,(course?'Activar mi Premium':'Activar mis 30 días')+' → https://lectorapp.space/cuenta',...(startWeek?['Empezar mi semana → '+weekURL]:[]),'Entrar en la Academia de Lectura → https://lectorapp.space/academia']:[];

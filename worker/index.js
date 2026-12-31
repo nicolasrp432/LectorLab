@@ -172,8 +172,12 @@ function attemptCookie(req,cfg) {
 }
 
 // Never sell the course before both the private classroom and the films are in place.
-async function saleReady(env,cfg) {
-  return !!cfg?.enabled && (!cfg.offer.films || (await academyReady(env) && await filmsReady(env)));
+async function saleReady(env,cfg,academy) {
+  if(!cfg?.enabled)return false;
+  if(cfg.offer.films || (cfg.live && cfg.kind==='libro')){
+    if(!(academy ?? await academyReady(env)))return false;
+  }
+  return !cfg.offer.films || filmsReady(env);
 }
 // A course purchase opens the films. The book only opens the written route.
 async function academyAccess(req,env,kinds) {
@@ -317,14 +321,16 @@ async function handle(req,env,path) {
   if(path==='estado'){
     const check=id ? await verify(env,cfg,id) : {state:'none'};
     if(check.state==='paid')await Promise.all([record(env,check),indexCourse(env,cfg,check,id)]).catch(()=>{});
-    const ready=await saleReady(env,cfg).catch(()=>false);
+    const academy=cfg?.live && (cfg.kind==='libro' || cfg.offer.films)
+      ? await academyReady(env).catch(()=>false) : undefined;
+    const ready=await saleReady(env,cfg,academy).catch(()=>false);
     const extra={};
     if(ready && (!attemptCookie(req,cfg) || check.state==='expired')){
       extra['Set-Cookie']=cfg.cookie+'-attempt='+crypto.randomUUID()+'; Path=/; Max-Age=86400; Secure; HttpOnly; SameSite=Lax';
     }
     const result={mode:ready?cfg.mode:'closed',state:check.state};
     if ((cfg?.kind==='libro' || cfg?.offer.films) && cfg.live && env.ACADEMY_EDITION==='criterio-v1') {
-      result.academy=await academyReady(env).catch(()=>false);
+      result.academy=academy;
     }
     if(check.state==='paid'){
       result.paidMode=cfg.mode;

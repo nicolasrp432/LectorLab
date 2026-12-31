@@ -1,4 +1,5 @@
 @import "./jackets.css";
+@import "./trios.css";
 .cab{background:#1c140e;color:#fff4db;position:relative;--honey:#ffd18c}
 .cab-room{max-width:1980px;margin:auto;position:relative;isolation:isolate;overflow:hidden}
 .cab-stage{position:relative;aspect-ratio:2}

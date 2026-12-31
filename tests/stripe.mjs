@@ -70,11 +70,12 @@ function setup(t,live=false,kind='libro'){
   });
   const call=(path,options={})=>worker.fetch(new Request(site+'/api/pack/'+path,options),env);
   const prefix=kind==='libro'?'':kind+'/';
-  // A course can only be sold with the private classroom and the films in place.
-  if(item.films){
-    env.COURSE_SALES='live-v1';
+  if(item.films || (kind==='libro' && live)){
     env.ACADEMY_EDITION='criterio-v1';
     map.set(releaseKey,academyAssets.aula.hash);
+  }
+  if(item.films){
+    env.COURSE_SALES='live-v1';
     env.LESSONS={head:async k=>k===filmRelease?{size:2}:null,get:async()=>null};
   }
   const name='__Host-ll-'+mode+(kind==='libro'?'':'-'+kind);
@@ -444,9 +445,14 @@ test('academy: trial receipts, missing cookies and unrelated products cannot ope
   }
 });
 test('academy: explicit release, integrity and revocation on every access', async t=>{
-  const {call,cookie,env,s,map}=setup(t,true);
+  const {call,cookie,env,s,map,start}=setup(t,true);
+  map.delete(releaseKey);
+  const state=await (await call('estado')).json();
+  assert.equal(state.mode,'closed');
+  assert.equal((await start('__Host-ll-live-attempt='+crypto.randomUUID())).status,503);
+  assert.equal((await (await call('estado',{headers:{cookie}})).json()).state,'paid');
   const {academyAssets}=await import('../worker/academy-assets.js');
-  const {academyKey,releaseKey}=await import('../worker/academy.js');
+  const {academyKey}=await import('../worker/academy.js');
   const get=path=>call(path,{headers:{cookie}});
   assert.equal((await get('academia/aula')).status,404);
   env.ACADEMY_EDITION='criterio-v1';
