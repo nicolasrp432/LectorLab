@@ -140,6 +140,7 @@ export function layout({ title, description, path, body, entry, active = "", pag
 <html lang="es">
   <head>
     <meta charset="utf-8" />
+    ${path === "/" ? '<meta name="facebook-domain-verification" content="bssxnrem2uj447zagsm9x5lwrkwk8y" />' : ""}
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#121212" />
     <!-- Edición piloto privada: quitar noindex al lanzar. -->
