@@ -390,12 +390,14 @@ test('book: scoped LIVE-only voucher, hashed address and charge, duplicate callb
     charge:hash(s.payment_intent.latest_charge.id),buyer:hash('reader@example.org')}]);
   assert.equal(mail.length,1);
   for(const part of [mail[0].body.html,mail[0].body.text]){
-    assert.match(part,/lectorapp.space\/cuenta/);
-    assert.match(part,/lectorlab.space\/academia/);
-    assert.match(part,/lectorlab.space\/academia\/aula\/#espacio/);
+    assert.equal(part.match(/https:\/\//g)?.length,1);
+    assert.match(part,/Abrir mi pack/);
+    assert.match(part,/Actualizar mi cuenta/);
+    assert.match(part,/Premium con tu libro/);
+    assert.match(part,/No la inicies/);
     assert.match(part,/12 meses/);
     assert.match(part,/12,00 €/);
-    assert.match(part,/Una idea en 7 días/);
+    assert.match(part,/Empezar mi semana/);
     assert.match(part,/sin renovación automática/);
   }
   env.LECTORLAB_BOOK_MODE='test';
@@ -405,9 +407,14 @@ test('book: scoped LIVE-only voucher, hashed address and charge, duplicate callb
 test('book: failed handoff retries separately without resending the email',async t=>{
   const {env,event,calls,mail,call,cookie}=setup(t,true);
   env.failBook=true;
-  assert.equal((await event()).status,503);
+  const partial=await event();
+  assert.equal(partial.status,503);
+  assert.deepEqual(await partial.json(),{error:'fulfillment',failed:['premium']});
   assert.equal(mail.length,1);
-  assert.equal((await (await call('estado',{headers:{cookie}})).json()).book,'pending');
+  const pending=await (await call('estado',{headers:{cookie}})).json();
+  assert.equal(pending.book,'pending');
+  assert.equal(pending.buyerHint,'l•••@e•••');
+  assert.equal((await (await call('estado')).json()).buyerHint,undefined);
   env.failBook=false;
   assert.equal((await event()).status,200);
   assert.equal(mail.length,1);
