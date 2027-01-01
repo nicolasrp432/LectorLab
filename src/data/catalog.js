@@ -237,7 +237,7 @@ export const course = {
     ["¿Qué necesito para empezar?", "Un libro de no ficción que te ayude con una decisión cercana, un segundo texto de otro tema y algo para escribir. Se puede hacer en papel."],
     ["¿Cuánto tiempo pide?", "Las 21 clases están pensadas para sesiones de 12 a 22 minutos, con la práctica incluida. Una semana después de la última, el día 28, hay un control de diez minutos."],
     ["¿Es un curso de lectura rápida?", "Trabaja el ritmo, pero no como una carrera. El módulo 3 te enseña a decidir cuándo acelerar y cuándo frenar."],
-    ["¿En qué se diferencia del pack Después de leer?", "El pack de 12 € incluye el libro, los ejercicios escritos de la Academia durante 30 días y 12 meses de LectorApp Premium. Las clases en vídeo solo están en el curso y en la oferta completa."],
+    ["¿En qué se diferencia del pack Después de leer?", "El pack de 12 € incluye el libro, 30 días de clases en vídeo y 12 meses de LectorApp Premium. El curso independiente y la oferta completa dan acceso a las clases sin caducidad."],
     ["¿Hasta cuándo puedo ver las clases?", "Tu acceso a las clases y a la Academia no caduca. Entras desde el enlace privado que recibes por correo, también en otro dispositivo."],
     ["¿El curso incluye LectorApp Premium?", "El curso de 39 € no lo incluye. La oferta completa de 49 € añade 12 meses de Premium desde que los actives, sin renovación automática, y el pack Después de leer."],
   ],
@@ -263,7 +263,7 @@ export const kit = {
   title: "Después de leer", author: "LectorLab",
   price: "12 €", bundlePrice: "51 €", status: "Pago único", checkoutUrl: "",
   image: "/assets/despues-de-leer/portada.webp",
-  short: "Pon una idea a prueba en 7 días. Libro ilustrado, 36 tarjetas, cuaderno y 30 días de Academia escrita con pasaporte y Club. Incluye 12 meses de LectorApp Premium.",
+  short: "Pon una idea a prueba en 7 días. Libro ilustrado, 36 tarjetas, cuaderno y 30 días de Academia en vídeo con pasaporte y Club. Incluye 12 meses de LectorApp Premium.",
   sample: "/downloads/despues-de-leer-muestra.pdf",
   lab: "/laboratorio/despues-de-leer/",
   samplePages: [
@@ -275,7 +275,7 @@ export const kit = {
   ],
   training: [
     { title: "LectorApp Premium", detail: "12 meses desde que lo actives, sin renovación automática. Entrena la atención, el ritmo y la memoria con tu propia cuenta." },
-    { title: "Academia de Lectura", detail: "30 días desde la compra. Sigue la ruta escrita, usa el reloj y repasa tus ideas. Consulta el pasaporte por libro y comparte tus logros en el Club de Peter." },
+    { title: "Academia de Lectura", detail: "30 días desde la compra. Accede a las 23 videoclases, usa el reloj y repasa tus ideas. Consulta el pasaporte por libro y comparte tus logros en el Club de Peter." },
   ],
   contents: [
     {
@@ -292,15 +292,15 @@ export const kit = {
     },
     {
       title: "12 lecturas para la web y LectorApp", format: "TXT",
-      detail: "Abre el TXT de tu capítulo en el laboratorio web para practicar su caso o llévalo a la biblioteca de LectorApp. Las lecturas están adaptadas para practicar en el lector, sin las imágenes del PDF.",
+      detail: "Lee los 12 casos en «Tarjetas y lecturas». Si quieres llevar uno a LectorApp, elige el capítulo y pulsa «Guardar esta lectura».",
     },
     {
       title: "12 propuestas para Mi laboratorio", format: "JSON",
-      detail: "Lleva las doce propuestas al tablero de ideas de la web. Cada una incluye una pregunta, una acción y un momento para probarla. Exporta antes tus notas actuales, ya que la importación sustituye el tablero.",
+      detail: "Desde «Descargas opcionales», lleva las doce propuestas al tablero de ideas de la web. Cada una incluye una pregunta, una acción y un momento para probarla. Exporta antes tus notas actuales, ya que la importación sustituye el tablero.",
     },
     {
       title: "Las 36 tarjetas para Anki", format: "TSV",
-      detail: "Si ya repasas con Anki, importa las mismas 36 tarjetas con su pregunta y respuesta. Así podrás repasarlas junto a tus otros mazos.",
+      detail: "En «Descargas opcionales», elige «Tarjetas para Anki» e importa las mismas 36 tarjetas con su pregunta y respuesta. Así podrás repasarlas junto a tus otros mazos.",
     },
   ],
   skills: ["leer-mejor", "comunicar", "hablar-en-publico", "foco-y-habitos"],
