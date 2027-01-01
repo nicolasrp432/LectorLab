@@ -286,7 +286,11 @@ async function webhook(req,env) {
       const jobs=[deliver(env,privateOrder(check,cfg,s.id),digest),indexCourse(env,cfg,check,s.id)];
       if(cfg.offer.premium)jobs.push(grantBook(env,digest,check));
       const results=await Promise.allSettled(jobs);
-      if(results.some(r=>r.status==='rejected'))return json({error:'fulfillment'},503);
+      const failed=['mail','academy','premium'].filter((_,j)=>results[j]?.status==='rejected');
+      if(failed.length){
+        // Safe operational diagnostics in Stripe. No credentials, account IDs or addresses.
+        return json({error:'fulfillment',failed},503);
+      }
       if(!check.forever&&now()<noticeTime(check,'expiry'))await enqueue(env,check,cfg,s.id,'expiry');
     }
   }
@@ -366,6 +370,9 @@ async function handle(req,env,path) {
         if(!check.forever)result.expires=check.expires;
         if(cfg.offer.premium){
           result.premium=check.offer.premium;
+          // Only show a masked hint to a browser with a verified paid order.
+          const parts=check.email?.trim().split('@');
+          if(parts?.length===2 && parts[0] && parts[1])result.buyerHint=parts[0][0]+'•••@'+parts[1][0]+'•••';
           result.book=await grantBook(env,digest,check).then(()=> 'ready',()=> 'pending');
         }
         result.mail=await env.PACKS.get(deliveryKey('live',check.ref)).catch(()=>null) ? 'accepted' : 'pending';
