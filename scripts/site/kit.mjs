@@ -56,7 +56,7 @@ const reading = `
   <p>Encuentras un consejo. Empieza por una persona y algo que le cuesta hacer. Cierras el libro y lo intentas sin mirar.</p>
   <blockquote>«Cada viernes, Ana pierde dos horas cuadrando turnos. Hice un calendario para que vea los huecos de un vistazo».</blockquote>
   <p>Cuéntaselo esta tarde a alguien y pregúntale qué problema cree que resuelves. Si te habla de los turnos de Ana, la frase ha llegado. Si solo recuerda el calendario, ya sabes qué ajustar.</p>
-  <p>En las 128 páginas de <em>Después de leer</em> encontrarás doce retos como este. El pack incluye el libro, 12 meses de LectorApp Premium y 30 días de la ruta escrita de la Academia. También tendrás un cuaderno para probar una idea durante siete días y 36 tarjetas para practicar.</p>`;
+  <p>En las 128 páginas de <em>Después de leer</em> encontrarás doce retos como este. El pack incluye el libro, 12 meses de LectorApp Premium y 30 días de Academia con 23 videoclases. También tendrás un cuaderno para probar una idea durante siete días y 36 tarjetas para practicar.</p>`;
 
 function player() {
   const { poster, src, mobile, captions } = kit.video;
@@ -163,7 +163,7 @@ export function kitPage() {
         <p>Imagina que quieres explicarte mejor en una reunión. Así usarías el pack:</p>
         <ol>
           <li><b>Lee la historia de Inés</b><small>Libro ilustrado · 128 páginas</small><p>Descubre por qué nadie habla en su reunión. Elige una de las 12 situaciones del libro y hazla tuya.</p></li>
-          <li><b>Ensaya una pregunta distinta</b><small>Academia de LectorLab · 30 días desde la compra</small><p>«¿Alguna duda?» se convierte en «Si tuviéramos que entregar hoy, ¿qué nos faltaría?». Practica con 7 módulos escritos y 21 ejercicios. <a href="/academia/#modulos">Ver el programa →</a></p></li>
+          <li><b>Ensaya una pregunta distinta</b><small>Academia de LectorLab · 30 días desde la compra</small><p>«¿Alguna duda?» se convierte en «Si tuviéramos que entregar hoy, ¿qué nos faltaría?». Practica con 23 videoclases y 21 ejercicios. <a href="/academia/#modulos">Ver el programa →</a></p></li>
           <li><b>Recuerda la idea sin mirar</b><small>LectorApp Premium · 12 meses desde la activación</small><p>Entrena atención, ritmo y memoria en la app. Prueba la pregunta en tu reunión y anota qué cambió.</p></li>
         </ol>
       </div>
@@ -176,7 +176,7 @@ export function kitPage() {
     </div>
     <div class="pack-decision"><a class="btn btn-lime" data-buy="libro" href="#kit">Quiero el pack · ${kit.price} ↗</a>
       ${contact("benefits", kit.price)}
-      <p>Sin suscripción. Descarga los archivos en 30 días y consérvalos. <br>Las 23 videoclases se venden aparte.</p></div>
+      <p>Sin suscripción. Descarga los archivos en 30 días y consérvalos. <br>Incluye 23 videoclases durante 30 días.</p></div>
   </section>
   ${packPreview()}
   <section class="ddl-grid ddl-dark section-pad" id="kit">
@@ -195,14 +195,14 @@ export function kitPage() {
       </ol>
       <p class="ddl-bonus">Tus regalos: cuaderno de 7 días, 36 tarjetas interactivas, 12 lecturas y 12 propuestas de práctica. Descárgalos en 30 días y consérvalos.</p>
       <p class="ddl-price">${kit.price} <small>Pago único · Sin suscripción</small></p>
-      <p class="ddl-bonus">Usa el mismo correo para pagar y entrar en LectorApp. Puedes crear tu cuenta después. El curso en vídeo es una oferta aparte.</p>
+      <p class="ddl-bonus">Usa el mismo correo para pagar y entrar en LectorApp. Puedes crear tu cuenta después. Elige el mismo correo también si usas Google.</p>
       ${checkoutBox("libro",kit.price)}
       ${contact("order", kit.price)}
       <div id="book-access" hidden>
         <p role="status"></p>
-        <div class="packStart"><strong>Empieza aquí</strong><br>En «Hoy», añade <em>Después de leer</em> o elige otro libro. Abre «Una idea en 7 días» y guarda tu primera respuesta.</div>
-        <a class="btn btn-lime" href="/academia/aula/#espacio" rel="noreferrer">Empezar mi semana →</a>
-        <a class="btn btn-lime" href="https://lectorapp.space/cuenta" rel="noreferrer">Ir a mi cuenta de LectorApp ↗</a>
+        <a class="btn btn-lime" data-classes hidden href="/academia/aula/#formacion">Ver mis clases →</a>
+        <a class="text-link" href="/academia/aula/#espacio">Empezar mi semana →</a>
+        <a class="btn btn-lime" href="https://lectorapp.space/cuenta" rel="noreferrer">Abrir LectorApp ↗</a>
         <p><a class="text-link" href="/academia/#acceso">Ver mi ruta y mis accesos →</a></p>
       </div>
       <a class="ddl-try" href="#adelanto" data-browse>Leer 12 páginas gratis →</a>
@@ -227,14 +227,14 @@ export function kitPage() {
     <div><p class="eyebrow">PREGUNTAS FRECUENTES</p><h2>Antes de <em>empezar</em></h2></div>
     <div>
       <details><summary>¿Cómo funciona el pasaporte?</summary><p>Elige un libro y consulta qué recordaste y qué aplicaste. Guarda una tarjeta como imagen o publica el logro con tu perfil en el Club. Los títulos y las notas quedan fuera de la tarjeta. <a href="/invita/">Prueba un reto con alguien →</a></p></details>
-      <details><summary>¿Qué conservo al terminar los 30 días?</summary><p>El enlace de descarga y la Academia escrita duran 30 días desde la compra. Guarda el ZIP y exporta tus notas desde tu perfil antes de que termine el acceso. Los archivos descargados siguen siendo tuyos. Los 12 meses de Premium empiezan cuando lo activas.</p></details>
-      <details><summary>¿Incluye las 23 clases en vídeo?</summary><p>El pack incluye la ruta escrita con prácticas y el espacio sincronizado. Las clases en vídeo pertenecen a <a href="${productUrl(course)}#ofertas">Leer con criterio y su edición completa</a>. El libro del pack es digital.</p></details>
+      <details><summary>¿Qué conservo al terminar los 30 días?</summary><p>El enlace de descarga y las 23 clases de la Academia duran 30 días desde la compra. Guarda el ZIP y exporta tus notas desde tu perfil antes de que termine el acceso. Los archivos descargados siguen siendo tuyos. Los 12 meses de Premium empiezan cuando lo activas.</p></details>
+      <details><summary>¿Incluye las 23 clases en vídeo?</summary><p>Sí. Puedes verlas durante 30 días desde la compra. El curso independiente no caduca.</p></details>
       <details><summary>¿Y si un día no puedo leer?</summary><p>Retoma el paso que dejaste pendiente. El reto admite un paso por día y guarda tus respuestas por libro. Si faltas un día, conservas lo que llevas hecho.</p></details>
-      <details><summary>¿Cómo activo los 12 meses de Premium?</summary><p>Tras el pago, entra en <a href="https://lectorapp.space/cuenta">tu cuenta de LectorApp</a> con el correo que usaste al comprar. Si aún no tienes cuenta, créala y verifica esa dirección. Pulsa «Activar mi Premium». El plazo empieza entonces y termina sin renovación automática. Si ya tienes Premium, el beneficio te espera hasta que termine tu acceso actual. Abre la <a href="/academia/">Academia de Lectura</a> para empezar los módulos escritos. Los 30 días de Academia cuentan desde la compra, aunque actives Premium más tarde.</p></details>
-      <details><summary>¿Qué voy a practicar en la Academia?</summary><p>En los módulos escritos aprenderás a adaptar el ritmo al texto. Por ejemplo, pasa rápido por una escena conocida, frena en la idea clave, cierra el libro y explícasela a alguien sin releerla. Luego puedes entrenar con los retos de LectorApp.</p></details>
+      <details><summary>¿Cómo activo los 12 meses de Premium?</summary><p>Tras el pago, entra en <a href="https://lectorapp.space/cuenta">tu cuenta de LectorApp</a> con el correo que usaste al comprar. Si aún no tienes cuenta, créala y verifica esa dirección. Pulsa «Activar mi Premium». El plazo empieza entonces y termina sin renovación automática. Si ya tienes Premium, el beneficio te espera hasta que termine tu acceso actual. Abre la <a href="/academia/">Academia de Lectura</a> para empezar las clases. Los 30 días de Academia cuentan desde la compra, aunque actives Premium más tarde.</p></details>
+      <details><summary>¿Qué voy a practicar en la Academia?</summary><p>En las clases aprenderás a adaptar el ritmo al texto. Por ejemplo, pasa rápido por una escena conocida, frena en la idea clave, cierra el libro y explícasela a alguien sin releerla. Luego puedes entrenar con los retos de LectorApp.</p></details>
       <details><summary>¿Necesito estar leyendo un libro?</summary><p>Puedes trabajar con los ejemplos del propio libro o elegir ese libro que tienes a medias.</p></details>
       <details><summary>¿Cuánto tiempo me llevará?</summary><p>Reserva unos diez minutos al día para el cuaderno. La lectura va a tu ritmo. Algunas pruebas se hacen fuera de ese tiempo, por ejemplo, en una reunión.</p></details>
-      <details><summary>¿Puedo usar el libro sin conexión?</summary><p>Sí. Una vez descargados, puedes usar el libro, el cuaderno y las tarjetas sin conexión. El acceso a <a href="/#lectorapp">LectorApp Premium</a> y los módulos escritos de la Academia son la parte online del pack. En el <a href="${kit.lab}">laboratorio de lectura</a> puedes practicar gratis el primer caso y abrir cualquiera de los 12 TXT del pack. En la web, el archivo JSON se importa en <a href="/laboratorio/mesa/">Mi laboratorio</a>.</p></details>
+      <details><summary>¿Puedo usar el libro sin conexión?</summary><p>Sí. Una vez descargados, puedes usar el libro, el cuaderno y las tarjetas sin conexión. El acceso a <a href="/#lectorapp">LectorApp Premium</a> y las clases en vídeo de la Academia son la parte online del pack. Para practicar, abre las tarjetas en el navegador.</p></details>
 
       <details><summary>¿Es el mismo pack de cuadernos de la tienda?</summary><p>Este pack empieza por un libro original de LectorLab y propone una semana de práctica. <a href="${productUrl(notebooks)}">${notebooks.title}</a> incluye dos cuadernos independientes para trabajar con tus propios libros.</p></details>
       <details><summary>¿Qué puedo usar hoy?</summary><p>Puedes <a href="#adelanto">hojear 12 páginas</a> sin registrarte, <a href="#muestra">hacer la prueba de un minuto</a> o <a href="/#lectorapp">explorar los cinco mundos</a> de LectorApp.</p></details>
