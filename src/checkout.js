@@ -100,6 +100,7 @@ function setupCheckout() {
   let courseAccess = false;
   function show(message, action, again=false) {
     zip.hidden=true;
+    if(action===retry)retry.textContent='Volver a comprobar';
     mailBox.hidden=true;
     if(access)access.hidden=true;
     if(action !== download && !courseAccess) document.querySelectorAll('[data-lesson-access]').forEach(el=>{el.hidden=true;});
@@ -216,7 +217,7 @@ function setupCheckout() {
         const receipt = !testing && result.paidMode === 'test';
         download.textContent = receipt ? 'Descargar comprobante de prueba' : 'Descargar mi pack ↓';
         const until=result.expires ? ' Descarga disponible hasta el '+new Date(result.expires*1000).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})+'.' : '';
-        const deliveryInfo=result.mail==='accepted' ? 'Hemos enviado el enlace al correo de compra.' :
+        const deliveryInfo=result.mail==='accepted' ? 'Te enviamos el enlace desde pedidos@lectorlab.space. Si no lo ves, revisa el correo no deseado y márcalo como «No es spam».' :
           checks>=4 ? 'El correo se está retrasando. Guarda tu copia aquí sin volver a pagar.' : 'Estamos preparando el correo con tu enlace.';
         show(testing ? 'Stripe ha confirmado la prueba. Sin cargo real. Guarda el ZIP y descomprímelo para empezar. Tu acceso dura 24 horas desde el inicio de la prueba.' :
           receipt ? 'Prueba confirmada. El comprobante no incluye el pack.' :
@@ -227,9 +228,15 @@ function setupCheckout() {
         }
         if(access && !testing && result.paidMode==='live' && result.book){
           access.hidden=false;
-          access.querySelector('p').textContent=result.book==='ready'
-            ? 'Tu compra incluye '+result.premium+' de Premium. Verifica tu correo de compra en LectorApp y pulsa «Activar mi Premium». Sin renovación automática. Si ya tienes Premium, podrás canjearlo al terminar tu acceso actual.'
-            : 'Estamos preparando tu acceso a LectorApp. Puedes descargar el libro ya. Actualiza tu cuenta en unos minutos o escribe a pedidos@lectorlab.space. No vuelvas a pagar.';
+          const ready=result.book==='ready';
+          const app=access.querySelector('a[href="https://lectorapp.space/cuenta"]');
+          if(app)app.hidden=!ready;
+          const hint=result.buyerHint ? ' ('+result.buyerHint+')' : '';
+          access.querySelector('p').textContent=ready
+            ? 'Premium disponible para activar · '+result.premium+'. Entra en LectorApp con el correo de compra'+hint+' y verifícalo. Pulsa «Actualizar mi cuenta» y «Activar mi Premium». Si ves «Premium con tu libro» y la fecha de fin, ya está activo. Si solo ves la prueba de 7 días, no la inicies. Escríbenos a pedidos@lectorlab.space.'
+            : 'Premium pendiente de confirmación. Puedes descargar el libro. No empieces la prueba ni vuelvas a pagar. Pulsa «Comprobar Premium» o escribe a pedidos@lectorlab.space.';
+          retry.hidden=ready;
+          retry.textContent=ready?'Volver a comprobar':'Comprobar Premium';
         }
         if(!testing && !receipt && (result.mail==='pending'||result.book==='pending') && checks++<4)timer=setTimeout(check,6000);
       } else if (delivery || (!testing && (returned==='volver' || result.state==='pending'))) {
