@@ -21,7 +21,7 @@ async function fixture(kind='curso'){
  const cfg={live:true,offer:{films:kind!=='libro'},kind};
  await indexCourse(env,cfg,check,id);
  const options={configuration:()=>cfg,verify:async(e,c,i)=>{assert.equal(i,id);return check},
-  academyReady:async()=>true,academyAccess:async()=>({check}),filmsReady,serveLesson,headers:{'Cache-Control':'private, no-store'},
+  academyReady:async()=>true,academyAccess:async()=>({check,films:cfg.offer.films||!!check.offer?.videoPass}),filmsReady,serveLesson,headers:{'Cache-Control':'private, no-store'},
   json:(v,status=200)=>Response.json(v,{status}),authenticate:(b,s)=>authentic(b,s,pub)};
  const send=(url,opts)=>courseRoute(new Request(url,opts),env,new URL(url).pathname.replace('/api/pack/',''),options);
  const ask=(input,who=email)=>courseRequest(who,input,secret,send);
@@ -50,7 +50,7 @@ test('Both offers, 23 titles, private cover, Spanish captions, byte ranges, imme
   assert.equal((await ask({op:'play',day:1})).available,false);
  }
 });
-test('Book has no course. Account and shop see the same lesson, stale devices cannot overwrite it',async()=>{
+test('Legacy book has no course. Account and shop see the same lesson, stale devices cannot overwrite it',async()=>{
  assert.equal((await (await fixture('libro')).ask({op:'state'})).available,false);
  const {ask,send}=await fixture();
  const change={revision:0,day:1,seconds:29,duration:200,ended:false};
@@ -178,4 +178,16 @@ test('Written pack opens only the private workspace, for the verified buyer and 
  assert.deepEqual(await ask({op:'state'},'other@example.org'),{available:false});
  check.state='blocked';assert.deepEqual(await ask({op:'state'}),{available:false});
  check.state='paid';check.expires=1;assert.deepEqual(await ask({op:'state'}),{available:false});
+});
+
+test('Annual pack: signed playback for 30-day access only; no cross-account or expired reuse',async()=>{
+ const {ask,check,get}=await fixture('libro');
+ check.offer={videoPass:true};
+ assert.equal((await ask({op:'state'})).available,true);
+ assert.equal((await ask({op:'play',day:1},'other@example.org')).available,false);
+ const {pass}=await ask({op:'play',day:1});
+ assert.equal((await get(1,'mp4',pass)).status,206);
+ check.expires=1;
+ assert.equal((await get(1,'mp4',pass)).status,403);
+ assert.equal((await ask({op:'state'})).available,false);
 });

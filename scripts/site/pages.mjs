@@ -36,7 +36,7 @@ function offers(current) {
         <p class="offer-hint">Desliza la tabla para comparar las tres opciones →</p><div class="offers-scroll" role="region" aria-label="Comparación de ofertas" tabindex="0"><table class="offers-table">
           <thead><tr><td></td>${head}</tr></thead>
           <tbody>
-            ${row("23 clases en vídeo", ["", "Sin caducidad", "Sin caducidad"])}
+            ${row("23 clases en vídeo", ["30 días desde la compra", "Sin caducidad", "Sin caducidad"])}
             ${row("Ruta escrita y ejercicios", ["30 días desde la compra", "Sin caducidad", "Sin caducidad"])}
             ${row("Biblioteca, reloj, repasos, pasaporte y Club", ["30 días", true, true])}
             ${row("Reto «Una idea en 7 días»", [true, true, true])}
@@ -267,7 +267,7 @@ function completePage() {
             <p class="page-lead">${esc(complete.short)}</p>
             <div class="price"><strong>${esc(complete.price)}</strong><p>${courseOpen ? "Pago único, sin renovación automática." : "Pago único, sin renovación automática. Venta aún no abierta."}</p></div>
             <div class="hero-actions">${courseOpen ? `<a class="btn btn-lime" data-buy="completo" href="#kit">Comprar · ${esc(complete.price)} <span aria-hidden="true">↗</span></a>` : '<a class="btn btn-lime" href="#incluye">Ver lo que incluye <span aria-hidden="true">↓</span></a>'}<a class="text-link" href="${productUrl(course)}#temario">Ver el temario →</a></div>
-            <p><a class="text-link" href="${productUrl(kit)}">Disponible hoy · Pack sin vídeos por ${kit.price} →</a></p>
+            <p><a class="text-link" href="${productUrl(kit)}">Disponible hoy · Pack con 30 días de vídeos por ${kit.price} →</a></p>
           </div>
           <div class="course-viewer-wrap">${courseBox()}</div>
         </div>
@@ -406,7 +406,7 @@ function affiliates() {
               : "En esta versión los enlaces no generan comisión. Si en el futuro lo hacen, lo indicaremos en cada ficha y en esta página."
           }</p>
           <p>Elegimos las recomendaciones por lo que enseñan, no por la comisión. No publicamos reseñas inventadas ni precios que no podamos mantener actualizados.</p>
-          <p>Nuestros productos propios son el pack Después de leer (edición de laboratorio de 128 páginas), los dos cuadernos digitales de Lee y hazlo tuyo y el curso en vídeo Leer con criterio, solo o en la oferta completa. Cada ficha indica si el producto está disponible. Las cubiertas ilustradas de nuestra biblioteca son interpretaciones de LectorLab. La edición de la tienda puede tener otra portada.</p>
+          <p>Nuestros productos propios son el pack Después de leer (edición de laboratorio de 128 páginas), los dos cuadernos digitales de Lee y hazlo tuyo y el curso en vídeo Leer con criterio, con acceso temporal en el pack o sin caducidad por separado y en la oferta completa. Cada ficha indica si el producto está disponible. Las cubiertas ilustradas de nuestra biblioteca son interpretaciones de LectorLab. La edición de la tienda puede tener otra portada.</p>
           <a class="text-link" href="/tienda/">Volver a la tienda ↗</a>
         </div>
       </section>`;

@@ -26,7 +26,7 @@ export function home() {
       <div>
         <p class="eyebrow">03 / EL ESCRITORIO DE PETER</p>
         <h3>Después <em>de leer</em></h3>
-        <p>Un libro, 36 tarjetas y un cuaderno para empezar. Durante 30 días, sigue la ruta escrita, mide tu lectura y registra lo que aplicaste en tu pasaporte. Incluye 12 meses de LectorApp Premium.</p>
+        <p>Un libro, 36 tarjetas y un cuaderno para empezar. Durante 30 días, sigue las clases, mide tu lectura y registra lo que aplicaste en tu pasaporte. Incluye 12 meses de LectorApp Premium.</p>
         <div class="book-invite-links">
           <a class="btn" data-buy="libro" href="${productUrl(kit)}#kit">Comprar · ${kit.price} <span aria-hidden="true">↗</span></a>
           <a class="text-link" href="${productUrl(kit)}#semana">Ver el reto de 7 días →</a>

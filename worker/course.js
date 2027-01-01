@@ -60,8 +60,8 @@ export async function courseRoute(req,env,path,{verify,configuration,academyRead
  if(path.startsWith('academia/ensayo/'))return test(null);
  if(path==='academia/avance'){
   if(req.method!=='GET'&&(req.method!=='POST'||req.headers.get('origin')!==url.origin||req.headers.get('content-type')!=='application/json'))return deny();
-  const order=await academyAccess(req,env,['completo','curso']);
-  if(!order||!await academyReady(env))return deny();
+  const order=await academyAccess(req,env,['completo','curso','libro']);
+  if(!order?.films||!await academyReady(env))return deny();
   return watchState(env,order.check.ref,req.method==='POST'?(await req.json())||{}:null)
  }
  let assertion;
@@ -80,9 +80,9 @@ export async function courseRoute(req,env,path,{verify,configuration,academyRead
   if(media&&assertion.ref!==assertion.trial)return deny();
   return test(assertion)
  }
- // A written pass can only answer a signed state request from a compatible classroom.
+ // A legacy book has written access only; the paid annual edition includes 30 days of video.
  const written=!media&&assertion.op==='state'&&assertion.includeWritten===true;
- for(const kind of written?['completo','curso','libro']:['completo','curso']){
+ for(const kind of ['completo','curso','libro']){
   const ref=media?assertion.ref:await env.PACKS.get(indexKey(assertion.buyer,kind));
   if(!ref)continue;
   const stored=JSON.parse(await env.PACKS.get(orderKey(ref))||'null');
@@ -92,9 +92,12 @@ export async function courseRoute(req,env,path,{verify,configuration,academyRead
   if(check.state!=='paid'||(!media&&(!check.email||await address(check.email)!==assertion.buyer)))continue;
   if(kind==='libro'){
    if(!Number.isSafeInteger(check.expires)||check.expires<=Date.now()/1000)continue;
-   return json({written:true,expires:check.expires})
+   if(!check.offer?.videoPass){
+    if(written)return json({written:true,expires:check.expires});
+    continue;
+   }
   }
-  if(!cfg.offer.films)continue;
+  if(!cfg.offer.films&&!check.offer?.videoPass)continue;
   if(!await academyReady(env)||!await filmsReady(env))return json({error:'offline'},503);
   if(media)return serveLesson(req,env,assertion.day,media[2],{json,headers:{...headers,'Access-Control-Allow-Origin':player,'Vary':'Origin','Access-Control-Expose-Headers':'Content-Range, Accept-Ranges'}});
   if(assertion.op==='play'){

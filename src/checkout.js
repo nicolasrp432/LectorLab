@@ -100,6 +100,7 @@ function setupCheckout() {
   let courseAccess = false;
   function show(message, action, again=false) {
     zip.hidden=true;
+    if(action===retry)retry.textContent='Volver a comprobar';
     mailBox.hidden=true;
     if(access)access.hidden=true;
     if(action !== download && !courseAccess) document.querySelectorAll('[data-lesson-access]').forEach(el=>{el.hidden=true;});
@@ -188,9 +189,12 @@ function setupCheckout() {
         document.querySelectorAll('[data-lesson-access]').forEach(el => {
           el.hidden = testing || !(courseAccess || (result.paidMode === 'live' && result.academy === true));
         });
-        document.querySelector('[data-release]').textContent = !testing && (courseAccess || result.academy)
-          ? courseAccess ? 'Tu curso incluye este espacio, sin caducidad. Entra cuando quieras.' : 'Abre tu pedido en este navegador para continuar en LectorLab. El Club y la biblioteca de tu cuenta tienen su propio progreso.'
-          : 'Abre el enlace privado de tu correo y vuelve a entrar en LectorLab. Tu espacio de lectura dura 30 días desde el pago. Si ya pagaste, no repitas la compra.';
+        const owned=!testing && (courseAccess || (result.paidMode==='live' && result.academy));
+        const login=document.querySelector('[data-ac-login]');
+        if(login && owned){login.href='/academia/aula/#formacion';login.textContent='Continuar mis clases →';}
+        document.querySelector('[data-release]').textContent=owned
+          ? 'Tu pedido está disponible en este navegador.'
+          : 'Para recuperar tu acceso, pulsa «Abrir mi pack» en el correo de compra.';
       }
       if (result.state === 'paid' && course) {
         const ready = result.academy === true;
@@ -216,20 +220,28 @@ function setupCheckout() {
         const receipt = !testing && result.paidMode === 'test';
         download.textContent = receipt ? 'Descargar comprobante de prueba' : 'Descargar mi pack ↓';
         const until=result.expires ? ' Descarga disponible hasta el '+new Date(result.expires*1000).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})+'.' : '';
-        const deliveryInfo=result.mail==='accepted' ? 'Hemos enviado el enlace al correo de compra.' :
+        const deliveryInfo=result.mail==='accepted' ? 'Revisa tu correo o la carpeta de spam.' :
           checks>=4 ? 'El correo se está retrasando. Guarda tu copia aquí sin volver a pagar.' : 'Estamos preparando el correo con tu enlace.';
         show(testing ? 'Stripe ha confirmado la prueba. Sin cargo real. Guarda el ZIP y descomprímelo para empezar. Tu acceso dura 24 horas desde el inicio de la prueba.' :
           receipt ? 'Prueba confirmada. El comprobante no incluye el pack.' :
-          'Pago confirmado. '+deliveryInfo+' Descarga el ZIP y descomprímelo.'+until, download, true);
+          'Pago confirmado. '+deliveryInfo+until, download, true);
         if(!testing&&result.paidMode==='live'&&result.mail==='accepted'){
           mailBox.hidden=resend.hidden=false;
           reviewState(result.review);
         }
         if(access && !testing && result.paidMode==='live' && result.book){
           access.hidden=false;
-          access.querySelector('p').textContent=result.book==='ready'
-            ? 'Tu compra incluye '+result.premium+' de Premium. Verifica tu correo de compra en LectorApp y pulsa «Activar mi Premium». Sin renovación automática. Si ya tienes Premium, podrás canjearlo al terminar tu acceso actual.'
-            : 'Estamos preparando tu acceso a LectorApp. Puedes descargar el libro ya. Actualiza tu cuenta en unos minutos o escribe a pedidos@lectorlab.space. No vuelvas a pagar.';
+          const ready=result.book==='ready';
+          const app=access.querySelector('a[href="https://lectorapp.space/cuenta"]');
+          if(app)app.hidden=!ready;
+          const hint=result.buyerHint ? ' ('+result.buyerHint+')' : '';
+          access.querySelector('p').textContent=ready
+            ? '⚡ '+result.premium+' de Premium. Entra con el correo de compra'+hint+' y pulsa «Activar mi Premium». ¿Usaste otro? Responde al correo del pack.'
+            : 'Estamos preparando Premium. Si no aparece, responde al correo de compra. No vuelvas a pagar.';
+          const lessons=access.querySelector('[data-classes]');
+          if(lessons) lessons.hidden=!result.videoPass;
+          retry.hidden=ready;
+          retry.textContent=ready?'Volver a comprobar':'Comprobar Premium';
         }
         if(!testing && !receipt && (result.mail==='pending'||result.book==='pending') && checks++<4)timer=setTimeout(check,6000);
       } else if (delivery || (!testing && (returned==='volver' || result.state==='pending'))) {

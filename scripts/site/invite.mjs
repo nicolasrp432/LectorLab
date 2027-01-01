@@ -25,7 +25,7 @@ export function invitePage(){
     <p class="inviteHint">Ambos necesitáis acceso activo a la Academia.</p>
     <details>
      <summary>¿Aún no tienes acceso?</summary>
-     <p>El pack incluye 30 días de Academia escrita con el Club de Peter. Si lo compras, vuelve a esta invitación tras activar tu acceso.</p>
+     <p>El pack incluye 30 días de Academia en vídeo con el Club de Peter. Si lo compras, vuelve a esta invitación tras activar tu acceso.</p>
      <a href="${productUrl(kit)}#semana">Ver el pack · ${kit.price} →</a>
     </details>
    </section>
@@ -49,7 +49,7 @@ export function invitePage(){
    </div>
    <div class="inviteContinue" id="inviteContinue">
     <h3>Sigue con tu propio libro</h3>
-    <p>El pack incluye el libro digital y 30 días de Academia escrita con biblioteca, pasaporte y Club.</p>
+    <p>El pack incluye el libro digital y 30 días de Academia en vídeo con biblioteca, pasaporte y Club.</p>
     <a class="inviteBtn" href="${productUrl(kit)}#semana">Ver el pack · ${kit.price} →</a>
     <a href="${productUrl(kit)}#adelanto">Leer 12 páginas gratis</a>
    </div>

@@ -37,6 +37,26 @@ export function message(order,token,type='purchase'){
   const steps=course?'Tu enlace es tu acceso. Ábrelo sin contraseña y pulsa «Entrar en mi curso».'+(offer.file?' En la misma página puedes descargar el ZIP con el libro.':''):'Tu enlace es tu acceso. Ábrelo sin contraseña, descarga el ZIP y descomprímelo. Los archivos que guardes son tuyos aunque el enlace caduque.';
   const help='¿Te falta algún archivo o necesitas ayuda? Responde a este correo y cuéntanos qué ocurrió. No envíes datos de tu tarjeta.';
   const book=mode==='live' && !!offer.premium && type!=='expiry';
+  // One private entry point: restoring this purchase also retries a missing voucher.
+  if(book && offer.sku==='despues-de-leer-anual'){
+    const action='Abrir mi pack';
+    const headline=type==='resend'?'Aquí tienes tu acceso':'¡Tu pack está listo!';
+    const lines=['📖 Libro, cuaderno y 36 tarjetas','🎬 23 clases · 30 días desde la compra','⚡ LectorApp Premium · 12 meses desde la activación'];
+    const hint='Usa el correo de compra en LectorApp. ¿Usaste otro? Responde aquí y te ayudamos.';
+    const foot='Enlace privado sin contraseña · Hasta el '+date+' (Madrid).';
+    const receipt=type==='resend'?'Sin cargos nuevos.':'Pago único de '+total+' · sin renovación automática.';
+    const text=[subject,headline,lines.join('\n'),action+' → '+link,hint,foot,receipt].join('\n\n');
+    const html=`<!doctype html><html lang="es"><body style="margin:0;background:#f6f4ea;color:#12352c;font:16px/1.5 Arial,sans-serif">
+      <div style="max-width:480px;margin:auto;padding:28px 20px;background:#fffdf6">
+        <b style="font-size:19px">LectorLab · ${title}</b>
+        <h1 style="font:34px Georgia,serif;margin:20px 0 16px">${headline}</h1>
+        ${lines.map(line=>'<p style="margin:6px 0">'+line+'</p>').join('')}
+        <a style="display:block;text-align:center;margin:22px 0;background:#12352c;color:#e3fc84;text-decoration:none;font-weight:bold;padding:14px 18px;border-radius:12px" href="${link}">${action} →</a>
+        <p>${hint}</p>
+        <p style="font-size:13px;color:#42574e">${foot}<br>${receipt}</p>
+      </div></body></html>`;
+    return {subject,html,text};
+  }
   const activate='Activar mi Premium';
   const instructions='Entra o crea tu cuenta en LectorApp con el mismo correo de compra. Verifícalo y pulsa «'+activate+'». El plazo empieza al activar el beneficio y termina sin renovación automática. Si ya tienes Premium, podrás activarlo cuando termine tu acceso actual.'+
     (course?'':' Los 30 días de Academia escrita se cuentan desde la compra, independientemente de cuándo actives Premium. Las videoclases se venden aparte.');

@@ -38,7 +38,7 @@ export function navigation(active,star,book,pack){
       <a class="port-pass" href="/pasaporte/"${current('passport')} aria-label="Mi pasaporte">${svg(passport)}
         <span>Pasaporte</span> <b hidden></b>
       </a>
-      <a class="port-login" href="/academia/aula/#espacio" aria-label="Iniciar sesión en mi Academia">${svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')}<span>Entrar</span></a>
+      <a class="port-login" href="/academia/" aria-label="Iniciar sesión en mi Academia">${svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')}<span>Entrar</span></a>
       <details class="port-menu">
         <summary aria-controls="port-destinations">
           ${svg(compass)}<span>Explorar</span><i aria-hidden="true"></i>

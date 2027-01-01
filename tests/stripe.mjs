@@ -79,6 +79,7 @@ function setup(t,live=false,kind='libro'){
     env.ACADEMY_EDITION='criterio-v1';
     map.set(releaseKey,academyAssets.aula.hash);
   }
+  if(annual)env.LESSONS={head:async k=>k===filmRelease?{size:2}:null,get:async()=>null};
   if(item.films){
     env.COURSE_SALES='live-v1';
     env.LESSONS={head:async k=>k===filmRelease?{size:2}:null,get:async()=>null};
@@ -260,7 +261,15 @@ for(const [kind,item] of Object.entries(packs)){
     const r=await call(prefix+'descargar',{headers});
     assert.equal(r.status,200);
     assert.equal(r.headers.get('Content-Type'),'application/zip');
-    assert.ok(zip.equals(Buffer.from(await r.arrayBuffer())));
+    const data=Buffer.from(await r.arrayBuffer());
+    if(kind==='libro'){
+      const state=await(await call(prefix+'estado',{headers})).json();
+      assert.equal(data.length,state.archive.size);
+      assert.equal(hash(data),state.archive.hash);
+      assert.ok(data.includes(Buffer.from('03-Tarjetas-y-lecturas.html')));
+      assert.ok(data.includes(Buffer.from('const readings=')));
+      assert.ok(!data.includes(Buffer.from('01-Lectura.txt')));
+    }else assert.ok(zip.equals(data));
     assert.equal((await call((prefix?'':'cuadernos/')+'descargar',{headers})).status,403);
   });
 }
@@ -390,12 +399,14 @@ test('book: scoped LIVE-only voucher, hashed address and charge, duplicate callb
     charge:hash(s.payment_intent.latest_charge.id),buyer:hash('reader@example.org')}]);
   assert.equal(mail.length,1);
   for(const part of [mail[0].body.html,mail[0].body.text]){
-    assert.match(part,/lectorapp.space\/cuenta/);
-    assert.match(part,/lectorlab.space\/academia/);
-    assert.match(part,/lectorlab.space\/academia\/aula\/#espacio/);
+    assert.equal(part.match(/https:\/\//g)?.length,1);
+    assert.match(part,/Abrir mi pack/);
+    assert.match(part,/23 clases/);
+    assert.match(part,/30 días/);
+    assert.match(part,/correo de compra/);
     assert.match(part,/12 meses/);
     assert.match(part,/12,00 €/);
-    assert.match(part,/Una idea en 7 días/);
+    assert.match(part,/Responde aquí/);
     assert.match(part,/sin renovación automática/);
   }
   env.LECTORLAB_BOOK_MODE='test';
@@ -405,9 +416,14 @@ test('book: scoped LIVE-only voucher, hashed address and charge, duplicate callb
 test('book: failed handoff retries separately without resending the email',async t=>{
   const {env,event,calls,mail,call,cookie}=setup(t,true);
   env.failBook=true;
-  assert.equal((await event()).status,503);
+  const partial=await event();
+  assert.equal(partial.status,503);
+  assert.deepEqual(await partial.json(),{error:'fulfillment',failed:['premium']});
   assert.equal(mail.length,1);
-  assert.equal((await (await call('estado',{headers:{cookie}})).json()).book,'pending');
+  const pending=await (await call('estado',{headers:{cookie}})).json();
+  assert.equal(pending.book,'pending');
+  assert.equal(pending.buyerHint,'l•••@e•••');
+  assert.equal((await (await call('estado')).json()).buyerHint,undefined);
   env.failBook=false;
   assert.equal((await event()).status,200);
   assert.equal(mail.length,1);
@@ -559,7 +575,7 @@ test('student: client reconciles devices and replays unsent changes after reconn
   assert.equal(one.data.wb_6_2_r0,row.data.wb_6_2_r0);
 });
 
-test('academy: only the course offers open the films, and each range is checked', async t=>{
+test('academy: full courses and the paid annual pack open the films; each range is checked', async t=>{
   const store=new Map([[filmRelease,Buffer.from('{}')],[filmKey(9,'mp4'),Buffer.from('0123456789')]]);
   const LESSONS={
     head:async k=>store.has(k)?{size:store.get(k).length}:null,
@@ -593,10 +609,16 @@ test('academy: only the course offers open the films, and each range is checked'
     assert.equal((await get('9.mp4',{Range:'bytes=0-1'})).status,403);
   });
   for(const kind of ['libro','cuadernos'])await t.test(kind,async t=>{
-    const {call,cookie,env,map}=setup(t,true,kind);
+    const {call,cookie,env,map,s}=setup(t,true,kind);
     Object.assign(env,{LESSONS,ACADEMY_EDITION:'criterio-v1'});
     map.set(releaseKey,academyAssets.aula.hash);
-    assert.equal((await call('academia/clase/9.mp4',{headers:{cookie}})).status,403);
+    const request=()=>call('academia/clase/9.mp4',{headers:{cookie,Range:'bytes=2-5'}});
+    if(kind==='cuadernos')return assert.equal((await request()).status,403);
+    const video=await request();
+    assert.equal(video.status,206);
+    assert.equal(await video.text(),'2345');
+    s.payment_intent.latest_charge.created=s.created=1700000000;
+    assert.equal((await request()).status,403);
   });
 });
 test('course: closed without the classroom, the films, its own switch or a unique price', async t=>{
@@ -653,7 +675,7 @@ test('legacy purchase: recover the original link and monthly benefit without vid
   assert.equal((await (await call('estado',{headers})).json()).premium,'30 días');
   assert.equal((await call('academia/clase/1.mp4',{headers})).status,403);
 });
-test('new edition: require an informed checkout, reject a mismatched unit amount and keep video separate',async t=>{
+test('new edition: require an informed checkout, reject a mismatched unit amount and verify the temporary video entitlement',async t=>{
   const {call,cookie,s}=setup(t,true);
   const old=await call('iniciar',{method:'POST',headers:{origin:site,cookie:'__Host-ll-live-attempt='+crypto.randomUUID(),'Content-Type':'application/json'},body:JSON.stringify({mode:'live'})});
   assert.equal(old.status,409);
@@ -664,7 +686,7 @@ test('new edition: require an informed checkout, reject a mismatched unit amount
   assert.match(paid.conversion.eventID,/^[a-f0-9]{64}$/);
   assert.deepEqual(paid.conversion,{sku:'despues-de-leer-anual',value:12,eventID:(await status()).conversion.eventID});
   assert.ok(!cookie.includes(paid.conversion.eventID));
-  assert.equal((await call('academia/clase/1.mp4',{headers})).status,403);
+  assert.equal(paid.videoPass,true);
   s.line_items.data[0].price.unit_amount=990;
   assert.equal((await status()).conversion,undefined);
   assert.equal((await call('descargar',{headers})).status,403);

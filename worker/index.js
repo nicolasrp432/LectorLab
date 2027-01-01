@@ -1,3 +1,5 @@
+import { readerEdition } from './reader-edition.js';
+const readerArchive={file:'LectorLab-Despues-de-leer.zip',size:8660177,hash:'1536e621e97a31e90208d81776b5ad31010eaad43bca469af5dc61270a62391f'};
 export { StudentState } from './student-state.js';
 import { courseRoute, indexCourse } from './course.js';
 import { academyReady, serveAcademy } from './academy.js';
@@ -191,15 +193,15 @@ async function saleReady(env,cfg,academy) {
   if(cfg.offer.films || (cfg.live && cfg.kind==='libro')){
     if(!(academy ?? await academyReady(env)))return false;
   }
-  return !cfg.offer.films || filmsReady(env);
+  return !(cfg.offer.films || (cfg.live && cfg.offer.videoPass)) || filmsReady(env);
 }
-// A course purchase opens the films. The book only opens the written route.
+// Use the verified edition: only the annual pack includes temporary video access.
 async function academyAccess(req,env,kinds) {
   for (const kind of kinds) {
     const cfg = configuration(env,kind);
     const id = cfg?.live && getId(req,cfg);
     const check = id && await verify(env,cfg,id);
-    if (check?.state==='paid') return {check,films:!!cfg.offer.films};
+    if (check?.state==='paid') return {check,films:!!(check.offer.films || check.offer.videoPass)};
   }
   return null;
 }
@@ -233,7 +235,7 @@ async function create(req,env,cfg,id) {
       'line_items[0][price_data][tax_behavior]':'inclusive',
       'line_items[0][price_data][unit_amount]':String(cfg.offer.amount),
       'metadata[product]':price.product,
-      'custom_text[submit][message]':'Pago único. Libro digital, 30 días de Academia escrita y 12 meses de LectorApp Premium desde la activación. Sin renovación automática.'
+      'custom_text[submit][message]':'Pago único. Libro digital, 30 días de Academia con 23 vídeos y 12 meses de LectorApp Premium desde la activación. Sin renovación automática.'
     }:{'line_items[0][price]':cfg.price}),
     'line_items[0][quantity]':'1',
     'metadata[sku]':cfg.offer.sku,'metadata[price]':cfg.price,
@@ -286,7 +288,11 @@ async function webhook(req,env) {
       const jobs=[deliver(env,privateOrder(check,cfg,s.id),digest),indexCourse(env,cfg,check,s.id)];
       if(cfg.offer.premium)jobs.push(grantBook(env,digest,check));
       const results=await Promise.allSettled(jobs);
-      if(results.some(r=>r.status==='rejected'))return json({error:'fulfillment'},503);
+      const failed=['mail','academy','premium'].filter((_,j)=>results[j]?.status==='rejected');
+      if(failed.length){
+        // Safe operational diagnostics in Stripe. No credentials, account IDs or addresses.
+        return json({error:'fulfillment',failed},503);
+      }
       if(!check.forever&&now()<noticeTime(check,'expiry'))await enqueue(env,check,cfg,s.id,'expiry');
     }
   }
@@ -321,7 +327,7 @@ async function handle(req,env,path) {
   const film = lessonRoute.exec(path);
   if (film) {
     if (req.method!=='GET') return json({error:'method'},405);
-    if (!await academyAccess(req,env,['completo','curso']))return json({error:'payment_required'},403);
+    if (!(await academyAccess(req,env,['completo','curso','libro']))?.films)return json({error:'payment_required'},403);
     if (!await academyReady(env))return json({error:'not_available'},404);
     return serveLesson(req,env,Number(film[1]),film[2],{headers,json});
   }
@@ -361,11 +367,15 @@ async function handle(req,env,path) {
       result.paidMode=cfg.mode;
       if(cfg.live){
         result.conversion=await conversion(id,check.offer);
-        const {file,size,hash}=cfg.offer;
+        const {file,size,hash}=check.offer.videoPass?readerArchive:cfg.offer;
         if(file)result.archive={file,size,hash};
         if(!check.forever)result.expires=check.expires;
         if(cfg.offer.premium){
           result.premium=check.offer.premium;
+          result.videoPass=!!check.offer.videoPass && !!academy && await filmsReady(env);
+          // Only show a masked hint to a browser with a verified paid order.
+          const parts=check.email?.trim().split('@');
+          if(parts?.length===2 && parts[0] && parts[1])result.buyerHint=parts[0][0]+'•••@'+parts[1][0]+'•••';
           result.book=await grantBook(env,digest,check).then(()=> 'ready',()=> 'pending');
         }
         result.mail=await env.PACKS.get(deliveryKey('live',check.ref)).catch(()=>null) ? 'accepted' : 'pending';
@@ -381,11 +391,15 @@ async function handle(req,env,path) {
     if(cfg && !cfg.offer.file)return json({error:'not_found'},404);
     const check=id&&await verify(env,cfg,id);
     if(check?.state!=='paid')return json({error:'payment_required'},403);
-    const file=cfg.live?await archive(env,cfg.offer,digest):'LectorLab · Pago de prueba confirmado. No se ha cobrado dinero. El contenido de pago permanece protegido.';
+    let file=cfg.live?await archive(env,cfg.offer,digest):'LectorLab · Pago de prueba confirmado. No se ha cobrado dinero. El contenido de pago permanece protegido.';
+    if(cfg.live && check.offer.videoPass){
+      file=await readerEdition(file);
+      if(file.length!==readerArchive.size || await digest(file)!==readerArchive.hash)throw Error('delivery_integrity');
+    }
     if(cfg.live)await env.PACKS.put('saved:'+check.ref,'1',until(check)).catch(()=>{});
     return new Response(file,{headers:{...headers,
       'Content-Type':cfg.live?'application/zip':'text/plain; charset=utf-8',
-      'Content-Disposition':'attachment; filename="'+(cfg.live?cfg.offer.file:'LectorLab-prueba.txt')+'"'}});
+      'Content-Disposition':'attachment; filename="'+(cfg.live?(check.offer.videoPass?readerArchive.file:cfg.offer.file):'LectorLab-prueba.txt')+'"'}});
   }
   return json({error:'not_found'},404);
 }
