@@ -243,15 +243,26 @@ function readingFocus(scope=document){
  function remove(){
   recognizer?.close();recognizer=null;field=null;bar.remove()
  }
+ function identity(target){
+  const key=target.dataset.voice||target.dataset.key||target.id||target.name;
+  const select=target.form?.querySelector('#rPlan,#rChoice,#duoBook,select[name="book"],select[name="pick"]');
+  return JSON.stringify([key,select?.value,select?.selectedOptions?.[0]?.textContent])
+ }
+ function account(){return window.lectorAccount?.uid||window.voiceNotebook?.()||''}
+ function refresh(){
+  if(!field)return;
+  btn.querySelector('span').textContent=voice?.hasVoiceDraft?.(account(),identity(field),'academy')?'Retomar':'Dictar';
+ }
  function attach(target){
   if(!target||target===field||recognizer||(scope!==document&&!scope.contains(target))||
      !target.matches('textarea:not([disabled]):not([readonly])')||target.closest('.llVoice2'))return;
   remove();
   if(local)voice.scheduleVoice();
-  field=target;
+  field=target;refresh();
   status.textContent='';
   (field.closest('label')||field).after(bar)
  }
+ document.addEventListener('change',()=>{if(field&&!recognizer)refresh()});
  document.addEventListener('focusin',e=>{if(!recognizer)attach(e.target)});
  document.addEventListener('close',e=>{if(field&&e.target.contains(field))remove()},true);
  window.addEventListener('pagehide',()=>pause(false,true));
@@ -292,20 +303,22 @@ function readingFocus(scope=document){
   if(!voice?.openVoiceSheet||(!Speech&&!local)){
    status.textContent='Toca el campo y usa el micrófono del teclado.';return
   }
+  const owner=account(),key=identity(field);
   const target=field,initial=target.value,a=target.selectionStart,b=target.selectionEnd;
   const phrase=text=>(a&&!/\s/.test(initial[a-1])&&!/^[,.;:!?]/.test(text)?' ':'')+text+
    (b<initial.length&&/[^\s,.!?;:]/.test(initial[b])?' ':'');
   const excess=text=>target.maxLength<0?0:initial.length+phrase(text.trim()).length-b+a-target.maxLength;
   pause(false,true);
   recognizer=voice.openVoiceSheet({
+   owner,field:key,area:'academy',relay:window.lectorAccount?.voiceDraft,
    browser:Speech?browser:undefined,excess,
    accept(text){
-    if(!target.isConnected||target!==field||target.readOnly||target.disabled||initial!==target.value||excess(text)>0)return false;
+    if(account()!==owner||identity(target)!==key||!target.isConnected||target!==field||target.readOnly||target.disabled||initial!==target.value||excess(text)>0)return false;
     target.setRangeText(phrase(text),a,b,'end');
     target.dispatchEvent(new Event('input',{bubbles:true}));
     return true
    },
-   onClose(){recognizer=null}
+   onClose(){recognizer=null;refresh()}
   })
  };
  return {attach,musicButton,pause,prime,detent,bell,resume,page(which){remove();if(which!=='coach'){if(panel?.open)panel.close();pause()}}}

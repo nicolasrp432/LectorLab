@@ -107,6 +107,7 @@ function studentSync(endpoint,renderChanged,status){
   }else{
    data={...initial.data};base=initial.data;version=initial.version;
   }
+  window.voiceNotebook=()=>stopped?'':'notebook:'+owner;
   window.queueSave=saveLater;
   if(changed())saveLater();else status('Sincronizado','ok');
   addEventListener('online',()=>run(true));

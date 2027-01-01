@@ -121,7 +121,7 @@
   }
   const [title,prompt,sample]=tasks[n];
   library.dialog('Día '+(n+1)+' · '+title,head+
-    '<label>'+prompt+'<textarea name="body" required maxlength="700" rows="4" placeholder="En tus palabras…"></textarea></label>'+
+    '<label>'+prompt+'<textarea data-voice="week:'+id+':'+n+'" name="body" required maxlength="700" rows="4" placeholder="En tus palabras…"></textarea></label>'+
     '<details class="iwShare"><summary>Ver un ejemplo</summary><p>'+sample+'</p></details><p>Un paso al día. Tu respuesta quedará en los apuntes de este libro.</p>',
     n===6?'Cerrar mi semana':'Guardar mi paso',a=>{
      if(!a.body.trim())throw Error('Escribe una frase para volver a ella.');

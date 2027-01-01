@@ -163,7 +163,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
  }
  function practice(){
   if(attempt&&get('ask_'+attempt))return `<small>Recuerdo activo · ${number(get('step_'+attempt))+1} de 5</small><h3>${E(get('ask_'+attempt))}</h3>
-  <label>Responde sin mirar<textarea id="answerTry" rows="4" placeholder="Dilo en voz alta o escríbelo aquí."></textarea></label>
+  <label>Responde sin mirar<textarea data-voice="try:${current}:${attempt}" id="answerTry" rows="4" placeholder="Dilo en voz alta o escríbelo aquí."></textarea></label>
   ${btn('reveal','Comparar con mi respuesta','','primary')}<div id="answerPanel" hidden><p class="reference">${E(get('answer_'+attempt))}</p><p>¿Qué tal lo recordaste?</p>
   ${btn('again','Necesito practicar mañana')} ${btn('pass','Lo recordé','','primary')}</div>
   ${btn('tab','Volver sin puntuar','3')}`;
@@ -221,7 +221,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
  }
  function note(n){
   const id=current;
-  dialog(n?'Editar apunte':'Nuevo apunte',`<label>Página o capítulo<input type="text" name="ref" maxlength="100" placeholder="Pág. 37 · Capítulo 2" value="${E(n?get('ref_'+n):'')}"></label><label>Mi apunte<textarea rows="5" name="body" required maxlength="30000">${E(n?get('note_'+n):'')}</textarea></label>`,'Guardar apunte',a=>{
+  dialog(n?'Editar apunte':'Nuevo apunte',`<label>Página o capítulo<input type="text" name="ref" maxlength="100" placeholder="Pág. 37 · Capítulo 2" value="${E(n?get('ref_'+n):'')}"></label><label>Mi apunte<textarea data-voice="note:${id}:${n||'new'}" rows="5" name="body" required maxlength="30000">${E(n?get('note_'+n):'')}</textarea></label>`,'Guardar apunte',a=>{
    if(!a.body.trim())throw Error('Escribe el apunte.');
    if(!n)n=uid();
    put(id,'note_'+n,a.body.trim());put(id,'ref_'+n,a.ref||'Apunte');put(id,'when_'+n,today());save();change(1,id)
@@ -229,7 +229,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
  }
  function question(n='',q='',answer=''){
   const id=current;
-  dialog(n?'Editar pregunta':'Pregunta de repaso',`<label>Pregunta<input type="text" name="q" required maxlength="550" value="${E(n?get('ask_'+n):q)}"></label><label>Respuesta de referencia<textarea rows="5" name="a" maxlength="30000" required>${E(n?get('answer_'+n):answer)}</textarea></label>${n?'':`<label>Primer repaso<input type="date" name="due" required value="${at(1)}"></label>`}`,'Guardar pregunta',a=>{
+  dialog(n?'Editar pregunta':'Pregunta de repaso',`<label>Pregunta<input type="text" name="q" required maxlength="550" value="${E(n?get('ask_'+n):q)}"></label><label>Respuesta de referencia<textarea data-voice="ref:${id}:${n||'new'}" rows="5" name="a" maxlength="30000" required>${E(n?get('answer_'+n):answer)}</textarea></label>${n?'':`<label>Primer repaso<input type="date" name="due" required value="${at(1)}"></label>`}`,'Guardar pregunta',a=>{
    if(!a.q.trim()||!a.a.trim())throw Error('Completa ambos campos.');
    if(!n){n=uid();put(id,'due_'+n,a.due);put(id,'base_'+n,today())}
    else if(a.q.trim()!==val(id,'ask_'+n)||a.a.trim()!==val(id,'answer_'+n)){
@@ -371,7 +371,7 @@ function readingLibrary({today,date,clock,icon,show,repaint,reviewItem,verified,
   const available=ids().filter(i=>val(i,'state')!=='Archivado');
   dialog('Guardar en un libro',`<p>Se guardará una copia editable. La ficha original seguirá en tu cuaderno.</p>
   ${available.length?`<label>Libro<select name="book">${available.map(i=>`<option value="${i}" ${active()===i?'selected':''}>${E(val(i,'title'))}</option>`).join('')}</select></label>`:'<label>Título del libro<input type="text" name="title" maxlength="200" required></label>'}
-  <label>Apunte<textarea name="body" rows="7" maxlength="30000" required>${E(body)}</textarea></label>`,'Guardar en apuntes',a=>{
+  <label>Apunte<textarea data-voice="page:${book}:${page}" name="body" rows="7" maxlength="30000" required>${E(body)}</textarea></label>`,'Guardar en apuntes',a=>{
    let id=a.book;
    if(!id){
     if(!a.title?.trim())throw Error('Indica el título del libro.');

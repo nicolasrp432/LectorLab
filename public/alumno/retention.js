@@ -203,7 +203,7 @@ function createRetention({val,put,today,at,clock,date,picture,icon,uid,dialog,mo
   let locked=null;
   dialog('Explica una idea',`<label>Pregunta<select class="rField" name="choice" id="rChoice">${choices.map((c,i)=>`<option value="${i}">${E(compact(c.q))}</option>`).join('')}<option value="new">Nueva pregunta</option></select></label>
    <div id="rCustom"><label>¿Qué quieres recordar?<input name="question" maxlength="400"></label></div><p id="rQuestion"></p>
-   <label>Explícalo con un ejemplo, sin mirar<textarea id="rAnswer" name="answer" required maxlength="1200" rows="4"></textarea></label>
+   <label>Explícalo con un ejemplo, sin mirar<textarea data-voice="explain:${id}" id="rAnswer" name="answer" required maxlength="1200" rows="4"></textarea></label>
    <div id="rCompare" hidden><p id="rRef"></p><label>¿Coincide con la idea del libro?<select class="rField" name="level"><option value="">Elige una opción</option><option value="claro">Sí, la expliqué con un ejemplo</option><option value="parcial">Me faltó un matiz o un ejemplo</option><option value="reforzar">Necesito revisarla</option></select></label></div>`,'Comparar',a=>{
    if(!locked){
     const c=choices[a.choice],q=c?.q||a.question.trim(),answer=a.answer.trim();
@@ -213,7 +213,7 @@ function createRetention({val,put,today,at,clock,date,picture,icon,uid,dialog,mo
     modal.querySelector('[name=question]').readOnly=true;
     $('rCompare').hidden=false;
     if(c)$('rRef').textContent=c.ref;
-    else $('rRef').innerHTML='<label>Consulta el libro y anota la idea de referencia<textarea name="reference" rows="3" maxlength="2000" required></textarea></label>';
+    else $('rRef').innerHTML='<label>Consulta el libro y anota la idea de referencia<textarea data-voice="reference:'+id+'" name="reference" rows="3" maxlength="2000" required></textarea></label>';
     modal.querySelector('.primary').textContent='Guardar evaluación';
     $('rCompare').scrollIntoView({block:'nearest'});
     return false
@@ -238,9 +238,9 @@ function createRetention({val,put,today,at,clock,date,picture,icon,uid,dialog,mo
  function apply(id,index,retry,after){
   const plans=retentionReport(data,today()).find(b=>b.id===id).plans;
   dialog('Registrar aplicación',`${plans.length?`<label>Reto<select id="rPlan" name="plan" class="rField">${plans.map((p,i)=>`<option value="${i}">${E(compact(p.action)||'Acción del libro')}</option>`).join('')}<option value="new">Otra acción</option></select></label>`:''}
-   <label>¿Qué te propusiste hacer?<textarea id="rAction" name="action" rows="2" required maxlength="1200"></textarea></label>
+   <label>¿Qué te propusiste hacer?<textarea data-voice="action:${id}" id="rAction" name="action" rows="2" required maxlength="1200"></textarea></label>
    <label>¿Lo llevaste a la práctica?<select class="rField" name="level" required><option value="">Elige una opción</option><option value="yes">Sí, lo hice</option><option value="part">En parte</option><option value="no">No lo hice</option></select></label>
-   <label>¿Qué pasó o qué te lo impidió?<textarea id="rOutcome" name="outcome" rows="3" required maxlength="1200"></textarea></label>`,'Guardar resultado',a=>{
+   <label>¿Qué pasó o qué te lo impidió?<textarea data-voice="outcome-plan:${id}" id="rOutcome" name="outcome" rows="3" required maxlength="1200"></textarea></label>`,'Guardar resultado',a=>{
    const p=plans[a.plan],action=a.action.trim(),outcome=a.outcome.trim(),level=a.level;
    if(!action||!outcome||!['yes','part','no'].includes(level))throw Error('Completa la acción y su resultado.');
    if(p?.key.startsWith('coach')){

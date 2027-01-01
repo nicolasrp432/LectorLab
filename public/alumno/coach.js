@@ -207,7 +207,7 @@ function dailyCoach({today,date,at,clock,icon,ids,val,put,source,entries,pairs,p
   }
   const follow=pending?`<section class="sheet coachFollow"><small>Reto del ${E(caption(pending.d))} · ${E(title(pending.id))}</small><h3>${E(show(pending.id,pending.d,'trial'))}</h3>
    <label>¿Lo llevaste a la práctica?<select id="coachUsed" class="rField"><option value="">Pendiente de confirmar</option><option value="yes">Sí, lo hice</option><option value="part">En parte</option><option value="no">No lo hice</option></select></label>
-   <label>¿Qué pasó?<textarea id="outcome" rows="2" maxlength="1200" placeholder="Lo probé y…"></textarea></label>${btn('outcome','Guardar resultado')}</section>`:'';
+   <label>¿Qué pasó?<textarea data-voice="outcome:${pending.id}:${pending.d}" id="outcome" rows="2" maxlength="1200" placeholder="Lo probé y…"></textarea></label>${btn('outcome','Guardar resultado')}</section>`:'';
   const logs=old.map(({id:i,d:t})=>`<details><summary>${E(caption(t))} · ${E(title(i))}</summary><small>${show(i,t,'mark')==='pass'?'Recordado':'Necesita práctica'}</small>${[['recall','Respuesta'],['bridge','Conexión'],['trial','Reto'],['outcome','Resultado']].map(([k,label])=>show(i,t,k)?`<p><b>${label}</b> · ${E(show(i,t,k))}</p>`:'').join('')}${learningLog(i,t)}${window.clubDesk?.share(i,'coach'+t,'Compartir aprendizaje')||''}</details>`).join('');
   return head+`<div class="coachGrid"><div class="coachBook"><small>${E(caption(d))} · 5 min</small>${picture(id)}<h3>${E(book)}</h3><span>${E(val(id,'author'))}</span></div>
   <div class="sheet coachPanel">${bar}${body}</div></div>

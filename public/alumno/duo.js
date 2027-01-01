@@ -79,7 +79,7 @@ function createDuo({api,today,icon,visit,read}){
   else if(!books.length)task='<h3>Elige tu primera lectura</h3><p>Añade un libro en la biblioteca y vuelve a este reto.</p>'+button('library','Ir a mis libros',true);
   else task=`<small>Día ${i+1} de 7</small><h3>${step[0]}</h3>${book}
     ${i===4&&notes(p.id,4).text?'<p class="duoPlan"><b>Tu plan</b><br>'+esc(notes(p.id,4).text)+'</p>':''}
-    <form id="duoStep"><label>${step[1]}<textarea name="note" rows="3" maxlength="700" required placeholder="En tus palabras…">${esc(saved.text??draft?.text)}</textarea></label>
+    <form id="duoStep"><label>${step[1]}<textarea data-voice="duo:${esc(p.id)}:${i}" name="note" rows="3" maxlength="700" required placeholder="En tus palabras…">${esc(saved.text??draft?.text)}</textarea></label>
     <details><summary>Ver un ejemplo</summary><p>${step[2]}</p></details>
     ${i===4?'<label class="duoCheck"><input name="used" type="checkbox" required '+(draft?.used?'checked':'')+'> He probado la idea y quiero registrarla como aplicada.</label>':''}
     <p class="duoFine">Tu respuesta se guarda en tus apuntes. Solo se comparte el avance.</p>

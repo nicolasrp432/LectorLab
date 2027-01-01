@@ -479,7 +479,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   if(fast)return commit({note:''});
   dialog('Cierra tu lectura',`<p>${E(val(id,'title'))} · <b>${readingDuration(measured.reading)}</b> de lectura</p>
   <label>${reread?'Página de relectura · Conservas el 100 %':'Última página leída (opcional)'}<input name="page" type="number" inputmode="numeric" min="1" max="${total||99999}" placeholder="${E(val(id,marker)||'Ej. 42')}"></label>
-  <label>Una idea para recordar (opcional)<textarea name="note" rows="3" maxlength="1200" placeholder="Se guardará en tus apuntes"></textarea></label>
+  <label>Una idea para recordar (opcional)<textarea data-voice="session:${id}:${E(run.token)}" name="note" rows="3" maxlength="1200" placeholder="Se guardará en tus apuntes"></textarea></label>
   <label>¿Cuándo vuelves?<select name="backDay" class="rrSelect">
    <option value="">${keep?'Mantener · '+E(clock(date(previous.day))):'Sin fecha'}</option>
    <option value="1">Mañana</option><option value="2">En dos días</option><option value="7">En una semana</option>
@@ -494,7 +494,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   const q=val(id,'ask_'+card.n),ref=val(id,'answer_'+card.n);
   if(!q||!ref)return;
   let answer;
-  dialog('Recuerda sin mirar',`<p>${E(q)}</p><label>Tu respuesta<textarea id="rlAnswer" name="answer" rows="3" maxlength="1200" placeholder="Escríbela o responde en voz alta"></textarea></label>
+  dialog('Recuerda sin mirar',`<p>${E(q)}</p><label>Tu respuesta<textarea data-voice="recall:${id}:${card.n}" id="rlAnswer" name="answer" rows="3" maxlength="1200" placeholder="Escríbela o responde en voz alta"></textarea></label>
    <div id="rlCompare" hidden><blockquote>${E(ref)}</blockquote><label>¿Cómo te fue?<select class="rField" name="grade"><option value="">Elige una opción</option><option value="again">Me costó</option><option value="pass">Lo recordé sin mirar</option></select></label></div>`,'Comparar',a=>{
    if(answer===undefined){
     answer=a.answer.trim();$('rlAnswer').readOnly=true;$('rlCompare').hidden=false;
@@ -550,7 +550,7 @@ function readingRoutine({today,at,date,clock,icon,ids,val,put,picture,uid,dialog
   if(kind==='apply')return window.retentionPanel.apply(id,target?.index,target?.action,refresh);
   if(kind==='aim'||kind==='plan'){
    const aim=kind==='aim';
-   dialog(aim?'Pregunta de lectura':'Un reto concreto',`${aim&&val(id,'intent')?`<p>Tu intención · ${E(str(val(id,'intent'),260))}</p>`:''}<label>${aim?'¿Qué quieres entender hoy?':'¿En qué situación vas a usar esta idea?'}<textarea rows="3" name="body" required maxlength="600" placeholder="${aim?'¿Qué me ayudaría a…?':'Cuando… haré…'}">${aim?E(book.aim||val(id,'question')||book.unclear?.label):''}</textarea></label>`,'Guardar',a=>{
+   dialog(aim?'Pregunta de lectura':'Un reto concreto',`${aim&&val(id,'intent')?`<p>Tu intención · ${E(str(val(id,'intent'),260))}</p>`:''}<label>${aim?'¿Qué quieres entender hoy?':'¿En qué situación vas a usar esta idea?'}<textarea data-voice="routine:${id}:${kind}" rows="3" name="body" required maxlength="600" placeholder="${aim?'¿Qué me ayudaría a…?':'Cuando… haré…'}">${aim?E(book.aim||val(id,'question')||book.unclear?.label):''}</textarea></label>`,'Guardar',a=>{
     if(!a.body.trim())throw Error('Escribe una frase.');
     if(aim){put(id,'readingAim',a.body.trim());put(id,'aimDay',today())}
     else put(id,'challenge_'+uid(),a.body.trim());

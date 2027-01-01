@@ -82,7 +82,7 @@ function peterClub(api,notebook=()=>({}),visitClub=()=>{}){
    ${x.badge?badgeView(x.badge):`<p class="cpBody">${esc(x.body)}</p>`}
    <div class="cpActions">${vote('inspire','heart','Me inspira')+vote('try','check','Lo probaré')}
    ${reply?'':btn('thread',icon('chat')+(x.total||'<span>Comentar</span>'),'cpChat',x.id,'aria-expanded="'+open+'" aria-label="Comentarios · '+x.total+'"')}</div>
-   ${!open||reply?'':`<div class="cpThread">${x.replies.map(row).join('')}${state.blocked?'':`<form id="cpReply"><textarea name="body" aria-label="Comentario" placeholder="Escribe un comentario…" rows="2" required maxlength="600">${esc(drafts.get(x.id)||'')}</textarea><button aria-label="Enviar comentario" class="cpPrimary">${icon('send')}</button></form>`}</div>`}
+   ${!open||reply?'':`<div class="cpThread">${x.replies.map(row).join('')}${state.blocked?'':`<form id="cpReply"><textarea data-voice="comment:${esc(x.id)}" name="body" aria-label="Comentario" placeholder="Escribe un comentario…" rows="2" required maxlength="600">${esc(drafts.get(x.id)||'')}</textarea><button aria-label="Enviar comentario" class="cpPrimary">${icon('send')}</button></form>`}</div>`}
    </div>`
  }
  function feed(){
@@ -227,7 +227,7 @@ function peterClub(api,notebook=()=>({}),visitClub=()=>{}){
   modal('Nueva publicación',`<form id="cpForm" autocomplete="off">
    ${postIdentity()}${picker}
    <div class="cpPick">${Object.entries(topics).map(([k,v])=>`<label><input type="radio" name="topic" value="${k}" ${k===draft.topic?'checked':''}><span>${v}</span></label>`).join('')}</div>
-   <label>Tu mensaje<textarea name="body" rows="4" required maxlength="1800" placeholder="${placeholder}">${esc(draft.body)}</textarea></label>
+   <label>Tu mensaje<textarea data-voice="post:${esc(linked)}:${esc(draft.ref)}" name="body" rows="4" required maxlength="1800" placeholder="${placeholder}">${esc(draft.body)}</textarea></label>
    ${text?`<details class="cpExtract"><summary>${icon('lock',15)} Ver mi apunte privado</summary><p>${esc(text.slice(0,1800))}</p>${btn('excerpt',text.length>1800?'Copiar los primeros 1800 caracteres':'Copiar al mensaje','cpSoft')}</details>`:''}
    <div class="cpFlex cpFooter"><output>${draft.body.length} / 1800</output><button class="cpPrimary">Vista previa ${icon('next')}</button></div></form>`)
  }
