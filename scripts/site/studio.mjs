@@ -47,7 +47,7 @@ export function studio(){
         <p class="studio-kicker">Pack digital · Pago único · ${kit.price}</p>
         <h1>Después<br> <em>de leer</em></h1>
         <p>¿Subrayas frases que luego olvidas? <strong>Esta semana, pon una en práctica.</strong></p>
-        <p class="studio-includes">Libro digital de 128 páginas + <strong>30 días de Academia escrita</strong> + <strong>12 meses de LectorApp Premium</strong>. De regalo, tu cuaderno y 36 tarjetas.</p>
+        <p class="studio-includes">Libro digital de 128 páginas + <strong>30 días de Academia en vídeo</strong> + <strong>12 meses de LectorApp Premium</strong>. De regalo, tu cuaderno y 36 tarjetas.</p>
         <div class="ddl-actions">${pack}<a class="studio-price" data-browse href="#adelanto">${icon(0)} Ver muestra</a></div>
         <small><a href="#incluido">Ver todo lo que recibes ↓</a> · Sin renovación</small>
         <a id="ddl-play" class="studio-film" href="${kit.video.src}">
